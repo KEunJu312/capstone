@@ -1,6 +1,21 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.database import Base, engine
+import app.models  # 정의한 모델들을 반드시 import해야 테이블이 자동 생성됩니다.
 
-app = FastAPI()
+# DB에 테이블 생성
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="우리동네 ON API")
+
+# 프론트엔드 연동용 CORS 설정
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def read_root():
