@@ -1,18 +1,23 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import Base, engine
-import app.models  # 정의한 모델들을 반드시 import해야 테이블이 자동 생성됩니다.
-from app.routers import auth, posts  # 라우터, posts import
+from sqlalchemy.orm import Session
 
-# DB에 테이블 생성
+from app.database import Base, engine, get_db
+from app.models import Region  # Region을 직접 import
+from app.routers import auth, posts
+
+# DB 테이블 생성
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="우리동네 ON API")
 
-# 프론트엔드 연동용 CORS 설정
+# 프론트엔드 연동 CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -20,8 +25,14 @@ app.add_middleware(
 
 # 라우터 연결
 app.include_router(auth.router)
-app.include_router(posts.router)  # 라우터 등록
+app.include_router(posts.router)
 
 @app.get("/")
 def read_root():
     return {"message": "우리동네 ON 백엔드 서버가 정상 동작 중입니다!"}
+
+# 지역 목록 조회 API (수정된 부분)
+@app.get("/regions")
+def get_regions(db: Session = Depends(get_db)):
+    regions = db.query(Region).all()
+    return [{"id": r.id, "name": r.name} for r in regions]
