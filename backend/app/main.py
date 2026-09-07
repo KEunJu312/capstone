@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import Base, engine
 import app.models  # 정의한 모델들을 반드시 import해야 테이블이 자동 생성됩니다.
+from app.routers import auth  # 라우터 import
 
 # DB에 테이블 생성
 Base.metadata.create_all(bind=engine)
@@ -16,6 +17,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 라우터 연결
+app.include_router(auth.router)
 
 @app.get("/")
 def read_root():
