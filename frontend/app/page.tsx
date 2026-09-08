@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -13,18 +13,29 @@ interface Post {
   created_at: string;
 }
 
+interface Region {
+  id: number;
+  name: string;
+}
+
 export default function HomePage() {
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [selectedRegion, setSelectedRegion] = useState<number | "all">("all");
+  
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // 1. 로그인 여부 확인 및 게시글 목록 불러오기
-  const fetchPosts = async () => {
+  // 게시글 목록 불러오기 (지역 필터 적용)
+  const fetchPosts = useCallback(async (regionId: number | "all") => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/posts");
+      const url = regionId === "all" 
+        ? "http://127.0.0.1:8000/posts" 
+        : `http://127.0.0.1:8000/posts?region_id=${regionId}`;
+      const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
         setPosts(data);
@@ -32,24 +43,52 @@ export default function HomePage() {
     } catch (err) {
       console.error("게시글 불러오기 실패:", err);
     }
-  };
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
-    fetchPosts();
   }, []);
 
-  // 2. 새 글 작성 (헤더에 JWT 토큰 첨부)
+  // 초기 데이터 세팅
+  useEffect(() => {
+    const initData = async () => {
+      const token = localStorage.getItem("token");
+      setIsLoggedIn(!!token);
+
+      try {
+        const regRes = await fetch("http://127.0.0.1:8000/regions");
+        if (regRes.ok) {
+          const regData = await regRes.json();
+          setRegions(regData);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      let defaultRegion: number | "all" = "all";
+      if (token) {
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          if (payload.region_id) {
+            defaultRegion = payload.region_id;
+            setSelectedRegion(defaultRegion);
+          }
+        } catch (e) {
+          console.error("토큰 파싱 에러", e);
+        }
+      }
+      
+      fetchPosts(defaultRegion);
+    };
+    initData();
+  }, [fetchPosts]);
+
+  const handleRegionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value === "all" ? "all" : Number(e.target.value);
+    setSelectedRegion(val);
+    fetchPosts(val);
+  };
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-
-    if (!token) {
-      alert("로그인이 필요합니다.");
-      router.push("/login");
-      return;
-    }
+    if (!token) return;
 
     setLoading(true);
     try {
@@ -65,23 +104,18 @@ export default function HomePage() {
       if (res.ok) {
         setTitle("");
         setContent("");
-        fetchPosts(); // 새 글 등록 후 목록 갱신
-      } else {
-        const errorData = await res.json();
-        alert(`글 작성 실패: ${errorData.detail || "오류가 발생했습니다."}`);
+        fetchPosts(selectedRegion);
       }
-    } catch (err) {
-      console.error(err);
-      alert("서버 연결 실패");
     } finally {
       setLoading(false);
     }
   };
 
-  // 3. 로그아웃 처리
   const handleLogout = () => {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
+    setSelectedRegion("all");
+    fetchPosts("all");
     alert("로그아웃되었습니다.");
   };
 
@@ -90,26 +124,45 @@ export default function HomePage() {
       {/* 상단 네비게이션 */}
       <header className="bg-white shadow-sm border-b sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-blue-600">우리동네 ON</h1>
+          <div className="flex items-center gap-6">
+            <h1 className="text-xl font-bold text-blue-600">우리동네 ON</h1>
+            <nav className="hidden sm:flex gap-4">
+              <Link
+                href="/"
+                className="text-sm font-bold text-blue-600 border-b-2 border-blue-600 pb-1"
+              >
+                동네 소식
+              </Link>
+              <Link
+                href="/volunteers"
+                className="text-sm font-medium text-gray-500 hover:text-gray-900"
+              >
+                봉사활동
+              </Link>
+            </nav>
+          </div>
           <div>
             {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="text-sm bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-md"
-              >
-                로그아웃
-              </button>
+              <div className="flex items-center gap-4">
+                <Link href="/mypage" className="text-sm font-semibold text-gray-600 hover:text-blue-600">마이페이지</Link>
+                <button
+                  onClick={handleLogout}
+                  className="text-sm bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-md"
+                >
+                  로그아웃
+                </button>
+              </div>
             ) : (
               <div className="space-x-2">
                 <Link
                   href="/login"
-                  className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md"
+                  className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-md"
                 >
                   로그인
                 </Link>
                 <Link
                   href="/signup"
-                  className="text-sm border border-gray-300 px-3 py-1.5 rounded-md hover:bg-gray-100"
+                  className="text-sm border border-gray-300 px-3 py-1.5 rounded-md"
                 >
                   회원가입
                 </Link>
@@ -119,76 +172,68 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* 메인 콘텐츠 영역 */}
       <main className="max-w-4xl mx-auto p-4 space-y-6">
-        {/* 글 작성 폼 (로그인 시 노출) */}
-        {isLoggedIn ? (
-          <form
-            onSubmit={handleCreatePost}
-            className="bg-white p-6 rounded-lg shadow-sm border space-y-3"
+        {/* 지역 필터링 */}
+        <div className="flex justify-between items-center">
+          <h2 className="text-lg font-bold">동네 소식</h2>
+          <select 
+            value={selectedRegion} 
+            onChange={handleRegionChange}
+            className="border-gray-300 rounded-md text-sm focus:ring-blue-500 py-1.5 pl-3 pr-8"
           >
-            <h2 className="text-lg font-bold">동네 소식 작성하기</h2>
+            <option value="all">전체 지역 보기</option>
+            {regions.map(r => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {isLoggedIn && (
+          <form onSubmit={handleCreatePost} className="bg-white p-4 rounded-lg shadow-sm border space-y-3">
             <input
               type="text"
               required
               placeholder="제목을 입력하세요"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              onChange={e => setTitle(e.target.value)}
+              className="w-full border rounded-md px-3 py-2 text-sm"
             />
             <textarea
               required
-              rows={3}
-              placeholder="우리 동네 이웃들에게 전할 소식을 남겨보세요."
+              rows={2}
+              placeholder="동네 이웃에게 전할 소식..."
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              onChange={e => setContent(e.target.value)}
+              className="w-full border rounded-md px-3 py-2 text-sm"
             />
             <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-semibold transition duration-150 disabled:bg-blue-300"
+                className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm"
               >
                 {loading ? "등록 중..." : "게시하기"}
               </button>
             </div>
           </form>
-        ) : (
-          <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg text-sm text-center">
-            동네 소식을 작성하려면 먼저{" "}
-            <Link href="/login" className="font-bold underline">
-              로그인
-            </Link>
-            을 해주세요.
-          </div>
         )}
 
-        {/* 게시글 목록 */}
         <section className="space-y-4">
-          <h2 className="text-lg font-bold">최신 동네 소식</h2>
           {posts.length === 0 ? (
-            <p className="text-gray-500 text-sm py-8 text-center">
-              아직 등록된 게시글이 없습니다. 첫 글을 작성해 보세요!
-            </p>
+            <p className="text-gray-500 text-sm py-8 text-center">해당 지역에 등록된 게시글이 없습니다.</p>
           ) : (
-            posts.map((post) => (
-              <div
+            posts.map(post => (
+              <Link
+                href={`/posts/${post.id}`}
                 key={post.id}
-                className="bg-white p-5 rounded-lg shadow-sm border space-y-2"
+                className="block bg-white p-5 rounded-lg shadow-sm border hover:border-blue-300 transition"
               >
-                <div className="flex justify-between items-start">
-                  <h3 className="font-semibold text-gray-900 text-base">
-                    {post.title}
-                  </h3>
-                  <span className="text-xs text-gray-400">
-                    {new Date(post.created_at).toLocaleDateString()}
-                  </span>
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-semibold text-gray-900">{post.title}</h3>
+                  <span className="text-xs text-gray-400">{new Date(post.created_at).toLocaleDateString()}</span>
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-line">
-                  {post.content}
-                </p>
-              </div>
+                <p className="text-sm text-gray-600 line-clamp-2">{post.content}</p>
+              </Link>
             ))
           )}
         </section>

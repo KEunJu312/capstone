@@ -24,7 +24,7 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     hashed = hash_password(user_in.password)
     new_user = User(
         email=user_in.email,
-        password_hash=hashed,
+        password=hashed,
         region_id=user_in.region_id
     )
     db.add(new_user)
@@ -41,7 +41,7 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
 
     # 2. 비밀번호 일치 여부 확인
-    if not verify_password(user_in.password, user.password_hash):
+    if not verify_password(user_in.password, user.password):
         raise HTTPException(status_code=400, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
 
     # 3. JWT 발급 (user_id, email, region_id 포함)

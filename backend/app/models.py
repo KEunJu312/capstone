@@ -1,43 +1,118 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    password = Column(String, nullable=False)
+    region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    total_point = Column(Integer, default=0) # 👈 이 줄을 추가하세요
+
+    region = relationship("Region", back_populates="users")
+    posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
 
 class Region(Base):
     __tablename__ = "regions"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(50), nullable=False, unique=True)  # 예: 경기도 용인시 기흥구
+    name = Column(String, unique=True, nullable=False)
 
-    # 관계 설정: 한 지역에 여러 유저, 여러 게시글이 속함
     users = relationship("User", back_populates="region")
     posts = relationship("Post", back_populates="region")
-
-
-class User(Base):
-    __tablename__ = "users"
-
-    id = Column(Integer, primary_key=True, index=True)
-    email = Column(String(100), unique=True, index=True, nullable=False)
-    password_hash = Column(String(255), nullable=False)
-    region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    # 관계 설정: 유저는 한 지역에 속하고, 여러 게시글을 작성할 수 있음
-    region = relationship("Region", back_populates="users")
-    posts = relationship("Post", back_populates="author")
 
 
 class Post(Base):
     __tablename__ = "posts"
 
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String(200), nullable=False)
+    title = Column(String, nullable=False)
     content = Column(Text, nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    # 관계 설정: 글은 작성한 유저와 소속 지역에 매핑됨
     author = relationship("User", back_populates="posts")
     region = relationship("Region", back_populates="posts")
+    comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
+    likes = relationship("PostLike", back_populates="post", cascade="all, delete-orphan")
+
+
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    content = Column(Text, nullable=False)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    post = relationship("Post", back_populates="comments")
+    author = relationship("User")
+
+
+class PostLike(Base):
+    __tablename__ = "post_likes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+
+    post = relationship("Post", back_populates="likes")
+    user = relationship("User")
+
+    __table_args__ = (UniqueConstraint("post_id", "user_id", name="uix_post_user_like"),)
+
+
+# 기존 코드 맨 아래에 추가
+
+class Volunteer(Base):
+    __tablename__ = "volunteers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    content = Column(Text, nullable=False)
+    location = Column(String, nullable=False)
+    capacity = Column(Integer, nullable=False)
+    
+    # 추가된 컬럼: COMMUNITY(주민 활동), OFFICIAL(공식 활동)
+    activity_type = Column(String, default="COMMUNITY") 
+    
+    reward_point = Column(Integer, default=0)
+    status = Column(String, default="RECRUITING")
+    
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    author = relationship("User")
+    region = relationship("Region")
+    applications = relationship("VolunteerApplication", back_populates="volunteer", cascade="all, delete-orphan")
+
+class VolunteerApplication(Base):
+    __tablename__ = "volunteer_applications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    volunteer_id = Column(Integer, ForeignKey("volunteers.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    status = Column(String, default="APPLIED") # APPLIED(신청완료), APPROVED(승인됨), REJECTED(거절됨)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    volunteer = relationship("Volunteer", back_populates="applications")
+    user = relationship("User")
+
+    # 한 명이 한 봉사에 중복 신청하지 못하도록 방지
+    __table_args__ = (UniqueConstraint("volunteer_id", "user_id", name="uix_vol_user_app"),)
+
+class PointHistory(Base):
+    __tablename__ = "point_histories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    amount = Column(Integer, nullable=False) # 지급된 포인트 양
+    description = Column(String, nullable=False) # 지급 사유
+    created_at = Column(DateTime, default=datetime.utcnow)

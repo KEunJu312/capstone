@@ -3,8 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Post, User
-from app.schemas import PostCreate, PostResponse
+# 기존 import 문을 아래처럼 수정/추가하세요.
+from app.models import Post, User, Comment, PostLike
+from app.schemas import PostCreate, PostResponse, CommentCreate, CommentResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
@@ -46,3 +47,86 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     return post
+
+# backend/app/routers/posts.py (기존 코드 맨 아래에 추가)
+
+@router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_post(
+    post_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    
+    # 권한 검사: 작성자 본인인지 확인 (향후 관리자 권한도 이곳에 추가 가능)
+    if post.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="게시글 삭제 권한이 없습니다.")
+
+    db.delete(post)
+    db.commit()
+    return None
+
+# --- [댓글 & 공감 API 추가] ---
+
+# 1. 특정 게시글의 댓글 목록 조회
+@router.get("/{post_id}/comments", response_model=List[CommentResponse])
+def get_comments(post_id: int, db: Session = Depends(get_db)):
+    return db.query(Comment).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
+
+# 2. 댓글 작성
+@router.post("/{post_id}/comments", response_model=CommentResponse)
+def create_comment(
+    post_id: int, 
+    comment_in: CommentCreate, 
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    new_comment = Comment(content=comment_in.content, post_id=post_id, user_id=current_user.id)
+    db.add(new_comment)
+    db.commit()
+    db.refresh(new_comment)
+    return new_comment
+
+# 3. 본인 댓글 삭제
+@router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_comment(comment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    comment = db.query(Comment).filter(Comment.id == comment_id).first()
+    if not comment:
+        raise HTTPException(status_code=404, detail="댓글을 찾을 수 없습니다.")
+    if comment.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
+    
+    db.delete(comment)
+    db.commit()
+    return None
+
+# 4. 공감(좋아요) 토글 및 상태 조회
+@router.post("/{post_id}/like")
+def toggle_like(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # 이미 좋아요를 눌렀는지 확인
+    existing_like = db.query(PostLike).filter(PostLike.post_id == post_id, PostLike.user_id == current_user.id).first()
+    
+    if existing_like:
+        db.delete(existing_like) # 눌러져 있으면 취소
+        liked = False
+    else:
+        new_like = PostLike(post_id=post_id, user_id=current_user.id) # 안 눌러져 있으면 추가
+        db.add(new_like)
+        liked = True
+        
+    db.commit()
+    
+    # 총 좋아요 개수 다시 계산
+    like_count = db.query(PostLike).filter(PostLike.post_id == post_id).count()
+    return {"liked": liked, "like_count": like_count}
+
+# 5. 해당 글의 총 좋아요 수와 내 좋아요 상태 조회 (화면 첫 로딩 시 사용)
+@router.get("/{post_id}/like/status")
+def get_like_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db)):
+    like_count = db.query(PostLike).filter(PostLike.post_id == post_id).count()
+    liked = False
+    if user_id > 0:
+        liked = db.query(PostLike).filter(PostLike.post_id == post_id, PostLike.user_id == user_id).first() is not None
+    return {"liked": liked, "like_count": like_count}

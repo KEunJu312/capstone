@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 interface Region {
   id: number;
@@ -14,6 +15,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [regionId, setRegionId] = useState<number | "">("");
+  const [loading, setLoading] = useState(false);
 
   // 1. 페이지 로딩 시 백엔드에서 지역 목록 가져오기
   useEffect(() => {
@@ -28,11 +30,21 @@ export default function SignupPage() {
 
   // 2. 가입하기 버튼 클릭 시
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  e.preventDefault();
 
+  if (!regionId) {
+    alert("내 동네를 선택해주세요.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
     const res = await fetch("http://127.0.0.1:8000/auth/signup", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
         email,
         password,
@@ -47,7 +59,13 @@ export default function SignupPage() {
       const errorData = await res.json();
       alert(`가입 실패: ${errorData.detail || "오류가 발생했습니다."}`);
     }
-  };
+  } catch (err) {
+    console.error("회원가입 요청 실패:", err);
+    alert("서버에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인해주세요.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
@@ -96,12 +114,21 @@ export default function SignupPage() {
             </select>
           </div>
 
+          {/* 가입하기 버튼 */}
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-200"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-md text-sm transition"
           >
-            가입하기
+            {loading ? "가입 중..." : "가입하기"}
           </button>
+          {/* ▼ 이 부분을 추가해주세요 ▼ */}
+          <div className="text-center mt-4">
+            <span className="text-sm text-gray-500">이미 계정이 있으신가요? </span>
+            <Link href="/login" className="text-sm font-semibold text-blue-600 hover:underline">
+              로그인하기
+            </Link>
+          </div>
         </form>
       </div>
     </div>

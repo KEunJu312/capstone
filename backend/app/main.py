@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, engine, get_db
 from app.models import Region  # Region을 직접 import
-from app.routers import auth, posts
+from app.routers import auth, posts, volunteers, users
 
 # DB 테이블 생성
 Base.metadata.create_all(bind=engine)
@@ -26,6 +26,8 @@ app.add_middleware(
 # 라우터 연결
 app.include_router(auth.router)
 app.include_router(posts.router)
+app.include_router(volunteers.router)
+app.include_router(users.router)
 
 @app.get("/")
 def read_root():

@@ -43,3 +43,52 @@ class PostResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+# 기존 PostResponse 모델 아래에 추가하세요.
+
+class CommentCreate(BaseModel):
+    content: str
+
+class CommentResponse(BaseModel):
+    id: int
+    content: str
+    post_id: int
+    user_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class VolunteerCreate(BaseModel):
+    title: str
+    content: str
+    location: str
+    capacity: int
+    activity_type: str = "COMMUNITY" # 기본값은 주민 활동
+    reward_point: int = 0
+
+class VolunteerResponse(BaseModel):
+    id: int
+    title: str
+    content: str
+    location: str
+    capacity: int
+    activity_type: str
+    reward_point: int
+    status: str
+    user_id: int
+    region_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class VolunteerApplicationResponse(BaseModel):
+    id: int
+    volunteer_id: int
+    user_id: int
+    status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
