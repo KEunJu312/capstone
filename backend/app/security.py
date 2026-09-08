@@ -1,14 +1,20 @@
+import os
 from datetime import datetime, timedelta
 import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
+from dotenv import load_dotenv
+
 from app.database import get_db
 from app import models
 
-# 토큰 암호화 키 및 설정
-SECRET_KEY = "ourtown-on-super-secret-key-capstone-project-2026"
+# .env 파일 로드
+load_dotenv()
+
+# 토큰 암호화 키 및 설정 (하드코딩 제거, 환경변수에서 로드)
+SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 유효기간 1일
 
