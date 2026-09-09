@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
 from app.models import Post, User, Comment, PostLike
-from app.schemas import PostCreate, PostResponse, CommentCreate, CommentResponse
+from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
@@ -46,6 +46,32 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    return post
+
+# 게시글 수정 (작성자 또는 관리자 전용)
+@router.patch("/{post_id}", response_model=PostResponse)
+def update_post(
+    post_id: int,
+    post_in: PostUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    
+    # 작성자 본인이거나 관리자(1번 유저)만 수정 가능
+    if post.user_id != current_user.id and current_user.id != 1:
+        raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
+    
+    # 변경된 값만 업데이트
+    if post_in.title is not None:
+        post.title = post_in.title
+    if post_in.content is not None:
+        post.content = post_in.content
+
+    db.commit()
+    db.refresh(post)
     return post
 
 # backend/app/routers/posts.py (기존 코드 맨 아래에 추가)

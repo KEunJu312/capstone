@@ -33,19 +33,21 @@ export default function PostDetailPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
-  // 데이터 불러오기 함수
+  // 수정 모드 상태 추가
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({ title: "", content: "" });
+
   const fetchData = useCallback(async (userId: number) => {
     try {
-      // 1. 게시글 상세 조회
       const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
       if (!postRes.ok) throw new Error("게시글을 찾을 수 없습니다.");
-      setPost(await postRes.json());
+      const postData = await postRes.json();
+      setPost(postData);
+      setEditForm({ title: postData.title, content: postData.content });
 
-      // 2. 댓글 목록 조회
       const commentsRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/comments`);
       if (commentsRes.ok) setComments(await commentsRes.json());
 
-      // 3. 좋아요 상태 및 개수 조회
       const likeRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/like/status?user_id=${userId}`);
       if (likeRes.ok) {
         const likeData = await likeRes.json();
@@ -74,7 +76,6 @@ export default function PostDetailPage() {
     fetchData(userId);
   }, [postId, fetchData]);
 
-  // 글 삭제
   const handleDeletePost = async () => {
     if (!confirm("게시글을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
@@ -88,7 +89,23 @@ export default function PostDetailPage() {
     }
   };
 
-  // 공감(좋아요) 토글
+  // 게시글 수정 완료
+  const handleUpdatePost = async () => {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(editForm)
+    });
+    if (res.ok) {
+      alert("수정되었습니다.");
+      setIsEditing(false);
+      fetchData(currentUserId);
+    } else {
+      alert("수정에 실패했습니다.");
+    }
+  };
+
   const handleLikeToggle = async () => {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
@@ -105,7 +122,6 @@ export default function PostDetailPage() {
     }
   };
 
-  // 댓글 작성
   const handleCreateComment = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
@@ -123,11 +139,10 @@ export default function PostDetailPage() {
 
     if (res.ok) {
       setNewComment("");
-      fetchData(currentUserId); // 댓글 목록 새로고침
+      fetchData(currentUserId);
     }
   };
 
-  // 댓글 삭제
   const handleDeleteComment = async (commentId: number) => {
     if (!confirm("댓글을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
@@ -138,7 +153,7 @@ export default function PostDetailPage() {
     });
 
     if (res.ok || res.status === 204) {
-      fetchData(currentUserId); // 댓글 목록 새로고침
+      fetchData(currentUserId);
     }
   };
 
@@ -154,25 +169,53 @@ export default function PostDetailPage() {
       </header>
 
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
-        {/* 본문 영역 */}
         <article className="bg-white p-8 rounded-xl shadow-sm border">
           <div className="flex justify-between items-start border-b pb-4 mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">{post.title}</h1>
-              <p className="text-sm text-gray-500">작성일: {new Date(post.created_at).toLocaleString()}</p>
+            <div className="w-full mr-4">
+              {isEditing ? (
+                <input 
+                  type="text" 
+                  value={editForm.title} 
+                  onChange={e => setEditForm({...editForm, title: e.target.value})} 
+                  className="w-full text-2xl font-bold text-gray-900 mb-2 border border-gray-300 rounded px-2 py-1"
+                />
+              ) : (
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">{post.title}</h1>
+              )}
+              {/* 시간 표기 수정 (KST) */}
+              <p className="text-sm text-gray-500">작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</p>
             </div>
+            
             {currentUserId === post.user_id && (
-              <button onClick={handleDeletePost} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md">
-                삭제
-              </button>
+              <div className="flex gap-2 flex-shrink-0">
+                {isEditing ? (
+                  <>
+                    <button onClick={handleUpdatePost} className="text-sm bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-md hover:bg-blue-100">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">취소</button>
+                  </>
+                ) : (
+                  <>
+                    <button onClick={() => setIsEditing(true)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">수정</button>
+                    <button onClick={handleDeletePost} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-100">삭제</button>
+                  </>
+                )}
+              </div>
             )}
           </div>
           
           <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px]">
-            {post.content}
+            {isEditing ? (
+              <textarea 
+                rows={6} 
+                value={editForm.content} 
+                onChange={e => setEditForm({...editForm, content: e.target.value})} 
+                className="w-full border border-gray-300 rounded-md px-3 py-2" 
+              />
+            ) : (
+              post.content
+            )}
           </div>
 
-          {/* 공감(좋아요) 버튼 */}
           <div className="mt-8 pt-4 border-t flex justify-center">
             <button 
               onClick={handleLikeToggle}
@@ -186,11 +229,9 @@ export default function PostDetailPage() {
           </div>
         </article>
 
-        {/* 댓글 영역 */}
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>
 
-          {/* 댓글 입력 폼 */}
           {currentUserId > 0 ? (
             <form onSubmit={handleCreateComment} className="flex gap-2">
               <input 
@@ -210,14 +251,14 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          {/* 댓글 목록 */}
           <div className="space-y-4">
             {comments.map(comment => (
               <div key={comment.id} className="border-b border-gray-100 pb-4 last:border-0">
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex gap-2 items-center">
                     <span className="font-semibold text-sm">익명 주민</span>
-                    <span className="text-xs text-gray-400">{new Date(comment.created_at).toLocaleString()}</span>
+                    {/* 시간 표기 수정 (KST) */}
+                    <span className="text-xs text-gray-400">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
                   {currentUserId === comment.user_id && (
                     <button onClick={() => handleDeleteComment(comment.id)} className="text-xs text-red-400 hover:text-red-600">

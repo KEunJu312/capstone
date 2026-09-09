@@ -17,6 +17,15 @@ interface Volunteer {
   created_at: string;
 }
 
+interface Certification {
+  id: number;
+  volunteer_id: number;
+  user_id: number;
+  content: string;
+  status: string;
+  created_at: string;
+}
+
 export default function VolunteerDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -28,19 +37,34 @@ export default function VolunteerDetailPage() {
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
 
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [certContent, setCertContent] = useState("");
+
+  // 수정 모드 상태
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0 });
+
   const fetchData = useCallback(async (userId: number) => {
     try {
-      // 1. 상세 내용 조회
       const volRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`);
       if (!volRes.ok) throw new Error("활동을 찾을 수 없습니다.");
-      setVolunteer(await volRes.json());
+      const volData = await volRes.json();
+      setVolunteer(volData);
+      setEditForm({ title: volData.title, content: volData.content, location: volData.location, capacity: volData.capacity });
 
-      // 2. 신청 현황(인원수, 신청여부) 조회
       const statusRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/status?user_id=${userId}`);
       if (statusRes.ok) {
         const statusData = await statusRes.json();
         setAppCount(statusData.app_count);
         setIsApplied(statusData.is_applied);
+      }
+
+      const token = localStorage.getItem("token");
+      if (token) {
+        const certRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/certifications`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (certRes.ok) setCertifications(await certRes.json());
       }
     } catch (err: any) {
       alert(err.message);
@@ -50,7 +74,6 @@ export default function VolunteerDetailPage() {
 
   useEffect(() => {
     if (!volunteerId) return;
-    
     let userId = 0;
     const token = localStorage.getItem("token");
     if (token) {
@@ -61,11 +84,9 @@ export default function VolunteerDetailPage() {
         setIsAdmin(userId === 1);
       } catch (e) { console.error(e); }
     }
-    
     fetchData(userId);
   }, [volunteerId, fetchData]);
 
-  // 참여 신청
   const handleApply = async () => {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
@@ -78,26 +99,68 @@ export default function VolunteerDetailPage() {
 
     if (res.ok) {
       alert("신청이 완료되었습니다!");
-      fetchData(currentUserId); // 현황 새로고침
+      fetchData(currentUserId);
     } else {
       const errorData = await res.json();
       alert(errorData.detail || "신청에 실패했습니다.");
     }
   };
 
-  // 활동 삭제
   const handleDelete = async () => {
     if (!confirm("정말 이 활동을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    
     const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
-
     if (res.ok || res.status === 204) {
       alert("삭제되었습니다.");
       router.push("/volunteers");
+    }
+  };
+
+  // 활동 수정 저장
+  const handleUpdate = async () => {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(editForm)
+    });
+    if (res.ok) {
+      alert("수정되었습니다.");
+      setIsEditing(false);
+      fetchData(currentUserId);
+    } else {
+      alert("수정에 실패했습니다.");
+    }
+  };
+
+  const handleCertify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem("token");
+    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/certifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ content: certContent })
+    });
+    if (res.ok) {
+      alert("인증이 완료되었습니다.");
+      setCertContent("");
+      fetchData(currentUserId);
+    }
+  };
+
+  const handleApprove = async (certId: number) => {
+    if (!confirm("해당 인증을 승인하고 포인트를 지급하시겠습니까?")) return;
+    const token = localStorage.getItem("token");
+    const res = await fetch(`http://127.0.0.1:8000/volunteers/certifications/${certId}/approve`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (res.ok) {
+      alert("승인 완료되었습니다!");
+      fetchData(currentUserId);
     }
   };
 
@@ -106,6 +169,7 @@ export default function VolunteerDetailPage() {
   const isAuthor = currentUserId === volunteer.user_id;
   const isFull = appCount >= volunteer.capacity;
   const isOfficial = volunteer.activity_type === "OFFICIAL";
+  const myCertification = certifications.find(c => c.user_id === currentUserId);
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
@@ -118,7 +182,6 @@ export default function VolunteerDetailPage() {
 
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
         <article className={`bg-white p-8 rounded-xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-green-100'}`}>
-          {/* 상단 뱃지 및 삭제 버튼 */}
           <div className="flex justify-between items-start mb-6">
             <div className="flex gap-2">
               {isOfficial ? (
@@ -132,22 +195,44 @@ export default function VolunteerDetailPage() {
             </div>
             
             {(isAuthor || isAdmin) && (
-              <button onClick={handleDelete} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-100">
-                삭제
-              </button>
+              <div className="flex gap-2">
+                {isEditing ? (
+                  <>
+                    <button onClick={handleUpdate} className="text-sm bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-md hover:bg-blue-100">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">취소</button>
+                  </>
+                ) : (
+                  <>
+                    <button onClick={() => setIsEditing(true)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">수정</button>
+                    <button onClick={handleDelete} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-100">삭제</button>
+                  </>
+                )}
+              </div>
             )}
           </div>
           
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">{volunteer.title}</h1>
+          {isEditing ? (
+            <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full text-2xl font-bold border rounded-md px-3 py-2 mb-4" />
+          ) : (
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">{volunteer.title}</h1>
+          )}
           
           <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700">
-            <p className="flex justify-between border-b pb-2">
+            <p className="flex justify-between border-b pb-2 items-center">
               <span className="text-gray-500">📍 활동 장소</span> 
-              <span className="font-semibold">{volunteer.location}</span>
+              {isEditing ? (
+                <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border rounded-md px-2 py-1 text-right w-1/2" />
+              ) : (
+                <span className="font-semibold">{volunteer.location}</span>
+              )}
             </p>
-            <p className="flex justify-between border-b pb-2 pt-2">
+            <p className="flex justify-between border-b pb-2 pt-2 items-center">
               <span className="text-gray-500">👥 모집 인원</span> 
-              <span className="font-semibold">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1">(정원 초과)</span>}</span>
+              {isEditing ? (
+                <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border rounded-md px-2 py-1 text-right w-24" />
+              ) : (
+                <span className="font-semibold">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1">(정원 초과)</span>}</span>
+              )}
             </p>
             <p className="flex justify-between pt-2">
               <span className="text-gray-500">🎁 참여 혜택</span> 
@@ -158,64 +243,76 @@ export default function VolunteerDetailPage() {
           </div>
 
           <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px]">
-            {volunteer.content}
-          </div>
-
-          <div className="mt-8 text-xs text-gray-400 text-right">
-            등록일: {new Date(volunteer.created_at).toLocaleString()}
+            {isEditing ? (
+              <textarea rows={6} value={editForm.content} onChange={e => setEditForm({...editForm, content: e.target.value})} className="w-full border rounded-md px-3 py-2" />
+            ) : (
+              volunteer.content
+            )}
           </div>
         </article>
 
-        {/* 하단 플로팅 신청 버튼 영역 */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center sticky bottom-4">
-          <div>
-            <p className="text-sm font-semibold text-gray-800">
-              현재 <span className="text-green-600">{appCount}명</span> 참여 중!
-            </p>
-            <p className="text-xs text-gray-500">
-              {volunteer.status === "COMPLETED" ? "종료된 활동입니다." : (volunteer.capacity - appCount > 0 ? `${volunteer.capacity - appCount}자리 남음` : '정원 마감')}
-            </p>
-          </div>
-          
-          <div className="flex gap-2">
-            {/* 관리자: 공식활동이면서 모집중일 때만 '완료 및 포인트 지급' 버튼 노출 */}
-            {isAdmin && isOfficial && volunteer.status === "RECRUITING" && (
-              <button 
-                onClick={async () => {
-                  if (!confirm(`참여한 ${appCount}명에게 ${volunteer.reward_point}P를 지급하고 활동을 종료할까요?`)) return;
-                  const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/complete`, {
-                    method: "POST",
-                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-                  });
-                  if (res.ok) {
-                    alert("포인트 지급 및 활동 종료가 완료되었습니다!");
-                    fetchData(currentUserId);
-                  }
-                }}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-bold shadow-md"
-              >
-                활동 종료 & 포인트 지급
-              </button>
-            )}
-
-            {/* 일반 유저: 상태에 따른 버튼 */}
-            {currentUserId === 0 ? (
-              <Link href="/login" className="bg-green-600 text-white px-6 py-3 rounded-lg font-bold text-sm">로그인 후 참여하기</Link>
-            ) : volunteer.status === "COMPLETED" ? (
-              <button disabled className="bg-gray-800 text-gray-200 px-6 py-3 rounded-lg font-bold text-sm">활동 종료됨</button>
-            ) : isAuthor ? (
-              <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
-            ) : isApplied ? (
-              <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
-            ) : isFull ? (
-              <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">정원 마감</button>
+        {isApplied && !isAdmin && (
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-green-200">
+            <h3 className="font-bold text-lg text-green-700 mb-4">📸 활동 인증하기</h3>
+            {myCertification ? (
+              <div className="p-4 bg-gray-50 rounded-lg text-center">
+                <p className="text-gray-600 mb-2">"{myCertification.content}"</p>
+                <span className={`inline-block px-3 py-1 rounded text-sm font-bold ${myCertification.status === 'APPROVED' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                  {myCertification.status === 'APPROVED' ? '승인 완료 (포인트 지급됨)' : '관리자 승인 대기중'}
+                </span>
+              </div>
             ) : (
-              <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-md">
-                참여 신청하기
-              </button>
+              <form onSubmit={handleCertify} className="space-y-4">
+                <textarea required rows={3} placeholder="활동 소감이나 증빙 내용을 적어주세요." value={certContent} onChange={e => setCertContent(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm focus:ring-green-500" />
+                <button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-bold">인증 제출하기</button>
+              </form>
             )}
           </div>
-        </div>
+        )}
+
+        {isAdmin && certifications.length > 0 && (
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-yellow-200">
+            <h3 className="font-bold text-lg text-yellow-800 mb-4">👑 참여자 인증 내역 관리</h3>
+            <div className="space-y-3">
+              {certifications.map(cert => (
+                <div key={cert.id} className="p-4 bg-gray-50 rounded-lg flex justify-between items-center">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">유저 ID: {cert.user_id}</p>
+                    <p className="text-sm font-medium">"{cert.content}"</p>
+                  </div>
+                  {cert.status === "PENDING" ? (
+                    <button onClick={() => handleApprove(cert.id)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded text-sm font-bold ml-4">
+                      승인 (포인트 지급)
+                    </button>
+                  ) : (
+                    <span className="text-sm text-blue-600 font-bold ml-4">승인 완료됨</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!isAdmin && (
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center sticky bottom-4">
+            <div>
+              <p className="text-sm font-semibold text-gray-800">현재 <span className="text-green-600">{appCount}명</span> 참여 중!</p>
+            </div>
+            <div className="flex gap-2">
+              {currentUserId === 0 ? (
+                <Link href="/login" className="bg-green-600 text-white px-6 py-3 rounded-lg font-bold text-sm">로그인 후 참여하기</Link>
+              ) : isAuthor ? (
+                <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
+              ) : isApplied ? (
+                <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
+              ) : isFull ? (
+                <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">정원 마감</button>
+              ) : (
+                <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-md">참여 신청하기</button>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

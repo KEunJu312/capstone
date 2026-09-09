@@ -4,8 +4,8 @@ from typing import List, Optional
 from pydantic import BaseModel
 
 from app.database import get_db
-from app.models import Volunteer, VolunteerApplication, User
-from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse
+from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory
+from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
@@ -161,6 +161,32 @@ def delete_volunteer(
     db.commit()
     return None
 
+# 7-2. 활동 수정 (작성자 또는 관리자)
+@router.patch("/{volunteer_id}", response_model=VolunteerResponse)
+def update_volunteer(
+    volunteer_id: int, 
+    vol_in: VolunteerUpdate,
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
+    if not vol:
+        raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
+    
+    # 작성자 본인이거나 관리자(1번 유저)만 수정 가능
+    if vol.user_id != current_user.id and current_user.id != 1:
+        raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
+    
+    # 전달받은 값만 업데이트
+    if vol_in.title is not None: vol.title = vol_in.title
+    if vol_in.content is not None: vol.content = vol_in.content
+    if vol_in.location is not None: vol.location = vol_in.location
+    if vol_in.capacity is not None: vol.capacity = vol_in.capacity
+
+    db.commit()
+    db.refresh(vol)
+    return vol
+
 from app.models import PointHistory # 파일 맨 위 import 영역에 추가하세요 (있으면 생략)
 
 # --- 파일 맨 아래에 추가 ---
@@ -196,3 +222,87 @@ def complete_volunteer_and_give_points(
             
     db.commit()
     return {"message": f"{len(applications)}명에게 포인트가 지급되었습니다."}
+
+# 9. 활동 인증글 작성 (시민용)
+@router.post("/{volunteer_id}/certifications", response_model=VolunteerCertificationResponse)
+def create_certification(
+    volunteer_id: int,
+    cert_in: VolunteerCertificationCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # 신청 여부 확인
+    app = db.query(VolunteerApplication).filter(
+        VolunteerApplication.volunteer_id == volunteer_id,
+        VolunteerApplication.user_id == current_user.id
+    ).first()
+    
+    if not app:
+        raise HTTPException(status_code=400, detail="참여 신청한 활동만 인증할 수 있습니다.")
+
+    # 중복 인증 방지
+    existing = db.query(VolunteerCertification).filter(
+        VolunteerCertification.volunteer_id == volunteer_id,
+        VolunteerCertification.user_id == current_user.id
+    ).first()
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+
+    new_cert = VolunteerCertification(
+        volunteer_id=volunteer_id,
+        user_id=current_user.id,
+        content=cert_in.content,
+        image_url=cert_in.image_url
+    )
+    db.add(new_cert)
+    db.commit()
+    db.refresh(new_cert)
+    return new_cert
+
+# 10. 활동 인증 목록 조회 (관리자는 전부, 일반 시민은 본인 것만)
+@router.get("/{volunteer_id}/certifications", response_model=List[VolunteerCertificationResponse])
+def get_certifications(
+    volunteer_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    query = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id)
+    if current_user.id != 1:
+        query = query.filter(VolunteerCertification.user_id == current_user.id)
+    return query.all()
+
+# 11. [관리자 전용] 인증 승인 및 포인트 지급
+@router.post("/certifications/{cert_id}/approve")
+def approve_certification(
+    cert_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+
+    cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
+    if not cert:
+        raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
+    if cert.status == "APPROVED":
+        raise HTTPException(status_code=400, detail="이미 승인된 인증입니다.")
+
+    vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
+    u = db.query(User).filter(User.id == cert.user_id).first()
+
+    # 1. 상태 변경
+    cert.status = "APPROVED"
+
+    # 2. 공식 활동일 경우에만 포인트 지급 로직 실행
+    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
+        u.total_point += vol.reward_point
+        history = PointHistory(
+            user_id=u.id,
+            amount=vol.reward_point,
+            description=f"공식 활동 '{vol.title}' 인증 완료 보상"
+        )
+        db.add(history)
+
+    db.commit()
+    return {"message": "승인 완료 (포인트 지급됨)"}

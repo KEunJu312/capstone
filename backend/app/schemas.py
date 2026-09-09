@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel
+from typing import Optional
 
 # 회원가입 요청 데이터
 class UserCreate(BaseModel):
@@ -31,6 +32,11 @@ class TokenResponse(BaseModel):
 class PostCreate(BaseModel):
     title: str
     content: str
+
+# 게시글 수정 데이터
+class PostUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
 
 # 게시글 응답 데이터
 class PostResponse(BaseModel):
@@ -67,6 +73,12 @@ class VolunteerCreate(BaseModel):
     activity_type: str = "COMMUNITY" # 기본값은 주민 활동
     reward_point: int = 0
 
+class VolunteerUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    location: Optional[str] = None
+    capacity: Optional[int] = None
+
 class VolunteerResponse(BaseModel):
     id: int
     title: str
@@ -87,6 +99,23 @@ class VolunteerApplicationResponse(BaseModel):
     id: int
     volunteer_id: int
     user_id: int
+    status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+# 봉사 인증 관련 스키마 추가
+class VolunteerCertificationCreate(BaseModel):
+    content: str
+    image_url: str | None = None
+
+class VolunteerCertificationResponse(BaseModel):
+    id: int
+    volunteer_id: int
+    user_id: int
+    content: str
+    image_url: str | None
     status: str
     created_at: datetime
 

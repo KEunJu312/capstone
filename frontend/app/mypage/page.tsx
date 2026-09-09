@@ -103,7 +103,7 @@ export default function MyPage() {
                   <div key={point.id} className={`p-5 flex justify-between items-center ${idx !== myPoints.length - 1 ? 'border-b border-gray-100' : ''}`}>
                     <div>
                       <p className="font-bold text-gray-800">{point.description}</p>
-                      <p className="text-xs text-gray-400 mt-1">{new Date(point.created_at).toLocaleString()}</p>
+                      <p className="text-xs text-gray-400 mt-1">{new Date(point.created_at + 'Z').toLocaleString()}</p>
                     </div>
                     <span className="font-extrabold text-blue-600 text-lg">+{point.amount} P</span>
                   </div>

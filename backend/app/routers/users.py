@@ -17,7 +17,8 @@ def get_my_info(current_user: User = Depends(get_current_user)):
         "id": current_user.id,
         "email": current_user.email,
         "region_id": current_user.region_id,
-        "created_at": current_user.created_at
+        "created_at": current_user.created_at,
+        "total_point": current_user.total_point
     }
 
 # 2. 내가 쓴 동네 소식 조회

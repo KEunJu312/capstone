@@ -230,7 +230,7 @@ export default function HomePage() {
               >
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-semibold text-gray-900">{post.title}</h3>
-                  <span className="text-xs text-gray-400">{new Date(post.created_at).toLocaleDateString()}</span>
+                  <span className="text-xs text-gray-400">{new Date(post.created_at + 'Z').toLocaleDateString()}</span>
                 </div>
                 <p className="text-sm text-gray-600 line-clamp-2">{post.content}</p>
               </Link>

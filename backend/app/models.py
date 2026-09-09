@@ -116,3 +116,20 @@ class PointHistory(Base):
     amount = Column(Integer, nullable=False) # 지급된 포인트 양
     description = Column(String, nullable=False) # 지급 사유
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class VolunteerCertification(Base):
+    __tablename__ = "volunteer_certifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    volunteer_id = Column(Integer, ForeignKey("volunteers.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    content = Column(Text, nullable=False) # 활동 소감/인증 내용
+    image_url = Column(String, nullable=True) # 나중에 사진 연동을 위해 컬럼만 우선 생성
+    status = Column(String, default="PENDING") # PENDING(대기중), APPROVED(승인됨), REJECTED(반려)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    volunteer = relationship("Volunteer")
+    user = relationship("User")
+
+    # 한 명이 한 봉사에 한 번만 인증 가능하도록 제한
+    __table_args__ = (UniqueConstraint("volunteer_id", "user_id", name="uix_vol_user_cert"),)
