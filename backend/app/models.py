@@ -34,6 +34,11 @@ class Post(Base):
     content = Column(Text, nullable=False)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
+    
+    # ▼ 새로 추가할 두 개의 컬럼 ▼
+    post_type = Column(String, default="GENERAL") # GENERAL(동네 이야기) 또는 ISSUE(생활 의견)
+    issue_status = Column(String, nullable=True)  # REVIEW(검토 중), PARTICIPATING(주민 참여 중), RESOLVED(해결됨)
+    
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=True)
 
@@ -41,7 +46,7 @@ class Post(Base):
     region = relationship("Region", back_populates="posts")
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
     likes = relationship("PostLike", back_populates="post", cascade="all, delete-orphan")
-
+    
 
 class Comment(Base):
     __tablename__ = "comments"

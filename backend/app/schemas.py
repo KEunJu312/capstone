@@ -32,8 +32,9 @@ class TokenResponse(BaseModel):
 class PostCreate(BaseModel):
     title: str
     content: str
+    post_type: str = "GENERAL" # ▼ 추가: 작성 시 타입 받기 (기본값 GENERAL 설정)
 
-# 게시글 수정 데이터
+# 게시글 수정 데이터 (기존 유지)
 class PostUpdate(BaseModel):
     title: Optional[str] = None
     content: Optional[str] = None
@@ -45,6 +46,8 @@ class PostResponse(BaseModel):
     content: str
     user_id: int
     region_id: int
+    post_type: str                      # ▼ 추가
+    issue_status: Optional[str] = None  # ▼ 추가
     created_at: datetime
     updated_at: Optional[datetime] = None
 
