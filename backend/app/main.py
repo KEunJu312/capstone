@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from fastapi.staticfiles import StaticFiles # 👈 추가
+import os # 👈 추가
 
 from app.database import Base, engine, get_db
 from app.models import Region  # Region을 직접 import
@@ -10,6 +12,9 @@ from app.routers import auth, posts, volunteers, users
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="우리동네 ON API")
+
+os.makedirs("uploads", exist_ok=True) # 사진을 저장할 폴더 자동 생성
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads") # 프론트에서 /uploads 경로로 사진 접근 허용
 
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(
