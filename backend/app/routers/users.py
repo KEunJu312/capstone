@@ -42,7 +42,9 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "cert_status": cert.status if cert else None,
             "cert_id": cert.id if cert else None,
             "cert_image_url": cert.image_url if cert else None, # 👈 추가
-            "cert_content": cert.content if cert else None      # 👈 추가
+            "cert_content": cert.content if cert else None,      # 👈 추가
+            "start_date": vol.start_date, # 👈 추가됨
+            "end_date": vol.end_date      # 👈 추가됨
         })
     return result
 # 4. 내 포인트 획득 내역 조회 (맨 아래 추가)

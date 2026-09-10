@@ -1,40 +1,32 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-interface Volunteer {
-  id: number;
-  title: string;
-  location: string;
-  capacity: number;
-  activity_type: string;
-  reward_point: number;
-  status: string;
-  start_date: string;
-  end_date: string;
-  created_at: string;
-  app_count: number;
-}
-
-interface Region {
-  id: number;
-  name: string;
-}
+interface Volunteer { id: number; title: string; location: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
+interface Region { id: number; name: string; }
 
 export default function VolunteerPage() {
+  const router = useRouter();
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   
   const [selectedRegion, setSelectedRegion] = useState<number | "all">("all");
   const [filterType, setFilterType] = useState<"ALL" | "COMMUNITY" | "OFFICIAL">("ALL");
   
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  
+  // 폼 열기/닫기 상태 추가
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState<number | "">("");
   const [rewardPoint, setRewardPoint] = useState<number | "">("");
-  
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
@@ -44,17 +36,20 @@ export default function VolunteerPage() {
 
   const isAdmin = currentUserId === 1;
 
-  const fetchVolunteers = useCallback(async (regionId: number | "all", type: string) => {
+  const fetchVolunteers = useCallback(async (regionId: number | "all", type: string, page: number = 1, search: string = "") => {
     try {
       const params = new URLSearchParams();
       if (regionId !== "all") params.append("region_id", String(regionId));
       if (type !== "ALL") params.append("activity_type", type);
+      params.append("page", String(page));
+      if (search) params.append("search", search);
 
-      const queryString = params.toString();
-      const url = `http://127.0.0.1:8000/volunteers${queryString ? `?${queryString}` : ""}`;
-      
-      const res = await fetch(url);
-      if (res.ok) setVolunteers(await res.json());
+      const res = await fetch(`http://127.0.0.1:8000/volunteers?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setVolunteers(data.items);
+        setTotalPages(data.total_pages);
+      }
     } catch (err) { console.error(err); }
   }, []);
 
@@ -62,7 +57,6 @@ export default function VolunteerPage() {
     const initData = async () => {
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
-
       try {
         const regRes = await fetch("http://127.0.0.1:8000/regions");
         if (regRes.ok) setRegions(await regRes.json());
@@ -77,10 +71,21 @@ export default function VolunteerPage() {
           setSelectedRegion(defaultRegion);
         } catch (e) { console.error(e); }
       }
-      fetchVolunteers(defaultRegion, filterType);
+      fetchVolunteers(defaultRegion, filterType, 1, "");
     };
     initData();
   }, [fetchVolunteers, filterType]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCurrentPage(1);
+    fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    fetchVolunteers(selectedRegion, filterType, page, searchQuery);
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,61 +94,38 @@ export default function VolunteerPage() {
     
     const token = localStorage.getItem("token");
     if (!token) return;
-
     setLoading(true);
     try {
       const payload = {
-        title, content, location, 
-        capacity: Number(capacity),
-        activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY",
-        reward_point: isAdmin ? Number(rewardPoint) : 0,
-        start_date: new Date(`${startDate}T00:00:00`).toISOString(),
-        end_date: new Date(`${endDate}T23:59:59`).toISOString(),
+        title, content, location, capacity: Number(capacity),
+        activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", reward_point: isAdmin ? Number(rewardPoint) : 0,
+        start_date: new Date(`${startDate}T00:00:00`).toISOString(), end_date: new Date(`${endDate}T23:59:59`).toISOString(),
       };
-
-      const res = await fetch("http://127.0.0.1:8000/volunteers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload),
-      });
-
+      const res = await fetch("http://127.0.0.1:8000/volunteers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
       if (res.ok) {
         setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate("");
-        fetchVolunteers(selectedRegion, filterType);
+        setIsFormOpen(false); // 등록 후 폼 자동으로 닫기
+        fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
         alert(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!");
       }
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const handlePromote = async (volunteerId: number, currentTitle: string) => {
     const pointInput = prompt(`'${currentTitle}' 활동을 공식 활동으로 승인합니다.\n지급할 포인트를 입력하세요 (숫자만):`, "500");
     if (pointInput === null) return; 
-    
     const point = Number(pointInput);
     if (isNaN(point) || point < 0) return alert("올바른 포인트를 입력해주세요.");
-
     const token = localStorage.getItem("token");
     const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/promote`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ reward_point: point })
+      method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: point })
     });
-
-    if (res.ok) {
-      alert("공식 활동으로 승격되었습니다!");
-      fetchVolunteers(selectedRegion, filterType);
-    }
+    if (res.ok) { alert("승격되었습니다!"); fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); }
   };
 
   const getStatusBadge = (vol: Volunteer) => {
-    const now = new Date();
-    const start = new Date(vol.start_date + 'Z');
-    const end = new Date(vol.end_date + 'Z');
-
+    const now = new Date(); const start = new Date(vol.start_date + 'Z'); const end = new Date(vol.end_date + 'Z');
     const isFull = vol.app_count !== undefined && vol.app_count >= vol.capacity;
-
     if (vol.status === "COMPLETED" || now > end) return { text: "활동 종료", color: "bg-gray-200 text-gray-500" };
     if (now < start) return { text: "모집 예정", color: "bg-blue-100 text-blue-800" };
     if (isFull) return { text: "정원 마감", color: "bg-red-100 text-red-800" };
@@ -152,18 +134,35 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
+      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-6">
+            <h1 className="text-xl font-bold text-green-600">우리동네 ON</h1>
+            <nav className="hidden sm:flex gap-4">
+              <Link href="/" className="text-sm font-medium text-gray-500 hover:text-gray-900">동네 소식</Link>
+              <Link href="/volunteers" className="text-sm font-bold text-green-600 border-b-2 border-green-600 pb-1">지역 참여</Link>
+            </nav>
+          </div>
+          <div>
+            {isLoggedIn ? (
+              <div className="flex items-center gap-4">
+                {isAdmin && <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded">관리자 계정</span>}
+                <Link href="/mypage" className="text-sm font-semibold text-gray-600 hover:text-green-600">마이페이지</Link>
+                <button onClick={() => { localStorage.removeItem("token"); router.push("/"); }} className="text-sm bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-md">로그아웃</button>
+              </div>
+            ) : ( <Link href="/login" className="text-sm bg-green-600 text-white px-3 py-1.5 rounded-md">로그인</Link> )}
+          </div>
+        </div>
+      </header>
+
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl font-bold">우리동네 참여 활동</h2>
-          <select 
-            value={selectedRegion} 
-            onChange={(e) => {
-              const val = e.target.value === "all" ? "all" : Number(e.target.value);
-              setSelectedRegion(val);
-              fetchVolunteers(val, filterType);
-            }}
-            className="border-gray-300 rounded-md text-sm focus:ring-green-500 py-1.5 pl-3 pr-8 shadow-sm"
-          >
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border">
+          <h2 className="text-xl font-bold whitespace-nowrap">우리동네 참여 활동</h2>
+          <form onSubmit={handleSearch} className="flex w-full sm:w-auto gap-2">
+            <input type="text" placeholder="활동 제목 검색..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="border rounded-md px-3 py-1.5 text-sm w-full sm:w-64" />
+            <button type="submit" className="bg-green-600 text-white px-4 py-1.5 rounded-md text-sm font-bold whitespace-nowrap">검색</button>
+          </form>
+          <select value={selectedRegion} onChange={(e) => { const val = e.target.value === "all" ? "all" : Number(e.target.value); setSelectedRegion(val); setCurrentPage(1); fetchVolunteers(val, filterType, 1, searchQuery); }} className="border-gray-300 rounded-md text-sm focus:ring-green-500 py-1.5 pl-3 pr-8 shadow-sm w-full sm:w-auto">
             <option value="all">전체 지역 보기</option>
             {regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
@@ -171,111 +170,79 @@ export default function VolunteerPage() {
 
         <div className="flex gap-2 border-b border-gray-200 pb-2">
           {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: "주민 제안 활동" }, { id: "OFFICIAL", label: "공식 포인트 활동" }].map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setFilterType(tab.id as any)}
-              className={`px-4 py-2 text-sm font-semibold rounded-t-lg transition-colors ${
-                filterType === tab.id ? "bg-green-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              {tab.label}
-            </button>
+            <button key={tab.id} onClick={() => { setFilterType(tab.id as any); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} className={`px-4 py-2 text-sm font-semibold rounded-t-lg transition-colors ${filterType === tab.id ? "bg-green-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{tab.label}</button>
           ))}
         </div>
 
+        {/* 폼 접기/펼치기 아코디언 */}
         {isLoggedIn && (
-          <form onSubmit={handleCreate} className={`p-6 rounded-lg shadow-sm border space-y-4 ${isAdmin ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-green-100'}`}>
-            <h3 className={`font-bold text-lg ${isAdmin ? 'text-yellow-800' : 'text-gray-800'}`}>
-              {isAdmin ? "👑 공식 활동 등록 (관리자 전용)" : "🤝 주민 활동 모집하기"}
-            </h3>
-            
-            <input type="text" required placeholder={isAdmin ? "공식 활동 제목" : "같이 할 활동을 제안해주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            
-            <div className={`grid gap-3 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
-              <input type="text" required placeholder="활동 장소" value={location} onChange={e => setLocation(e.target.value)} className="border rounded-md px-3 py-2 text-sm" />
-              <input type="number" required min="1" placeholder="모집 인원 (명)" value={capacity} onChange={e => setCapacity(Number(e.target.value))} className="border rounded-md px-3 py-2 text-sm" />
-              {isAdmin && <input type="number" required min="0" placeholder="지급 포인트 (P)" value={rewardPoint} onChange={e => setRewardPoint(Number(e.target.value))} className="border border-yellow-300 rounded-md px-3 py-2 text-sm bg-white" />}
-            </div>
+          <div className="mb-6">
+            <button
+              onClick={() => setIsFormOpen(!isFormOpen)}
+              className={`w-full flex justify-between items-center px-6 py-4 rounded-xl font-bold shadow-sm transition ${
+                isAdmin ? "bg-yellow-50 text-yellow-800 border border-yellow-200 hover:bg-yellow-100" : "bg-green-50 text-green-800 border border-green-200 hover:bg-green-100"
+              }`}
+            >
+              <span>{isAdmin ? "👑 공식 활동 등록 폼 열기" : "🤝 주민 활동 모집하기 폼 열기"}</span>
+              <span className="text-xl">{isFormOpen ? "▲" : "▼"}</span>
+            </button>
 
-            <div className="grid gap-3 grid-cols-2">
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">모집 시작일</label>
-                <input type="date" required value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">모집 종료일</label>
-                <input type="date" required value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-              </div>
-            </div>
-
-            <textarea required rows={3} placeholder="활동 일시 및 상세 내용을 적어주세요." value={content} onChange={e => setContent(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            
-            <div className="flex justify-between items-center">
-              <span className="text-xs text-gray-500">
-                {isAdmin ? "등록 시 지정한 날짜에 맞춰 모집이 진행됩니다." : "※ 관리자 검토를 통해 공식 활동으로 승격될 수 있습니다."}
-              </span>
-              <button type="submit" disabled={loading} className={`text-white px-6 py-2 rounded-md text-sm font-bold transition-colors ${isAdmin ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700'}`}>
-                {loading ? "등록 중..." : "활동 등록"}
-              </button>
-            </div>
-          </form>
+            {isFormOpen && (
+              <form onSubmit={handleCreate} className={`p-6 mt-3 rounded-lg shadow-sm border space-y-4 ${isAdmin ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-green-100'}`}>
+                <input type="text" required placeholder={isAdmin ? "공식 활동 제목" : "같이 할 활동을 제안해주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+                <div className={`grid gap-3 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
+                  <input type="text" required placeholder="활동 장소" value={location} onChange={e => setLocation(e.target.value)} className="border rounded-md px-3 py-2 text-sm" />
+                  <input type="number" required min="1" placeholder="모집 인원 (명)" value={capacity} onChange={e => setCapacity(Number(e.target.value))} className="border rounded-md px-3 py-2 text-sm" />
+                  {isAdmin && <input type="number" required min="0" placeholder="지급 포인트 (P)" value={rewardPoint} onChange={e => setRewardPoint(Number(e.target.value))} className="border border-yellow-300 rounded-md px-3 py-2 text-sm bg-white" />}
+                </div>
+                <div className="grid gap-3 grid-cols-2">
+                  <div><label className="text-xs text-gray-500 mb-1 block">모집 시작일</label><input type="date" required value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" /></div>
+                  <div><label className="text-xs text-gray-500 mb-1 block">모집 종료일</label><input type="date" required value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" /></div>
+                </div>
+                <textarea required rows={3} placeholder="활동 일시 및 상세 내용을 적어주세요." value={content} onChange={e => setContent(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+                <div className="flex justify-between items-center"><span className="text-xs text-gray-500">{isAdmin ? "등록 시 지정한 날짜에 맞춰 모집이 진행됩니다." : "※ 관리자 검토를 통해 공식 활동으로 승격될 수 있습니다."}</span><button type="submit" disabled={loading} className={`text-white px-6 py-2 rounded-md text-sm font-bold transition-colors ${isAdmin ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700'}`}>{loading ? "등록 중..." : "활동 등록"}</button></div>
+              </form>
+            )}
+          </div>
         )}
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {volunteers.length === 0 ? (
-            <p className="text-gray-500 text-sm py-12 col-span-full text-center">해당 카테고리에 등록된 활동이 없습니다.</p>
-          ) : (
-            volunteers.map(vol => {
-              const badge = getStatusBadge(vol);
-              return (
-                <div key={vol.id} className={`p-5 rounded-xl shadow-sm border transition relative overflow-hidden flex flex-col justify-between min-h-[160px] ${vol.activity_type === "OFFICIAL" ? 'bg-amber-50 border-amber-200' : 'bg-white hover:shadow-md'}`}>
-                  <div>
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex gap-2">
-                        {vol.activity_type === "OFFICIAL" ? (
-                          <span className="bg-yellow-400 text-yellow-900 text-xs font-extrabold px-2 py-1 rounded">공식 활동</span>
-                        ) : (
-                          <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded">주민 제안</span>
-                        )}
-                        <span className={`text-xs font-bold px-2 py-1 rounded ${badge.color}`}>
-                          {badge.text}
-                        </span>
-                      </div>
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
-                    <div className="space-y-1 text-sm text-gray-600">
-                      <p>
-                        📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명)
-                        {vol.app_count !== undefined && vol.app_count >= vol.capacity && (
-                          <span className="text-red-500 text-xs font-bold ml-1">(정원 마감)</span>
-                        )}
-                      </p>
-                      <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
+          {volunteers.length === 0 ? <p className="text-gray-500 text-sm py-12 col-span-full text-center">해당 카테고리에 등록된 활동이 없습니다.</p> : volunteers.map(vol => {
+            const badge = getStatusBadge(vol);
+            return (
+              <div key={vol.id} className={`p-5 rounded-xl shadow-sm border transition relative overflow-hidden flex flex-col justify-between min-h-[160px] ${vol.activity_type === "OFFICIAL" ? 'bg-amber-50 border-amber-200' : 'bg-white hover:shadow-md'}`}>
+                <div>
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex gap-2">
+                      {vol.activity_type === "OFFICIAL" ? <span className="bg-yellow-400 text-yellow-900 text-xs font-extrabold px-2 py-1 rounded">공식 활동</span> : <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded">주민 제안</span>}
+                      <span className={`text-xs font-bold px-2 py-1 rounded ${badge.color}`}>{badge.text}</span>
                     </div>
                   </div>
-                  
-                  <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
-                    {vol.activity_type === "OFFICIAL" ? (
-                      <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span>
-                    ) : (
-                      <div className="flex gap-2">
-                        <span className="text-sm text-gray-400">자율 참여</span>
-                        {isAdmin && (
-                          <button onClick={() => handlePromote(vol.id, vol.title)} className="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded hover:bg-indigo-200 transition">
-                            승격하기 ⬆️
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    <Link href={`/volunteers/${vol.id}`} className="text-sm font-semibold text-green-600 hover:underline">
-                      상세 보기 →
-                    </Link>
+                  <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
+                  <div className="space-y-1 text-sm text-gray-600">
+                    <p>📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명){vol.app_count !== undefined && vol.app_count >= vol.capacity && <span className="text-red-500 text-xs font-bold ml-1">(정원 마감)</span>}</p>
+                    <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
                   </div>
                 </div>
-              )
-            })
-          )}
+                <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                  {vol.activity_type === "OFFICIAL" ? <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span> : <div className="flex gap-2"><span className="text-sm text-gray-400">자율 참여</span>{isAdmin && <button onClick={() => handlePromote(vol.id, vol.title)} className="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded hover:bg-indigo-200 transition">승격하기 ⬆️</button>}</div>}
+                  <Link href={`/volunteers/${vol.id}`} className="text-sm font-semibold text-green-600 hover:underline">상세 보기 →</Link>
+                </div>
+              </div>
+            )
+          })}
         </section>
+
+        {/* 1페이지일 때도 무조건 렌더링되게 변경 */}
+        {totalPages >= 1 && (
+          <div className="flex justify-center items-center gap-2 mt-8 pt-4">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+              <button key={pageNum} onClick={() => handlePageChange(pageNum)} className={`w-8 h-8 rounded-full text-sm font-bold transition ${currentPage === pageNum ? "bg-green-600 text-white" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}>
+                {pageNum}
+              </button>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
