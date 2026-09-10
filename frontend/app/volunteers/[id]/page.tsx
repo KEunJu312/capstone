@@ -254,18 +254,28 @@ export default function VolunteerDetailPage() {
           )}
           
           <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700">
-            <p className="flex justify-between border-b pb-2 items-center">
+            <div className="flex justify-between border-b pb-2 items-center">
               <span className="text-gray-500">📅 모집 기간</span> 
               {isEditing ? (
                 <div className="flex gap-2">
-                  <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
+                  <input 
+                    type="date" 
+                    value={editForm.start_date} 
+                    onChange={e => setEditForm({...editForm, start_date: e.target.value})} 
+                    className="border rounded px-2 py-1 text-xs" 
+                  />
                   <span>~</span>
-                  <input type="date" value={editForm.end_date} onChange={e => setEditForm({...editForm, end_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
+                  <input 
+                    type="date" 
+                    value={editForm.end_date} 
+                    onChange={e => setEditForm({...editForm, end_date: e.target.value})} 
+                    className="border rounded px-2 py-1 text-xs" 
+                  />
                 </div>
               ) : (
                 <span className="font-semibold">{start.toLocaleDateString()} ~ {end.toLocaleDateString()}</span>
               )}
-            </p>
+            </div>
             <p className="flex justify-between border-b pb-2 pt-2 items-center">
               <span className="text-gray-500">📍 활동 장소</span> 
               {isEditing ? (
