@@ -33,7 +33,36 @@ def get_volunteers(
         query = query.filter(Volunteer.region_id == region_id)
     if activity_type:
         query = query.filter(Volunteer.activity_type == activity_type)
-    return query.order_by(Volunteer.created_at.desc()).all()
+        
+    volunteers = query.order_by(Volunteer.created_at.desc()).all()
+    
+    result = []
+    for vol in volunteers:
+        # 각 활동의 신청자 수 계산
+        count = db.query(VolunteerApplication).filter(
+            VolunteerApplication.volunteer_id == vol.id
+        ).count()
+        
+        # Pydantic이 무시하지 못하도록 딕셔너리로 직접 매핑해서 app_count를 끼워 넣음
+        vol_dict = {
+            "id": vol.id,
+            "title": vol.title,
+            "content": vol.content,
+            "location": vol.location,
+            "capacity": vol.capacity,
+            "activity_type": vol.activity_type,
+            "reward_point": vol.reward_point,
+            "status": vol.status,
+            "start_date": vol.start_date,
+            "end_date": vol.end_date,
+            "user_id": vol.user_id,
+            "region_id": vol.region_id,
+            "created_at": vol.created_at,
+            "app_count": count  # 👈 여기가 프론트엔드로 안전하게 전달됨!
+        }
+        result.append(vol_dict)
+        
+    return result
 
 # 2. 활동 등록 (권한에 따른 타입/포인트 강제 할당)
 @router.post("", response_model=VolunteerResponse)
@@ -111,6 +140,12 @@ def apply_volunteer(
         raise HTTPException(status_code=400, detail="아직 모집 기간이 시작되지 않았습니다.")
     if now > vol.end_date or vol.status == "COMPLETED":
         raise HTTPException(status_code=400, detail="이미 종료된 활동입니다.")
+
+    # 👇 추가된 방어 로직: 모집 인원 초과 확인
+    current_apps_count = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).count()
+    if current_apps_count >= vol.capacity:
+        raise HTTPException(status_code=400, detail="정원이 마감되어 신청할 수 없습니다.")
+
     existing = db.query(VolunteerApplication).filter(
         VolunteerApplication.volunteer_id == volunteer_id, 
         VolunteerApplication.user_id == current_user.id

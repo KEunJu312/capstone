@@ -46,6 +46,7 @@ class PostResponse(BaseModel):
     user_id: int
     region_id: int
     created_at: datetime
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -97,6 +98,7 @@ class VolunteerResponse(BaseModel):
     start_date: datetime # 👈 추가
     end_date: datetime   # 👈 추가
     created_at: datetime
+    app_count: int = 0
 
     class Config:
         from_attributes = True

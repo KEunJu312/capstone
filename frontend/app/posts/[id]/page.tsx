@@ -11,6 +11,7 @@ interface Post {
   user_id: number;
   region_id: number;
   created_at: string;
+  updated_at: string | null;
 }
 
 interface Comment {
@@ -33,7 +34,6 @@ export default function PostDetailPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
-  // 수정 모드 상태 추가
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "" });
 
@@ -72,7 +72,6 @@ export default function PostDetailPage() {
         setCurrentUserId(userId);
       } catch (e) { console.error(e); }
     }
-    
     fetchData(userId);
   }, [postId, fetchData]);
 
@@ -89,7 +88,6 @@ export default function PostDetailPage() {
     }
   };
 
-  // 게시글 수정 완료
   const handleUpdatePost = async () => {
     const token = localStorage.getItem("token");
     const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
@@ -130,10 +128,7 @@ export default function PostDetailPage() {
 
     const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/comments`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ content: newComment })
     });
 
@@ -146,15 +141,11 @@ export default function PostDetailPage() {
   const handleDeleteComment = async (commentId: number) => {
     if (!confirm("댓글을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    
     const res = await fetch(`http://127.0.0.1:8000/posts/comments/${commentId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
-
-    if (res.ok || res.status === 204) {
-      fetchData(currentUserId);
-    }
+    if (res.ok || res.status === 204) fetchData(currentUserId);
   };
 
   if (!post) return <div className="p-8 text-center">로딩 중...</div>;
@@ -182,7 +173,16 @@ export default function PostDetailPage() {
               ) : (
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{post.title}</h1>
               )}
-              <p className="text-sm text-gray-500">작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</p>
+              
+              <div className="text-sm text-gray-500 flex items-center">
+                <span>작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
+                {/* 게시글 수정 시 수정된 시간 노출 */}
+                {post.updated_at && (
+                  <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">
+                    (수정됨: {new Date(post.updated_at + 'Z').toLocaleString('ko-KR')})
+                  </span>
+                )}
+              </div>
             </div>
             
             {currentUserId === post.user_id && (
@@ -228,6 +228,7 @@ export default function PostDetailPage() {
           </div>
         </article>
 
+        {/* ... (댓글 영역은 동일) ... */}
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>
 
@@ -259,9 +260,7 @@ export default function PostDetailPage() {
                     <span className="text-xs text-gray-400">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
                   {currentUserId === comment.user_id && (
-                    <button onClick={() => handleDeleteComment(comment.id)} className="text-xs text-red-400 hover:text-red-600">
-                      삭제
-                    </button>
+                    <button onClick={() => handleDeleteComment(comment.id)} className="text-xs text-red-400 hover:text-red-600">삭제</button>
                   )}
                 </div>
                 <p className="text-sm text-gray-700">{comment.content}</p>
