@@ -137,7 +137,6 @@ export default function VolunteerPage() {
     }
   };
 
-  // 상태 뱃지 계산 로직
   const getStatusBadge = (vol: Volunteer) => {
     const now = new Date();
     const start = new Date(vol.start_date + 'Z');
@@ -153,7 +152,6 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      {/* 불필요한 개별 헤더 삭제 완료 */}
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex justify-between items-center">
           <h2 className="text-xl font-bold">우리동네 참여 활동</h2>
