@@ -224,7 +224,7 @@ export default function VolunteerDetailPage() {
                   />
                 </div>
               ) : (
-                <span className="font-semibold">{start.toLocaleDateString()} ~ {end.toLocaleDateString()}</span>
+                <span className="font-semibold">{start.toLocaleDateString('ko-KR')} ~ {end.toLocaleDateString('ko-KR')}</span>
               )}
             </div>
             <p className="flex justify-between border-b pb-2 pt-2 items-center">
@@ -271,7 +271,32 @@ export default function VolunteerDetailPage() {
               ) : isAuthor ? (
                 <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
               ) : isApplied ? (
-                <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
+                /* 👇 모집 기간(시작 전)이면 취소 버튼 표시! */
+                now < end ? (
+                  <button 
+                    onClick={async () => {
+                      if(!confirm("신청을 취소하시겠습니까?")) return;
+                      const token = localStorage.getItem("token");
+                      const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/apply`, { 
+                        method: "DELETE", 
+                        headers: { Authorization: `Bearer ${token}` } 
+                      });
+                      if(res.ok) { 
+                        alert("신청이 취소되었습니다."); 
+                        fetchData(currentUserId); 
+                      }
+                      else { 
+                        const err = await res.json(); 
+                        alert(err.detail); 
+                      }
+                    }} 
+                    className="bg-red-100 hover:bg-red-200 text-red-700 px-6 py-3 rounded-lg font-bold text-sm transition"
+                  >
+                    참여 취소하기
+                  </button>
+                ) : (
+                  <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
+                )
               ) : !canApply ? (
                 <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">{statusText}</button>
               ) : (

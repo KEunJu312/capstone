@@ -1,6 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 
 # 회원가입 요청 데이터
 class UserCreate(BaseModel):
@@ -132,3 +132,9 @@ class VolunteerCertificationResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class VolunteerListResponse(BaseModel):
+    total_count: int
+    total_pages: int
+    current_page: int
+    items: List[VolunteerResponse]

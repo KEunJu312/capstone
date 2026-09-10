@@ -9,9 +9,10 @@ from fastapi import File, UploadFile, Form # 👈 파일 상단에 import 추가
 import shutil
 import uuid
 
+import math
 from app.database import get_db
 from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory
-from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse
+from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
@@ -21,48 +22,40 @@ class PromoteRequest(BaseModel):
     reward_point: int
 
 # 1. 참여/봉사 목록 조회
-@router.get("", response_model=List[VolunteerResponse])
-@router.get("/", response_model=List[VolunteerResponse])
+@router.get("", response_model=VolunteerListResponse)
+@router.get("/", response_model=VolunteerListResponse)
 def get_volunteers(
     region_id: Optional[int] = None, 
     activity_type: Optional[str] = None, 
+    search: Optional[str] = None, # 👈 검색어 추가
+    page: int = 1,                # 👈 페이지 추가
+    limit: int = 10,              # 👈 한 페이지당 개수
     db: Session = Depends(get_db)
 ):
     query = db.query(Volunteer)
-    if region_id:
-        query = query.filter(Volunteer.region_id == region_id)
-    if activity_type:
-        query = query.filter(Volunteer.activity_type == activity_type)
+    if region_id: query = query.filter(Volunteer.region_id == region_id)
+    if activity_type: query = query.filter(Volunteer.activity_type == activity_type)
+    if search: query = query.filter(Volunteer.title.ilike(f"%{search}%")) # 검색 적용
         
-    volunteers = query.order_by(Volunteer.created_at.desc()).all()
+    total_count = query.count()
+    total_pages = math.ceil(total_count / limit) if total_count > 0 else 1
+    
+    # 페이지네이션(offset, limit) 적용
+    volunteers = query.order_by(Volunteer.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
     
     result = []
     for vol in volunteers:
-        # 각 활동의 신청자 수 계산
-        count = db.query(VolunteerApplication).filter(
-            VolunteerApplication.volunteer_id == vol.id
-        ).count()
-        
-        # Pydantic이 무시하지 못하도록 딕셔너리로 직접 매핑해서 app_count를 끼워 넣음
+        count = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count()
         vol_dict = {
-            "id": vol.id,
-            "title": vol.title,
-            "content": vol.content,
-            "location": vol.location,
-            "capacity": vol.capacity,
-            "activity_type": vol.activity_type,
-            "reward_point": vol.reward_point,
-            "status": vol.status,
-            "start_date": vol.start_date,
-            "end_date": vol.end_date,
-            "user_id": vol.user_id,
-            "region_id": vol.region_id,
-            "created_at": vol.created_at,
-            "app_count": count  # 👈 여기가 프론트엔드로 안전하게 전달됨!
+            "id": vol.id, "title": vol.title, "content": vol.content, "location": vol.location,
+            "capacity": vol.capacity, "activity_type": vol.activity_type, "reward_point": vol.reward_point,
+            "status": vol.status, "start_date": vol.start_date, "end_date": vol.end_date,
+            "user_id": vol.user_id, "region_id": vol.region_id, "created_at": vol.created_at,
+            "app_count": count
         }
         result.append(vol_dict)
         
-    return result
+    return {"total_count": total_count, "total_pages": total_pages, "current_page": page, "items": result}
 
 # 2. 활동 등록 (권한에 따른 타입/포인트 강제 할당)
 @router.post("", response_model=VolunteerResponse)
@@ -159,6 +152,26 @@ def apply_volunteer(
     db.commit()
     db.refresh(new_app)
     return new_app
+
+# 4-2. 봉사활동 신청 취소
+@router.delete("/{volunteer_id}/apply")
+def cancel_volunteer_application(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
+    if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
+        
+    now = datetime.utcnow()
+    if now >= vol.end_date:
+        raise HTTPException(status_code=400, detail="이미 시작된 활동은 취소할 수 없습니다.")
+        
+    app = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
+    if not app: raise HTTPException(status_code=400, detail="신청 내역이 없습니다.")
+        
+    cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
+    if cert: db.delete(cert) # 작성중이던 인증글이 있다면 같이 삭제
+        
+    db.delete(app)
+    db.commit()
+    return {"message": "신청이 취소되었습니다."}
 
 # --- [상세 페이지용 API 추가] ---
 
@@ -282,9 +295,14 @@ def create_certification_with_file(
     app = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
     if not app: raise HTTPException(status_code=400, detail="참여 신청한 활동만 인증할 수 있습니다.")
 
+    # (함수 내부) existing 체크 부분을 아래처럼 변경
     existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
-    if existing: raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
-
+    if existing:
+        if existing.status == "REJECTED":
+            db.delete(existing) # 반려된 건 지우고 새로 작성 허용
+            db.commit()
+        else:
+            raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
     image_url = None
     if file:
         # 파일 이름이 중복되지 않게 uuid 사용
@@ -352,3 +370,14 @@ def approve_certification(
 
     db.commit()
     return {"message": "승인 완료 (포인트 지급됨)"}
+
+# 11-2. 활동 인증 반려 (관리자 전용)
+@router.post("/certifications/{cert_id}/reject")
+def reject_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1: raise HTTPException(status_code=403, detail="권한이 없습니다.")
+    cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
+    if not cert: raise HTTPException(status_code=404, detail="인증 내역이 없습니다.")
+    
+    cert.status = "REJECTED"
+    db.commit()
+    return {"message": "인증이 반려되었습니다."}

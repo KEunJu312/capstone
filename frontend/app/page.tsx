@@ -61,7 +61,7 @@ export default function HomePage() {
 
     fetch(`http://127.0.0.1:8000/volunteers${regionIdParam}`)
       .then((res) => res.json())
-      .then((data) => setRecentVolunteers(data.slice(0, 3)))
+      .then((data) => setRecentVolunteers(data.items ? data.items.slice(0, 3) : []))
       .catch((err) => console.error("참여활동 불러오기 실패:", err));
   }, []);
 
