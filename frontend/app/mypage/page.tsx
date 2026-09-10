@@ -105,13 +105,6 @@ export default function MyPage() {
         </div>
       )}
 
-      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/"><h1 className="text-xl font-bold text-green-600">우리동네 ON</h1></Link>
-          <button onClick={() => { localStorage.removeItem("token"); router.push("/"); }} className="text-sm bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-md">로그아웃</button>
-        </div>
-      </header>
-
       <main className="max-w-4xl mx-auto p-4 mt-6 space-y-6">
         <section className="bg-gradient-to-r from-green-500 to-blue-500 p-8 rounded-xl shadow-md text-white flex justify-between items-center">
           <div>

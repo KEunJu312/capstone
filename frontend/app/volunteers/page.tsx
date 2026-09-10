@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface Volunteer {
@@ -24,7 +23,6 @@ interface Region {
 }
 
 export default function VolunteerPage() {
-  const router = useRouter();
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   
@@ -37,7 +35,6 @@ export default function VolunteerPage() {
   const [capacity, setCapacity] = useState<number | "">("");
   const [rewardPoint, setRewardPoint] = useState<number | "">("");
   
-  // 날짜 상태 추가
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
@@ -140,13 +137,6 @@ export default function VolunteerPage() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setIsLoggedIn(false);
-    setCurrentUserId(null);
-    router.push("/");
-  };
-
   // 상태 뱃지 계산 로직
   const getStatusBadge = (vol: Volunteer) => {
     const now = new Date();
@@ -163,29 +153,7 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-6">
-            <h1 className="text-xl font-bold text-green-600">우리동네 ON</h1>
-            <nav className="hidden sm:flex gap-4">
-              <Link href="/" className="text-sm font-medium text-gray-500 hover:text-gray-900">동네 소식</Link>
-              <Link href="/volunteers" className="text-sm font-bold text-green-600 border-b-2 border-green-600 pb-1">지역 참여</Link>
-            </nav>
-          </div>
-          <div>
-            {isLoggedIn ? (
-              <div className="flex items-center gap-4">
-                {isAdmin && <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded">관리자 계정</span>}
-                <Link href="/mypage" className="text-sm font-semibold text-gray-600 hover:text-green-600">마이페이지</Link>
-                <button onClick={handleLogout} className="text-sm bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-md">로그아웃</button>
-              </div>
-            ) : (
-              <Link href="/login" className="text-sm bg-green-600 text-white px-3 py-1.5 rounded-md">로그인</Link>
-            )}
-          </div>
-        </div>
-      </header>
-
+      {/* 불필요한 개별 헤더 삭제 완료 */}
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex justify-between items-center">
           <h2 className="text-xl font-bold">우리동네 참여 활동</h2>
@@ -278,7 +246,6 @@ export default function VolunteerPage() {
                     </div>
                     <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
                     <div className="space-y-1 text-sm text-gray-600">
-                      {/* 👇 신청 인원 / 총 모집 인원 표시 반영 */}
                       <p>
                         📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명)
                         {vol.app_count !== undefined && vol.app_count >= vol.capacity && (
