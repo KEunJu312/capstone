@@ -72,12 +72,16 @@ class VolunteerCreate(BaseModel):
     capacity: int
     activity_type: str = "COMMUNITY" # 기본값은 주민 활동
     reward_point: int = 0
+    start_date: datetime # 👈 추가
+    end_date: datetime   # 👈 추가
 
 class VolunteerUpdate(BaseModel):
     title: Optional[str] = None
     content: Optional[str] = None
     location: Optional[str] = None
     capacity: Optional[int] = None
+    start_date: Optional[datetime] = None # 👈 추가
+    end_date: Optional[datetime] = None   # 👈 추가
 
 class VolunteerResponse(BaseModel):
     id: int
@@ -90,6 +94,8 @@ class VolunteerResponse(BaseModel):
     status: str
     user_id: int
     region_id: int
+    start_date: datetime # 👈 추가
+    end_date: datetime   # 👈 추가
     created_at: datetime
 
     class Config:

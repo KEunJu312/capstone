@@ -182,7 +182,6 @@ export default function PostDetailPage() {
               ) : (
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{post.title}</h1>
               )}
-              {/* 시간 표기 수정 (KST) */}
               <p className="text-sm text-gray-500">작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</p>
             </div>
             
@@ -257,7 +256,6 @@ export default function PostDetailPage() {
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex gap-2 items-center">
                     <span className="font-semibold text-sm">익명 주민</span>
-                    {/* 시간 표기 수정 (KST) */}
                     <span className="text-xs text-gray-400">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
                   {currentUserId === comment.user_id && (

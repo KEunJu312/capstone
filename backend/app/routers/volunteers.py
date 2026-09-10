@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -54,6 +56,8 @@ def create_volunteer(
         capacity=vol_in.capacity,
         activity_type=vol_in.activity_type,
         reward_point=vol_in.reward_point,
+        start_date=vol_in.start_date, # 👈 추가
+        end_date=vol_in.end_date,     # 👈 추가
         user_id=current_user.id,
         region_id=current_user.region_id
     )
@@ -96,11 +100,13 @@ def apply_volunteer(
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
     if not vol:
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
-    if vol.status != "RECRUITING":
-        raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
-    if vol.user_id == current_user.id:
-        raise HTTPException(status_code=400, detail="본인이 등록한 활동은 신청할 수 없습니다.")
-
+        
+    now = datetime.utcnow() # 👈 현재 시간 확인
+    
+    if now < vol.start_date:
+        raise HTTPException(status_code=400, detail="아직 모집 기간이 시작되지 않았습니다.")
+    if now > vol.end_date or vol.status == "COMPLETED":
+        raise HTTPException(status_code=400, detail="이미 종료된 활동입니다.")
     existing = db.query(VolunteerApplication).filter(
         VolunteerApplication.volunteer_id == volunteer_id, 
         VolunteerApplication.user_id == current_user.id
@@ -182,6 +188,8 @@ def update_volunteer(
     if vol_in.content is not None: vol.content = vol_in.content
     if vol_in.location is not None: vol.location = vol_in.location
     if vol_in.capacity is not None: vol.capacity = vol_in.capacity
+    if vol_in.start_date is not None: vol.start_date = vol_in.start_date # 👈 추가
+    if vol_in.end_date is not None: vol.end_date = vol_in.end_date       # 👈 추가
 
     db.commit()
     db.refresh(vol)

@@ -13,6 +13,8 @@ interface Volunteer {
   activity_type: string;
   reward_point: number;
   status: string;
+  start_date: string;
+  end_date: string;
   user_id: number;
   created_at: string;
 }
@@ -40,9 +42,8 @@ export default function VolunteerDetailPage() {
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [certContent, setCertContent] = useState("");
 
-  // 수정 모드 상태
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0 });
+  const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0, start_date: "", end_date: "" });
 
   const fetchData = useCallback(async (userId: number) => {
     try {
@@ -50,7 +51,12 @@ export default function VolunteerDetailPage() {
       if (!volRes.ok) throw new Error("활동을 찾을 수 없습니다.");
       const volData = await volRes.json();
       setVolunteer(volData);
-      setEditForm({ title: volData.title, content: volData.content, location: volData.location, capacity: volData.capacity });
+      
+      // 수정 폼에 데이터 넣기 (YYYY-MM-DD 포맷 맞추기)
+      setEditForm({ 
+        title: volData.title, content: volData.content, location: volData.location, capacity: volData.capacity,
+        start_date: volData.start_date.split('T')[0], end_date: volData.end_date.split('T')[0]
+      });
 
       const statusRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/status?user_id=${userId}`);
       if (statusRes.ok) {
@@ -119,13 +125,20 @@ export default function VolunteerDetailPage() {
     }
   };
 
-  // 활동 수정 저장
   const handleUpdate = async () => {
+    if (new Date(editForm.start_date) > new Date(editForm.end_date)) return alert("종료일이 시작일보다 빠를 수 없습니다.");
+    
     const token = localStorage.getItem("token");
+    const payload = {
+      ...editForm,
+      start_date: new Date(`${editForm.start_date}T00:00:00`).toISOString(),
+      end_date: new Date(`${editForm.end_date}T23:59:59`).toISOString()
+    };
+
     const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(editForm)
+      body: JSON.stringify(payload)
     });
     if (res.ok) {
       alert("수정되었습니다.");
@@ -171,6 +184,29 @@ export default function VolunteerDetailPage() {
   const isOfficial = volunteer.activity_type === "OFFICIAL";
   const myCertification = certifications.find(c => c.user_id === currentUserId);
 
+  // 시간 및 상태 계산
+  const now = new Date();
+  const start = new Date(volunteer.start_date + 'Z');
+  const end = new Date(volunteer.end_date + 'Z');
+  
+  let statusText = "모집중";
+  let statusClass = "bg-green-100 text-green-800";
+  let canApply = true;
+
+  if (volunteer.status === "COMPLETED" || now > end) {
+    statusText = "활동 종료";
+    statusClass = "bg-gray-200 text-gray-500";
+    canApply = false;
+  } else if (now < start) {
+    statusText = "모집 예정";
+    statusClass = "bg-blue-100 text-blue-800";
+    canApply = false;
+  } else if (isFull) {
+    statusText = "정원 마감";
+    statusClass = "bg-red-100 text-red-800";
+    canApply = false;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
       <header className="bg-white shadow-sm border-b sticky top-0 z-10">
@@ -189,8 +225,8 @@ export default function VolunteerDetailPage() {
               ) : (
                 <span className="bg-gray-100 text-gray-700 text-sm font-bold px-3 py-1 rounded">주민 제안 활동</span>
               )}
-              <span className={`text-sm font-bold px-3 py-1 rounded ${volunteer.status === "RECRUITING" && !isFull ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-500"}`}>
-                {volunteer.status === "RECRUITING" && !isFull ? "모집중" : "모집 마감"}
+              <span className={`text-sm font-bold px-3 py-1 rounded ${statusClass}`}>
+                {statusText}
               </span>
             </div>
             
@@ -218,7 +254,29 @@ export default function VolunteerDetailPage() {
           )}
           
           <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700">
-            <p className="flex justify-between border-b pb-2 items-center">
+            <div className="flex justify-between border-b pb-2 items-center">
+              <span className="text-gray-500">📅 모집 기간</span> 
+              {isEditing ? (
+                <div className="flex gap-2">
+                  <input 
+                    type="date" 
+                    value={editForm.start_date} 
+                    onChange={e => setEditForm({...editForm, start_date: e.target.value})} 
+                    className="border rounded px-2 py-1 text-xs" 
+                  />
+                  <span>~</span>
+                  <input 
+                    type="date" 
+                    value={editForm.end_date} 
+                    onChange={e => setEditForm({...editForm, end_date: e.target.value})} 
+                    className="border rounded px-2 py-1 text-xs" 
+                  />
+                </div>
+              ) : (
+                <span className="font-semibold">{start.toLocaleDateString()} ~ {end.toLocaleDateString()}</span>
+              )}
+            </div>
+            <p className="flex justify-between border-b pb-2 pt-2 items-center">
               <span className="text-gray-500">📍 활동 장소</span> 
               {isEditing ? (
                 <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border rounded-md px-2 py-1 text-right w-1/2" />
@@ -305,8 +363,8 @@ export default function VolunteerDetailPage() {
                 <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
               ) : isApplied ? (
                 <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
-              ) : isFull ? (
-                <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">정원 마감</button>
+              ) : !canApply ? (
+                <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">{statusText}</button>
               ) : (
                 <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-md">참여 신청하기</button>
               )}

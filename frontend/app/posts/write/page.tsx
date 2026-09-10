@@ -75,7 +75,11 @@ export default function PostWritePage() {
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
+<<<<<<< HEAD
               placeholder="우리 동네 이웃과 나누고 싶은 소식을 적어주세요."
+=======
+              placeholder="우리 동네 이웃들과 나누고 싶은 소식을 적어주세요."
+>>>>>>> main
               required
               rows={10}
               className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"

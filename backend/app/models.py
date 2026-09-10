@@ -78,6 +78,8 @@ class Volunteer(Base):
     content = Column(Text, nullable=False)
     location = Column(String, nullable=False)
     capacity = Column(Integer, nullable=False)
+    start_date = Column(DateTime, nullable=False)
+    end_date = Column(DateTime, nullable=False)
     
     # 추가된 컬럼: COMMUNITY(주민 활동), OFFICIAL(공식 활동)
     activity_type = Column(String, default="COMMUNITY") 
