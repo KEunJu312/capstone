@@ -19,15 +19,6 @@ interface Volunteer {
   created_at: string;
 }
 
-interface Certification {
-  id: number;
-  volunteer_id: number;
-  user_id: number;
-  content: string;
-  status: string;
-  created_at: string;
-}
-
 export default function VolunteerDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -38,9 +29,6 @@ export default function VolunteerDetailPage() {
   const [isApplied, setIsApplied] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
-
-  const [certifications, setCertifications] = useState<Certification[]>([]);
-  const [certContent, setCertContent] = useState("");
 
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0, start_date: "", end_date: "" });
@@ -63,14 +51,6 @@ export default function VolunteerDetailPage() {
         const statusData = await statusRes.json();
         setAppCount(statusData.app_count);
         setIsApplied(statusData.is_applied);
-      }
-
-      const token = localStorage.getItem("token");
-      if (token) {
-        const certRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/certifications`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (certRes.ok) setCertifications(await certRes.json());
       }
     } catch (err: any) {
       alert(err.message);
@@ -149,40 +129,11 @@ export default function VolunteerDetailPage() {
     }
   };
 
-  const handleCertify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/certifications`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ content: certContent })
-    });
-    if (res.ok) {
-      alert("인증이 완료되었습니다.");
-      setCertContent("");
-      fetchData(currentUserId);
-    }
-  };
-
-  const handleApprove = async (certId: number) => {
-    if (!confirm("해당 인증을 승인하고 포인트를 지급하시겠습니까?")) return;
-    const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/volunteers/certifications/${certId}/approve`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (res.ok) {
-      alert("승인 완료되었습니다!");
-      fetchData(currentUserId);
-    }
-  };
-
   if (!volunteer) return <div className="p-8 text-center">로딩 중...</div>;
 
   const isAuthor = currentUserId === volunteer.user_id;
   const isFull = appCount >= volunteer.capacity;
   const isOfficial = volunteer.activity_type === "OFFICIAL";
-  const myCertification = certifications.find(c => c.user_id === currentUserId);
 
   // 시간 및 상태 계산
   const now = new Date();
@@ -308,48 +259,6 @@ export default function VolunteerDetailPage() {
             )}
           </div>
         </article>
-
-        {isApplied && !isAdmin && (
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-green-200">
-            <h3 className="font-bold text-lg text-green-700 mb-4">📸 활동 인증하기</h3>
-            {myCertification ? (
-              <div className="p-4 bg-gray-50 rounded-lg text-center">
-                <p className="text-gray-600 mb-2">"{myCertification.content}"</p>
-                <span className={`inline-block px-3 py-1 rounded text-sm font-bold ${myCertification.status === 'APPROVED' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                  {myCertification.status === 'APPROVED' ? '승인 완료 (포인트 지급됨)' : '관리자 승인 대기중'}
-                </span>
-              </div>
-            ) : (
-              <form onSubmit={handleCertify} className="space-y-4">
-                <textarea required rows={3} placeholder="활동 소감이나 증빙 내용을 적어주세요." value={certContent} onChange={e => setCertContent(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm focus:ring-green-500" />
-                <button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-bold">인증 제출하기</button>
-              </form>
-            )}
-          </div>
-        )}
-
-        {isAdmin && certifications.length > 0 && (
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-yellow-200">
-            <h3 className="font-bold text-lg text-yellow-800 mb-4">👑 참여자 인증 내역 관리</h3>
-            <div className="space-y-3">
-              {certifications.map(cert => (
-                <div key={cert.id} className="p-4 bg-gray-50 rounded-lg flex justify-between items-center">
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">유저 ID: {cert.user_id}</p>
-                    <p className="text-sm font-medium">"{cert.content}"</p>
-                  </div>
-                  {cert.status === "PENDING" ? (
-                    <button onClick={() => handleApprove(cert.id)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded text-sm font-bold ml-4">
-                      승인 (포인트 지급)
-                    </button>
-                  ) : (
-                    <span className="text-sm text-blue-600 font-bold ml-4">승인 완료됨</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {!isAdmin && (
           <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center sticky bottom-4">

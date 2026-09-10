@@ -5,6 +5,10 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from pydantic import BaseModel
 
+from fastapi import File, UploadFile, Form # 👈 파일 상단에 import 추가
+import shutil
+import uuid
+
 from app.database import get_db
 from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse
@@ -231,42 +235,41 @@ def complete_volunteer_and_give_points(
     db.commit()
     return {"message": f"{len(applications)}명에게 포인트가 지급되었습니다."}
 
-# 9. 활동 인증글 작성 (시민용)
-@router.post("/{volunteer_id}/certifications", response_model=VolunteerCertificationResponse)
-def create_certification(
+# 9. [수정됨] 활동 인증글 작성 (사진 업로드 포함)
+@router.post("/{volunteer_id}/certifications")
+def create_certification_with_file(
     volunteer_id: int,
-    cert_in: VolunteerCertificationCreate,
+    content: str = Form(...), # JSON 대신 Form 데이터로 받음
+    file: UploadFile = File(None), # 파일은 필수가 아닐 수도 있음 (선택사항)
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # 신청 여부 확인
-    app = db.query(VolunteerApplication).filter(
-        VolunteerApplication.volunteer_id == volunteer_id,
-        VolunteerApplication.user_id == current_user.id
-    ).first()
-    
-    if not app:
-        raise HTTPException(status_code=400, detail="참여 신청한 활동만 인증할 수 있습니다.")
+    app = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
+    if not app: raise HTTPException(status_code=400, detail="참여 신청한 활동만 인증할 수 있습니다.")
 
-    # 중복 인증 방지
-    existing = db.query(VolunteerCertification).filter(
-        VolunteerCertification.volunteer_id == volunteer_id,
-        VolunteerCertification.user_id == current_user.id
-    ).first()
-    
-    if existing:
-        raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+    existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
+    if existing: raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+
+    image_url = None
+    if file:
+        # 파일 이름이 중복되지 않게 uuid 사용
+        file_ext = file.filename.split('.')[-1]
+        file_name = f"{uuid.uuid4()}.{file_ext}"
+        file_location = f"uploads/{file_name}"
+        
+        with open(file_location, "wb+") as file_object:
+            shutil.copyfileobj(file.file, file_object)
+        image_url = f"/{file_location}" # 프론트엔드에서 읽을 수 있는 경로 저장
 
     new_cert = VolunteerCertification(
         volunteer_id=volunteer_id,
         user_id=current_user.id,
-        content=cert_in.content,
-        image_url=cert_in.image_url
+        content=content,
+        image_url=image_url
     )
     db.add(new_cert)
     db.commit()
-    db.refresh(new_cert)
-    return new_cert
+    return {"message": "인증이 완료되었습니다."}
 
 # 10. 활동 인증 목록 조회 (관리자는 전부, 일반 시민은 본인 것만)
 @router.get("/{volunteer_id}/certifications", response_model=List[VolunteerCertificationResponse])

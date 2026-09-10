@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from app.database import get_db
-from app.models import User, Post, Volunteer, VolunteerApplication
+from app.models import User, Post, Volunteer, VolunteerApplication, VolunteerCertification
 from app.schemas import PostResponse, VolunteerResponse
 from app.security import get_current_user
 from app.models import PointHistory
@@ -26,16 +26,47 @@ def get_my_info(current_user: User = Depends(get_current_user)):
 def get_my_posts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
 
-# 3. 내가 신청한 참여/봉사 활동 조회 (JOIN 사용)
-@router.get("/me/applications", response_model=List[VolunteerResponse])
-def get_my_applications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # Volunteer 테이블과 VolunteerApplication 테이블을 연결하여 내가 신청한 활동만 가져옴
-    return db.query(Volunteer).join(VolunteerApplication).filter(
-        VolunteerApplication.user_id == current_user.id
-    ).order_by(VolunteerApplication.created_at.desc()).all()
-    
+# 3. [수정됨] 내가 신청한 활동 및 인증 상태 상세 조회
+@router.get("/me/applications")
+def get_my_applications_detail(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    apps = db.query(VolunteerApplication).filter(VolunteerApplication.user_id == current_user.id).order_by(VolunteerApplication.created_at.desc()).all()
+    result = []
+    for app in apps:
+        vol = db.query(Volunteer).filter(Volunteer.id == app.volunteer_id).first()
+        cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == vol.id, VolunteerCertification.user_id == current_user.id).first()
+        result.append({
+            "application_id": app.id,
+            "volunteer_id": vol.id,
+            "title": vol.title,
+            "status": app.status,
+            "cert_status": cert.status if cert else None,
+            "cert_id": cert.id if cert else None
+        })
+    return result
 # 4. 내 포인트 획득 내역 조회 (맨 아래 추가)
 @router.get("/me/points")
 def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     histories = db.query(PointHistory).filter(PointHistory.user_id == current_user.id).order_by(PointHistory.created_at.desc()).all()
     return [{"id": h.id, "amount": h.amount, "description": h.description, "created_at": h.created_at} for h in histories]
+
+# 5. [추가됨] 관리자 전용: 전체 대기 중인 인증 내역 조회
+@router.get("/admin/certifications")
+def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1:
+        return []
+    
+    certs = db.query(VolunteerCertification).filter(VolunteerCertification.status == "PENDING").order_by(VolunteerCertification.created_at.desc()).all()
+    result = []
+    for c in certs:
+        vol = db.query(Volunteer).filter(Volunteer.id == c.volunteer_id).first()
+        user = db.query(User).filter(User.id == c.user_id).first()
+        result.append({
+            "cert_id": c.id,
+            "volunteer_id": vol.id,
+            "volunteer_title": vol.title,
+            "user_email": user.email,
+            "content": c.content,
+            "image_url": c.image_url,
+            "created_at": c.created_at
+        })
+    return result
