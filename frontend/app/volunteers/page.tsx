@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface Volunteer {
@@ -24,7 +23,6 @@ interface Region {
 }
 
 export default function VolunteerPage() {
-  const router = useRouter();
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   
@@ -37,7 +35,6 @@ export default function VolunteerPage() {
   const [capacity, setCapacity] = useState<number | "">("");
   const [rewardPoint, setRewardPoint] = useState<number | "">("");
   
-  // 날짜 상태 추가
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
@@ -140,14 +137,6 @@ export default function VolunteerPage() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setIsLoggedIn(false);
-    setCurrentUserId(null);
-    router.push("/");
-  };
-
-  // 상태 뱃지 계산 로직
   const getStatusBadge = (vol: Volunteer) => {
     const now = new Date();
     const start = new Date(vol.start_date + 'Z');
@@ -163,8 +152,6 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      
-
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex justify-between items-center">
           <h2 className="text-xl font-bold">우리동네 참여 활동</h2>
@@ -257,7 +244,6 @@ export default function VolunteerPage() {
                     </div>
                     <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
                     <div className="space-y-1 text-sm text-gray-600">
-                      {/* 👇 신청 인원 / 총 모집 인원 표시 반영 */}
                       <p>
                         📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명)
                         {vol.app_count !== undefined && vol.app_count >= vol.capacity && (

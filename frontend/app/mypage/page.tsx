@@ -22,7 +22,6 @@ export default function MyPage() {
   const [certContent, setCertContent] = useState("");
   const [certFile, setCertFile] = useState<File | null>(null);
 
-  // 팝업(모달)용 이미지 상태
   const [previewImg, setPreviewImg] = useState<string | null>(null);
 
   const fetchMyData = useCallback(async () => {
@@ -38,11 +37,9 @@ export default function MyPage() {
         
         fetch("http://127.0.0.1:8000/users/me/points", { headers }).then(res => res.json()).then(setMyPoints);
         
-        // 관리자가 아닐 때만 내 신청 내역을 가져옴
         if (info.id !== 1) {
           fetch("http://127.0.0.1:8000/users/me/applications", { headers }).then(res => res.json()).then(setMyApps);
         } else {
-          // 관리자라면 승인 대기 리스트 가져오고 기본 탭을 바꿈
           setActiveTab("ADMIN_CERTS");
           fetch("http://127.0.0.1:8000/users/admin/certifications", { headers }).then(res => res.json()).then(setAdminCerts);
         }
@@ -94,7 +91,6 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 relative">
-      {/* 사진 팝업 모달 */}
       {previewImg && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4"
@@ -104,7 +100,6 @@ export default function MyPage() {
           <p className="absolute top-4 right-4 text-white font-bold cursor-pointer text-lg bg-gray-800 px-3 py-1 rounded-full">✕ 닫기</p>
         </div>
       )}
-
 
       <main className="max-w-4xl mx-auto p-4 mt-6 space-y-6">
         <section className="bg-gradient-to-r from-green-500 to-blue-500 p-8 rounded-xl shadow-md text-white flex justify-between items-center">
@@ -123,12 +118,10 @@ export default function MyPage() {
 
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto">
           {myInfo.id === 1 ? (
-            // 관리자는 오직 승인 관리 탭만 렌더링
             <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>
               👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span>
             </button>
           ) : (
-            // 일반 유저는 포인트와 신청 내역 탭 모두 렌더링
             <>
               <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 적립 내역</button>
               <button onClick={() => setActiveTab("APPLICATIONS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "APPLICATIONS" ? "border-b-2 border-green-600 text-green-600" : "text-gray-500"}`}>내 신청 내역</button>
@@ -170,7 +163,6 @@ export default function MyPage() {
                     )}
                   </div>
 
-                  {/* 유저가 업로드한 인증 내역 보기 */}
                   {app.cert_status && (
                     <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 flex gap-4">
                       {app.cert_image_url && (

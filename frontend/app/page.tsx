@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+// 1. Post 인터페이스에 백엔드에서 추가한 post_type과 issue_status 반영
 interface Post {
   id: number;
   title: string;
   created_at: string;
+  post_type: string;
+  issue_status: string | null;
 }
 
 interface Volunteer {
@@ -16,20 +19,18 @@ interface Volunteer {
   reward_point: number;
 }
 
+// 오늘의 용인 소식은 아직 1단계이므로 MOCK 유지
 const MOCK_NEWS = [
   { id: 1, title: "📢 제9기 지역보건의료계획 주민 설문", type: "기흥구", date: "09.10" },
   { id: 2, title: "🚧 신갈동 일대 도로 포장 공사 안내", type: "기흥구", date: "09.09" },
   { id: 3, title: "🎪 추석맞이 자동차 무상점검", type: "용인시 전체", date: "09.08" }
 ];
-
-const MOCK_ISSUES = [
-  { id: 1, title: "기흥역 버스정류장 비가림막 설치", likes: 24, comments: 8, status: "검토 중" },
-  { id: 2, title: "신갈천 산책로 야간조명 부족", likes: 18, comments: 6, status: "주민 참여 중" }
-];
+// (기존 MOCK_ISSUES 삭제 완료)
 
 export default function HomePage() {
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
+  const [recentIssues, setRecentIssues] = useState<Post[]>([]); // 2. 이슈 게시글을 담을 상태 추가
   const [recentVolunteers, setRecentVolunteers] = useState<Volunteer[]>([]);
 
   useEffect(() => {
@@ -46,9 +47,16 @@ export default function HomePage() {
       }
     }
 
+    // 3. 게시글을 불러올 때 '동네 이야기'와 '생활 의견(이슈)'으로 분리해서 저장
     fetch(`http://127.0.0.1:8000/posts${regionIdParam}`)
       .then((res) => res.json())
-      .then((data) => setRecentPosts(data.slice(0, 3)))
+      .then((data: Post[]) => {
+        const generalPosts = data.filter(p => p.post_type !== 'ISSUE').slice(0, 3);
+        const issuePosts = data.filter(p => p.post_type === 'ISSUE').slice(0, 4);
+        
+        setRecentPosts(generalPosts);
+        setRecentIssues(issuePosts);
+      })
       .catch((err) => console.error("게시글 불러오기 실패:", err));
 
     fetch(`http://127.0.0.1:8000/volunteers${regionIdParam}`)
@@ -129,22 +137,28 @@ export default function HomePage() {
         </section>
       </div>
 
-      {/* 주요 이슈 */}
+      {/* 4. 주요 이슈 (실제 DB 데이터 연동) */}
       <section className="bg-blue-50 rounded-xl shadow-sm border border-blue-100 p-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-bold text-gray-900">🔥 우리동네 주요 이슈</h3>
-          <Link href="/posts" className="text-sm text-gray-500 hover:text-gray-800">더보기 →</Link>
+          <h3 className="text-lg font-bold text-gray-900">🔥 우리동네 주요 생활 의견</h3>
+          <Link href="/posts" className="text-sm text-gray-500 hover:text-gray-800">전체보기 →</Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {MOCK_ISSUES.map((issue) => (
-            <div key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-              <h4 className="font-bold text-gray-900 mb-2 truncate">{issue.title}</h4>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">👍 {issue.likes} 💬 {issue.comments}</span>
-                <span className="text-blue-600 font-semibold">{issue.status}</span>
-              </div>
-            </div>
-          ))}
+          {recentIssues.length > 0 ? (
+            recentIssues.map((issue) => (
+              <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-blue-300 transition block">
+                <h4 className="font-bold text-gray-900 mb-2 truncate">{issue.title}</h4>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-xs text-gray-500">{new Date(issue.created_at + 'Z').toLocaleDateString()}</span>
+                  <span className="text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded">
+                    {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                  </span>
+                </div>
+              </Link>
+            ))
+          ) : (
+             <p className="text-sm text-gray-500 col-span-2 text-center py-4">아직 등록된 생활 의견이 없습니다.</p>
+          )}
         </div>
       </section>
     </main>

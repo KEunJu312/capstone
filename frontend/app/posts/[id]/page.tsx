@@ -4,12 +4,15 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 
+// 1. Post 인터페이스에 post_type과 issue_status 추가
 interface Post {
   id: number;
   title: string;
   content: string;
   user_id: number;
   region_id: number;
+  post_type: string;
+  issue_status: string | null;
   created_at: string;
   updated_at: string | null;
 }
@@ -152,17 +155,25 @@ export default function PostDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href="/" className="text-gray-500 hover:text-gray-800">← 뒤로가기</Link>
-          <h1 className="text-lg font-bold text-blue-600">우리동네 ON</h1>
-        </div>
-      </header>
-
+      {/* 2. 중복되었던 기존 <header> 영역 삭제 완료 */}
+      
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
         <article className="bg-white p-8 rounded-xl shadow-sm border">
           <div className="flex justify-between items-start border-b pb-4 mb-6">
             <div className="w-full mr-4">
+              
+              {/* 3. 게시글 유형 및 상태 표시 뱃지 추가 */}
+              <div className="flex items-center gap-2 mb-3">
+                 <span className={`text-xs font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
+                    {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
+                 </span>
+                 {post.post_type === 'ISSUE' && (
+                    <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
+                      상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
+                    </span>
+                 )}
+              </div>
+
               {isEditing ? (
                 <input 
                   type="text" 
@@ -176,7 +187,6 @@ export default function PostDetailPage() {
               
               <div className="text-sm text-gray-500 flex items-center">
                 <span>작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
-                {/* 게시글 수정 시 수정된 시간 노출 */}
                 {post.updated_at && (
                   <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">
                     (수정됨: {new Date(post.updated_at + 'Z').toLocaleString('ko-KR')})
@@ -228,7 +238,6 @@ export default function PostDetailPage() {
           </div>
         </article>
 
-        {/* ... (댓글 영역은 동일) ... */}
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>
 
