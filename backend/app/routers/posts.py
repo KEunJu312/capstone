@@ -12,23 +12,29 @@ from app.security import get_current_user
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 # 1. 글 작성 (로그인 필수: 토큰 필요)
-@router.post("", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=PostResponse)
 def create_post(
-    post_in: PostCreate,
+    post: PostCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # 로그인한 유저의 지역 ID를 자동으로 글에 연결
-    new_post = Post(
-        title=post_in.title,
-        content=post_in.content,
+    # '생활 의견(ISSUE)' 카테고리로 글을 쓰면 자동으로 '검토 중(REVIEW)' 상태를 부여합니다.
+    initial_status = "REVIEW" if post.post_type == "ISSUE" else None
+
+    db_post = Post(
+        title=post.title,
+        content=post.content,
+        post_type=post.post_type,      
+        issue_status=initial_status,   
         user_id=current_user.id,
         region_id=current_user.region_id
     )
-    db.add(new_post)
+    
+    db.add(db_post)
     db.commit()
-    db.refresh(new_post)
-    return new_post
+    db.refresh(db_post)
+    
+    return db_post
 
 # 2. 지역별 게시글 목록 조회 (최신순)
 @router.get("", response_model=List[PostResponse])
