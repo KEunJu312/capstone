@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -69,7 +70,8 @@ def update_post(
         post.title = post_in.title
     if post_in.content is not None:
         post.content = post_in.content
-
+    post.updated_at = datetime.utcnow()
+    
     db.commit()
     db.refresh(post)
     return post

@@ -15,6 +15,7 @@ interface Volunteer {
   start_date: string;
   end_date: string;
   created_at: string;
+  app_count: number;
 }
 
 interface Region {
@@ -99,7 +100,6 @@ export default function VolunteerPage() {
         capacity: Number(capacity),
         activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY",
         reward_point: isAdmin ? Number(rewardPoint) : 0,
-        // 브라우저의 날짜를 ISO 형식으로 변환하여 전송 (시작일 00:00:00, 종료일 23:59:59)
         start_date: new Date(`${startDate}T00:00:00`).toISOString(),
         end_date: new Date(`${endDate}T23:59:59`).toISOString(),
       };
@@ -153,8 +153,11 @@ export default function VolunteerPage() {
     const start = new Date(vol.start_date + 'Z');
     const end = new Date(vol.end_date + 'Z');
 
+    const isFull = vol.app_count !== undefined && vol.app_count >= vol.capacity;
+
     if (vol.status === "COMPLETED" || now > end) return { text: "활동 종료", color: "bg-gray-200 text-gray-500" };
     if (now < start) return { text: "모집 예정", color: "bg-blue-100 text-blue-800" };
+    if (isFull) return { text: "정원 마감", color: "bg-red-100 text-red-800" };
     return { text: "모집중", color: "bg-green-100 text-green-800" };
   };
 
@@ -228,7 +231,6 @@ export default function VolunteerPage() {
               {isAdmin && <input type="number" required min="0" placeholder="지급 포인트 (P)" value={rewardPoint} onChange={e => setRewardPoint(Number(e.target.value))} className="border border-yellow-300 rounded-md px-3 py-2 text-sm bg-white" />}
             </div>
 
-            {/* 모집 기간 설정 추가 */}
             <div className="grid gap-3 grid-cols-2">
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">모집 시작일</label>
@@ -269,7 +271,6 @@ export default function VolunteerPage() {
                         ) : (
                           <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded">주민 제안</span>
                         )}
-                        {/* 다이나믹 뱃지 렌더링 */}
                         <span className={`text-xs font-bold px-2 py-1 rounded ${badge.color}`}>
                           {badge.text}
                         </span>
@@ -277,7 +278,13 @@ export default function VolunteerPage() {
                     </div>
                     <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
                     <div className="space-y-1 text-sm text-gray-600">
-                      <p>📍 {vol.location} (모집 {vol.capacity}명)</p>
+                      {/* 👇 신청 인원 / 총 모집 인원 표시 반영 */}
+                      <p>
+                        📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명)
+                        {vol.app_count !== undefined && vol.app_count >= vol.capacity && (
+                          <span className="text-red-500 text-xs font-bold ml-1">(정원 마감)</span>
+                        )}
+                      </p>
                       <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
                     </div>
                   </div>
