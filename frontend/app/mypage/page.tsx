@@ -129,13 +129,12 @@ export default function MyPage() {
 
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto">
           {myInfo.id === 1 ? (
-            <>
-              <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>
-                👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span>
-              </button>
-              <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 적립 내역</button>
-            </>
+            // 관리자는 오직 승인 관리 탭만 렌더링
+            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>
+              👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span>
+            </button>
           ) : (
+            // 일반 유저는 포인트와 신청 내역 탭 모두 렌더링
             <>
               <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 적립 내역</button>
               <button onClick={() => setActiveTab("APPLICATIONS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "APPLICATIONS" ? "border-b-2 border-green-600 text-green-600" : "text-gray-500"}`}>내 신청 내역</button>
