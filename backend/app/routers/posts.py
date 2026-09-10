@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
@@ -10,6 +11,9 @@ from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, Com
 from app.security import get_current_user
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
+
+class IssueStatusUpdate(BaseModel):
+    status: str
 
 # 1. 글 작성 (로그인 필수: 토큰 필요)
 @router.post("", response_model=PostResponse)
@@ -164,3 +168,25 @@ def get_like_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db
     if user_id > 0:
         liked = db.query(PostLike).filter(PostLike.post_id == post_id, PostLike.user_id == user_id).first() is not None
     return {"liked": liked, "like_count": like_count}
+
+# 6. 관리자 전용 이슈 상태 변경 API
+@router.patch("/{post_id}/status", response_model=PostResponse)
+def update_issue_status(
+    post_id: int,
+    status_in: IssueStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
+    if post.post_type != "ISSUE":
+        raise HTTPException(status_code=400, detail="생활 의견 게시글만 상태를 변경할 수 있습니다.")
+
+    post.issue_status = status_in.status
+    db.commit()
+    db.refresh(post)
+    return post
