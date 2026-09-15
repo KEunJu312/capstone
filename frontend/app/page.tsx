@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-// 1. Post 인터페이스에 백엔드에서 추가한 post_type과 issue_status 반영
+// 1. 🛠️ 에러 해결: 백엔드에서 받아오는 데이터에 맞게 content와 user_id 추가
 interface Post {
   id: number;
   title: string;
+  content: string; 
+  user_id: number; 
   created_at: string;
   post_type: string;
   issue_status: string | null;
+  is_notice: boolean;
 }
 
 interface Volunteer {
@@ -19,26 +22,23 @@ interface Volunteer {
   reward_point: number;
 }
 
-
 export default function HomePage() {
   const [recentNews, setRecentNews] = useState<any[]>([]);
   const [hotIssues, setHotIssues] = useState<Post[]>([]);
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
-  const [recentIssues, setRecentIssues] = useState<Post[]>([]); // 2. 이슈 게시글을 담을 상태 추가
+  const [recentIssues, setRecentIssues] = useState<Post[]>([]); 
   const [recentVolunteers, setRecentVolunteers] = useState<Volunteer[]>([]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     let regionIdParam = "";
 
-        // 백엔드에 '기흥구' 또는 '용인시' 뉴스를 달라고 요청
     fetch(`http://127.0.0.1:8000/news?query=${regionName} 뉴스`)
       .then((res) => res.json())
       .then((data) => setRecentNews(data))
       .catch((err) => console.error("뉴스 불러오기 실패:", err));
 
-    // 👇 핫 이슈 API 호출
     fetch("http://127.0.0.1:8000/posts/hot")
       .then((res) => res.json())
       .then((data) => setHotIssues(data))
@@ -54,7 +54,6 @@ export default function HomePage() {
       }
     }
 
-    // 3. 게시글을 불러올 때 '동네 이야기'와 '생활 의견(이슈)'으로 분리해서 저장
     fetch(`http://127.0.0.1:8000/posts${regionIdParam}`)
       .then((res) => res.json())
       .then((data: Post[]) => {
@@ -70,7 +69,7 @@ export default function HomePage() {
       .then((res) => res.json())
       .then((data) => setRecentVolunteers(data.items ? data.items.slice(0, 3) : []))
       .catch((err) => console.error("참여활동 불러오기 실패:", err));
-  }, []);
+  }, [regionName]);
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-8 space-y-8">
@@ -120,9 +119,14 @@ export default function HomePage() {
               hotIssues.map((issue) => (
                 <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border hover:border-red-300 transition block">
                   <div className="flex justify-between items-start mb-2">
-                    <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">
-                      {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
-                    </span>
+                    {/* 🌟 핫 이슈에 배지 추가 */}
+                    <div className="flex gap-1 items-center flex-wrap">
+                      {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">📢 공지</span>}
+                      {issue.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>}
+                      <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">
+                        {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                      </span>
+                    </div>
                   </div>
                   <h3 className="font-bold text-gray-900 line-clamp-1 mb-1">{issue.title}</h3>
                   <p className="text-xs text-gray-500 line-clamp-2">{issue.content}</p>
@@ -145,7 +149,12 @@ export default function HomePage() {
             {recentPosts.length > 0 ? (
               recentPosts.map((post) => (
                 <Link key={post.id} href={`/posts/${post.id}`} className="block border border-gray-100 p-4 rounded-lg hover:bg-gray-50 transition">
-                  <h4 className="font-semibold text-gray-900 truncate mb-1">{post.title}</h4>
+                  {/* 🌟 동네 이야기 배지 추가 */}
+                  <div className="flex items-center gap-2 mb-1">
+                    {post.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>}
+                    {post.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>}
+                    <h4 className="font-semibold text-gray-900 truncate">{post.title}</h4>
+                  </div>
                   <p className="text-xs text-gray-400">{new Date(post.created_at + "Z").toLocaleDateString("ko-KR")}</p>
                 </Link>
               ))
@@ -188,7 +197,12 @@ export default function HomePage() {
           {recentIssues.length > 0 ? (
             recentIssues.map((issue) => (
               <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-blue-300 transition block">
-                <h4 className="font-bold text-gray-900 mb-2 truncate">{issue.title}</h4>
+                {/* 🌟 주요 생활 의견 배지 추가 */}
+                <div className="flex items-center gap-2 mb-2">
+                  {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>}
+                  {issue.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>}
+                  <h4 className="font-bold text-gray-900 truncate">{issue.title}</h4>
+                </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-xs text-gray-500">{new Date(issue.created_at + 'Z').toLocaleDateString()}</span>
                   <span className="text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded">

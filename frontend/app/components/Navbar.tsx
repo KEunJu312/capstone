@@ -8,15 +8,31 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  
-  // 🌟 관리자 여부를 확인하는 상태 추가
   const [isAdmin, setIsAdmin] = useState(false);
+
+  // 알림 관련 상태
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [showNoti, setShowNoti] = useState(false);
+
+  // 알림 불러오는 함수
+  const fetchNotifications = async (token: string) => {
+    try {
+      const res = await fetch("http://127.0.0.1:8000/posts/my/notifications", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNotifications(data);
+      }
+    } catch (e) { console.error(e); }
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
       setIsLoggedIn(true);
-      // 🌟 토큰을 해독하여 1번 유저(관리자)인지 확인
+      
+      // 관리자 체크 로직
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         if (Number(payload.sub) === 1) {
@@ -28,11 +44,34 @@ export default function Navbar() {
         console.error("토큰 파싱 에러:", e);
         setIsAdmin(false);
       }
+
+      // 로그인 성공 시 알림 목록 호출
+      fetchNotifications(token);
+      
     } else {
       setIsLoggedIn(false);
       setIsAdmin(false);
     }
   }, [pathname]);
+
+  // 알림 클릭 시 읽음 처리 및 페이지 이동
+  const handleNotificationClick = async (noti: any) => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    
+    // 백엔드에 읽음 처리 요청
+    await fetch(`http://127.0.0.1:8000/posts/my/notifications/${noti.id}/read`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${token}` }
+    });
+    
+    fetchNotifications(token); // 읽음 표시 반영을 위해 목록 갱신
+    setShowNoti(false);        // 알림 드롭다운 창 닫기
+    
+    // 해당 알림에 저장된 링크가 있다면 그 페이지로 이동
+    if (noti.link) {
+      router.push(noti.link);
+    }
+  };
 
   const handleLogout = () => {
     if (confirm("로그아웃 하시겠습니까?")) {
@@ -43,6 +82,9 @@ export default function Navbar() {
       router.push("/");
     }
   };
+
+  // 읽지 않은 알림 개수 계산
+  const unreadCount = notifications.filter(n => !n.is_read).length;
 
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
@@ -59,7 +101,6 @@ export default function Navbar() {
             <Link href="/posts" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/posts') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>동네 소식</Link>
             <Link href="/volunteers" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/volunteers') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>지역 참여</Link>
             
-            {/* 🌟 관리자일 경우에만 노출되는 대시보드 탭 */}
             {isAdmin && (
               <Link href="/admin" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/admin') ? 'text-red-600 border-b-2 border-red-600 pb-1' : 'text-red-500 hover:text-red-700'}`}>
                 👑 관리자
@@ -72,12 +113,44 @@ export default function Navbar() {
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           {isLoggedIn ? (
             <>
-              {/* 팀원분이 추가하신 포인트 상점 버튼 유지 */}
+              {/* 알림 종 모양 버튼 */}
+              <div className="relative mr-2">
+                <button onClick={() => setShowNoti(!showNoti)} className="text-xl relative p-2">
+                  🔔
+                  {unreadCount > 0 && (
+                    <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+                
+                {showNoti && (
+                  <div className="absolute right-0 mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-2">
+                    <h4 className="text-sm font-bold border-b pb-2 mb-2 px-2">새로운 알림</h4>
+                    <div className="max-h-64 overflow-y-auto space-y-1">
+                      {notifications.length === 0 ? (
+                        <p className="text-xs text-gray-500 p-4 text-center">알림이 없습니다.</p>
+                      ) : (
+                        notifications.map(n => (
+                          <div 
+                            key={n.id} 
+                            onClick={() => handleNotificationClick(n)} 
+                            className={`p-3 rounded-lg text-sm cursor-pointer transition ${n.is_read ? 'bg-white text-gray-500' : 'bg-blue-50 text-gray-900 font-medium hover:bg-blue-100'}`}
+                          >
+                            <p>{n.message}</p>
+                            <span className="text-[10px] text-gray-400 mt-1 block">{new Date(n.created_at + 'Z').toLocaleString('ko-KR')}</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <Link href="/shop" className={`text-sm px-3 py-1.5 rounded-md font-bold transition flex items-center gap-1 ${pathname.startsWith('/shop') ? 'text-blue-600 bg-blue-50' : 'text-blue-600 hover:text-blue-800'}`}>
                 🎁 포인트 상점
               </Link>
               
-              {/* 기존 마이페이지 및 로그아웃 버튼 유지 */}
               <Link href="/mypage" className={`text-sm px-3 py-1.5 rounded-md font-semibold transition ${pathname.startsWith('/mypage') ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:text-blue-600'}`}>마이페이지</Link>
               <button onClick={handleLogout} className="text-sm bg-gray-200 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-300 transition">로그아웃</button>
             </>
