@@ -48,6 +48,8 @@ export default function PostDetailPage() {
 
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("욕설/비방");
+  // 🌟 [추가] 기타 사유를 직접 입력받을 상태
+  const [customReason, setCustomReason] = useState("");
 
   const fetchData = useCallback(async (userId: number) => {
     try {
@@ -187,20 +189,31 @@ export default function PostDetailPage() {
     if (res.ok || res.status === 204) fetchData(currentUserId);
   };
 
+  // 🌟 [수정] 신고 제출 로직 (기타 사유 체크 포함)
   const handleReportSubmit = async () => {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
 
+    let finalReason = reportReason;
+    if (reportReason === "기타") {
+      if (!customReason.trim()) {
+        return alert("기타 상세 사유를 입력해 주세요.");
+      }
+      finalReason = `기타: ${customReason}`;
+    }
+
     const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ reason: reportReason })
+      body: JSON.stringify({ reason: finalReason })
     });
 
     const data = await res.json();
     if (res.ok) {
       alert("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.");
       setShowReportModal(false);
+      setReportReason("욕설/비방");
+      setCustomReason(""); // 팝업 닫을 때 내용 초기화
     } else {
       alert(data.detail || "신고 처리에 실패했습니다.");
     }
@@ -341,7 +354,6 @@ export default function PostDetailPage() {
             )}
           </div>
 
-          {/* 🌟 아티클 내부에 깔끔하게 정렬된 공감 및 신고 버튼 영역 */}
           <div className="pt-4 border-t flex justify-between items-center">
             <button 
               onClick={handleLikeToggle}
@@ -364,7 +376,6 @@ export default function PostDetailPage() {
           </div>
         </article>
 
-        {/* 이슈 처리 현황 타임라인 */}
         {post.post_type === 'ISSUE' && histories.length > 0 && (
           <div className="bg-white p-6 rounded-xl shadow-sm border">
             <h3 className="text-base font-bold text-gray-800 mb-5 flex items-center gap-2">
@@ -445,7 +456,11 @@ export default function PostDetailPage() {
               
               <select 
                 value={reportReason} 
-                onChange={(e) => setReportReason(e.target.value)}
+                onChange={(e) => {
+                  setReportReason(e.target.value);
+                  // 🌟 다른 사유로 바꾸면 입력창 비우기
+                  if (e.target.value !== "기타") setCustomReason("");
+                }}
                 className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500"
               >
                 <option value="욕설/비방">욕설 및 타인 비방</option>
@@ -454,9 +469,25 @@ export default function PostDetailPage() {
                 <option value="기타">기타 사유</option>
               </select>
 
+              {/* 🌟 '기타' 선택 시 나타나는 상세 사유 입력 칸 */}
+              {reportReason === "기타" && (
+                <input
+                  type="text"
+                  placeholder="어떤 문제가 있는지 짧게 설명해 주세요."
+                  value={customReason}
+                  onChange={(e) => setCustomReason(e.target.value)}
+                  className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 mt-2"
+                  autoFocus
+                />
+              )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button 
-                  onClick={() => setShowReportModal(false)}
+                  onClick={() => {
+                    setShowReportModal(false);
+                    setReportReason("욕설/비방");
+                    setCustomReason("");
+                  }}
                   className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200"
                 >
                   취소

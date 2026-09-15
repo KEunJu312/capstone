@@ -1,108 +1,232 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+interface Report {
+  report_id: number;
+  reason: string;
+  created_at: string;
+  post: {
+    id: number;
+    title: string;
+    content: string;
+  } | null;
+}
+
+interface AdminStats {
+  total_posts: number;
+  total_issues: number;
+  review: number;
+  participating: number;
+  resolved: number;
+}
+
+interface RecentIssue {
+  id: number;
+  title: string;
+  issue_status: string;
+  created_at: string;
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [data, setData] = useState<any>(null);
+  
+  const [reports, setReports] = useState<Report[]>([]);
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [recentIssues, setRecentIssues] = useState<RecentIssue[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const fetchAdminData = useCallback(async (token: string) => {
+    try {
+      const [reportRes, statsRes] = await Promise.all([
+        fetch("http://127.0.0.1:8000/posts/admin/reports", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("http://127.0.0.1:8000/posts/admin/stats", { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      if (reportRes.ok && statsRes.ok) {
+        setReports(await reportRes.json());
+        
+        const statsData = await statsRes.json();
+        setStats(statsData.stats);
+        setRecentIssues(statsData.recent_issues);
+      } else {
+        alert("관리자 권한이 없거나 데이터를 불러오지 못했습니다.");
+        router.push("/");
+      }
+    } catch (err) {
+      console.error("대시보드 데이터 불러오기 실패:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
   useEffect(() => {
-    const fetchAdminStats = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("관리자 로그인이 필요합니다.");
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("로그인이 필요합니다.");
+      router.push("/login");
+      return;
+    }
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (Number(payload.sub) !== 1) {
+        alert("관리자(ID: 1)만 접근 가능한 페이지입니다.");
         router.push("/");
         return;
       }
+      fetchAdminData(token);
+    } catch (e) {
+      console.error("토큰 파싱 에러:", e);
+      router.push("/");
+    }
+  }, [fetchAdminData, router]);
 
-      try {
-        const res = await fetch("http://127.0.0.1:8000/posts/admin/stats", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+  const handleAdminDeletePost = async (postId: number) => {
+    if (!confirm("정말 이 게시글을 강제 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.")) return;
+    
+    const token = localStorage.getItem("token");
+    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    });
 
-        if (!res.ok) throw new Error("권한이 없습니다.");
-        const result = await res.json();
-        setData(result);
-      } catch (err) {
-        alert("관리자만 접근할 수 있는 페이지입니다.");
-        router.push("/");
-      } finally {
-        setLoading(false);
-      }
-    };
+    if (res.ok || res.status === 204) {
+      alert("게시글이 성공적으로 삭제되었습니다.");
+      fetchAdminData(token!); 
+    } else {
+      alert("게시글 삭제에 실패했습니다.");
+    }
+  };
 
-    fetchAdminStats();
-  }, [router]);
-
-  if (loading) return <div className="text-center py-20 text-gray-500">데이터를 불러오는 중...</div>;
-  if (!data) return null;
+  if (loading) return <div className="min-h-screen p-8 text-center text-gray-500">대시보드 구성 중...</div>;
 
   return (
-    <main className="max-w-4xl mx-auto p-4 mt-8 space-y-8">
-      <div className="border-b pb-4">
-        <h1 className="text-2xl font-bold text-gray-900">우리동네 ON 관리자 대시보드</h1>
-        <p className="text-sm text-gray-500 mt-1">플랫폼 내 소통 및 지역 이슈 현황을 한눈에 파악합니다.</p>
-      </div>
+    <div className="min-h-screen bg-gray-50 text-gray-800 pb-12">
+      <main className="max-w-5xl mx-auto p-4 mt-6 space-y-8">
+        
+        <div className="flex items-center justify-between border-b pb-4">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">👑</span>
+            <h1 className="text-2xl font-extrabold text-gray-900">관리자 통합 대시보드</h1>
+          </div>
+          <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+            시스템 정상 운용 중
+          </span>
+        </div>
 
-      {/* 통계 요약 섹션 */}
-      <section className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-white p-4 rounded-xl border shadow-sm text-center">
-          <p className="text-sm text-gray-500 font-semibold mb-1">전체 게시글</p>
-          <p className="text-2xl font-bold text-gray-800">{data.stats.total_posts}</p>
-        </div>
-        <div className="bg-red-50 p-4 rounded-xl border border-red-100 shadow-sm text-center">
-          <p className="text-sm text-red-600 font-semibold mb-1">총 생활 의견</p>
-          <p className="text-2xl font-bold text-red-700">{data.stats.total_issues}</p>
-        </div>
-        <div className="bg-gray-50 p-4 rounded-xl border shadow-sm text-center">
-          <p className="text-sm text-gray-600 font-semibold mb-1">검토 중 👀</p>
-          <p className="text-2xl font-bold text-gray-800">{data.stats.review}</p>
-        </div>
-        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm text-center">
-          <p className="text-sm text-blue-600 font-semibold mb-1">참여 중 🏃</p>
-          <p className="text-2xl font-bold text-blue-700">{data.stats.participating}</p>
-        </div>
-        <div className="bg-green-50 p-4 rounded-xl border border-green-100 shadow-sm text-center">
-          <p className="text-sm text-green-600 font-semibold mb-1">해결됨 ✅</p>
-          <p className="text-2xl font-bold text-green-700">{data.stats.resolved}</p>
-        </div>
-      </section>
-
-      {/* 최근 생활 의견 섹션 */}
-      <section className="bg-white rounded-xl border shadow-sm overflow-hidden">
-        <div className="bg-gray-50 px-6 py-4 border-b">
-          <h2 className="font-bold text-gray-800">최근 접수된 생활 의견</h2>
-        </div>
-        <div className="divide-y">
-          {data.recent_issues.map((issue: any) => (
-            <div key={issue.id} className="p-6 flex justify-between items-center hover:bg-gray-50 transition">
-              <div>
-                <Link href={`/posts/${issue.id}`} className="font-semibold text-gray-900 hover:text-blue-600 hover:underline">
-                  {issue.title}
-                </Link>
-                <div className="text-sm text-gray-500 mt-1 flex gap-3">
-                  <span>작성일: {new Date(issue.created_at + 'Z').toLocaleDateString()}</span>
-                  {issue.admin_memo && (
-                    <span className="text-blue-500 font-medium">📝 메모 있음</span>
-                  )}
-                </div>
+        <section>
+          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            📊 지역 커뮤니티 현황
+          </h2>
+          {stats && (
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+                <span className="text-sm text-gray-500 mb-1">총 게시글</span>
+                <span className="text-2xl font-black text-gray-800">{stats.total_posts}</span>
               </div>
-              <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${
-                issue.issue_status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
-                issue.issue_status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
-              }`}>
-                {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+              <div className="bg-blue-50 p-5 rounded-xl shadow-sm border border-blue-100 flex flex-col items-center justify-center">
+                <span className="text-sm text-blue-600 mb-1 font-semibold">총 생활 의견</span>
+                <span className="text-2xl font-black text-blue-700">{stats.total_issues}</span>
+              </div>
+              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+                <span className="text-sm text-gray-500 mb-1">👀 검토 중</span>
+                <span className="text-2xl font-bold text-gray-700">{stats.review}</span>
+              </div>
+              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+                <span className="text-sm text-gray-500 mb-1">🏃 참여 중</span>
+                <span className="text-2xl font-bold text-blue-500">{stats.participating}</span>
+              </div>
+              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+                <span className="text-sm text-gray-500 mb-1">✅ 해결됨</span>
+                <span className="text-2xl font-bold text-green-500">{stats.resolved}</span>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          <section className="bg-white rounded-xl shadow-sm border p-6 flex flex-col h-[400px]">
+            <div className="flex justify-between items-center mb-4 border-b pb-2">
+              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                💡 최근 접수된 생활 의견
+              </h2>
+              <Link href="/posts" className="text-sm text-blue-600 hover:underline">전체 보기 →</Link>
+            </div>
+            
+            <div className="overflow-y-auto pr-2 space-y-3 flex-1">
+              {recentIssues.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-8">등록된 의견이 없습니다.</p>
+              ) : (
+                recentIssues.map((issue) => (
+                  <Link key={issue.id} href={`/posts/${issue.id}`} target="_blank" className="flex justify-between items-center p-3 rounded-lg border hover:bg-gray-50 transition">
+                    <div className="flex-1 min-w-0 pr-4">
+                      <h3 className="text-sm font-bold text-gray-900 truncate mb-1">{issue.title}</h3>
+                      <p className="text-xs text-gray-400">{new Date(issue.created_at + 'Z').toLocaleString('ko-KR')}</p>
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-1 rounded flex-shrink-0 ${
+                      issue.issue_status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
+                      issue.issue_status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+          </section>
+
+          <section className="bg-white rounded-xl shadow-sm border border-red-100 p-6 flex flex-col h-[400px]">
+            <div className="flex justify-between items-center mb-4 border-b border-red-100 pb-2">
+              <h2 className="text-lg font-bold text-red-700 flex items-center gap-2">
+                🚨 주민 신고 접수 내역
+              </h2>
+              <span className="text-sm font-semibold bg-red-100 text-red-600 px-3 py-1 rounded-full">
+                {reports.length}건 대기 중
               </span>
             </div>
-          ))}
-          {data.recent_issues.length === 0 && (
-            <div className="p-8 text-center text-gray-500">등록된 이슈가 없습니다.</div>
-          )}
+
+            <div className="overflow-y-auto pr-2 space-y-3 flex-1">
+              {reports.length === 0 ? (
+                <div className="text-sm text-gray-500 text-center py-12">
+                  현재 접수된 미처리 신고 내역이 없습니다. ✨
+                </div>
+              ) : (
+                reports.map((r) => (
+                  <div key={r.report_id} className="border border-red-200 bg-red-50/30 p-4 rounded-lg flex flex-col gap-3 transition hover:bg-red-50/60">
+                    <div className="flex justify-between items-start">
+                      <span className="text-[10px] font-bold px-2 py-1 rounded bg-red-500 text-white">사유: {r.reason}</span>
+                      <span className="text-[10px] text-gray-400">{new Date(r.created_at).toLocaleString('ko-KR')}</span>
+                    </div>
+                    
+                    {r.post ? (
+                      <div>
+                        {/* 🛠️ 수정: r.post?.id 와 r.post?.title 로 안전하게 호출 */}
+                        <Link href={`/posts/${r.post?.id}`} target="_blank" className="font-bold text-gray-900 hover:text-blue-600 hover:underline text-sm truncate block">
+                          📌 {r.post?.title}
+                        </Link>
+                        {/* 🛠️ 수정: r.post!.id 로 무조건 값이 있음을 명시 */}
+                        <button
+                          onClick={() => handleAdminDeletePost(r.post!.id)}
+                          className="mt-3 w-full bg-red-600 text-white text-xs font-semibold px-4 py-2 rounded hover:bg-red-700 transition shadow-sm"
+                        >
+                          게시글 강제 삭제
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500 italic bg-gray-100 p-2 rounded">이미 삭제 조치된 게시글입니다.</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
         </div>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }
