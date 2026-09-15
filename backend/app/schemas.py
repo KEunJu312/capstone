@@ -51,6 +51,8 @@ class PostResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
 
+    admin_memo: Optional[str] = None
+
     class Config:
         from_attributes = True
 

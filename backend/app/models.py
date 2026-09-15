@@ -35,6 +35,8 @@ class Post(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     
+    admin_memo = Column(String, nullable=True)
+
     # ▼ 새로 추가할 두 개의 컬럼 ▼
     post_type = Column(String, default="GENERAL") # GENERAL(동네 이야기) 또는 ISSUE(생활 의견)
     issue_status = Column(String, nullable=True)  # REVIEW(검토 중), PARTICIPATING(주민 참여 중), RESOLVED(해결됨)

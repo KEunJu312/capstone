@@ -12,6 +12,7 @@ interface Post {
   region_id: number;
   post_type: string;
   issue_status: string | null;
+  admin_memo: string | null; // 👈 관리자 메모 타입 추가
   created_at: string;
   updated_at: string | null;
 }
@@ -39,6 +40,10 @@ export default function PostDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "" });
 
+  // 👈 관리자 패널용 로컬 상태 추가
+  const [adminStatusInput, setAdminStatusInput] = useState("REVIEW");
+  const [adminMemoInput, setAdminMemoInput] = useState("");
+
   const fetchData = useCallback(async (userId: number) => {
     try {
       const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
@@ -46,6 +51,10 @@ export default function PostDetailPage() {
       const postData = await postRes.json();
       setPost(postData);
       setEditForm({ title: postData.title, content: postData.content });
+      
+      // 데이터 불러올 때 관리자 입력창 초기값 세팅
+      setAdminStatusInput(postData.issue_status || "REVIEW");
+      setAdminMemoInput(postData.admin_memo || "");
 
       const commentsRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/comments`);
       if (commentsRes.ok) setComments(await commentsRes.json());
@@ -106,17 +115,21 @@ export default function PostDetailPage() {
     }
   };
 
-  const handleStatusChange = async (newStatus: string) => {
-    if (!confirm("이슈 상태를 변경하시겠습니까?")) return;
+  // 🌟 관리자 전용 상태 & 메모 동시 업데이트 함수
+  const handleAdminUpdate = async () => {
+    if (!confirm("관리자 변경 사항을 적용하시겠습니까?")) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status: newStatus })
+      body: JSON.stringify({ 
+        status: adminStatusInput, 
+        admin_memo: adminMemoInput 
+      })
     });
     
     if (res.ok) {
-      alert("이슈 상태가 변경되었습니다.");
+      alert("이슈 상태와 메모가 업데이트되었습니다.");
       fetchData(currentUserId);
     } else {
       alert("상태 변경에 실패했습니다. (관리자 권한 필요)");
@@ -172,6 +185,46 @@ export default function PostDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
+        
+        {/* 🌟 관리자(ID 1) 전용 컨트롤 패널 */}
+        {currentUserId === 1 && post.post_type === 'ISSUE' && (
+          <div className="bg-gray-800 text-white p-5 rounded-xl shadow-sm mb-2">
+            <h3 className="font-bold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-300 w-16">진행 상태</span>
+                <select
+                  className="text-sm border border-gray-600 rounded px-3 py-1.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={adminStatusInput}
+                  onChange={(e) => setAdminStatusInput(e.target.value)}
+                >
+                  <option value="REVIEW">👀 검토 중</option>
+                  <option value="PARTICIPATING">🏃 주민 참여 중</option>
+                  <option value="RESOLVED">✅ 해결됨</option>
+                </select>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-sm text-gray-300 w-16 pt-2">안내 메모</span>
+                <textarea
+                  className="flex-1 text-sm border border-gray-600 rounded px-3 py-2 bg-gray-700 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={2}
+                  placeholder="주민들에게 진행 상황을 알려주는 메모를 남겨주세요."
+                  value={adminMemoInput}
+                  onChange={(e) => setAdminMemoInput(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-end pt-2">
+                <button
+                  onClick={handleAdminUpdate}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition"
+                >
+                  변경 사항 저장
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <article className="bg-white p-8 rounded-xl shadow-sm border">
           <div className="flex justify-between items-start border-b pb-4 mb-6">
             <div className="w-full mr-4">
@@ -182,22 +235,9 @@ export default function PostDetailPage() {
                  </span>
                  
                  {post.post_type === 'ISSUE' && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
-                        상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
-                      </span>
-                      {currentUserId === 1 && (
-                        <select
-                          className="text-xs border border-gray-300 rounded px-2 py-1 bg-white cursor-pointer focus:outline-none focus:border-blue-500"
-                          value={post.issue_status || 'REVIEW'}
-                          onChange={(e) => handleStatusChange(e.target.value)}
-                        >
-                          <option value="REVIEW">👀 검토 중으로 변경</option>
-                          <option value="PARTICIPATING">🏃 주민 참여 중으로 변경</option>
-                          <option value="RESOLVED">✅ 해결됨으로 변경</option>
-                        </select>
-                      )}
-                    </div>
+                    <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
+                      상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
+                    </span>
                  )}
               </div>
 
@@ -239,7 +279,19 @@ export default function PostDetailPage() {
             )}
           </div>
           
-          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px]">
+          {/* 🌟 관리자 메모가 있을 경우 주민들에게 노출되는 영역 */}
+          {post.post_type === 'ISSUE' && post.admin_memo && (
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-5 mb-6 rounded-r-lg">
+              <h4 className="text-sm font-bold text-blue-800 mb-2 flex items-center gap-2">
+                📢 관리자 안내
+              </h4>
+              <p className="text-sm text-blue-800 whitespace-pre-wrap leading-relaxed">
+                {post.admin_memo}
+              </p>
+            </div>
+          )}
+
+          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[120px]">
             {isEditing ? (
               <textarea 
                 rows={6} 
@@ -265,7 +317,6 @@ export default function PostDetailPage() {
           </div>
         </article>
 
-        {/* 🌟 새로 추가된 부분: 이슈 게시글일 경우 봉사활동 유도 배너 노출 */}
         {post.post_type === 'ISSUE' && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
             <div>

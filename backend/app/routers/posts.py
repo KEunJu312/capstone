@@ -14,6 +14,7 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 
 class IssueStatusUpdate(BaseModel):
     status: str
+    admin_memo: Optional[str] = None
 
 # 1. 글 작성 (로그인 필수: 토큰 필요)
 @router.post("", response_model=PostResponse)
@@ -191,7 +192,7 @@ def get_like_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db
         liked = db.query(PostLike).filter(PostLike.post_id == post_id, PostLike.user_id == user_id).first() is not None
     return {"liked": liked, "like_count": like_count}
 
-# 6. 관리자 전용 이슈 상태 변경 API
+# 관리자 전용 이슈 상태 및 메모 변경 API
 @router.patch("/{post_id}/status", response_model=PostResponse)
 def update_issue_status(
     post_id: int,
@@ -205,11 +206,39 @@ def update_issue_status(
     
     if current_user.id != 1:
         raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
-    if post.post_type != "ISSUE":
-        raise HTTPException(status_code=400, detail="생활 의견 게시글만 상태를 변경할 수 있습니다.")
 
+    # 상태 및 메모 업데이트
     post.issue_status = status_in.status
+    if status_in.admin_memo is not None:
+        post.admin_memo = status_in.admin_memo
+        
     db.commit()
     db.refresh(post)
     return post
+
+# 관리자 대시보드 통계 API
+@router.get("/admin/stats")
+def get_admin_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+
+    total_posts = db.query(Post).count()
+    total_issues = db.query(Post).filter(Post.post_type == "ISSUE").count()
+    
+    review_issues = db.query(Post).filter(Post.post_type == "ISSUE", Post.issue_status == "REVIEW").count()
+    participating_issues = db.query(Post).filter(Post.post_type == "ISSUE", Post.issue_status == "PARTICIPATING").count()
+    resolved_issues = db.query(Post).filter(Post.post_type == "ISSUE", Post.issue_status == "RESOLVED").count()
+
+    recent_issues = db.query(Post).filter(Post.post_type == "ISSUE").order_by(Post.created_at.desc()).limit(5).all()
+
+    return {
+        "stats": {
+            "total_posts": total_posts,
+            "total_issues": total_issues,
+            "review": review_issues,
+            "participating": participating_issues,
+            "resolved": resolved_issues
+        },
+        "recent_issues": recent_issues
+    }
 
