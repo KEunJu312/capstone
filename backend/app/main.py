@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from fastapi.staticfiles import StaticFiles # 👈 추가
 import os # 👈 추가
-# import requests
+import requests
 
 from app.database import Base, engine, get_db
 from app.models import Region  # Region을 직접 import

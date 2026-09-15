@@ -1,8 +1,10 @@
+import requests
 from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from app.models import Comment
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
