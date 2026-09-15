@@ -187,3 +187,12 @@ class IssueHistory(Base):
     status = Column(String)                  # 변경된 상태
     admin_memo = Column(String, nullable=True) # 당시 관리자가 남긴 메모
     created_at = Column(DateTime, default=datetime.utcnow) # 변경된 시간
+
+class Report(Base):
+    __tablename__ = "reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    post_id = Column(Integer, index=True)     # 신고된 게시글 ID
+    user_id = Column(Integer, index=True)     # 신고한 유저 ID
+    reason = Column(String)                   # 신고 사유 (예: 욕설/비방, 광고 등)
+    created_at = Column(DateTime, default=datetime.utcnow)

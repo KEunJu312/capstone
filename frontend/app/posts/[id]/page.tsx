@@ -12,9 +12,10 @@ interface Post {
   region_id: number;
   post_type: string;
   issue_status: string | null;
-  admin_memo: string | null; // 👈 관리자 메모 타입 추가
+  admin_memo: string | null;
   created_at: string;
   updated_at: string | null;
+  is_notice: boolean;
 }
 
 interface Comment {
@@ -22,7 +23,6 @@ interface Comment {
   content: string;
   user_id: number;
   created_at: string;
-  is_notice: boolean;
 }
 
 export default function PostDetailPage() {
@@ -41,11 +41,13 @@ export default function PostDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "" });
 
-  // 👈 관리자 패널용 로컬 상태 추가
   const [adminStatusInput, setAdminStatusInput] = useState("REVIEW");
   const [adminMemoInput, setAdminMemoInput] = useState("");
 
   const [histories, setHistories] = useState<any[]>([]);
+
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState("욕설/비방");
 
   const fetchData = useCallback(async (userId: number) => {
     try {
@@ -55,7 +57,6 @@ export default function PostDetailPage() {
       setPost(postData);
       setEditForm({ title: postData.title, content: postData.content });
       
-      // 데이터 불러올 때 관리자 입력창 초기값 세팅
       setAdminStatusInput(postData.issue_status || "REVIEW");
       setAdminMemoInput(postData.admin_memo || "");
 
@@ -69,7 +70,6 @@ export default function PostDetailPage() {
         setIsLiked(likeData.liked);
       }
 
-      // 👇 이력 데이터 불러오기 추가
       const historyRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/history`);
       if (historyRes.ok) setHistories(await historyRes.json());
 
@@ -123,7 +123,6 @@ export default function PostDetailPage() {
     }
   };
 
-  // 🌟 관리자 전용 상태 & 메모 동시 업데이트 함수
   const handleAdminUpdate = async () => {
     if (!confirm("관리자 변경 사항을 적용하시겠습니까?")) return;
     const token = localStorage.getItem("token");
@@ -188,13 +187,32 @@ export default function PostDetailPage() {
     if (res.ok || res.status === 204) fetchData(currentUserId);
   };
 
+  const handleReportSubmit = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return alert("로그인이 필요합니다.");
+
+    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ reason: reportReason })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      alert("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.");
+      setShowReportModal(false);
+    } else {
+      alert(data.detail || "신고 처리에 실패했습니다.");
+    }
+  };
+
   if (!post) return <div className="p-8 text-center">로딩 중...</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
         
-        {/* 🌟 관리자(ID 1) 전용 컨트롤 패널 */}
+        {/* 관리자 이슈 컨트롤 패널 */}
         {currentUserId === 1 && post.post_type === 'ISSUE' && (
           <div className="bg-gray-800 text-white p-5 rounded-xl shadow-sm mb-2">
             <h3 className="font-bold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
@@ -238,7 +256,6 @@ export default function PostDetailPage() {
             <div className="w-full mr-4">
               
               <div className="flex items-center gap-2 mb-3">
-                 {/* 🌟 공지사항 뱃지 추가 */}
                  {post.is_notice && (
                    <span className="text-xs font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
                      📢 공지사항
@@ -255,15 +272,12 @@ export default function PostDetailPage() {
                     </span>
                  )}
 
-                 {/* 🌟 관리자 뱃지 추가 */}
                  {post.user_id === 1 && (
                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
                      👑 관리자
                    </span>
                  )}
               </div>
-              
-              {/* 이하 기존 제목 및 날짜 렌더링 코드는 그대로 유지 */}
 
               {isEditing ? (
                 <input 
@@ -303,7 +317,6 @@ export default function PostDetailPage() {
             )}
           </div>
           
-          {/* 🌟 관리자 메모가 있을 경우 주민들에게 노출되는 영역 */}
           {post.post_type === 'ISSUE' && post.admin_memo && (
             <div className="bg-blue-50 border-l-4 border-blue-500 p-5 mb-6 rounded-r-lg">
               <h4 className="text-sm font-bold text-blue-800 mb-2 flex items-center gap-2">
@@ -315,7 +328,7 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[120px]">
+          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[120px] mb-8">
             {isEditing ? (
               <textarea 
                 rows={6} 
@@ -328,7 +341,8 @@ export default function PostDetailPage() {
             )}
           </div>
 
-          <div className="mt-8 pt-4 border-t flex justify-center">
+          {/* 🌟 아티클 내부에 깔끔하게 정렬된 공감 및 신고 버튼 영역 */}
+          <div className="pt-4 border-t flex justify-between items-center">
             <button 
               onClick={handleLikeToggle}
               className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
@@ -338,43 +352,49 @@ export default function PostDetailPage() {
               <span>{isLiked ? "❤️" : "🤍"}</span>
               <span className="font-semibold">공감 {likeCount}</span>
             </button>
+
+            {currentUserId > 0 && currentUserId !== post.user_id && (
+              <button 
+                onClick={() => setShowReportModal(true)}
+                className="text-xs text-gray-400 hover:text-red-500 transition underline"
+              >
+                🚨 게시글 신고
+              </button>
+            )}
           </div>
         </article>
 
-        {/* 👇 [새로 추가] 이슈 처리 현황 타임라인 */}
-          {post.post_type === 'ISSUE' && histories.length > 0 && (
-            <div className="mt-10 pt-6 border-t border-gray-100">
-              <h3 className="text-base font-bold text-gray-800 mb-5 flex items-center gap-2">
-                📋 이슈 처리 현황
-              </h3>
-              <div className="space-y-4 border-l-2 border-blue-100 ml-2 pl-4">
-                {histories.map((h, idx) => (
-                  <div key={idx} className="relative">
-                    {/* 타임라인 동그라미 포인트 */}
-                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-blue-500 rounded-full border-2 border-white box-content"></div>
-                    
-                    <div className="flex gap-3 items-center mb-1">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded ${
-                        h.status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
-                        h.status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
-                      }`}>
-                        {h.status === 'RESOLVED' ? '✅ 해결됨' : h.status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
-                      </span>
-                      <span className="text-xs text-gray-400 font-medium">
-                        {new Date(h.created_at + 'Z').toLocaleString('ko-KR')}
-                      </span>
-                    </div>
-                    
-                    {h.admin_memo && (
-                      <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
-                        {h.admin_memo}
-                      </p>
-                    )}
+        {/* 이슈 처리 현황 타임라인 */}
+        {post.post_type === 'ISSUE' && histories.length > 0 && (
+          <div className="bg-white p-6 rounded-xl shadow-sm border">
+            <h3 className="text-base font-bold text-gray-800 mb-5 flex items-center gap-2">
+              📋 이슈 처리 현황
+            </h3>
+            <div className="space-y-4 border-l-2 border-blue-100 ml-2 pl-4">
+              {histories.map((h, idx) => (
+                <div key={idx} className="relative">
+                  <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-blue-500 rounded-full border-2 border-white box-content"></div>
+                  <div className="flex gap-3 items-center mb-1">
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${
+                      h.status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
+                      h.status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {h.status === 'RESOLVED' ? '✅ 해결됨' : h.status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                    </span>
+                    <span className="text-xs text-gray-400 font-medium">
+                      {new Date(h.created_at + 'Z').toLocaleString('ko-KR')}
+                    </span>
                   </div>
-                ))}
-              </div>
+                  {h.admin_memo && (
+                    <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
+                      {h.admin_memo}
+                    </p>
+                  )}
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
 
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>
@@ -415,6 +435,42 @@ export default function PostDetailPage() {
             ))}
           </div>
         </section>
+        
+        {/* 신고 팝업 모달 */}
+        {showReportModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white p-6 rounded-xl max-w-sm w-full space-y-4 shadow-xl">
+              <h3 className="font-bold text-lg text-gray-900">🚨 게시글 신고</h3>
+              <p className="text-xs text-gray-500">부적절한 게시글 사유를 선택해 주세요. 관리자 검토 후 조치됩니다.</p>
+              
+              <select 
+                value={reportReason} 
+                onChange={(e) => setReportReason(e.target.value)}
+                className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500"
+              >
+                <option value="욕설/비방">욕설 및 타인 비방</option>
+                <option value="광고/홍보">상업적 광고 및 홍보글</option>
+                <option value="부적절한 내용">공공질서에 어긋나는 부적절한 내용</option>
+                <option value="기타">기타 사유</option>
+              </select>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button 
+                  onClick={() => setShowReportModal(false)}
+                  className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200"
+                >
+                  취소
+                </button>
+                <button 
+                  onClick={handleReportSubmit}
+                  className="px-4 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 font-semibold"
+                >
+                  신고 접수
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
