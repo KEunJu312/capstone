@@ -64,6 +64,22 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
         })
     return result
 
+# 5. 상품 수정 (관리자 전용)
+@router.put("/products/{product_id}", response_model=ProductResponse)
+def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.")
+    db_product = db.query(Product).filter(Product.id == product_id).first()
+    if not db_product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
+    
+    db_product.name = product.name
+    db_product.description = product.description
+    db_product.price = product.price
+    db_product.image_url = product.image_url
+    db_product.category = product.category # 카테고리 업데이트
+    db.commit()
+    db.refresh(db_product)
+    return db_product
+
 # 마이페이지용: 나의 활동 내역 가져오기
 @router.get("/my/activity")
 def get_my_activity(

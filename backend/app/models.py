@@ -154,6 +154,7 @@ class Product(Base):
     name = Column(String, index=True)
     description = Column(String)
     price = Column(Integer) # 교환에 필요한 포인트
+    
     created_at = Column(DateTime, default=datetime.utcnow)
 
 # 쿠폰(상품 교환 내역) 테이블

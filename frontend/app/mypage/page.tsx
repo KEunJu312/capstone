@@ -10,6 +10,8 @@ interface MyApp { application_id: number; volunteer_id: number; title: string; s
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
+// 👇 쿠폰 인터페이스 추가
+interface MyCoupon { id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; }
 
 export default function MyPage() {
   const router = useRouter();
@@ -19,9 +21,10 @@ export default function MyPage() {
   const [adminCerts, setAdminCerts] = useState<AdminCert[]>([]);
   const [myPosts, setMyPosts] = useState<MyPost[]>([]);
   const [myComments, setMyComments] = useState<MyComment[]>([]);
+  const [myCoupons, setMyCoupons] = useState<MyCoupon[]>([]); // 👇 쿠폰 상태 추가
   
-  // 탭 상태
-  const [activeTab, setActiveTab] = useState<"POINTS" | "APPLICATIONS" | "ADMIN_CERTS" | "POSTS">("POINTS");
+  // 👇 탭 상태에 COUPONS 추가
+  const [activeTab, setActiveTab] = useState<"POINTS" | "APPLICATIONS" | "ADMIN_CERTS" | "POSTS" | "COUPONS">("POINTS");
   const [postSubTab, setPostSubTab] = useState<"POSTS" | "COMMENTS">("POSTS");
 
   const [certifyingVolId, setCertifyingVolId] = useState<number | null>(null);
@@ -46,6 +49,8 @@ export default function MyPage() {
         } else {
           fetch("http://127.0.0.1:8000/users/me/points", { headers }).then(res => res.json()).then(setMyPoints);
           fetch("http://127.0.0.1:8000/users/me/applications", { headers }).then(res => res.json()).then(setMyApps);
+          // 👇 쿠폰 목록 불러오기 API 연동
+          fetch("http://127.0.0.1:8000/shop/my-coupons", { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
         }
 
         // 백엔드 API 연동 (글 & 댓글)
@@ -142,7 +147,10 @@ export default function MyPage() {
             <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span></button>
           ) : (
             <>
-              <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 적립 내역</button>
+              {/* 👇 "포인트 적립 내역" ➔ "포인트 내역" 변경 */}
+              <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 내역</button>
+              {/* 👇 쿠폰함 탭 추가 */}
+              <button onClick={() => setActiveTab("COUPONS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "COUPONS" ? "border-b-2 border-pink-600 text-pink-600" : "text-gray-500"}`}>🎁 내 쿠폰함</button>
               <button onClick={() => setActiveTab("APPLICATIONS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "APPLICATIONS" ? "border-b-2 border-green-600 text-green-600" : "text-gray-500"}`}>내 신청 내역</button>
             </>
           )}
@@ -157,10 +165,29 @@ export default function MyPage() {
               {myPoints.map((p, idx) => (
                 <div key={p.id} className={`p-5 flex justify-between items-center ${idx !== myPoints.length - 1 ? 'border-b border-gray-100' : ''}`}>
                   <div><p className="font-bold text-gray-800">{p.description}</p><p className="text-xs text-gray-400 mt-1">{new Date(p.created_at + 'Z').toLocaleString('ko-KR')}</p></div>
-                  {/* 👇 양수/음수 색상 및 기호 완벽 분리 */}
                   <span className={`font-extrabold text-lg ${p.amount > 0 ? 'text-blue-600' : 'text-red-500'}`}>
                     {p.amount > 0 ? '+' : ''}{p.amount} P
                   </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* 👇 내 쿠폰함 탭 화면 추가 */}
+          {activeTab === "COUPONS" && (
+            myCoupons.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">교환한 쿠폰이 없습니다. 상점에서 포인트로 쿠폰을 교환해보세요!</p> :
+            <div className="grid gap-4 sm:grid-cols-2">
+              {myCoupons.map(coupon => (
+                <div key={coupon.id} className={`bg-white p-5 rounded-xl shadow-sm border flex gap-4 ${coupon.is_used ? 'opacity-50' : 'border-pink-200'}`}>
+                  <div className="w-16 h-16 bg-pink-50 rounded-lg flex items-center justify-center text-2xl shrink-0">🎁</div>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start mb-1">
+                      <h3 className="font-bold text-gray-900">{coupon.name}</h3>
+                      {coupon.is_used ? <span className="text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded">사용완료</span> : <span className="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded font-bold">미사용</span>}
+                    </div>
+                    <p className="text-sm text-gray-500 mb-2">{coupon.description}</p>
+                    <p className="text-xs text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -170,7 +197,6 @@ export default function MyPage() {
             myApps.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">신청한 활동이 없습니다.</p> :
             <div className="grid gap-4">
               {myApps.map(app => {
-                // 👇 종료일(end_date) 기준으로 취소 가능 여부 체크
                 const canCancel = new Date() <= new Date(app.end_date + 'Z');
                 return (
                   <div key={app.application_id} className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
@@ -233,7 +259,6 @@ export default function MyPage() {
             </div>
           )}
 
-          {/* 👇 내가 쓴 글/댓글 탭 */}
           {activeTab === "POSTS" && (
             <div className="bg-white rounded-xl shadow-sm border p-6">
               <div className="flex gap-4 border-b border-gray-100 pb-3 mb-4">
