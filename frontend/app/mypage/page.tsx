@@ -16,7 +16,11 @@ export default function MyPage() {
   const [myApps, setMyApps] = useState<MyApp[]>([]);
   const [adminCerts, setAdminCerts] = useState<AdminCert[]>([]);
   
-  const [activeTab, setActiveTab] = useState<"POINTS" | "APPLICATIONS" | "ADMIN_CERTS">("POINTS");
+  // 🌟 은주 님의 소통 내역을 담을 상태 추가
+  const [activityData, setActivityData] = useState<any>(null);
+  
+  // 🌟 탭 종류에 "MY_ACTIVITY" 추가
+  const [activeTab, setActiveTab] = useState<"POINTS" | "APPLICATIONS" | "ADMIN_CERTS" | "MY_ACTIVITY">("POINTS");
 
   const [certifyingVolId, setCertifyingVolId] = useState<number | null>(null);
   const [certContent, setCertContent] = useState("");
@@ -36,6 +40,12 @@ export default function MyPage() {
         setMyInfo(info);
         
         fetch("http://127.0.0.1:8000/users/me/points", { headers }).then(res => res.json()).then(setMyPoints);
+        
+        // 🌟 은주 님의 소통 내역 데이터를 같이 불러옵니다.
+        fetch("http://127.0.0.1:8000/posts/my/activity", { headers })
+          .then(res => res.json())
+          .then(setActivityData)
+          .catch(console.error);
         
         if (info.id !== 1) {
           fetch("http://127.0.0.1:8000/users/me/applications", { headers }).then(res => res.json()).then(setMyApps);
@@ -131,16 +141,65 @@ export default function MyPage() {
 
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto">
           {myInfo.id === 1 ? (
-            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span></button>
+            <>
+              <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span></button>
+              {/* 🌟 관리자도 소통 내역을 볼 수 있도록 추가 */}
+              <button onClick={() => setActiveTab("MY_ACTIVITY")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "MY_ACTIVITY" ? "border-b-2 border-purple-600 text-purple-600" : "text-gray-500"}`}>나의 소통 내역</button>
+            </>
           ) : (
             <>
               <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500"}`}>포인트 적립 내역</button>
               <button onClick={() => setActiveTab("APPLICATIONS")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "APPLICATIONS" ? "border-b-2 border-green-600 text-green-600" : "text-gray-500"}`}>내 신청 내역</button>
+              {/* 🌟 일반 유저의 소통 내역 탭 추가 */}
+              <button onClick={() => setActiveTab("MY_ACTIVITY")} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === "MY_ACTIVITY" ? "border-b-2 border-purple-600 text-purple-600" : "text-gray-500"}`}>나의 소통 내역</button>
             </>
           )}
         </div>
 
         <section className="space-y-4">
+          
+          {/* 🌟 나의 소통 내역 탭 내용 렌더링 */}
+          {activeTab === "MY_ACTIVITY" && activityData && (
+            <div className="space-y-6">
+              <section className="bg-white p-6 rounded-xl shadow-sm border flex justify-around text-center">
+                <div>
+                  <p className="text-sm text-gray-500 mb-1">내가 쓴 동네 이야기</p>
+                  <p className="text-xl font-bold text-blue-600">{activityData.stats.general_count}개</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 mb-1">내가 제안한 생활 의견</p>
+                  <p className="text-xl font-bold text-red-600">{activityData.stats.issue_count}개</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 mb-1">내가 남긴 댓글</p>
+                  <p className="text-xl font-bold text-gray-800">{activityData.stats.comment_count}개</p>
+                </div>
+              </section>
+
+              {activityData.issue_posts.length > 0 ? (
+                <section className="space-y-3">
+                  <h2 className="text-lg font-bold text-gray-800">🔥 나의 생활 의견</h2>
+                  <div className="bg-white rounded-xl shadow-sm border overflow-hidden divide-y">
+                    {activityData.issue_posts.map((post: any) => (
+                      <Link href={`/posts/${post.id}`} key={post.id} className="block p-4 hover:bg-gray-50 transition">
+                        <div className="flex justify-between items-center">
+                          <h3 className="font-semibold text-gray-900 truncate">{post.title}</h3>
+                          <span className="text-xs text-gray-500">{new Date(post.created_at + 'Z').toLocaleDateString()}</span>
+                        </div>
+                        <span className="text-xs mt-2 inline-block font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">
+                          {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">작성한 생활 의견이 없습니다.</p>
+              )}
+            </div>
+          )}
+
+          {/* 이하 팀원분의 기존 탭 렌더링 로직 유지 */}
           {activeTab === "POINTS" && (
             myPoints.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">아직 적립된 포인트가 없습니다.</p> :
             <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
