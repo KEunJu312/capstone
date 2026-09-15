@@ -26,17 +26,25 @@ export default function PostsPage() {
   
   const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE">("ALL");
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [postType, setPostType] = useState("GENERAL"); 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const fetchPosts = useCallback(async (regionId: number | "all") => {
+  const fetchPosts = useCallback(async (regionId: number | "all", query: string = "") => {
     try {
-      const url = regionId === "all" 
-        ? "http://127.0.0.1:8000/posts" 
-        : `http://127.0.0.1:8000/posts?region_id=${regionId}`;
+      // 기본 URL 구성
+      let url = "http://127.0.0.1:8000/posts";
+      const params = new URLSearchParams();
+      
+      if (regionId !== "all") params.append("region_id", String(regionId));
+      if (query) params.append("search", query);
+      
+      const queryString = params.toString();
+      if (queryString) url += `?${queryString}`;
+
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
@@ -144,6 +152,25 @@ export default function PostsPage() {
           ))}
         </select>
       </div>
+
+      <form 
+        onSubmit={(e) => {
+          e.preventDefault();
+          fetchPosts(selectedRegion, searchQuery);
+        }} 
+        className="flex gap-2"
+      >
+        <input
+          type="text"
+          placeholder="제목이나 내용으로 게시글 검색..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="flex-1 border border-gray-300 rounded-md px-4 py-2 text-sm focus:ring-blue-500 shadow-sm"
+        />
+        <button type="submit" className="bg-gray-800 text-white px-5 py-2 rounded-md text-sm font-semibold hover:bg-gray-900 transition shadow-sm">
+          검색
+        </button>
+      </form>
 
       <div className="flex gap-2 border-b border-gray-200 pb-2">
         {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: "🏘 동네 이야기" }, { id: "ISSUE", label: "🔥 생활 의견" }].map(tab => (
