@@ -12,6 +12,7 @@ interface Post {
   post_type: string;
   issue_status: string | null;
   created_at: string;
+  is_notice: boolean; // 🛠️ 수정 1: is_notice 타입 추가
 }
 
 interface Region {
@@ -33,9 +34,12 @@ export default function PostsPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // 🛠️ 수정 2: 공지사항 등록 여부와 현재 로그인한 유저 ID 상태 추가
+  const [isNotice, setIsNotice] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<number>(0);
+
   const fetchPosts = useCallback(async (regionId: number | "all", query: string = "") => {
     try {
-      // 기본 URL 구성
       let url = "http://127.0.0.1:8000/posts";
       const params = new URLSearchParams();
       
@@ -78,6 +82,10 @@ export default function PostsPage() {
             defaultRegion = payload.region_id;
             setSelectedRegion(defaultRegion);
           }
+          // 🛠️ 수정 3: 토큰에서 현재 유저 ID를 뽑아내서 저장 (관리자 뱃지/체크박스 노출용)
+          if (payload.sub) {
+            setCurrentUserId(Number(payload.sub));
+          }
         } catch (e) {
           console.error("토큰 파싱 에러", e);
         }
@@ -94,7 +102,6 @@ export default function PostsPage() {
     fetchPosts(val);
   };
 
-  // 1. 탭을 변경할 때마다 카테고리(postType)도 자동으로 맞춰주기
   const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
     setActiveTab(tabId);
     if (tabId === "GENERAL") setPostType("GENERAL");
@@ -114,14 +121,15 @@ export default function PostsPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, content, post_type: postType }),
+        // 🛠️ 수정 4: 글 작성 시 is_notice 값도 백엔드로 함께 전송
+        body: JSON.stringify({ title, content, post_type: postType, is_notice: isNotice }),
       });
 
       if (res.ok) {
         setTitle("");
         setContent("");
+        setIsNotice(false); // 작성 완료 후 체크박스 초기화
         
-        // 글 작성 완료 후 상태 초기화 (전체 탭일 땐 GENERAL 유지, 특정 탭일 땐 해당 탭 유형 유지)
         if (activeTab === "ALL") setPostType("GENERAL");
         
         fetchPosts(selectedRegion);
@@ -187,9 +195,22 @@ export default function PostsPage() {
       </div>
 
       {isLoggedIn && (
-        <form onSubmit={handleCreatePost} className="bg-white p-4 rounded-lg shadow-sm border space-y-3">
+        <form onSubmit={handleCreatePost} className="bg-white p-5 rounded-xl shadow-sm border space-y-4">
+          
+          {/* 🛠️ 수정 5: 관리자(ID 1)일 경우에만 공지사항 등록 체크박스 노출 */}
+          {currentUserId === 1 && (
+            <label className="flex items-center gap-2 cursor-pointer w-fit">
+              <input 
+                type="checkbox" 
+                checked={isNotice}
+                onChange={(e) => setIsNotice(e.target.checked)}
+                className="w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
+              />
+              <span className="text-sm font-bold text-purple-700 bg-purple-50 px-2 py-1 rounded">📢 이 글을 공지사항으로 등록하여 상단에 고정합니다.</span>
+            </label>
+          )}
+
           <div className="flex gap-3">
-            {/* 2. 현재 탭(activeTab)에 따라 보여주는 카테고리 옵션(option) 다르게 설정 */}
             <select 
               value={postType} 
               onChange={e => setPostType(e.target.value)}
@@ -209,7 +230,7 @@ export default function PostsPage() {
               placeholder="제목을 입력하세요"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="flex-1 border rounded-md px-3 py-2 text-sm focus:ring-blue-500"
+              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-blue-500"
             />
           </div>
           <textarea
@@ -218,10 +239,10 @@ export default function PostsPage() {
             placeholder={postType === "ISSUE" ? "우리 동네에 개선이 필요한 점이나 제안할 의견을 적어주세요." : "동네 이웃에게 전할 소식이나 질문을 적어주세요."}
             value={content}
             onChange={e => setContent(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 text-sm focus:ring-blue-500 resize-none"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-blue-500 resize-none"
           />
           <div className="flex justify-end">
-            <button type="submit" disabled={loading} className="bg-blue-600 text-white px-5 py-2 rounded-md text-sm font-semibold hover:bg-blue-700">
+            <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-2 rounded-md text-sm font-semibold hover:bg-blue-700 transition">
               {loading ? "등록 중..." : "게시하기"}
             </button>
           </div>
@@ -230,20 +251,38 @@ export default function PostsPage() {
 
       <section className="space-y-4">
         {filteredPosts.length === 0 ? (
-          <p className="text-gray-500 text-sm py-12 text-center bg-white rounded-lg border">해당 카테고리에 등록된 게시글이 없습니다.</p>
+          <p className="text-gray-500 text-sm py-12 text-center bg-white rounded-xl border">해당 카테고리에 등록된 게시글이 없습니다.</p>
         ) : (
           filteredPosts.map(post => (
-            <Link href={`/posts/${post.id}`} key={post.id} className="block bg-white p-5 rounded-lg shadow-sm border hover:border-blue-300 transition">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex items-center gap-2">
-                  <span className={`text-xs font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                    {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
+            <Link href={`/posts/${post.id}`} key={post.id} className="block bg-white p-5 rounded-xl shadow-sm border hover:border-blue-400 transition">
+              
+              {/* 🛠️ 수정 6: 꼬여있던 JSX 태그를 풀고, 뱃지들과 제목, 날짜를 정상적으로 렌더링 */}
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                {post.is_notice && (
+                  <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                    📢 공지사항
                   </span>
-                  <h3 className="font-semibold text-gray-900">{post.title}</h3>
-                </div>
-                <span className="text-xs text-gray-400">{new Date(post.created_at + 'Z').toLocaleDateString()}</span>
+                )}
+                <span className={`text-[10px] font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
+                  {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
+                </span>
+                
+                {post.post_type === 'ISSUE' && (
+                  <span className="text-[10px] font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
+                    {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                  </span>
+                )}
+
+                {post.user_id === 1 && (
+                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
+                    👑 관리자
+                  </span>
+                )}
               </div>
-              <p className="text-sm text-gray-600 line-clamp-2 mt-2">{post.content}</p>
+              
+              <h3 className="font-bold text-gray-900 mb-1">{post.title}</h3>
+              <p className="text-sm text-gray-600 line-clamp-2">{post.content}</p>
+              <div className="text-xs text-gray-400 mt-3">{new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}</div>
             </Link>
           ))
         )}

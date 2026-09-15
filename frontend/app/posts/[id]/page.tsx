@@ -44,6 +44,8 @@ export default function PostDetailPage() {
   const [adminStatusInput, setAdminStatusInput] = useState("REVIEW");
   const [adminMemoInput, setAdminMemoInput] = useState("");
 
+  const [histories, setHistories] = useState<any[]>([]);
+
   const fetchData = useCallback(async (userId: number) => {
     try {
       const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
@@ -65,6 +67,11 @@ export default function PostDetailPage() {
         setLikeCount(likeData.like_count);
         setIsLiked(likeData.liked);
       }
+
+      // 👇 이력 데이터 불러오기 추가
+      const historyRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/history`);
+      if (historyRes.ok) setHistories(await historyRes.json());
+
     } catch (err: any) {
       alert(err.message);
       router.push("/");
@@ -317,17 +324,40 @@ export default function PostDetailPage() {
           </div>
         </article>
 
-        {post.post_type === 'ISSUE' && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-            <div>
-              <h3 className="font-bold text-green-800 mb-1">우리 동네의 문제를 직접 해결해볼까요?</h3>
-              <p className="text-sm text-green-700">이 의견에 공감하신다면, 이웃과 함께할 수 있는 활동을 직접 제안해 보세요!</p>
+        {/* 👇 [새로 추가] 이슈 처리 현황 타임라인 */}
+          {post.post_type === 'ISSUE' && histories.length > 0 && (
+            <div className="mt-10 pt-6 border-t border-gray-100">
+              <h3 className="text-base font-bold text-gray-800 mb-5 flex items-center gap-2">
+                📋 이슈 처리 현황
+              </h3>
+              <div className="space-y-4 border-l-2 border-blue-100 ml-2 pl-4">
+                {histories.map((h, idx) => (
+                  <div key={idx} className="relative">
+                    {/* 타임라인 동그라미 포인트 */}
+                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-blue-500 rounded-full border-2 border-white box-content"></div>
+                    
+                    <div className="flex gap-3 items-center mb-1">
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded ${
+                        h.status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
+                        h.status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {h.status === 'RESOLVED' ? '✅ 해결됨' : h.status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                      </span>
+                      <span className="text-xs text-gray-400 font-medium">
+                        {new Date(h.created_at + 'Z').toLocaleString('ko-KR')}
+                      </span>
+                    </div>
+                    
+                    {h.admin_memo && (
+                      <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
+                        {h.admin_memo}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
-            <Link href="/volunteers" className="flex-shrink-0 bg-green-600 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-green-700 transition shadow-sm">
-              참여 활동 제안하기 🤝
-            </Link>
-          </div>
-        )}
+          )}
 
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>

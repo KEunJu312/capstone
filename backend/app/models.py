@@ -3,6 +3,7 @@ from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateT
 from sqlalchemy.orm import relationship
 from app.database import Base
 
+
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
@@ -49,6 +50,7 @@ class Post(Base):
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
     likes = relationship("PostLike", back_populates="post", cascade="all, delete-orphan")
     
+    is_notice = Column(Boolean, default=False)
 
 class Comment(Base):
     __tablename__ = "comments"
@@ -163,3 +165,25 @@ class Purchase(Base):
     product_id = Column(Integer, ForeignKey("products.id"))
     created_at = Column(DateTime, default=datetime.utcnow)
     is_used = Column(Boolean, default=False) # 실제 사용(교환) 완료 여부
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, index=True) # 알림을 받을 유저 ID
+    message = Column(String)              # 알림 내용
+    is_read = Column(Boolean, default=False) # 읽음 여부
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    link = Column(String, nullable=True)
+
+# (기존 코드들 유지)
+
+class IssueHistory(Base):
+    __tablename__ = "issue_histories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    post_id = Column(Integer, index=True)    # 어떤 게시글의 이력인지
+    status = Column(String)                  # 변경된 상태
+    admin_memo = Column(String, nullable=True) # 당시 관리자가 남긴 메모
+    created_at = Column(DateTime, default=datetime.utcnow) # 변경된 시간

@@ -1,10 +1,12 @@
 import requests
+from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from app.models import Comment
+from app.models import Notification
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
@@ -34,7 +36,8 @@ def create_post(
         post_type=post.post_type,      
         issue_status=initial_status,   
         user_id=current_user.id,
-        region_id=current_user.region_id
+        region_id=current_user.region_id,
+        is_notice=post.is_notice if current_user.id == 1 else False
     )
     
     db.add(db_post)
@@ -62,7 +65,7 @@ def get_posts(
             (Post.content.ilike(f"%{search}%"))
         )
         
-    return query.order_by(Post.created_at.desc()).all()
+    return query.order_by(Post.is_notice.desc(), Post.created_at.desc()).all()
 
 # --- [이 코드를 @router.get("/{post_id}") 바로 위쪽에 추가하세요] ---
 
@@ -148,6 +151,17 @@ def create_comment(
 ):
     new_comment = Comment(content=comment_in.content, post_id=post_id, user_id=current_user.id)
     db.add(new_comment)
+
+    # 👇 내 글에 남이 댓글을 달았을 때만 알림 전송 로직 추가
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if post and post.user_id != current_user.id:
+        new_noti = Notification(
+            user_id=post.user_id,
+            message=f"회원님의 글 '{post.title[:10]}...'에 새 댓글이 달렸습니다.",
+            link=f"/posts/{post.id}"
+        )
+        db.add(new_noti)
+
     db.commit()
     db.refresh(new_comment)
     return new_comment
@@ -178,6 +192,16 @@ def toggle_like(post_id: int, db: Session = Depends(get_db), current_user: User 
         new_like = PostLike(post_id=post_id, user_id=current_user.id) # 안 눌러져 있으면 추가
         db.add(new_like)
         liked = True
+
+        # 👇 누군가 공감을 눌렀을 때만 알림 전송 (취소할 땐 X)
+        post = db.query(Post).filter(Post.id == post_id).first()
+        if post and post.user_id != current_user.id:
+            new_noti = Notification(
+                user_id=post.user_id,
+                message=f"누군가 회원님의 글 '{post.title[:10]}...'에 공감했습니다. ❤️",
+                link=f"/posts/{post.id}"
+            )
+            db.add(new_noti)
         
     db.commit()
     
@@ -195,6 +219,7 @@ def get_like_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db
     return {"liked": liked, "like_count": like_count}
 
 # 관리자 전용 이슈 상태 및 메모 변경 API
+# 관리자 전용 이슈 상태 및 메모 변경 API
 @router.patch("/{post_id}/status", response_model=PostResponse)
 def update_issue_status(
     post_id: int,
@@ -209,11 +234,28 @@ def update_issue_status(
     if current_user.id != 1:
         raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
 
-    # 상태 및 메모 업데이트
+    # 1. 게시글 자체의 현재 상태와 최신 메모 업데이트
     post.issue_status = status_in.status
     if status_in.admin_memo is not None:
         post.admin_memo = status_in.admin_memo
         
+    # 2. 알림 생성
+    status_kr = "해결됨✅" if status_in.status == "RESOLVED" else "주민 참여 중🏃" if status_in.status == "PARTICIPATING" else "검토 중👀"
+    new_noti = Notification(
+        user_id=post.user_id,
+        message=f"회원님의 생활 의견 '{post.title[:10]}...' 상태가 '{status_kr}'(으)로 변경되었습니다.",
+        link=f"/posts/{post.id}"
+    )
+    db.add(new_noti)
+
+    # 3. 🌟 이슈 처리 이력(Timeline) 저장 🌟
+    new_history = IssueHistory(
+        post_id=post.id,
+        status=status_in.status,
+        admin_memo=status_in.admin_memo
+    )
+    db.add(new_history)
+
     db.commit()
     db.refresh(post)
     return post
@@ -244,3 +286,31 @@ def get_admin_stats(db: Session = Depends(get_db), current_user: User = Depends(
         "recent_issues": recent_issues
     }
 
+# 내 알림 목록 가져오기
+@router.get("/my/notifications")
+def get_my_notifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return db.query(Notification).filter(Notification.user_id == current_user.id).order_by(Notification.created_at.desc()).all()
+
+# 알림 읽음 처리
+@router.patch("/my/notifications/{noti_id}/read")
+def read_notification(noti_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    noti = db.query(Notification).filter(Notification.id == noti_id, Notification.user_id == current_user.id).first()
+    if noti:
+        noti.is_read = True
+        db.commit()
+    return {"status": "success"}
+
+# 해당 이슈의 처리 이력 목록 가져오기
+@router.get("/{post_id}/history")
+def get_issue_history(post_id: int, db: Session = Depends(get_db)):
+    histories = db.query(IssueHistory).filter(IssueHistory.post_id == post_id).order_by(IssueHistory.created_at.desc()).all()
+    
+    # 에러 방지를 위해 안전한 딕셔너리 리스트로 변환하여 반환
+    return [
+        {
+            "id": h.id,
+            "status": h.status,
+            "admin_memo": h.admin_memo,
+            "created_at": h.created_at.isoformat() + "Z"
+        } for h in histories
+    ]
