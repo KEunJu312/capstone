@@ -44,6 +44,11 @@ export default function Navbar() {
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           {isLoggedIn ? (
             <>
+              {/* 👇 마이페이지 왼쪽에 포인트 상점 버튼 추가 */}
+              <Link href="/shop" className={`text-sm px-3 py-1.5 rounded-md font-bold transition flex items-center gap-1 ${pathname.startsWith('/shop') ? 'text-blue-600 bg-blue-50' : 'text-blue-600 hover:text-blue-800'}`}>
+                🎁 포인트 상점
+              </Link>
+              
               {/* 기존 경로인 /mypage로 연결 및 우측 배치 */}
               <Link href="/mypage" className={`text-sm px-3 py-1.5 rounded-md font-semibold transition ${pathname.startsWith('/mypage') ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:text-blue-600'}`}>마이페이지</Link>
               <button onClick={handleLogout} className="text-sm bg-gray-200 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-300 transition">로그아웃</button>

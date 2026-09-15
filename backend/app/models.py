@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -141,3 +141,23 @@ class VolunteerCertification(Base):
 
     # 한 명이 한 봉사에 한 번만 인증 가능하도록 제한
     __table_args__ = (UniqueConstraint("volunteer_id", "user_id", name="uix_vol_user_cert"),)
+
+# 상점 상품 테이블
+class Product(Base):
+    __tablename__ = "products"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    description = Column(String)
+    price = Column(Integer) # 교환에 필요한 포인트
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+# 쿠폰(상품 교환 내역) 테이블
+class Purchase(Base):
+    __tablename__ = "purchases"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    product_id = Column(Integer, ForeignKey("products.id"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    is_used = Column(Boolean, default=False) # 실제 사용(교환) 완료 여부

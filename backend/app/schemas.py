@@ -138,3 +138,18 @@ class VolunteerListResponse(BaseModel):
     total_pages: int
     current_page: int
     items: List[VolunteerResponse]
+
+class ProductCreate(BaseModel):
+    name: str
+    description: str
+    price: int
+
+class ProductResponse(BaseModel):
+    id: int
+    name: str
+    description: str
+    price: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
