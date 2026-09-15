@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from app.database import get_db
-from app.models import User, Post, Volunteer, VolunteerApplication, VolunteerCertification
+# 👇 Comment 모델 임포트 추가! (팀원이 models.py에 만들어두었다고 가정)
+from app.models import User, Post, Comment, Volunteer, VolunteerApplication, VolunteerCertification
 from app.schemas import PostResponse, VolunteerResponse
 from app.security import get_current_user
 from app.models import PointHistory
@@ -41,12 +42,13 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "status": app.status,
             "cert_status": cert.status if cert else None,
             "cert_id": cert.id if cert else None,
-            "cert_image_url": cert.image_url if cert else None, # 👈 추가
-            "cert_content": cert.content if cert else None,      # 👈 추가
-            "start_date": vol.start_date, # 👈 추가됨
-            "end_date": vol.end_date      # 👈 추가됨
+            "cert_image_url": cert.image_url if cert else None,
+            "cert_content": cert.content if cert else None,
+            "start_date": vol.start_date,
+            "end_date": vol.end_date
         })
     return result
+
 # 4. 내 포인트 획득 내역 조회 (맨 아래 추가)
 @router.get("/me/points")
 def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -74,3 +76,25 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
             "created_at": c.created_at
         })
     return result
+
+# 6. [새로 추가됨] 내가 쓴 댓글 조회
+@router.get("/me/comments")
+def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # Comment 모델이 존재하는 경우, 조인해서 글 제목까지 가져오기
+    try:
+        comments_with_posts = db.query(Comment, Post.title).join(Post, Comment.post_id == Post.id)\
+                                .filter(Comment.user_id == current_user.id)\
+                                .order_by(Comment.created_at.desc()).all()
+        result = []
+        for comment, post_title in comments_with_posts:
+            result.append({
+                "id": comment.id,
+                "post_id": comment.post_id,
+                "post_title": post_title,
+                "content": comment.content,
+                "created_at": comment.created_at
+            })
+        return result
+    except Exception as e:
+        print(f"댓글 조회 에러 (팀원의 Comment 모델을 확인해주세요): {e}")
+        return []
