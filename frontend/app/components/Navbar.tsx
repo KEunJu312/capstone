@@ -83,6 +83,23 @@ export default function Navbar() {
     }
   };
 
+  // 🌟 [추가] 알림창 외의 다른 곳을 누르면 드롭다운이 닫히도록 하는 외부 클릭 감지 로직
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      // 만약 알림창이 열려 있는 상태에서, 클릭한 위치가 알림 버튼이나 드롭다운 내부가 아니라면 창을 닫습니다.
+      const target = e.target as HTMLElement;
+      if (showNoti && !target.closest('.notification-container')) {
+        setShowNoti(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showNoti]);
+  
+
   // 읽지 않은 알림 개수 계산
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
@@ -114,8 +131,19 @@ export default function Navbar() {
           {isLoggedIn ? (
             <>
               {/* 알림 종 모양 버튼 */}
-              <div className="relative mr-2">
-                <button onClick={() => setShowNoti(!showNoti)} className="text-xl relative p-2">
+              <div className="relative mr-2 notification-container">
+                <button 
+                  onClick={() => {
+                    const nextOpen = !showNoti;
+                    setShowNoti(nextOpen);
+                    // 🌟 알림창을 여는 순간(!showNoti가 true가 될 때) 최신 알림 목록을 즉시 새로고침합니다!
+                    if (nextOpen) {
+                      const token = localStorage.getItem("token");
+                      if (token) fetchNotifications(token);
+                    }
+                  }} 
+                  className="text-xl relative p-2"
+                >
                   🔔
                   {unreadCount > 0 && (
                     <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
