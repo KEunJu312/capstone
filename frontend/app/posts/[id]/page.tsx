@@ -22,6 +22,7 @@ interface Comment {
   content: string;
   user_id: number;
   created_at: string;
+  is_notice: boolean;
 }
 
 export default function PostDetailPage() {
@@ -237,6 +238,13 @@ export default function PostDetailPage() {
             <div className="w-full mr-4">
               
               <div className="flex items-center gap-2 mb-3">
+                 {/* 🌟 공지사항 뱃지 추가 */}
+                 {post.is_notice && (
+                   <span className="text-xs font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                     📢 공지사항
+                   </span>
+                 )}
+
                  <span className={`text-xs font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
                     {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
                  </span>
@@ -246,7 +254,16 @@ export default function PostDetailPage() {
                       상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
                     </span>
                  )}
+
+                 {/* 🌟 관리자 뱃지 추가 */}
+                 {post.user_id === 1 && (
+                   <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
+                     👑 관리자
+                   </span>
+                 )}
               </div>
+              
+              {/* 이하 기존 제목 및 날짜 렌더링 코드는 그대로 유지 */}
 
               {isEditing ? (
                 <input 

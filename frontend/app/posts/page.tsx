@@ -254,9 +254,16 @@ export default function PostsPage() {
           <p className="text-gray-500 text-sm py-12 text-center bg-white rounded-xl border">해당 카테고리에 등록된 게시글이 없습니다.</p>
         ) : (
           filteredPosts.map(post => (
-            <Link href={`/posts/${post.id}`} key={post.id} className="block bg-white p-5 rounded-xl shadow-sm border hover:border-blue-400 transition">
-              
-              {/* 🛠️ 수정 6: 꼬여있던 JSX 태그를 풀고, 뱃지들과 제목, 날짜를 정상적으로 렌더링 */}
+            <Link 
+              href={`/posts/${post.id}`} 
+              key={post.id} 
+              // 🌟 공지사항일 경우 배경색(bg-purple-50)과 테두리를 다르게 주어 확연히 분리합니다.
+              className={`block p-5 rounded-xl shadow-sm border transition ${
+                post.is_notice 
+                  ? 'bg-purple-50 border-purple-300 hover:border-purple-400' 
+                  : 'bg-white border-gray-200 hover:border-blue-400'
+              }`}
+            >
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 {post.is_notice && (
                   <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
