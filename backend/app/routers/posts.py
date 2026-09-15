@@ -1,4 +1,5 @@
 import requests
+from app.models import Report
 from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional
@@ -19,6 +20,9 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 class IssueStatusUpdate(BaseModel):
     status: str
     admin_memo: Optional[str] = None
+
+class ReportCreate(BaseModel):
+    reason: str
 
 # 1. 글 작성 (로그인 필수: 토큰 필요)
 @router.post("", response_model=PostResponse)
@@ -314,3 +318,52 @@ def get_issue_history(post_id: int, db: Session = Depends(get_db)):
             "created_at": h.created_at.isoformat() + "Z"
         } for h in histories
     ]
+
+# 1. 게시글 신고하기
+@router.post("/{post_id}/report")
+def report_post(
+    post_id: int,
+    report_in: ReportCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    
+    # 중복 신고 방지 (같은 유저가 같은 글을 여러 번 신고 차단)
+    existing = db.query(Report).filter(Report.post_id == post_id, Report.user_id == current_user.id).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="이미 신고한 게시글입니다.")
+
+    new_report = Report(
+        post_id=post_id,
+        user_id=current_user.id,
+        reason=report_in.reason
+    )
+    db.add(new_report)
+    db.commit()
+    return {"status": "success", "message": "신고가 접수되었습니다."}
+
+# 2. 관리자용: 신고된 목록 조회
+@router.get("/admin/reports")
+def get_admin_reports(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+    
+    reports = db.query(Report).order_by(Report.created_at.desc()).all()
+    
+    result = []
+    for r in reports:
+        post = db.query(Post).filter(Post.id == r.post_id).first()
+        result.append({
+            "report_id": r.id,
+            "reason": r.reason,
+            "created_at": r.created_at.isoformat() + "Z",
+            "post": {
+                "id": post.id if post else 0,
+                "title": post.title if post else "삭제된 게시글입니다.",
+                "content": post.content if post else ""
+            } if post else None
+        })
+    return result
