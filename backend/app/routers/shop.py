@@ -63,3 +63,30 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
             "is_used": p.is_used
         })
     return result
+
+# 마이페이지용: 나의 활동 내역 가져오기
+@router.get("/my/activity")
+def get_my_activity(
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    # 내가 쓴 모든 글 가져오기
+    my_posts = db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
+    
+    # 내가 쓴 모든 댓글 가져오기
+    my_comments = db.query(Comment).filter(Comment.user_id == current_user.id).order_by(Comment.created_at.desc()).all()
+
+    # 프론트엔드에서 편하게 쓰도록 카테고리별로 분리해서 보내줍니다
+    general_posts = [post for post in my_posts if post.post_type == "GENERAL"]
+    issue_posts = [post for post in my_posts if post.post_type == "ISSUE"]
+
+    return {
+        "stats": {
+            "general_count": len(general_posts),
+            "issue_count": len(issue_posts),
+            "comment_count": len(my_comments)
+        },
+        "general_posts": general_posts,
+        "issue_posts": issue_posts,
+        "comments": my_comments
+    }
