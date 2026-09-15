@@ -19,15 +19,9 @@ interface Volunteer {
   reward_point: number;
 }
 
-// 오늘의 용인 소식은 아직 1단계이므로 MOCK 유지
-const MOCK_NEWS = [
-  { id: 1, title: "📢 제9기 지역보건의료계획 주민 설문", type: "기흥구", date: "09.10" },
-  { id: 2, title: "🚧 신갈동 일대 도로 포장 공사 안내", type: "기흥구", date: "09.09" },
-  { id: 3, title: "🎪 추석맞이 자동차 무상점검", type: "용인시 전체", date: "09.08" }
-];
-// (기존 MOCK_ISSUES 삭제 완료)
 
 export default function HomePage() {
+  const [recentNews, setRecentNews] = useState<any[]>([]);
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [recentIssues, setRecentIssues] = useState<Post[]>([]); // 2. 이슈 게시글을 담을 상태 추가
@@ -36,6 +30,12 @@ export default function HomePage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     let regionIdParam = "";
+
+        // 백엔드에 '기흥구' 또는 '용인시' 뉴스를 달라고 요청
+    fetch(`http://127.0.0.1:8000/news?query=${regionName} 뉴스`)
+      .then((res) => res.json())
+      .then((data) => setRecentNews(data))
+      .catch((err) => console.error("뉴스 불러오기 실패:", err));
 
     if (token) {
       try {
@@ -83,14 +83,20 @@ export default function HomePage() {
           <span className="text-sm text-gray-400">최신 소식</span>
         </div>
         <ul className="space-y-3">
-          {MOCK_NEWS.map((news) => (
-            <li key={news.id} className="flex gap-4 items-center text-gray-700 hover:text-blue-600 cursor-pointer transition">
-              <span className="text-sm font-semibold text-blue-500 bg-blue-50 px-2 py-1 rounded">{news.type}</span>
-              <span className="flex-1 truncate">{news.title}</span>
-              <span className="text-sm text-gray-400">{news.date}</span>
-            </li>
-          ))}
-        </ul>
+       {recentNews.length > 0 ? (
+         recentNews.map((news) => (
+           <li key={news.id} className="flex gap-4 items-center text-gray-700 hover:text-blue-600 transition">
+             <span className="text-sm font-semibold text-blue-500 bg-blue-50 px-2 py-1 rounded">{regionName}</span>
+             <a href={news.link} target="_blank" rel="noopener noreferrer" className="flex-1 truncate hover:underline">
+               {news.title}
+             </a>
+             <span className="text-xs text-gray-400 whitespace-nowrap">{news.date}</span>
+           </li>
+         ))
+       ) : (
+         <p className="text-sm text-gray-500 text-center py-4">최신 뉴스를 불러오는 중입니다...</p>
+       )}
+     </ul>
       </section>
 
       {/* 게시판 + 참여활동 */}

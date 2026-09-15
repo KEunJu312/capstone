@@ -134,7 +134,6 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      
 
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border">
