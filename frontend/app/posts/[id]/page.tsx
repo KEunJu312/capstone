@@ -86,7 +86,7 @@ export default function PostDetailPage() {
     });
     if (res.ok || res.status === 204) {
       alert("삭제되었습니다.");
-      router.push("/");
+      router.push("/posts");
     }
   };
 
@@ -106,7 +106,6 @@ export default function PostDetailPage() {
     }
   };
 
-  // 관리자 전용 이슈 상태 변경 함수
   const handleStatusChange = async (newStatus: string) => {
     if (!confirm("이슈 상태를 변경하시겠습니까?")) return;
     const token = localStorage.getItem("token");
@@ -187,7 +186,6 @@ export default function PostDetailPage() {
                       <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
                         상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
                       </span>
-                      {/* 관리자(ID 1)일 경우에만 상태 변경 옵션 렌더링 */}
                       {currentUserId === 1 && (
                         <select
                           className="text-xs border border-gray-300 rounded px-2 py-1 bg-white cursor-pointer focus:outline-none focus:border-blue-500"
@@ -266,6 +264,19 @@ export default function PostDetailPage() {
             </button>
           </div>
         </article>
+
+        {/* 🌟 새로 추가된 부분: 이슈 게시글일 경우 봉사활동 유도 배너 노출 */}
+        {post.post_type === 'ISSUE' && (
+          <div className="bg-green-50 border border-green-200 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h3 className="font-bold text-green-800 mb-1">우리 동네의 문제를 직접 해결해볼까요?</h3>
+              <p className="text-sm text-green-700">이 의견에 공감하신다면, 이웃과 함께할 수 있는 활동을 직접 제안해 보세요!</p>
+            </div>
+            <Link href="/volunteers" className="flex-shrink-0 bg-green-600 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-green-700 transition shadow-sm">
+              참여 활동 제안하기 🤝
+            </Link>
+          </div>
+        )}
 
         <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
           <h2 className="text-lg font-bold">댓글 {comments.length}</h2>

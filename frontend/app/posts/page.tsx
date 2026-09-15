@@ -24,9 +24,11 @@ export default function PostsPage() {
   const [regions, setRegions] = useState<Region[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<number | "all">("all");
   
+  const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE">("ALL");
+
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [postType, setPostType] = useState("GENERAL"); // 게시글 유형 상태 추가
+  const [postType, setPostType] = useState("GENERAL"); 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -84,6 +86,13 @@ export default function PostsPage() {
     fetchPosts(val);
   };
 
+  // 1. 탭을 변경할 때마다 카테고리(postType)도 자동으로 맞춰주기
+  const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
+    setActiveTab(tabId);
+    if (tabId === "GENERAL") setPostType("GENERAL");
+    if (tabId === "ISSUE") setPostType("ISSUE");
+  };
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
@@ -97,19 +106,28 @@ export default function PostsPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, content, post_type: postType }), // post_type 추가 전송
+        body: JSON.stringify({ title, content, post_type: postType }),
       });
 
       if (res.ok) {
         setTitle("");
         setContent("");
-        setPostType("GENERAL");
+        
+        // 글 작성 완료 후 상태 초기화 (전체 탭일 땐 GENERAL 유지, 특정 탭일 땐 해당 탭 유형 유지)
+        if (activeTab === "ALL") setPostType("GENERAL");
+        
         fetchPosts(selectedRegion);
+        setActiveTab("ALL");
       }
     } finally {
       setLoading(false);
     }
   };
+
+  const filteredPosts = posts.filter(post => {
+    if (activeTab === "ALL") return true;
+    return post.post_type === activeTab;
+  });
 
   return (
     <main className="max-w-4xl mx-auto p-4 space-y-6 mt-6">
@@ -118,7 +136,7 @@ export default function PostsPage() {
         <select 
           value={selectedRegion} 
           onChange={handleRegionChange}
-          className="border-gray-300 rounded-md text-sm focus:ring-blue-500 py-1.5 pl-3 pr-8"
+          className="border-gray-300 rounded-md text-sm focus:ring-blue-500 py-1.5 pl-3 pr-8 shadow-sm"
         >
           <option value="all">전체 지역 보기</option>
           {regions.map(r => (
@@ -127,17 +145,37 @@ export default function PostsPage() {
         </select>
       </div>
 
+      <div className="flex gap-2 border-b border-gray-200 pb-2">
+        {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: "🏘 동네 이야기" }, { id: "ISSUE", label: "🔥 생활 의견" }].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => handleTabChange(tab.id as "ALL" | "GENERAL" | "ISSUE")}
+            className={`px-4 py-2 text-sm font-semibold rounded-t-lg transition-colors ${
+              activeTab === tab.id ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {isLoggedIn && (
         <form onSubmit={handleCreatePost} className="bg-white p-4 rounded-lg shadow-sm border space-y-3">
           <div className="flex gap-3">
+            {/* 2. 현재 탭(activeTab)에 따라 보여주는 카테고리 옵션(option) 다르게 설정 */}
             <select 
               value={postType} 
               onChange={e => setPostType(e.target.value)}
               className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-blue-500 bg-gray-50 font-semibold"
             >
-              <option value="GENERAL">🏘 동네 이야기</option>
-              <option value="ISSUE">🔥 생활 의견</option>
+              {(activeTab === "ALL" || activeTab === "GENERAL") && (
+                <option value="GENERAL">🏘 동네 이야기</option>
+              )}
+              {(activeTab === "ALL" || activeTab === "ISSUE") && (
+                <option value="ISSUE">🔥 생활 의견</option>
+              )}
             </select>
+            
             <input
               type="text"
               required
@@ -164,10 +202,10 @@ export default function PostsPage() {
       )}
 
       <section className="space-y-4">
-        {posts.length === 0 ? (
-          <p className="text-gray-500 text-sm py-8 text-center">해당 지역에 등록된 게시글이 없습니다.</p>
+        {filteredPosts.length === 0 ? (
+          <p className="text-gray-500 text-sm py-12 text-center bg-white rounded-lg border">해당 카테고리에 등록된 게시글이 없습니다.</p>
         ) : (
-          posts.map(post => (
+          filteredPosts.map(post => (
             <Link href={`/posts/${post.id}`} key={post.id} className="block bg-white p-5 rounded-lg shadow-sm border hover:border-blue-300 transition">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-2">
