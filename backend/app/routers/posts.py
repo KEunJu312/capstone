@@ -40,16 +40,38 @@ def create_post(
     
     return db_post
 
-# 2. 지역별 게시글 목록 조회 (최신순)
+# 2. 지역별 게시글 목록 조회 (검색 기능 추가)
 @router.get("", response_model=List[PostResponse])
 def get_posts(
     region_id: Optional[int] = None,
+    search: Optional[str] = None,  # 👈 검색어 파라미터 추가
     db: Session = Depends(get_db)
 ):
     query = db.query(Post)
+    
     if region_id:
         query = query.filter(Post.region_id == region_id)
+        
+    if search:
+        # 👈 제목이나 내용에 검색어가 포함된 글만 필터링 (대소문자 무시)
+        query = query.filter(
+            (Post.title.ilike(f"%{search}%")) |
+            (Post.content.ilike(f"%{search}%"))
+        )
+        
     return query.order_by(Post.created_at.desc()).all()
+
+# --- [이 코드를 @router.get("/{post_id}") 바로 위쪽에 추가하세요] ---
+
+# 메인 홈용: 뜨거운 지역 이슈 3개 가져오기
+@router.get("/hot", response_model=List[PostResponse])
+def get_hot_issues(db: Session = Depends(get_db)):
+    # '생활 의견' 카테고리 글 중, 최근에 작성된 3개만 뽑아옵니다.
+    # (추후 좋아요(공감) 순서로 정렬하도록 업그레이드할 수도 있습니다.)
+    return db.query(Post).filter(Post.post_type == "ISSUE").order_by(Post.created_at.desc()).limit(3).all()
+
+# ---------------------------------------------------------------
+# 기존 코드 시작: @router.get("/{post_id}", response_model=PostResponse)
 
 # 3. 게시글 상세 조회
 @router.get("/{post_id}", response_model=PostResponse)
@@ -190,3 +212,4 @@ def update_issue_status(
     db.commit()
     db.refresh(post)
     return post
+

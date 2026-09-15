@@ -22,6 +22,7 @@ interface Volunteer {
 
 export default function HomePage() {
   const [recentNews, setRecentNews] = useState<any[]>([]);
+  const [hotIssues, setHotIssues] = useState<Post[]>([]);
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [recentIssues, setRecentIssues] = useState<Post[]>([]); // 2. 이슈 게시글을 담을 상태 추가
@@ -36,6 +37,12 @@ export default function HomePage() {
       .then((res) => res.json())
       .then((data) => setRecentNews(data))
       .catch((err) => console.error("뉴스 불러오기 실패:", err));
+
+    // 👇 핫 이슈 API 호출
+    fetch("http://127.0.0.1:8000/posts/hot")
+      .then((res) => res.json())
+      .then((data) => setHotIssues(data))
+      .catch((err) => console.error("핫 이슈 불러오기 실패:", err));
 
     if (token) {
       try {
@@ -98,6 +105,34 @@ export default function HomePage() {
        )}
      </ul>
       </section>
+
+      {/* 🔥 뜨거운 지역 이슈 하이라이트 섹션 */}
+        <section className="bg-red-50 p-6 rounded-xl border border-red-100 shadow-sm mb-8">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-bold text-red-700">🔥 지금 우리 동네 핫 이슈</h2>
+            <Link href="/posts" className="text-sm font-semibold text-red-600 hover:underline">
+              의견 더 보기 →
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {hotIssues.length > 0 ? (
+              hotIssues.map((issue) => (
+                <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border hover:border-red-300 transition block">
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">
+                      {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-gray-900 line-clamp-1 mb-1">{issue.title}</h3>
+                  <p className="text-xs text-gray-500 line-clamp-2">{issue.content}</p>
+                </Link>
+              ))
+            ) : (
+              <p className="text-sm text-gray-500 col-span-3 text-center py-4">현재 등록된 지역 이슈가 없습니다.</p>
+            )}
+          </div>
+        </section>
 
       {/* 게시판 + 참여활동 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
