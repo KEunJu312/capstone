@@ -147,12 +147,16 @@ class ProductCreate(BaseModel):
     name: str
     description: str
     price: int
+    image_url: Optional[str] = None
+    category: str = "COUPON"
 
 class ProductResponse(BaseModel):
     id: int
     name: str
     description: str
     price: int
+    image_url: Optional[str] = None
+    category: str
     created_at: datetime
 
     class Config:
