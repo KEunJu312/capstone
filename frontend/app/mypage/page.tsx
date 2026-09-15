@@ -147,7 +147,7 @@ export default function MyPage() {
               {myPoints.map((p, idx) => (
                 <div key={p.id} className={`p-5 flex justify-between items-center ${idx !== myPoints.length - 1 ? 'border-b border-gray-100' : ''}`}>
                   <div><p className="font-bold text-gray-800">{p.description}</p><p className="text-xs text-gray-400 mt-1">{new Date(p.created_at + 'Z').toLocaleString('ko-KR')}</p></div>
-                  <span className="font-extrabold text-blue-600 text-lg">+{p.amount} P</span>
+                  <span className={`font-extrabold text-lg ${p.amount > 0 ? 'text-blue-600' : 'text-red-500'}`}>{p.amount > 0 ? '+' : ''}{p.amount} P</span>
                 </div>
               ))}
             </div>
