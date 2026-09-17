@@ -162,3 +162,11 @@ class ProductResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+# app/schemas.py
+class PostListResponse(BaseModel):
+    total_count: int
+    total_pages: int
+    current_page: int
+    page_size: int
+    items: List[PostResponse]

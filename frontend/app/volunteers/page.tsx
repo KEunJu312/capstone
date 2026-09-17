@@ -46,7 +46,8 @@ export default function VolunteerPage() {
         const res = await fetch("http://127.0.0.1:8000/posts"); 
         if (res.ok) {
           const data = await res.json();
-          const issuePosts = data.filter((post: any) => post.post_type === 'ISSUE');
+          const posts = data.items || [];
+          const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE');
           setIssues(issuePosts);
         }
       } catch (e) {

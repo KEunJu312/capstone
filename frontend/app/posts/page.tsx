@@ -12,7 +12,7 @@ interface Post {
   post_type: string;
   issue_status: string | null;
   created_at: string;
-  is_notice: boolean; // 🛠️ 수정 1: is_notice 타입 추가
+  is_notice: boolean;
 }
 
 interface Region {
@@ -34,17 +34,34 @@ export default function PostsPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // 🛠️ 수정 2: 공지사항 등록 여부와 현재 로그인한 유저 ID 상태 추가
   const [isNotice, setIsNotice] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number>(0);
 
-  const fetchPosts = useCallback(async (regionId: number | "all", query: string = "") => {
+  // 🌟 [추가] 페이지네이션 상태
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // 🌟 [추가] 리스트 데이터를 불러오는 중인지, 에러가 났는지 확인하는 상태
+  const [isFetching, setIsFetching] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // 🌟 [수정] 백엔드에서 탭(post_type)과 페이지(page) 기준으로 데이터를 필터링해서 가져오도록 수정
+  const fetchPosts = useCallback(async (regionId: number | "all", tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
+    // 🌟 [추가] 시작할 때 로딩 켜고 에러 초기화
+    setIsFetching(true);
+    setError(null);
+    
     try {
       let url = "http://127.0.0.1:8000/posts";
       const params = new URLSearchParams();
       
       if (regionId !== "all") params.append("region_id", String(regionId));
+      if (tab !== "ALL") params.append("post_type", tab); // 백엔드 필터링 적용
       if (query) params.append("search", query);
+      
+      // 페이지네이션 파라미터 추가
+      params.append("page", String(page));
+      params.append("page_size", "10");
       
       const queryString = params.toString();
       if (queryString) url += `?${queryString}`;
@@ -52,10 +69,21 @@ export default function PostsPage() {
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
-        setPosts(data);
+        // 🌟 [수정] 바뀐 응답 구조에 맞게 상태 업데이트
+        setPosts(data.items);
+        setTotalPages(data.total_pages);
+        setCurrentPage(data.current_page);
+      } else {
+        // 🌟 [추가] 서버에서 에러 응답을 줄 때
+        setError("데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
     } catch (err) {
       console.error("게시글 불러오기 실패:", err);
+      // 🌟 [추가] 서버가 꺼져있거나 인터넷이 끊겼을 때
+      setError("서버와 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.");
+    } finally {
+      // 🌟 [추가] 성공하든 실패하든 로딩은 끝남
+      setIsFetching(false);
     }
   }, []);
 
@@ -82,7 +110,6 @@ export default function PostsPage() {
             defaultRegion = payload.region_id;
             setSelectedRegion(defaultRegion);
           }
-          // 🛠️ 수정 3: 토큰에서 현재 유저 ID를 뽑아내서 저장 (관리자 뱃지/체크박스 노출용)
           if (payload.sub) {
             setCurrentUserId(Number(payload.sub));
           }
@@ -91,7 +118,7 @@ export default function PostsPage() {
         }
       }
       
-      fetchPosts(defaultRegion);
+      fetchPosts(defaultRegion, "ALL", "", 1);
     };
     initData();
   }, [fetchPosts]);
@@ -99,13 +126,18 @@ export default function PostsPage() {
   const handleRegionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value === "all" ? "all" : Number(e.target.value);
     setSelectedRegion(val);
-    fetchPosts(val);
+    fetchPosts(val, activeTab, searchQuery, 1); // 필터 변경 시 1페이지로 리셋
   };
 
   const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
     setActiveTab(tabId);
     if (tabId === "GENERAL") setPostType("GENERAL");
     if (tabId === "ISSUE") setPostType("ISSUE");
+    fetchPosts(selectedRegion, tabId, searchQuery, 1); // 탭 변경 시 1페이지로 리셋
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchPosts(selectedRegion, activeTab, searchQuery, page);
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
@@ -121,29 +153,23 @@ export default function PostsPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        // 🛠️ 수정 4: 글 작성 시 is_notice 값도 백엔드로 함께 전송
         body: JSON.stringify({ title, content, post_type: postType, is_notice: isNotice }),
       });
 
       if (res.ok) {
         setTitle("");
         setContent("");
-        setIsNotice(false); // 작성 완료 후 체크박스 초기화
+        setIsNotice(false); 
         
         if (activeTab === "ALL") setPostType("GENERAL");
         
-        fetchPosts(selectedRegion);
         setActiveTab("ALL");
+        fetchPosts(selectedRegion, "ALL", searchQuery, 1); // 새 글 작성 후 1페이지로 이동
       }
     } finally {
       setLoading(false);
     }
   };
-
-  const filteredPosts = posts.filter(post => {
-    if (activeTab === "ALL") return true;
-    return post.post_type === activeTab;
-  });
 
   return (
     <main className="max-w-4xl mx-auto p-4 space-y-6 mt-6">
@@ -164,7 +190,7 @@ export default function PostsPage() {
       <form 
         onSubmit={(e) => {
           e.preventDefault();
-          fetchPosts(selectedRegion, searchQuery);
+          fetchPosts(selectedRegion, activeTab, searchQuery, 1); // 검색 시 1페이지로 리셋
         }} 
         className="flex gap-2"
       >
@@ -196,8 +222,6 @@ export default function PostsPage() {
 
       {isLoggedIn && (
         <form onSubmit={handleCreatePost} className="bg-white p-5 rounded-xl shadow-sm border space-y-4">
-          
-          {/* 🛠️ 수정 5: 관리자(ID 1)일 경우에만 공지사항 등록 체크박스 노출 */}
           {currentUserId === 1 && (
             <label className="flex items-center gap-2 cursor-pointer w-fit">
               <input 
@@ -250,14 +274,36 @@ export default function PostsPage() {
       )}
 
       <section className="space-y-4">
-        {filteredPosts.length === 0 ? (
-          <p className="text-gray-500 text-sm py-12 text-center bg-white rounded-xl border">해당 카테고리에 등록된 게시글이 없습니다.</p>
+        {/* 🌟 [수정] 1. 로딩 중일 때 */}
+        {isFetching ? (
+          <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-3"></div>
+            <p className="text-gray-500 text-sm font-medium">동네 소식을 불러오는 중입니다...</p>
+          </div>
+        ) : error ? (
+          /* 🌟 [수정] 2. 에러가 났을 때 */
+          <div className="py-16 text-center bg-red-50 rounded-xl border border-red-100 flex flex-col items-center justify-center">
+            <span className="text-3xl mb-3">⚠️</span>
+            <p className="text-red-700 text-sm font-bold mb-4">{error}</p>
+            <button 
+              onClick={() => fetchPosts(selectedRegion, activeTab, searchQuery, currentPage)}
+              className="bg-white border border-red-200 text-red-600 px-5 py-2 rounded-lg text-sm font-semibold hover:bg-red-50 shadow-sm transition"
+            >
+              다시 시도하기 🔄
+            </button>
+          </div>
+        ) : posts.length === 0 ? (
+          /* 🌟 [수정] 3. 게시글이 텅 비었을 때 */
+          <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+            <span className="text-4xl mb-3 opacity-50">📭</span>
+            <p className="text-gray-600 font-bold mb-1">해당 조건에 등록된 게시글이 없습니다.</p>
+            <p className="text-gray-400 text-xs">새로운 글을 작성하여 이웃과 소통해 보세요!</p>
+          </div>
         ) : (
-          filteredPosts.map(post => (
+          posts.map(post => (
             <Link 
               href={`/posts/${post.id}`} 
               key={post.id} 
-              // 🌟 공지사항일 경우 배경색(bg-purple-50)과 테두리를 다르게 주어 확연히 분리합니다.
               className={`block p-5 rounded-xl shadow-sm border transition ${
                 post.is_notice 
                   ? 'bg-purple-50 border-purple-300 hover:border-purple-400' 
@@ -292,8 +338,27 @@ export default function PostsPage() {
               <div className="text-xs text-gray-400 mt-3">{new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}</div>
             </Link>
           ))
-        )}
+        )} 
       </section>
+
+      {/* 🌟 [추가] 페이지네이션 버튼 렌더링 영역 */}
+      {totalPages >= 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8 pt-4">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+            <button 
+              key={pageNum} 
+              onClick={() => handlePageChange(pageNum)} 
+              className={`w-8 h-8 rounded-full text-sm font-bold transition ${
+                currentPage === pageNum 
+                  ? "bg-blue-600 text-white" 
+                  : "bg-gray-200 text-gray-600 hover:bg-gray-300"
+              }`}
+            >
+              {pageNum}
+            </button>
+          ))}
+        </div>
+      )}
     </main>
   );
 }
