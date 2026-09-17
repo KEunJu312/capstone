@@ -8,6 +8,7 @@ from app.models import User, Post, Comment, Volunteer, VolunteerApplication, Vol
 from app.schemas import PostResponse, VolunteerResponse
 from app.security import get_current_user
 from app.models import PointHistory
+from app.models import Volunteer
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -98,3 +99,13 @@ def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(
     except Exception as e:
         print(f"댓글 조회 에러 (팀원의 Comment 모델을 확인해주세요): {e}")
         return []
+
+# 🌟 [추가] 내가 주최한(모집 중인) 봉사활동 목록 불러오기
+@router.get("/me/hosted-volunteers")
+def get_my_hosted_volunteers(
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    # 내가 작성한 봉사활동만 최신순으로 가져오기
+    vols = db.query(Volunteer).filter(Volunteer.user_id == current_user.id).order_by(Volunteer.created_at.desc()).all()
+    return vols
