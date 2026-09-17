@@ -82,6 +82,7 @@ class VolunteerCreate(BaseModel):
     reward_point: int = 0
     start_date: datetime # 👈 추가
     end_date: datetime   # 👈 추가
+    issue_id: Optional[int] = None
 
 class VolunteerUpdate(BaseModel):
     title: Optional[str] = None

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from app.models import Comment
 from app.models import Notification
+from app.models import Volunteer
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
@@ -367,3 +368,10 @@ def get_admin_reports(db: Session = Depends(get_db), current_user: User = Depend
             } if post else None
         })
     return result
+
+# 👇 [새로 추가] 특정 생활 의견(게시글)과 연결된 참여활동(Volunteer) 불러오기
+@router.get("/{post_id}/volunteers")
+def get_related_volunteers(post_id: int, db: Session = Depends(get_db)):
+    # 현재 게시글의 ID가 issue_id로 등록된 봉사활동을 찾아서 반환
+    volunteers = db.query(Volunteer).filter(Volunteer.issue_id == post_id).all()
+    return volunteers

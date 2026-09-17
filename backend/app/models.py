@@ -104,6 +104,7 @@ class Volunteer(Base):
     author = relationship("User")
     region = relationship("Region")
     applications = relationship("VolunteerApplication", back_populates="volunteer", cascade="all, delete-orphan")
+    issue_id = Column(Integer, nullable=True)
 
 class VolunteerApplication(Base):
     __tablename__ = "volunteer_applications"
@@ -197,3 +198,4 @@ class Report(Base):
     user_id = Column(Integer, index=True)     # 신고한 유저 ID
     reason = Column(String)                   # 신고 사유 (예: 욕설/비방, 광고 등)
     created_at = Column(DateTime, default=datetime.utcnow)
+
