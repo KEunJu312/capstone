@@ -199,3 +199,10 @@ class Report(Base):
     reason = Column(String)                   # 신고 사유 (예: 욕설/비방, 광고 등)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class IssueFollow(Base):
+    __tablename__ = "issue_follows"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, index=True)  # 팔로우한 유저
+    post_id = Column(Integer, index=True)  # 팔로우 대상 게시글(이슈)
+    created_at = Column(DateTime, default=datetime.utcnow)
