@@ -51,6 +51,8 @@ export default function PostDetailPage() {
   // 🌟 [추가] 기타 사유를 직접 입력받을 상태
   const [customReason, setCustomReason] = useState("");
 
+  const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
+
   const fetchData = useCallback(async (userId: number) => {
     try {
       const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
@@ -74,6 +76,11 @@ export default function PostDetailPage() {
 
       const historyRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/history`);
       if (historyRes.ok) setHistories(await historyRes.json());
+
+      const volRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/volunteers`);
+      if (volRes.ok) {
+        setRelatedVolunteers(await volRes.json());
+      }
 
     } catch (err: any) {
       alert(err.message);
@@ -401,6 +408,34 @@ export default function PostDetailPage() {
                       {h.admin_memo}
                     </p>
                   )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 🌟 [새로 추가] 이 문제와 관련된 참여활동 섹션 */}
+        {post.post_type === 'ISSUE' && relatedVolunteers.length > 0 && (
+          <div className="bg-green-50 border border-green-200 p-6 rounded-xl shadow-sm">
+            <h3 className="text-base font-bold text-green-900 mb-4 flex items-center gap-2">
+              🌱 이 문제와 관련된 참여활동이 진행 중입니다!
+            </h3>
+            <div className="space-y-3">
+              {relatedVolunteers.map((vol) => (
+                <div key={vol.id} className="bg-white p-4 rounded-lg border border-green-100 flex justify-between items-center hover:shadow-md transition">
+                  <div>
+                    <h4 className="font-bold text-gray-900 mb-1">{vol.title}</h4>
+                    <p className="text-xs text-gray-500">
+                      모집 인원: {vol.capacity}명 <span className="mx-1">|</span> 
+                      보상: <span className="text-blue-600 font-bold">{vol.reward_point}P</span>
+                    </p>
+                  </div>
+                  <Link 
+                    href={`/volunteers/${vol.id}`} 
+                    className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-green-700 transition"
+                  >
+                    참여하기
+                  </Link>
                 </div>
               ))}
             </div>

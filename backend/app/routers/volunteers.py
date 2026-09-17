@@ -85,7 +85,8 @@ def create_volunteer(
         start_date=vol_in.start_date, # 👈 추가
         end_date=vol_in.end_date,     # 👈 추가
         user_id=current_user.id,
-        region_id=current_user.region_id
+        region_id=current_user.region_id,
+        issue_id=vol_in.issue_id
     )
     db.add(new_vol)
     db.commit()
