@@ -11,9 +11,11 @@ import requests
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
 # 1. 상품 목록 조회
+# 기존의 상품 조회 API를 찾아서 아래처럼 .filter(Product.is_active == True) 를 꼭 추가해 줘!
 @router.get("/products", response_model=List[ProductResponse])
 def get_products(db: Session = Depends(get_db)):
-    return db.query(Product).order_by(Product.created_at.desc()).all()
+    # 👇 is_active가 True(활성화)인 상품들만 화면에 보여지도록 필터링
+    return db.query(Product).filter(Product.is_active == True).order_by(Product.id.desc()).all()
 
 # 2. 상품 등록 (관리자 전용)
 @router.post("/products", response_model=ProductResponse)
@@ -81,46 +83,83 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     db.refresh(db_product)
     return db_product
 
-# 6. 외부 제휴사 API 상품 자동 동기화 (관리자 전용)
-@router.post("/products/sync")
-def sync_products(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자만 접근할 수 있습니다.")
+# --- [내부 로직] 동기화 함수들 ---
+def sync_coupons_logic(db: Session):
+    res = requests.get("https://dummyjson.com/products/category/beauty?limit=5")
+    res.raise_for_status()
     
-    try:
-        # DummyJSON (글로벌 테스트 API)에서 10개의 상품 데이터 가져오기
-        res = requests.get("https://dummyjson.com/products?limit=10")
-        res.raise_for_status()
-        data = res.json()
-        
-        added = 0
-        for i, item in enumerate(data.get("products", [])):
-            # 절반은 쿠폰(COUPON), 절반은 특산물(LOCAL)로 예쁘게 나누기
-            category = "COUPON" if i % 2 == 0 else "LOCAL"
-            
-            # 달러($) 가격을 포인트(P)처럼 보이게 가공 (예: 19달러 -> 1900 P)
-            price_in_points = int(item["price"] * 100)
-            
-            # 긴 설명은 50자로 자르기
-            desc = item["description"]
-            if len(desc) > 50: desc = desc[:50] + "..."
-            
-            product = Product(
+    # 1. 기존 쿠폰 상품들은 삭제(Delete)하지 않고, 화면에서 숨김(is_active = False) 처리!
+    db.query(Product).filter(Product.category == "COUPON").update({"is_active": False})
+    
+    added = 0
+    for item in res.json().get("products", []):
+        # 2. 혹시 이름이 같은 상품이 이미 DB에 존재한다면?
+        existing = db.query(Product).filter(Product.name == item["title"]).first()
+        if existing:
+            # 정보를 최신화하고 다시 화면에 노출(True) 처리!
+            existing.price = int(item["price"] * 100)
+            existing.image_url = item["thumbnail"]
+            existing.is_active = True
+        else:
+            # 아예 처음 보는 상품이면 새로 생성
+            db.add(Product(
                 name=item["title"],
-                description=desc,
-                price=price_in_points,
-                image_url=item["thumbnail"], # 제휴사에서 주는 이미지 URL 그대로 사용
-                category=category
-            )
-            db.add(product)
+                description=item["description"][:50] + "...",
+                price=int(item["price"] * 100),
+                image_url=item["thumbnail"],
+                category="COUPON",
+                is_active=True
+            ))
             added += 1
-            
-        db.commit()
-        return {"message": f"성공적으로 {added}개의 상품을 외부 API에서 불러왔습니다!"}
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"API 연동 에러: {str(e)}")
+    db.commit()
+    return added
 
+def sync_locals_logic(db: Session):
+    res = requests.get("https://dummyjson.com/products/category/groceries?limit=5")
+    res.raise_for_status()
+    
+    # 특산물 상품 숨김(is_active = False) 처리
+    db.query(Product).filter(Product.category == "LOCAL").update({"is_active": False})
+    
+    added = 0
+    for item in res.json().get("products", []):
+        existing = db.query(Product).filter(Product.name == item["title"]).first()
+        if existing:
+            existing.price = int(item["price"] * 100)
+            existing.image_url = item["thumbnail"]
+            existing.is_active = True
+        else:
+            db.add(Product(
+                name=item["title"],
+                description=item["description"][:50] + "...",
+                price=int(item["price"] * 100),
+                image_url=item["thumbnail"],
+                category="LOCAL",
+                is_active=True
+            ))
+            added += 1
+    db.commit()
+    return added
+
+
+# --- [API 엔드포인트] 관리자가 수동으로 버튼 누를 때 ---
+@router.post("/products/sync/coupons")
+def sync_coupons_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
+    try:
+        added = sync_coupons_logic(db)
+        return {"message": f"쿠폰 API 연동 완료! {added}개의 새 쿠폰이 추가되었습니다."}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/products/sync/locals")
+def sync_locals_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
+    try:
+        added = sync_locals_logic(db)
+        return {"message": f"특산물 API 연동 완료! {added}개의 새 특산물이 추가되었습니다."}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 # 마이페이지용: 나의 활동 내역 가져오기
 @router.get("/my/activity")
 def get_my_activity(
