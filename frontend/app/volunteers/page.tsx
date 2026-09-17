@@ -19,7 +19,6 @@ export default function VolunteerPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   
-  // 폼 열기/닫기 상태 추가
   const [isFormOpen, setIsFormOpen] = useState(false);
   
   const [title, setTitle] = useState("");
@@ -30,11 +29,32 @@ export default function VolunteerPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
+  // 🌟 [추가] 이슈 연결을 위한 상태
+  const [issues, setIssues] = useState<any[]>([]);
+  const [selectedIssueId, setSelectedIssueId] = useState<string>("");
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
   const isAdmin = currentUserId === 1;
+
+  // 🌟 [추가] 화면이 열릴 때 '생활 의견(ISSUE)' 목록만 불러오기
+  useEffect(() => {
+    const fetchIssues = async () => {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/posts"); 
+        if (res.ok) {
+          const data = await res.json();
+          const issuePosts = data.filter((post: any) => post.post_type === 'ISSUE');
+          setIssues(issuePosts);
+        }
+      } catch (e) {
+        console.error("이슈 목록 불러오기 실패", e);
+      }
+    };
+    fetchIssues();
+  }, []);
 
   const fetchVolunteers = useCallback(async (regionId: number | "all", type: string, page: number = 1, search: string = "") => {
     try {
@@ -100,11 +120,13 @@ export default function VolunteerPage() {
         title, content, location, capacity: Number(capacity),
         activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", reward_point: isAdmin ? Number(rewardPoint) : 0,
         start_date: new Date(`${startDate}T00:00:00`).toISOString(), end_date: new Date(`${endDate}T23:59:59`).toISOString(),
+        // 🌟 [추가] 선택된 이슈 ID를 백엔드로 전송
+        issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
       const res = await fetch("http://127.0.0.1:8000/volunteers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
       if (res.ok) {
-        setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate("");
-        setIsFormOpen(false); // 등록 후 폼 자동으로 닫기
+        setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate(""); setSelectedIssueId("");
+        setIsFormOpen(false); 
         fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
         alert(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!");
       }
@@ -134,7 +156,6 @@ export default function VolunteerPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border">
           <h2 className="text-xl font-bold whitespace-nowrap">우리동네 참여 활동</h2>
@@ -154,7 +175,6 @@ export default function VolunteerPage() {
           ))}
         </div>
 
-        {/* 폼 접기/펼치기 아코디언 */}
         {isLoggedIn && (
           <div className="mb-6">
             <button
@@ -170,6 +190,27 @@ export default function VolunteerPage() {
             {isFormOpen && (
               <form onSubmit={handleCreate} className={`p-6 mt-3 rounded-lg shadow-sm border space-y-4 ${isAdmin ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-green-100'}`}>
                 <input type="text" required placeholder={isAdmin ? "공식 활동 제목" : "같이 할 활동을 제안해주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+                
+                {/* 🌟 [추가] 연결할 생활 의견 선택 드롭다운 (입력 폼 위쪽 배치) */}
+                <div className="flex flex-col gap-1.5 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                  <label className="text-sm font-bold text-gray-700">🔗 관련 지역 문제 연결 (선택)</label>
+                  <select
+                    value={selectedIssueId}
+                    onChange={(e) => setSelectedIssueId(e.target.value)}
+                    className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="">-- 연결할 생활 의견이 없다면 선택하지 마세요 --</option>
+                    {issues.map(issue => (
+                      <option key={issue.id} value={issue.id}>
+                        [{issue.issue_status === 'RESOLVED' ? '해결됨' : '진행중'}] {issue.title}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-gray-500">
+                    특정 생활 의견을 해결하기 위한 활동이라면 선택해 주세요. 해당 게시글 하단에 이 활동이 표시됩니다.
+                  </p>
+                </div>
+
                 <div className={`grid gap-3 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
                   <input type="text" required placeholder="활동 장소" value={location} onChange={e => setLocation(e.target.value)} className="border rounded-md px-3 py-2 text-sm" />
                   <input type="number" required min="1" placeholder="모집 인원 (명)" value={capacity} onChange={e => setCapacity(Number(e.target.value))} className="border rounded-md px-3 py-2 text-sm" />
@@ -213,7 +254,6 @@ export default function VolunteerPage() {
           })}
         </section>
 
-        {/* 1페이지일 때도 무조건 렌더링되게 변경 */}
         {totalPages >= 1 && (
           <div className="flex justify-center items-center gap-2 mt-8 pt-4">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
