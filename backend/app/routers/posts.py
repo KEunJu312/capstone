@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.models import Comment
 from app.models import Notification
 from app.models import Volunteer
+from app.models import IssueFollow
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
@@ -261,6 +262,33 @@ def update_issue_status(
     )
     db.add(new_history)
 
+    # ==========================================
+    # 🌟 [여기서부터 새로 추가] 팔로워들에게 알림 보내기!
+    # ==========================================
+    
+    # 상태값에 따른 한글 메시지 변환
+    status_kr = "👀 검토 중"
+    if post.issue_status == "PARTICIPATING":
+        status_kr = "🏃 참여 중"
+    elif post.issue_status == "RESOLVED":
+        status_kr = "✅ 해결됨"
+
+    # 이 게시글을 팔로우한 모든 유저 찾기
+    followers = db.query(IssueFollow).filter(IssueFollow.post_id == post_id).all()
+    
+    for follow in followers:
+        # 내 글에 내가 팔로우한 경우는 제외 (선택 사항)
+        if follow.user_id == post.user_id:
+            continue
+            
+        # 알림 생성
+        notif = Notification(
+            user_id=follow.user_id,
+            message=f"⭐ 구독하신 이슈 '{post.title}'의 상태가 '{status_kr}'(으)로 변경되었습니다.",
+            link=f"/posts/{post.id}"
+        )
+        db.add(notif)
+
     db.commit()
     db.refresh(post)
     return post
@@ -375,3 +403,26 @@ def get_related_volunteers(post_id: int, db: Session = Depends(get_db)):
     # 현재 게시글의 ID가 issue_id로 등록된 봉사활동을 찾아서 반환
     volunteers = db.query(Volunteer).filter(Volunteer.issue_id == post_id).all()
     return volunteers
+
+# 1. 이슈 팔로우 / 언팔로우 토글 API
+@router.post("/{post_id}/follow")
+def toggle_follow(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    existing = db.query(IssueFollow).filter(IssueFollow.post_id == post_id, IssueFollow.user_id == current_user.id).first()
+    
+    if existing:
+        db.delete(existing)
+        db.commit()
+        return {"following": False, "message": "팔로우를 취소했습니다."}
+    else:
+        new_follow = IssueFollow(post_id=post_id, user_id=current_user.id)
+        db.add(new_follow)
+        db.commit()
+        return {"following": True, "message": "이슈를 팔로우했습니다."}
+
+# 2. 현재 유저의 팔로우 상태 확인 API
+@router.get("/{post_id}/follow/status")
+def get_follow_status(post_id: int, user_id: int, db: Session = Depends(get_db)):
+    if user_id == 0:
+        return {"following": False}
+    existing = db.query(IssueFollow).filter(IssueFollow.post_id == post_id, IssueFollow.user_id == user_id).first()
+    return {"following": bool(existing)}

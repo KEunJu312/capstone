@@ -53,6 +53,8 @@ export default function PostDetailPage() {
 
   const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
 
+  const [isFollowing, setIsFollowing] = useState(false);
+
   const fetchData = useCallback(async (userId: number) => {
     try {
       const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
@@ -80,6 +82,13 @@ export default function PostDetailPage() {
       const volRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/volunteers`);
       if (volRes.ok) {
         setRelatedVolunteers(await volRes.json());
+      }
+
+      // 🌟 [추가] 팔로우 상태 불러오기
+      const followRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow/status?user_id=${userId}`);
+      if (followRes.ok) {
+        const followData = await followRes.json();
+        setIsFollowing(followData.following);
       }
 
     } catch (err: any) {
@@ -165,6 +174,25 @@ export default function PostDetailPage() {
       const data = await res.json();
       setIsLiked(data.liked);
       setLikeCount(data.like_count);
+    }
+  };
+
+  // 🌟 [추가] 이슈 팔로우 토글 함수
+  const handleFollowToggle = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return alert("로그인이 필요합니다.");
+
+    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    
+    if (res.ok) {
+      const data = await res.json();
+      setIsFollowing(data.following);
+      if (data.following) {
+        alert("이 이슈를 팔로우했습니다. 진행 상황을 알림으로 받습니다!");
+      }
     }
   };
 
@@ -362,20 +390,37 @@ export default function PostDetailPage() {
           </div>
 
           <div className="pt-4 border-t flex justify-between items-center">
-            <button 
-              onClick={handleLikeToggle}
-              className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
-                isLiked ? "bg-red-50 border-red-200 text-red-500" : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <span>{isLiked ? "❤️" : "🤍"}</span>
-              <span className="font-semibold">공감 {likeCount}</span>
-            </button>
+            {/* 🌟 [수정] 왼쪽 영역: 공감과 팔로우 버튼을 묶어서 나란히 배치 */}
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={handleLikeToggle}
+                className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
+                  isLiked ? "bg-red-50 border-red-200 text-red-500" : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                <span>{isLiked ? "❤️" : "🤍"}</span>
+                <span className="font-semibold">공감 {likeCount}</span>
+              </button>
 
+              {/* 🌟 [수정] 생활 의견(ISSUE)이거나 공지사항(is_notice)일 때 노출 */}
+              {(post.post_type === 'ISSUE' || post.is_notice) && (
+                <button 
+                  onClick={handleFollowToggle}
+                  className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
+                    isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-bold" : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  <span>{isFollowing ? "⭐" : "☆"}</span>
+                  <span className="font-semibold">{isFollowing ? "팔로잉" : "이슈 팔로우"}</span>
+                </button>
+              )}
+            </div>
+
+            {/* 오른쪽 영역: 타인의 글일 때만 신고 버튼 노출 (끝으로 밀림) */}
             {currentUserId > 0 && currentUserId !== post.user_id && (
               <button 
                 onClick={() => setShowReportModal(true)}
-                className="text-xs text-gray-400 hover:text-red-500 transition underline"
+                className="text-xs text-gray-400 hover:text-red-500 transition underline flex-shrink-0"
               >
                 🚨 게시글 신고
               </button>
