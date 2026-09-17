@@ -4,15 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  image_url?: string;
-  category: string;
-}
-
+interface Product { id: number; name: string; description: string; price: number; image_url?: string; category: string; }
 interface UserInfo { total_point: number; }
 
 export default function ShopPage() {
@@ -22,10 +14,14 @@ export default function ShopPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   
-  // 폼 토글 및 상태
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false); // 👈 외부 API 로딩 상태
+  
+  const [isSyncingCoupon, setIsSyncingCoupon] = useState(false);
+  const [isSyncingLocal, setIsSyncingLocal] = useState(false);
+
+  // 👇 검색어 상태 추가
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -53,25 +49,25 @@ export default function ShopPage() {
 
   useEffect(() => { fetchData(); }, []);
 
-  // 👇 외부 API 자동 동기화 핸들러
-  const handleSyncAPI = async () => {
-    if (!confirm("외부 제휴사 API에서 최신 상품 10개를 자동으로 끌어오시겠습니까?")) return;
+  const handleSyncAPI = async (type: "coupons" | "locals") => {
+    const isCoupon = type === "coupons";
+    if (!confirm(`외부 ${isCoupon ? "쿠폰 제휴사" : "특산물"} API에서 상품을 동기화하시겠습니까?`)) return;
     
-    setIsSyncing(true);
+    isCoupon ? setIsSyncingCoupon(true) : setIsSyncingLocal(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("http://127.0.0.1:8000/shop/products/sync", {
+      const res = await fetch(`http://127.0.0.1:8000/shop/products/sync/${type}`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
         const data = await res.json();
         alert(`✅ ${data.message}`);
-        fetchData(); // 데이터 새로고침
+        fetchData(); 
       } else {
         const err = await res.json(); alert(err.detail);
       }
     } catch (e) { alert("통신 중 오류가 발생했습니다."); }
-    setIsSyncing(false);
+    isCoupon ? setIsSyncingCoupon(false) : setIsSyncingLocal(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,78 +81,83 @@ export default function ShopPage() {
       method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload)
     });
 
-    if (res.ok) {
-      alert(editingId ? "상품이 수정되었습니다." : "상품이 수동 등록되었습니다.");
-      resetForm(); fetchData();
-    }
+    if (res.ok) { alert(editingId ? "상품 수정 완료" : "상품 등록 완료"); resetForm(); fetchData(); }
   };
 
-  const resetForm = () => {
-    setEditingId(null); setName(""); setDescription(""); setPrice(""); setImageUrl(""); setCategory("COUPON"); setIsFormOpen(false);
-  };
-
-  const handleEditClick = (product: Product) => {
-    setEditingId(product.id); setName(product.name); setDescription(product.description); setPrice(product.price); setImageUrl(product.image_url || ""); setCategory(product.category || "COUPON"); setIsFormOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const resetForm = () => { setEditingId(null); setName(""); setDescription(""); setPrice(""); setImageUrl(""); setCategory("COUPON"); setIsFormOpen(false); };
+  const handleEditClick = (product: Product) => { setEditingId(product.id); setName(product.name); setDescription(product.description); setPrice(product.price); setImageUrl(product.image_url || ""); setCategory(product.category || "COUPON"); setIsFormOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   const handleBuy = async (productId: number, productName: string, productPrice: number) => {
     if (!isLoggedIn) return alert("로그인이 필요합니다.");
     if (!confirm(`[${productName}] 상품을 교환하시겠습니까?\n차감 포인트: ${productPrice}P`)) return;
-
     const token = localStorage.getItem("token");
     const res = await fetch(`http://127.0.0.1:8000/shop/products/${productId}/buy`, {
       method: "POST", headers: { Authorization: `Bearer ${token}` }
     });
-    if (res.ok) {
-      alert("성공적으로 교환되었습니다! 마이페이지 쿠폰함에서 확인하세요."); fetchData(); 
-    } else {
-      const err = await res.json(); alert(err.detail);
-    }
+    if (res.ok) { alert("성공적으로 교환되었습니다! 마이페이지 쿠폰함에서 확인하세요."); fetchData(); } 
+    else { const err = await res.json(); alert(err.detail); }
   };
 
-  const coupons = products.filter(p => p.category === "COUPON");
-  const locals = products.filter(p => p.category === "LOCAL");
+  // 👇 검색어에 따라 실시간으로 상품 필터링
+  const filteredProducts = products.filter(p => 
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    p.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // 👇 필터링된 상품들을 카테고리별로 분리
+  const coupons = filteredProducts.filter(p => p.category === "COUPON");
+  const locals = filteredProducts.filter(p => p.category === "LOCAL");
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 pb-20 font-sans">
-      <main className="max-w-2xl mx-auto p-4 sm:p-6 space-y-8 mt-4">
+      <main className="max-w-2xl mx-auto p-4 sm:p-6 space-y-6 mt-4">
         
         {/* 상단: 내 포인트 영역 */}
         <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex justify-between items-center">
           <div>
             <p className="text-sm font-semibold text-gray-500 mb-1">내 포인트</p>
             <div className="text-3xl font-extrabold text-gray-900 tracking-tight">
-              {isLoggedIn && userInfo ? (
-                <>{userInfo.total_point.toLocaleString()} <span className="text-2xl text-blue-600 font-bold ml-0.5">P</span></>
-              ) : (
-                <Link href="/login" className="text-xl text-blue-600 hover:underline">로그인 후 확인 &gt;</Link>
-              )}
+              {isLoggedIn && userInfo ? (<>{userInfo.total_point.toLocaleString()} <span className="text-2xl text-blue-600 font-bold ml-0.5">P</span></>) : (<Link href="/login" className="text-xl text-blue-600 hover:underline">로그인 후 확인 &gt;</Link>)}
             </div>
           </div>
           <Link href="/mypage" className="bg-gray-100 text-gray-600 text-sm font-bold px-4 py-2 rounded-lg hover:bg-gray-200 transition">내역 보기</Link>
         </section>
 
-        {/* 👇 관리자 기능 (자동 동기화 + 수동 폼) */}
+        {/* 👇 실시간 검색 바 추가 */}
+        <section className="relative">
+          <input 
+            type="text" 
+            placeholder="원하는 상품이나 브랜드를 검색해보세요" 
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-10 py-3.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm transition placeholder-gray-400"
+          />
+          {/* 돋보기 아이콘 */}
+          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+          {/* 검색어 지우기 버튼 (텍스트가 있을 때만 표시) */}
+          {searchQuery && (
+            <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 bg-gray-200 hover:bg-gray-300 text-gray-600 rounded-full p-1 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          )}
+        </section>
+
+        {/* 관리자 기능 */}
         {isAdmin && (
-          <div className="mb-6 space-y-3">
+          <div className="space-y-3">
             <div className="flex flex-col sm:flex-row gap-3">
-              {/* 자동 동기화 버튼 */}
-              <button
-                onClick={handleSyncAPI}
-                disabled={isSyncing}
-                className="flex-1 flex justify-center items-center px-6 py-4 rounded-xl font-bold shadow-sm transition bg-purple-600 text-white hover:bg-purple-700 disabled:bg-purple-400"
-              >
-                {isSyncing ? "⏳ 외부 데이터 끌어오는 중..." : "🔄 외부 제휴사 API 상품 동기화"}
+              <button onClick={() => handleSyncAPI("coupons")} disabled={isSyncingCoupon} className="flex-1 px-4 py-3 rounded-xl font-bold shadow-sm transition bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-400">
+                {isSyncingCoupon ? "⏳ 연동 중..." : "🔄 쿠폰 API 연동"}
               </button>
-              
-              {/* 수동 등록 토글 버튼 */}
-              <button
-                onClick={() => { setIsFormOpen(!isFormOpen); if(isFormOpen) resetForm(); }}
-                className="flex-1 flex justify-between items-center px-6 py-4 rounded-xl font-bold shadow-sm transition bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
-              >
-                <span>👑 수동 등록/수정 폼 {isFormOpen ? "닫기" : "열기"}</span>
-                <span className="text-xl">{isFormOpen ? "▲" : "▼"}</span>
+              <button onClick={() => handleSyncAPI("locals")} disabled={isSyncingLocal} className="flex-1 px-4 py-3 rounded-xl font-bold shadow-sm transition bg-teal-600 text-white hover:bg-teal-700 disabled:bg-teal-400">
+                {isSyncingLocal ? "⏳ 연동 중..." : "🔄 특산물 API 연동"}
+              </button>
+              <button onClick={() => { setIsFormOpen(!isFormOpen); if(isFormOpen) resetForm(); }} className="flex-1 px-4 py-3 rounded-xl font-bold shadow-sm transition bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">
+                수동 폼 {isFormOpen ? "닫기 ▲" : "열기 ▼"}
               </button>
             </div>
 
@@ -177,18 +178,20 @@ export default function ShopPage() {
                 </div>
                 <div className="flex gap-2">
                   {editingId && <button type="button" onClick={resetForm} className="w-1/3 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300">취소</button>}
-                  <button type="submit" className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 shadow-sm">{editingId ? "수정 완료" : "상품 수동 등록"}</button>
+                  <button type="submit" className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 shadow-sm">{editingId ? "수정 완료" : "수동 등록"}</button>
                 </div>
               </form>
             )}
           </div>
         )}
 
-        {/* 쿠폰 카테고리 */}
+        {/* 쿠폰 영역 (검색 결과 적용) */}
         <section>
           <div className="flex justify-between items-center mb-4 px-1"><h3 className="text-lg font-bold text-gray-900">포인트로 쿠폰 바꿔요</h3></div>
           <div className="space-y-3">
-            {coupons.length === 0 ? <p className="text-sm text-gray-400 text-center py-4">등록된 쿠폰이 없습니다.</p> : coupons.map(product => (
+            {coupons.length === 0 ? (
+              <p className="text-sm text-gray-400 text-center py-8 bg-white rounded-2xl border border-gray-100">{searchQuery ? "검색 결과가 없습니다." : "등록된 쿠폰이 없습니다."}</p>
+            ) : coupons.map(product => (
               <div key={product.id} className="bg-white border border-gray-100 shadow-sm flex items-center gap-4 p-4 rounded-2xl relative group">
                 <div className="w-14 h-14 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-1.5 cursor-pointer" onClick={() => handleBuy(product.id, product.name, product.price)}>
                   <img src={product.image_url || "https://cdn-icons-png.flaticon.com/512/869/869687.png"} alt={product.name} className="w-full h-full object-contain rounded-lg" />
@@ -204,11 +207,13 @@ export default function ShopPage() {
           </div>
         </section>
 
-        {/* 특산물 카테고리 */}
+        {/* 특산물 영역 (검색 결과 적용) */}
         <section>
-          <div className="flex justify-between items-center mb-4 px-1 mt-10"><h3 className="text-lg font-bold text-gray-900">포인트로 동네 특산물 쇼핑해요</h3></div>
+          <div className="flex justify-between items-center mb-4 px-1 mt-6"><h3 className="text-lg font-bold text-gray-900">포인트로 동네 특산물 쇼핑해요</h3></div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-            {locals.length === 0 ? <p className="text-sm text-gray-400 text-center col-span-full py-4">등록된 특산물이 없습니다.</p> : locals.map(product => (
+            {locals.length === 0 ? (
+              <p className="text-sm text-gray-400 text-center col-span-full py-8 bg-white rounded-2xl border border-gray-100">{searchQuery ? "검색 결과가 없습니다." : "등록된 특산물이 없습니다."}</p>
+            ) : locals.map(product => (
               <div key={product.id} className="flex flex-col relative group">
                 <div onClick={() => handleBuy(product.id, product.name, product.price)} className="relative w-full aspect-square rounded-[20px] bg-white border border-gray-100 shadow-sm overflow-hidden mb-3 cursor-pointer p-2 flex items-center justify-center">
                   <img src={product.image_url || "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400&h=400"} alt={product.name} className="max-w-full max-h-full object-contain group-hover:scale-105 transition duration-300" />

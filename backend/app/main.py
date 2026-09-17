@@ -4,10 +4,12 @@ from sqlalchemy.orm import Session
 from fastapi.staticfiles import StaticFiles # 👈 추가
 import os # 👈 추가
 import requests
+import asyncio
 
-from app.database import Base, engine, get_db
+from app.database import Base, engine, get_db, SessionLocal
 from app.models import Region  # Region을 직접 import
 from app.routers import auth, posts, volunteers, users, shop
+from app.routers.shop import sync_coupons_logic, sync_locals_logic
 
 # DB 테이블 생성
 Base.metadata.create_all(bind=engine)
@@ -28,6 +30,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 👇 백그라운드 자동 동기화 작업 (무한 루프)
+async def periodic_sync_task():
+    while True:
+        # 서버가 켜질 때 즉시 1번 실행하고, 이후 1시간(3600초)마다 실행 (원하면 시간 수정 가능)
+        db = SessionLocal()
+        try:
+            print("🔄 [System] 외부 API 자동 동기화를 시작합니다...")
+            c_count = sync_coupons_logic(db)
+            l_count = sync_locals_logic(db)
+            print(f"✅ [System] 동기화 완료: 새 쿠폰 {c_count}개, 새 특산물 {l_count}개 추가됨")
+        except Exception as e:
+            print(f"❌ [System] 자동 동기화 에러: {e}")
+        finally:
+            db.close()
+            
+        await asyncio.sleep(3600)  # 3600초(1시간) 동안 대기
+
+# 서버 시작 시 스케줄러 등록
+@app.on_event("startup")
+async def startup_event():
+    asyncio.create_task(periodic_sync_task())
 
 # 라우터 연결
 app.include_router(auth.router)
