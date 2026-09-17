@@ -1,4 +1,4 @@
-import requests
+import requests, math
 from app.models import Report
 from app.models import IssueHistory
 from datetime import datetime
@@ -14,7 +14,7 @@ from app.models import IssueFollow
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
 from app.models import Post, User, Comment, PostLike
-from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse
+from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
@@ -53,26 +53,43 @@ def create_post(
     return db_post
 
 # 2. 지역별 게시글 목록 조회 (검색 기능 추가)
-@router.get("", response_model=List[PostResponse])
+@router.get("", response_model=PostListResponse)
 def get_posts(
     region_id: Optional[int] = None,
-    search: Optional[str] = None,  # 👈 검색어 파라미터 추가
+    post_type: Optional[str] = None,
+    search: Optional[str] = None,
+    page: int = 1,
+    page_size: int = 10, # 테스트를 위해 한 페이지에 10개씩 보이도록 설정
     db: Session = Depends(get_db)
 ):
     query = db.query(Post)
     
+    # 1. 기존 필터 유지 (지역, 카테고리, 검색어)
     if region_id:
         query = query.filter(Post.region_id == region_id)
-        
+    if post_type:
+        query = query.filter(Post.post_type == post_type)
     if search:
-        # 👈 제목이나 내용에 검색어가 포함된 글만 필터링 (대소문자 무시)
-        query = query.filter(
-            (Post.title.ilike(f"%{search}%")) |
-            (Post.content.ilike(f"%{search}%"))
-        )
+        query = query.filter(Post.title.contains(search) | Post.content.contains(search))
         
-    return query.order_by(Post.is_notice.desc(), Post.created_at.desc()).all()
-
+    # 2. 공지사항 상단 배치 및 최신순 정렬
+    query = query.order_by(Post.is_notice.desc(), Post.created_at.desc())
+    
+    # 3. 페이지네이션 계산
+    total_count = query.count()
+    total_pages = math.ceil(total_count / page_size) if total_count > 0 else 1
+    skip = (page - 1) * page_size
+    
+    # 4. 데이터 자르기
+    posts = query.offset(skip).limit(page_size).all()
+    
+    return {
+        "total_count": total_count,
+        "total_pages": total_pages,
+        "current_page": page,
+        "page_size": page_size,
+        "items": posts
+    }
 # --- [이 코드를 @router.get("/{post_id}") 바로 위쪽에 추가하세요] ---
 
 # 메인 홈용: 뜨거운 지역 이슈 3개 가져오기
@@ -380,7 +397,7 @@ def get_admin_reports(db: Session = Depends(get_db), current_user: User = Depend
     if current_user.id != 1:
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     
-    reports = db.query(Report).order_by(Report.created_at.desc()).all()
+    reports = db.query(Report).filter(Report.status == "PENDING").order_by(Report.created_at.desc()).all()
     
     result = []
     for r in reports:
@@ -389,6 +406,8 @@ def get_admin_reports(db: Session = Depends(get_db), current_user: User = Depend
             "report_id": r.id,
             "reason": r.reason,
             "created_at": r.created_at.isoformat() + "Z",
+            "status": r.status,          # 👈 추가
+            "admin_memo": r.admin_memo,
             "post": {
                 "id": post.id if post else 0,
                 "title": post.title if post else "삭제된 게시글입니다.",
@@ -426,3 +445,61 @@ def get_follow_status(post_id: int, user_id: int, db: Session = Depends(get_db))
         return {"following": False}
     existing = db.query(IssueFollow).filter(IssueFollow.post_id == post_id, IssueFollow.user_id == user_id).first()
     return {"following": bool(existing)}
+
+# 🌟 [수정] 관리자 신고 처리 (반려 또는 삭제 승인) 및 알림 전송 API
+@router.patch("/admin/reports/{report_id}")
+def process_report(
+    report_id: int,
+    action: str, # "REJECT" (반려) 또는 "RESOLVE" (삭제 및 승인)
+    admin_memo: str = "",
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+
+    report = db.query(Report).filter(Report.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="신고 내역을 찾을 수 없습니다.")
+
+    # 원본 게시글 정보 가져오기 (알림 메시지용)
+    post = db.query(Post).filter(Post.id == report.post_id).first()
+    post_title = post.title if post else "삭제된 게시글"
+
+    if action == "REJECT":
+        report.status = "REJECTED"
+        report.admin_memo = admin_memo
+        report.processed_at = datetime.utcnow()
+        
+        # 🌟 [추가] 신고자에게 반려 알림 전송
+        notif = Notification(
+            user_id=report.user_id,
+            message=f"🚨 접수하신 신고가 반려되었습니다. (관리자 코멘트: {admin_memo})",
+            link=f"/posts/{report.post_id}" if post else "/"
+        )
+        db.add(notif)
+        
+        db.commit()
+        return {"message": "신고가 반려 처리되었습니다."}
+        
+    elif action == "RESOLVE":
+        report.status = "RESOLVED"
+        report.admin_memo = admin_memo
+        report.processed_at = datetime.utcnow()
+        
+        # 🌟 [추가] 신고자에게 삭제 승인 알림 전송
+        notif = Notification(
+            user_id=report.user_id,
+            message=f"🚨 접수하신 신고가 승인되어 게시글이 삭제 조치되었습니다. (처리 내용: {admin_memo})",
+            link="/" # 게시글이 이미 삭제되었으므로 클릭 시 메인 홈으로 이동
+        )
+        db.add(notif)
+        
+        # 원본 게시글 삭제 로직
+        if post:
+            db.delete(post)
+            
+        db.commit()
+        return {"message": "게시글이 삭제되고 신고가 승인 처리되었습니다."}
+
+    raise HTTPException(status_code=400, detail="잘못된 처리 요청입니다.")

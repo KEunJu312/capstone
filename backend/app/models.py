@@ -199,6 +199,11 @@ class Report(Base):
     reason = Column(String)                   # 신고 사유 (예: 욕설/비방, 광고 등)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+    # 🌟 [추가] 신고 처리 상태 및 이력
+    status = Column(String, default="PENDING") # PENDING(대기중), RESOLVED(삭제완료), REJECTED(반려됨)
+    admin_memo = Column(String, nullable=True) # 관리자가 처리한 사유
+    processed_at = Column(DateTime, nullable=True) # 처리 일시
+
 class IssueFollow(Base):
     __tablename__ = "issue_follows"
 

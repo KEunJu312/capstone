@@ -56,10 +56,10 @@ export default function HomePage() {
 
     fetch(`http://127.0.0.1:8000/posts${regionIdParam}`)
       .then((res) => res.json())
-      .then((data: Post[]) => {
-        const generalPosts = data.filter(p => p.post_type !== 'ISSUE').slice(0, 3);
-        const issuePosts = data.filter(p => p.post_type === 'ISSUE').slice(0, 4);
-        
+      .then((data: any) => { // 👈 타입 에러 방지를 위해 any로 임시 변경 (또는 { items: Post[] }로 지정)
+        const posts = data.items || []; // 👈 data 안의 items 배열을 꺼냅니다!
+        const generalPosts = posts.filter((p: any) => p.post_type !== 'ISSUE').slice(0, 3);
+        const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE');
         setRecentPosts(generalPosts);
         setRecentIssues(issuePosts);
       })

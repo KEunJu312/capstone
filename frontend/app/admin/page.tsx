@@ -8,6 +8,8 @@ interface Report {
   report_id: number;
   reason: string;
   created_at: string;
+  status: string;
+  admin_memo: string | null;
   post: {
     id: number;
     title: string;
@@ -47,7 +49,6 @@ export default function AdminDashboardPage() {
 
       if (reportRes.ok && statsRes.ok) {
         setReports(await reportRes.json());
-        
         const statsData = await statsRes.json();
         setStats(statsData.stats);
         setRecentIssues(statsData.recent_issues);
@@ -65,11 +66,9 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
-      alert("로그인이 필요합니다.");
       router.push("/login");
       return;
     }
-
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
       if (Number(payload.sub) !== 1) {
@@ -79,25 +78,37 @@ export default function AdminDashboardPage() {
       }
       fetchAdminData(token);
     } catch (e) {
-      console.error("토큰 파싱 에러:", e);
       router.push("/");
     }
   }, [fetchAdminData, router]);
 
-  const handleAdminDeletePost = async (postId: number) => {
-    if (!confirm("정말 이 게시글을 강제 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.")) return;
+  // 🌟 [수정] 신고 처리 로직 (반려 / 삭제 승인)
+  const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {
+    const actionText = action === "REJECT" ? "반려" : "게시글 삭제 및 승인";
+    if (!confirm(`이 신고 내역을 '${actionText}' 처리하시겠습니까?`)) return;
+    
+    let adminMemo = "";
+    if (action === "REJECT") {
+      const memo = prompt("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시글로 확인됨");
+      if (memo === null) return; // 취소 누름
+      adminMemo = memo;
+    } else {
+      const memo = prompt("게시글 삭제 사유를 간략히 입력해주세요 (선택):", "운영원칙 위반에 따른 강제 삭제");
+      if (memo === null) return;
+      adminMemo = memo;
+    }
     
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
-      method: "DELETE",
+    const res = await fetch(`http://127.0.0.1:8000/posts/admin/reports/${reportId}?action=${action}&admin_memo=${encodeURIComponent(adminMemo)}`, {
+      method: "PATCH",
       headers: { Authorization: `Bearer ${token}` }
     });
 
-    if (res.ok || res.status === 204) {
-      alert("게시글이 성공적으로 삭제되었습니다.");
+    if (res.ok) {
+      alert(`성공적으로 ${actionText} 처리되었습니다.`);
       fetchAdminData(token!); 
     } else {
-      alert("게시글 삭제에 실패했습니다.");
+      alert("신고 처리에 실패했습니다.");
     }
   };
 
@@ -117,6 +128,7 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
+        {/* 1. 시스템 현황 통계 */}
         <section>
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
             📊 지역 커뮤니티 현황
@@ -149,6 +161,7 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
+          {/* 2. 최근 등록된 생활 의견 */}
           <section className="bg-white rounded-xl shadow-sm border p-6 flex flex-col h-[400px]">
             <div className="flex justify-between items-center mb-4 border-b pb-2">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -179,6 +192,7 @@ export default function AdminDashboardPage() {
             </div>
           </section>
 
+          {/* 3. 신고 접수 내역 관리 */}
           <section className="bg-white rounded-xl shadow-sm border border-red-100 p-6 flex flex-col h-[400px]">
             <div className="flex justify-between items-center mb-4 border-b border-red-100 pb-2">
               <h2 className="text-lg font-bold text-red-700 flex items-center gap-2">
@@ -191,8 +205,9 @@ export default function AdminDashboardPage() {
 
             <div className="overflow-y-auto pr-2 space-y-3 flex-1">
               {reports.length === 0 ? (
-                <div className="text-sm text-gray-500 text-center py-12">
-                  현재 접수된 미처리 신고 내역이 없습니다. ✨
+                <div className="text-sm text-gray-500 text-center py-12 flex flex-col items-center">
+                  <span className="text-2xl mb-2">✨</span>
+                  현재 접수된 미처리 신고 내역이 없습니다.
                 </div>
               ) : (
                 reports.map((r) => (
@@ -204,20 +219,35 @@ export default function AdminDashboardPage() {
                     
                     {r.post ? (
                       <div>
-                        {/* 🛠️ 수정: r.post?.id 와 r.post?.title 로 안전하게 호출 */}
-                        <Link href={`/posts/${r.post?.id}`} target="_blank" className="font-bold text-gray-900 hover:text-blue-600 hover:underline text-sm truncate block">
-                          📌 {r.post?.title}
+                        <Link href={`/posts/${r.post.id}`} target="_blank" className="font-bold text-gray-900 hover:text-blue-600 hover:underline text-sm truncate block">
+                          📌 {r.post.title}
                         </Link>
-                        {/* 🛠️ 수정: r.post!.id 로 무조건 값이 있음을 명시 */}
-                        <button
-                          onClick={() => handleAdminDeletePost(r.post!.id)}
-                          className="mt-3 w-full bg-red-600 text-white text-xs font-semibold px-4 py-2 rounded hover:bg-red-700 transition shadow-sm"
-                        >
-                          게시글 강제 삭제
-                        </button>
+                        {/* 🌟 [수정] 반려 / 승인 두 개의 버튼으로 분리 */}
+                        <div className="flex gap-2 mt-3">
+                          <button
+                            onClick={() => handleReportAction(r.report_id, "REJECT")}
+                            className="flex-1 bg-white border border-gray-300 text-gray-600 text-xs font-semibold px-2 py-2 rounded hover:bg-gray-100 transition shadow-sm"
+                          >
+                            내역 반려
+                          </button>
+                          <button
+                            onClick={() => handleReportAction(r.report_id, "RESOLVE")}
+                            className="flex-1 bg-red-600 text-white text-xs font-semibold px-2 py-2 rounded hover:bg-red-700 transition shadow-sm"
+                          >
+                            게시글 삭제
+                          </button>
+                        </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-500 italic bg-gray-100 p-2 rounded">이미 삭제 조치된 게시글입니다.</p>
+                      <div className="mt-1">
+                        <p className="text-xs text-gray-500 italic bg-gray-100 p-2 rounded mb-2">이미 삭제 조치된 게시글입니다.</p>
+                        <button
+                          onClick={() => handleReportAction(r.report_id, "RESOLVE")}
+                          className="w-full bg-gray-800 text-white text-xs font-semibold px-4 py-2 rounded hover:bg-gray-900 transition shadow-sm"
+                        >
+                          신고함에서 지우기
+                        </button>
+                      </div>
                     )}
                   </div>
                 ))
