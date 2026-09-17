@@ -503,3 +503,35 @@ def process_report(
         return {"message": "게시글이 삭제되고 신고가 승인 처리되었습니다."}
 
     raise HTTPException(status_code=400, detail="잘못된 처리 요청입니다.")
+
+# 1. [관리자 전용] 이슈 상태 변경 API
+@router.patch("/{post_id}/status")
+def update_post_status(
+    post_id: int, 
+    req: IssueStatusUpdate,
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자만 상태를 변경할 수 있습니다.")
+        
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+        
+    if post.post_type != "ISSUE":
+        raise HTTPException(status_code=400, detail="생활 의견 게시글만 상태를 변경할 수 있습니다.")
+        
+    post.issue_status = req.issue_status
+    db.commit()
+    return {"message": "상태가 성공적으로 변경되었습니다.", "issue_status": post.issue_status}
+
+# 2. Navbar 에러 해결을 위한 임시 알림(Notifications) API
+@router.get("/my/notifications")
+def get_my_notifications(
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    # 일단 빈 배열을 반환하여 프론트엔드의 'Failed to fetch' 에러를 잠재웁니다.
+    # 추후 '이슈 해결됨!' 같은 진짜 알림 데이터를 내려줄 공간입니다.
+    return []
