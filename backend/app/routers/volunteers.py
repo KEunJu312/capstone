@@ -250,80 +250,71 @@ def update_volunteer(
 
 from app.models import PointHistory # 파일 맨 위 import 영역에 추가하세요 (있으면 생략)
 
-# --- 파일 맨 아래에 추가 ---
-# 8. [관리자 전용] 공식 활동 완료 및 일괄 포인트 지급
+# 8. 활동 마감 및 포인트 일괄 지급 (관리자 또는 주최자)
 @router.post("/{volunteer_id}/complete")
-def complete_volunteer_and_give_points(
-    volunteer_id: int, 
-    db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
-):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
-    
+def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
-    if not vol or vol.activity_type != "OFFICIAL" or vol.status != "RECRUITING":
-        raise HTTPException(status_code=400, detail="완료 처리할 수 없는 활동입니다.")
+    if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
-    # 1) 활동 상태를 마감(COMPLETED)으로 변경
+    if current_user.id != 1 and vol.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="활동 마감 권한이 없습니다.")
+    if vol.status == "COMPLETED":
+        raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
+
+    # 🌟 [추가] 일반 주최자가 공식(포인트) 활동을 강제 마감하려고 할 때 차단
+    if vol.activity_type == "OFFICIAL" and current_user.id != 1:
+        raise HTTPException(status_code=403, detail="공식 활동의 마감 및 포인트 일괄 지급은 관리자만 가능합니다.")
+
     vol.status = "COMPLETED"
+    given_count = 0
     
-    # 2) 참여 신청한 유저들에게 포인트 지급 및 내역 기록
-    applications = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).all()
-    for app in applications:
-        u = db.query(User).filter(User.id == app.user_id).first()
-        if u:
-            u.total_point += vol.reward_point
-            history = PointHistory(
-                user_id=u.id, 
-                amount=vol.reward_point, 
-                description=f"공식 활동 '{vol.title}' 참여 보상"
-            )
-            db.add(history)
+    # 공식 활동이고 관리자일 경우 참여자 일괄 포인트 지급
+    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0 and current_user.id == 1:
+        applications = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).all()
+        for app in applications:
+            u = db.query(User).filter(User.id == app.user_id).first()
+            if u:
+                u.total_point += vol.reward_point
+                db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 일괄 마감 보상"))
+                given_count += 1
             
     db.commit()
-    return {"message": f"{len(applications)}명에게 포인트가 지급되었습니다."}
+    if given_count > 0:
+        return {"message": f"활동이 마감되었습니다. ({given_count}명 포인트 지급 완료)"}
+    return {"message": "주민 활동이 성공적으로 마감되었습니다."}
 
-# 9. [수정됨] 활동 인증글 작성 (사진 업로드 포함)
+# 9. 활동 인증글 작성 (기간 무관, 주최자/신청자 모두 가능)
 @router.post("/{volunteer_id}/certifications")
 def create_certification_with_file(
-    volunteer_id: int,
-    content: str = Form(...), # JSON 대신 Form 데이터로 받음
-    file: UploadFile = File(None), # 파일은 필수가 아닐 수도 있음 (선택사항)
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    volunteer_id: int, content: str = Form(...), file: UploadFile = File(None),
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
-    app = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
-    if not app: raise HTTPException(status_code=400, detail="참여 신청한 활동만 인증할 수 있습니다.")
+    vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
+    if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
-    # (함수 내부) existing 체크 부분을 아래처럼 변경
+    # 주최자이거나 신청자인지 확인
+    is_host = (vol.user_id == current_user.id)
+    is_applicant = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
+
+    if not is_host and not is_applicant: 
+        raise HTTPException(status_code=400, detail="해당 활동의 참여자 또는 주최자만 인증할 수 있습니다.")
+
     existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
     if existing:
-        if existing.status == "REJECTED":
-            db.delete(existing) # 반려된 건 지우고 새로 작성 허용
-            db.commit()
-        else:
-            raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+        if existing.status == "REJECTED": db.delete(existing); db.commit()
+        else: raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+            
     image_url = None
     if file:
-        # 파일 이름이 중복되지 않게 uuid 사용
-        file_ext = file.filename.split('.')[-1]
-        file_name = f"{uuid.uuid4()}.{file_ext}"
+        file_name = f"{uuid.uuid4()}.{file.filename.split('.')[-1]}"
         file_location = f"uploads/{file_name}"
-        
-        with open(file_location, "wb+") as file_object:
-            shutil.copyfileobj(file.file, file_object)
-        image_url = f"/{file_location}" # 프론트엔드에서 읽을 수 있는 경로 저장
+        with open(file_location, "wb+") as file_object: shutil.copyfileobj(file.file, file_object)
+        image_url = f"/{file_location}"
 
-    new_cert = VolunteerCertification(
-        volunteer_id=volunteer_id,
-        user_id=current_user.id,
-        content=content,
-        image_url=image_url
-    )
-    db.add(new_cert)
+    db.add(VolunteerCertification(volunteer_id=volunteer_id, user_id=current_user.id, content=content, image_url=image_url))
     db.commit()
-    return {"message": "인증이 완료되었습니다."}
+    return {"message": "인증 제출이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다."}
+
 
 # 10. 활동 인증 목록 조회 (관리자는 전부, 일반 시민은 본인 것만)
 @router.get("/{volunteer_id}/certifications", response_model=List[VolunteerCertificationResponse])
@@ -337,37 +328,24 @@ def get_certifications(
         query = query.filter(VolunteerCertification.user_id == current_user.id)
     return query.all()
 
-# 11. [관리자 전용] 인증 승인 및 포인트 지급
+# 11. [관리자 전용] 개별 인증 승인 및 포인트 지급
 @router.post("/certifications/{cert_id}/approve")
-def approve_certification(
-    cert_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
 
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
-    if not cert:
-        raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
-    if cert.status == "APPROVED":
-        raise HTTPException(status_code=400, detail="이미 승인된 인증입니다.")
+    if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
+    if cert.status == "APPROVED": raise HTTPException(status_code=400, detail="이미 승인된 인증입니다.")
 
     vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).first()
 
-    # 1. 상태 변경
     cert.status = "APPROVED"
 
-    # 2. 공식 활동일 경우에만 포인트 지급 로직 실행
+    # 공식 활동이면 개별 인증 시에도 포인트 지급
     if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
         u.total_point += vol.reward_point
-        history = PointHistory(
-            user_id=u.id,
-            amount=vol.reward_point,
-            description=f"공식 활동 '{vol.title}' 인증 완료 보상"
-        )
-        db.add(history)
+        db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 인증 승인 보상"))
 
     db.commit()
     return {"message": "승인 완료 (포인트 지급됨)"}
