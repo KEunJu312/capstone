@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from typing import List
 from app.database import get_db
@@ -7,6 +8,7 @@ from app.schemas import ProductCreate, ProductResponse
 from app.security import get_current_user
 from datetime import datetime
 import requests
+import random
 
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
@@ -85,23 +87,21 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
 
 # --- [내부 로직] 동기화 함수들 ---
 def sync_coupons_logic(db: Session):
-    res = requests.get("https://dummyjson.com/products/category/beauty?limit=5")
+    # 0부터 80 사이의 무작위 숫자를 뽑아서 그만큼 건너뛰고(skip) 15개를 가져옴
+    skip_amount = random.randint(0, 80)
+    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
     res.raise_for_status()
     
-    # 1. 기존 쿠폰 상품들은 삭제(Delete)하지 않고, 화면에서 숨김(is_active = False) 처리!
     db.query(Product).filter(Product.category == "COUPON").update({"is_active": False})
     
     added = 0
     for item in res.json().get("products", []):
-        # 2. 혹시 이름이 같은 상품이 이미 DB에 존재한다면?
         existing = db.query(Product).filter(Product.name == item["title"]).first()
         if existing:
-            # 정보를 최신화하고 다시 화면에 노출(True) 처리!
             existing.price = int(item["price"] * 100)
             existing.image_url = item["thumbnail"]
             existing.is_active = True
         else:
-            # 아예 처음 보는 상품이면 새로 생성
             db.add(Product(
                 name=item["title"],
                 description=item["description"][:50] + "...",
@@ -110,15 +110,16 @@ def sync_coupons_logic(db: Session):
                 category="COUPON",
                 is_active=True
             ))
-            added += 1
+        added += 1
     db.commit()
     return added
 
 def sync_locals_logic(db: Session):
-    res = requests.get("https://dummyjson.com/products/category/groceries?limit=5")
+    # 특산물은 쿠폰과 안 겹치게 81~160 사이에서 무작위 건너뛰기
+    skip_amount = random.randint(81, 160)
+    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
     res.raise_for_status()
     
-    # 특산물 상품 숨김(is_active = False) 처리
     db.query(Product).filter(Product.category == "LOCAL").update({"is_active": False})
     
     added = 0
@@ -137,7 +138,7 @@ def sync_locals_logic(db: Session):
                 category="LOCAL",
                 is_active=True
             ))
-            added += 1
+        added += 1
     db.commit()
     return added
 
