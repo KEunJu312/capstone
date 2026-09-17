@@ -48,11 +48,9 @@ export default function PostDetailPage() {
 
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("욕설/비방");
-  // 🌟 [추가] 기타 사유를 직접 입력받을 상태
   const [customReason, setCustomReason] = useState("");
 
   const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
-
   const [isFollowing, setIsFollowing] = useState(false);
 
   const fetchData = useCallback(async (userId: number) => {
@@ -84,11 +82,12 @@ export default function PostDetailPage() {
         setRelatedVolunteers(await volRes.json());
       }
 
-      // 🌟 [추가] 팔로우 상태 불러오기
-      const followRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow/status?user_id=${userId}`);
-      if (followRes.ok) {
-        const followData = await followRes.json();
-        setIsFollowing(followData.following);
+      if (userId > 0) {
+        const followRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow/status?user_id=${userId}`);
+        if (followRes.ok) {
+          const followData = await followRes.json();
+          setIsFollowing(followData.following);
+        }
       }
 
     } catch (err: any) {
@@ -177,7 +176,6 @@ export default function PostDetailPage() {
     }
   };
 
-  // 🌟 [추가] 이슈 팔로우 토글 함수
   const handleFollowToggle = async () => {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
@@ -224,7 +222,6 @@ export default function PostDetailPage() {
     if (res.ok || res.status === 204) fetchData(currentUserId);
   };
 
-  // 🌟 [수정] 신고 제출 로직 (기타 사유 체크 포함)
   const handleReportSubmit = async () => {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
@@ -248,7 +245,7 @@ export default function PostDetailPage() {
       alert("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.");
       setShowReportModal(false);
       setReportReason("욕설/비방");
-      setCustomReason(""); // 팝업 닫을 때 내용 초기화
+      setCustomReason("");
     } else {
       alert(data.detail || "신고 처리에 실패했습니다.");
     }
@@ -302,24 +299,20 @@ export default function PostDetailPage() {
         <article className="bg-white p-8 rounded-xl shadow-sm border">
           <div className="flex justify-between items-start border-b pb-4 mb-6">
             <div className="w-full mr-4">
-              
               <div className="flex items-center gap-2 mb-3">
                  {post.is_notice && (
                    <span className="text-xs font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
                      📢 공지사항
                    </span>
                  )}
-
                  <span className={`text-xs font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
                     {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
                  </span>
-                 
                  {post.post_type === 'ISSUE' && (
                     <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
                       상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
                     </span>
                  )}
-
                  {post.user_id === 1 && (
                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
                      👑 관리자
@@ -390,7 +383,6 @@ export default function PostDetailPage() {
           </div>
 
           <div className="pt-4 border-t flex justify-between items-center">
-            {/* 🌟 [수정] 왼쪽 영역: 공감과 팔로우 버튼을 묶어서 나란히 배치 */}
             <div className="flex items-center gap-3">
               <button 
                 onClick={handleLikeToggle}
@@ -402,7 +394,6 @@ export default function PostDetailPage() {
                 <span className="font-semibold">공감 {likeCount}</span>
               </button>
 
-              {/* 🌟 [수정] 생활 의견(ISSUE)이거나 공지사항(is_notice)일 때 노출 */}
               {(post.post_type === 'ISSUE' || post.is_notice) && (
                 <button 
                   onClick={handleFollowToggle}
@@ -416,7 +407,6 @@ export default function PostDetailPage() {
               )}
             </div>
 
-            {/* 오른쪽 영역: 타인의 글일 때만 신고 버튼 노출 (끝으로 밀림) */}
             {currentUserId > 0 && currentUserId !== post.user_id && (
               <button 
                 onClick={() => setShowReportModal(true)}
@@ -459,7 +449,6 @@ export default function PostDetailPage() {
           </div>
         )}
 
-        {/* 🌟 [새로 추가] 이 문제와 관련된 참여활동 섹션 */}
         {post.post_type === 'ISSUE' && relatedVolunteers.length > 0 && (
           <div className="bg-green-50 border border-green-200 p-6 rounded-xl shadow-sm">
             <h3 className="text-base font-bold text-green-900 mb-4 flex items-center gap-2">
@@ -527,7 +516,6 @@ export default function PostDetailPage() {
           </div>
         </section>
         
-        {/* 신고 팝업 모달 */}
         {showReportModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white p-6 rounded-xl max-w-sm w-full space-y-4 shadow-xl">
@@ -538,7 +526,6 @@ export default function PostDetailPage() {
                 value={reportReason} 
                 onChange={(e) => {
                   setReportReason(e.target.value);
-                  // 🌟 다른 사유로 바꾸면 입력창 비우기
                   if (e.target.value !== "기타") setCustomReason("");
                 }}
                 className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500"
@@ -549,7 +536,6 @@ export default function PostDetailPage() {
                 <option value="기타">기타 사유</option>
               </select>
 
-              {/* 🌟 '기타' 선택 시 나타나는 상세 사유 입력 칸 */}
               {reportReason === "기타" && (
                 <input
                   type="text"
