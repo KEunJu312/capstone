@@ -29,7 +29,6 @@ export default function VolunteerPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
-  // 🌟 [추가] 이슈 연결을 위한 상태
   const [issues, setIssues] = useState<any[]>([]);
   const [selectedIssueId, setSelectedIssueId] = useState<string>("");
 
@@ -37,9 +36,11 @@ export default function VolunteerPage() {
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [isFetching, setIsFetching] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const isAdmin = currentUserId === 1;
 
-  // 🌟 [추가] 화면이 열릴 때 '생활 의견(ISSUE)' 목록만 불러오기
   useEffect(() => {
     const fetchIssues = async () => {
       try {
@@ -58,6 +59,9 @@ export default function VolunteerPage() {
   }, []);
 
   const fetchVolunteers = useCallback(async (regionId: number | "all", type: string, page: number = 1, search: string = "") => {
+    setIsFetching(true); 
+    setError(null);      
+
     try {
       const params = new URLSearchParams();
       if (regionId !== "all") params.append("region_id", String(regionId));
@@ -68,10 +72,18 @@ export default function VolunteerPage() {
       const res = await fetch(`http://127.0.0.1:8000/volunteers?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
-        setVolunteers(data.items);
-        setTotalPages(data.total_pages);
+        // 🌟 중복되었던 setVolunteers 코드 정리
+        setVolunteers(data.items || []); 
+        setTotalPages(data.total_pages || 1);
+      } else {
+        setError("참여활동 목록을 불러오지 못했습니다."); 
       }
-    } catch (err) { console.error(err); }
+    } catch (err) { 
+      console.error(err);
+      setError("서버와 연결할 수 없습니다."); 
+    } finally {
+      setIsFetching(false); 
+    }
   }, []);
 
   useEffect(() => {
@@ -121,7 +133,6 @@ export default function VolunteerPage() {
         title, content, location, capacity: Number(capacity),
         activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", reward_point: isAdmin ? Number(rewardPoint) : 0,
         start_date: new Date(`${startDate}T00:00:00`).toISOString(), end_date: new Date(`${endDate}T23:59:59`).toISOString(),
-        // 🌟 [추가] 선택된 이슈 ID를 백엔드로 전송
         issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
       const res = await fetch("http://127.0.0.1:8000/volunteers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
@@ -192,7 +203,6 @@ export default function VolunteerPage() {
               <form onSubmit={handleCreate} className={`p-6 mt-3 rounded-lg shadow-sm border space-y-4 ${isAdmin ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-green-100'}`}>
                 <input type="text" required placeholder={isAdmin ? "공식 활동 제목" : "같이 할 활동을 제안해주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
                 
-                {/* 🌟 [추가] 연결할 생활 의견 선택 드롭다운 (입력 폼 위쪽 배치) */}
                 <div className="flex flex-col gap-1.5 p-3 bg-gray-50 border border-gray-200 rounded-lg">
                   <label className="text-sm font-bold text-gray-700">🔗 관련 지역 문제 연결 (선택)</label>
                   <select
@@ -229,30 +239,54 @@ export default function VolunteerPage() {
         )}
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {volunteers.length === 0 ? <p className="text-gray-500 text-sm py-12 col-span-full text-center">해당 카테고리에 등록된 활동이 없습니다.</p> : volunteers.map(vol => {
-            const badge = getStatusBadge(vol);
-            return (
-              <div key={vol.id} className={`p-5 rounded-xl shadow-sm border transition relative overflow-hidden flex flex-col justify-between min-h-[160px] ${vol.activity_type === "OFFICIAL" ? 'bg-amber-50 border-amber-200' : 'bg-white hover:shadow-md'}`}>
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="flex gap-2">
-                      {vol.activity_type === "OFFICIAL" ? <span className="bg-yellow-400 text-yellow-900 text-xs font-extrabold px-2 py-1 rounded">공식 활동</span> : <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded">주민 제안</span>}
-                      <span className={`text-xs font-bold px-2 py-1 rounded ${badge.color}`}>{badge.text}</span>
+          {isFetching ? (
+            <div className="col-span-full py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mb-3"></div>
+              <p className="text-gray-500 text-sm font-medium">참여활동을 불러오는 중입니다...</p>
+            </div>
+          ) : error ? (
+            <div className="col-span-full py-16 text-center bg-red-50 rounded-xl border border-red-100 flex flex-col items-center justify-center">
+              <span className="text-3xl mb-3">⚠️</span>
+              <p className="text-red-700 text-sm font-bold mb-4">{error}</p>
+              <button 
+                onClick={() => fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery)}
+                className="bg-white border border-red-200 text-red-600 px-5 py-2 rounded-lg text-sm font-semibold hover:bg-red-50 shadow-sm transition"
+              >
+                다시 시도하기 🔄
+              </button>
+            </div>
+          ) : volunteers.length === 0 ? (
+            <div className="col-span-full py-12 text-center bg-white rounded-xl border border-gray-100 shadow-sm">
+              <span className="text-4xl mb-3 opacity-50 block">🌱</span>
+              <p className="text-gray-600 font-bold mb-1">해당 카테고리에 등록된 활동이 없습니다.</p>
+              <p className="text-gray-400 text-xs">주민 활동을 직접 모집해 보세요!</p>
+            </div>
+          ) : ( 
+            volunteers.map(vol => {
+              const badge = getStatusBadge(vol);
+              return (
+                <div key={vol.id} className={`p-5 rounded-xl shadow-sm border transition relative overflow-hidden flex flex-col justify-between min-h-[160px] ${vol.activity_type === "OFFICIAL" ? 'bg-amber-50 border-amber-200' : 'bg-white hover:shadow-md'}`}>
+                  <div>
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex gap-2">
+                        {vol.activity_type === "OFFICIAL" ? <span className="bg-yellow-400 text-yellow-900 text-xs font-extrabold px-2 py-1 rounded">공식 활동</span> : <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded">주민 제안</span>}
+                        <span className={`text-xs font-bold px-2 py-1 rounded ${badge.color}`}>{badge.text}</span>
+                      </div>
+                    </div>
+                    <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
+                    <div className="space-y-1 text-sm text-gray-600">
+                      <p>📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명){vol.app_count !== undefined && vol.app_count >= vol.capacity && <span className="text-red-500 text-xs font-bold ml-1">(정원 마감)</span>}</p>
+                      <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
                     </div>
                   </div>
-                  <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{vol.title}</h3>
-                  <div className="space-y-1 text-sm text-gray-600">
-                    <p>📍 {vol.location} ({vol.app_count || 0}/{vol.capacity}명){vol.app_count !== undefined && vol.app_count >= vol.capacity && <span className="text-red-500 text-xs font-bold ml-1">(정원 마감)</span>}</p>
-                    <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
+                  <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                    {vol.activity_type === "OFFICIAL" ? <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span> : <div className="flex gap-2"><span className="text-sm text-gray-400">자율 참여</span>{isAdmin && <button onClick={() => handlePromote(vol.id, vol.title)} className="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded hover:bg-indigo-200 transition">승격하기 ⬆️</button>}</div>}
+                    <Link href={`/volunteers/${vol.id}`} className="text-sm font-semibold text-green-600 hover:underline">상세 보기 →</Link>
                   </div>
                 </div>
-                <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
-                  {vol.activity_type === "OFFICIAL" ? <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span> : <div className="flex gap-2"><span className="text-sm text-gray-400">자율 참여</span>{isAdmin && <button onClick={() => handlePromote(vol.id, vol.title)} className="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded hover:bg-indigo-200 transition">승격하기 ⬆️</button>}</div>}
-                  <Link href={`/volunteers/${vol.id}`} className="text-sm font-semibold text-green-600 hover:underline">상세 보기 →</Link>
-                </div>
-              </div>
-            )
-          })}
+              )
+            })
+          )}
         </section>
 
         {totalPages >= 1 && (
