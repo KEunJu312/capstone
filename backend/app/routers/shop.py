@@ -6,6 +6,7 @@ from app.models import Product, Purchase, User, PointHistory
 from app.schemas import ProductCreate, ProductResponse
 from app.security import get_current_user
 from datetime import datetime
+import requests
 
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
@@ -79,6 +80,46 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     db.commit()
     db.refresh(db_product)
     return db_product
+
+# 6. 외부 제휴사 API 상품 자동 동기화 (관리자 전용)
+@router.post("/products/sync")
+def sync_products(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="관리자만 접근할 수 있습니다.")
+    
+    try:
+        # DummyJSON (글로벌 테스트 API)에서 10개의 상품 데이터 가져오기
+        res = requests.get("https://dummyjson.com/products?limit=10")
+        res.raise_for_status()
+        data = res.json()
+        
+        added = 0
+        for i, item in enumerate(data.get("products", [])):
+            # 절반은 쿠폰(COUPON), 절반은 특산물(LOCAL)로 예쁘게 나누기
+            category = "COUPON" if i % 2 == 0 else "LOCAL"
+            
+            # 달러($) 가격을 포인트(P)처럼 보이게 가공 (예: 19달러 -> 1900 P)
+            price_in_points = int(item["price"] * 100)
+            
+            # 긴 설명은 50자로 자르기
+            desc = item["description"]
+            if len(desc) > 50: desc = desc[:50] + "..."
+            
+            product = Product(
+                name=item["title"],
+                description=desc,
+                price=price_in_points,
+                image_url=item["thumbnail"], # 제휴사에서 주는 이미지 URL 그대로 사용
+                category=category
+            )
+            db.add(product)
+            added += 1
+            
+        db.commit()
+        return {"message": f"성공적으로 {added}개의 상품을 외부 API에서 불러왔습니다!"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"API 연동 에러: {str(e)}")
 
 # 마이페이지용: 나의 활동 내역 가져오기
 @router.get("/my/activity")

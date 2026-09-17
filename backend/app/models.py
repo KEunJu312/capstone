@@ -154,10 +154,10 @@ class Product(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     description = Column(String)
-    price = Column(Integer) # 교환에 필요한 포인트
-    
+    price = Column(Integer)
+    image_url = Column(String, nullable=True)   # 👈 이 줄이 반드시 있어야 해!
+    category = Column(String, default="COUPON") # 👈 이 줄도 반드시 있어야 해!
     created_at = Column(DateTime, default=datetime.utcnow)
-
 # 쿠폰(상품 교환 내역) 테이블
 class Purchase(Base):
     __tablename__ = "purchases"
