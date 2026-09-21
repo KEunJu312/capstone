@@ -43,8 +43,8 @@ export default function AdminDashboardPage() {
   const fetchAdminData = useCallback(async (token: string) => {
     try {
       const [reportRes, statsRes] = await Promise.all([
-        fetch("http://127.0.0.1:8000/posts/admin/reports", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("http://127.0.0.1:8000/posts/admin/stats", { headers: { Authorization: `Bearer ${token}` } })
+        fetch("http://10.107.0.119/posts/admin/reports", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("http://10.107.0.119/posts/admin/stats", { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
       if (reportRes.ok && statsRes.ok) {
@@ -99,7 +99,7 @@ export default function AdminDashboardPage() {
     }
     
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/admin/reports/${reportId}?action=${action}&admin_memo=${encodeURIComponent(adminMemo)}`, {
+    const res = await fetch(`http://10.107.0.119/posts/admin/reports/${reportId}?action=${action}&admin_memo=${encodeURIComponent(adminMemo)}`, {
       method: "PATCH",
       headers: { Authorization: `Bearer ${token}` }
     });
