@@ -44,7 +44,7 @@ export default function VolunteerPage() {
   useEffect(() => {
     const fetchIssues = async () => {
       try {
-        const res = await fetch("http://10.107.0.119/posts"); 
+        const res = await fetch("http://10.0.2.2:8000/posts"); 
         if (res.ok) {
           const data = await res.json();
           const posts = data.items || [];
@@ -69,7 +69,7 @@ export default function VolunteerPage() {
       params.append("page", String(page));
       if (search) params.append("search", search);
 
-      const res = await fetch(`http://10.107.0.119/volunteers?${params.toString()}`);
+      const res = await fetch(`http://10.0.2.2:8000/volunteers?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         // 🌟 중복되었던 setVolunteers 코드 정리
@@ -91,7 +91,7 @@ export default function VolunteerPage() {
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
       try {
-        const regRes = await fetch("http://10.107.0.119/regions");
+        const regRes = await fetch("http://10.0.2.2:8000/regions");
         if (regRes.ok) setRegions(await regRes.json());
       } catch (err) { console.error(err); }
 
@@ -135,7 +135,7 @@ export default function VolunteerPage() {
         start_date: new Date(`${startDate}T00:00:00`).toISOString(), end_date: new Date(`${endDate}T23:59:59`).toISOString(),
         issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
-      const res = await fetch("http://10.107.0.119/volunteers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+      const res = await fetch("http://10.0.2.2:8000/volunteers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
       if (res.ok) {
         setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate(""); setSelectedIssueId("");
         setIsFormOpen(false); 
@@ -151,7 +151,7 @@ export default function VolunteerPage() {
     const point = Number(pointInput);
     if (isNaN(point) || point < 0) return alert("올바른 포인트를 입력해주세요.");
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.107.0.119/volunteers/${volunteerId}/promote`, {
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/promote`, {
       method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: point })
     });
     if (res.ok) { alert("승격되었습니다!"); fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); }

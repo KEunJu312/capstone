@@ -40,24 +40,24 @@ export default function MyPage() {
     const headers = { Authorization: `Bearer ${token}` };
 
     try {
-      const infoRes = await fetch("http://10.107.0.119/users/me", { headers });
+      const infoRes = await fetch("http://10.0.2.2:8000/users/me", { headers });
       if (infoRes.ok) {
         const info = await infoRes.json();
         setMyInfo(info);
         
         if (info.id === 1) {
           setActiveTab("ADMIN_CERTS");
-          fetch("http://10.107.0.119/users/admin/certifications", { headers }).then(res => res.json()).then(setAdminCerts);
+          fetch("http://10.0.2.2:8000/users/admin/certifications", { headers }).then(res => res.json()).then(setAdminCerts);
         } else {
-          fetch("http://10.107.0.119/users/me/points", { headers }).then(res => res.json()).then(setMyPoints);
-          fetch("http://10.107.0.119/users/me/applications", { headers }).then(res => res.json()).then(setMyApps);
-          fetch("http://10.107.0.119/shop/my-coupons", { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
-          fetch("http://10.107.0.119/users/me/hosted-volunteers", { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
+          fetch("http://10.0.2.2:8000/users/me/points", { headers }).then(res => res.json()).then(setMyPoints);
+          fetch("http://10.0.2.2:8000/users/me/applications", { headers }).then(res => res.json()).then(setMyApps);
+          fetch("http://10.0.2.2:8000/shop/my-coupons", { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
+          fetch("http://10.0.2.2:8000/users/me/hosted-volunteers", { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
         }
 
-        fetch("http://10.107.0.119/users/me/posts", { headers }).then(res => res.ok ? res.json() : []).then(setMyPosts).catch(() => {});
-        fetch("http://10.107.0.119/users/me/comments", { headers }).then(res => res.ok ? res.json() : []).then(setMyComments).catch(() => {});
-        fetch("http://10.107.0.119/users/me/followed-issues", { headers }).then(res => res.ok ? res.json() : []).then(setMyFollowedIssues).catch(() => {});
+        fetch("http://10.0.2.2:8000/users/me/posts", { headers }).then(res => res.ok ? res.json() : []).then(setMyPosts).catch(() => {});
+        fetch("http://10.0.2.2:8000/users/me/comments", { headers }).then(res => res.ok ? res.json() : []).then(setMyComments).catch(() => {});
+        fetch("http://10.0.2.2:8000/users/me/followed-issues", { headers }).then(res => res.ok ? res.json() : []).then(setMyFollowedIssues).catch(() => {});
       }
     } catch (err) { console.error(err); }
   }, [router]);
@@ -73,7 +73,7 @@ export default function MyPage() {
     formData.append("content", certContent);
     if (certFile) formData.append("file", certFile);
 
-    const res = await fetch(`http://10.107.0.119/volunteers/${volunteerId}/certifications`, {
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/certifications`, {
       method: "POST", headers: { Authorization: `Bearer ${token}` }, body: formData
     });
 
@@ -93,7 +93,7 @@ export default function MyPage() {
     if (!confirm(msg)) return;
 
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.107.0.119/volunteers/${volunteerId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { alert("활동이 성공적으로 마감되었습니다!"); fetchMyData(); } 
     else { const err = await res.json(); alert(err.detail); }
   };
@@ -101,7 +101,7 @@ export default function MyPage() {
   const handleCancelApp = async (volunteerId: number) => {
     if (!confirm("정말 이 활동 신청을 취소하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.107.0.119/volunteers/${volunteerId}/apply`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/apply`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { alert("취소되었습니다."); fetchMyData(); } 
     else { const err = await res.json(); alert(err.detail); }
   };
@@ -109,14 +109,14 @@ export default function MyPage() {
   const handleApprove = async (certId: number) => {
     if (!confirm("이 인증을 승인하고 포인트를 지급할까요?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.107.0.119/volunteers/certifications/${certId}/approve`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/certifications/${certId}/approve`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { alert("승인 완료!"); fetchMyData(); }
   };
 
   const handleReject = async (certId: number) => {
     if (!confirm("정말 이 인증을 반려하시겠습니까? (유저가 재인증을 해야합니다)")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.107.0.119/volunteers/certifications/${certId}/reject`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/certifications/${certId}/reject`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { alert("반려 처리되었습니다."); fetchMyData(); }
   };
 
@@ -205,7 +205,7 @@ export default function MyPage() {
 
                           {app.cert_status && app.cert_status !== 'REJECTED' && (
                             <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 flex gap-4">
-                              {app.cert_image_url && <img src={`http://10.107.0.119${app.cert_image_url}`} onClick={() => setPreviewImg(`http://10.107.0.119${app.cert_image_url}`)} className="w-16 h-16 object-cover rounded border cursor-pointer hover:opacity-80 transition" />}
+                              {app.cert_image_url && <img src={`http://10.0.2.2:8000${app.cert_image_url}`} onClick={() => setPreviewImg(`http://10.0.2.2:8000${app.cert_image_url}`)} className="w-16 h-16 object-cover rounded border cursor-pointer hover:opacity-80 transition" />}
                               <div><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-700">"{app.cert_content}"</p></div>
                             </div>
                           )}
@@ -316,7 +316,7 @@ export default function MyPage() {
             <div className="grid gap-4">
               {adminCerts.map(cert => (
                 <div key={cert.cert_id} className="bg-white p-5 rounded-xl shadow-sm border border-red-200 flex flex-col md:flex-row gap-4">
-                  {cert.image_url ? <img src={`http://10.107.0.119${cert.image_url}`} onClick={() => setPreviewImg(`http://10.107.0.119${cert.image_url}`)} className="w-full md:w-32 md:h-32 object-cover rounded-lg border cursor-pointer hover:opacity-80 transition" /> : <div className="w-full md:w-32 md:h-32 bg-gray-100 rounded-lg flex items-center justify-center text-xs text-gray-400 border">사진 없음</div>}
+                  {cert.image_url ? <img src={`http://10.0.2.2:8000${cert.image_url}`} onClick={() => setPreviewImg(`http://10.0.2.2:8000${cert.image_url}`)} className="w-full md:w-32 md:h-32 object-cover rounded-lg border cursor-pointer hover:opacity-80 transition" /> : <div className="w-full md:w-32 md:h-32 bg-gray-100 rounded-lg flex items-center justify-center text-xs text-gray-400 border">사진 없음</div>}
                   <div className="flex-1 flex flex-col justify-between">
                     <div><p className="text-xs text-gray-500 font-bold">[{cert.user_email}] 님의 인증 요청</p><h3 className="font-bold text-gray-900 mt-1">{cert.volunteer_title}</h3><p className="text-sm text-gray-700 mt-2 bg-gray-50 p-2 rounded border">"{cert.content}"</p><p className="text-xs text-gray-400 mt-2">{new Date(cert.created_at + 'Z').toLocaleString('ko-KR')}</p></div>
                     <div className="mt-4 flex gap-2 justify-end">

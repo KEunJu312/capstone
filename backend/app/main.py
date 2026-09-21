@@ -25,6 +25,10 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://localhost",       # 🌟 [추가] 안드로이드 앱(Capacitor) 기본 출처
+        "capacitor://localhost",  # 🌟 [추가] 혹시 모를 iOS 앱 대비용
+        "http://10.0.2.2",        # 🌟 [추가] 에뮬레이터 내부 IP 출처
+        "http://10.0.2.2:3000",
     ],
     allow_credentials=True,
     allow_methods=["*"],

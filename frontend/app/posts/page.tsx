@@ -52,7 +52,7 @@ export default function PostsPage() {
     setError(null);
     
     try {
-      let url = "http://10.107.0.119/posts";
+      let url = "http://10.0.2.2:8000/posts";
       const params = new URLSearchParams();
       
       if (regionId !== "all") params.append("region_id", String(regionId));
@@ -93,7 +93,7 @@ export default function PostsPage() {
       setIsLoggedIn(!!token);
 
       try {
-        const regRes = await fetch("http://10.107.0.119/regions");
+        const regRes = await fetch("http://10.0.2.2:8000/regions");
         if (regRes.ok) {
           const regData = await regRes.json();
           setRegions(regData);
@@ -147,7 +147,7 @@ export default function PostsPage() {
 
     setLoading(true);
     try {
-      const res = await fetch("http://10.107.0.119/posts", {
+      const res = await fetch("http://10.0.2.2:8000/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
