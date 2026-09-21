@@ -34,12 +34,12 @@ export default function HomePage() {
     const token = localStorage.getItem("token");
     let regionIdParam = "";
 
-    fetch(`http://127.0.0.1:8000/news?query=${regionName} 뉴스`)
+    fetch(`http://10.107.0.119/news?query=${regionName} 뉴스`)
       .then((res) => res.json())
       .then((data) => setRecentNews(data))
       .catch((err) => console.error("뉴스 불러오기 실패:", err));
 
-    fetch("http://127.0.0.1:8000/posts/hot")
+    fetch("http://10.107.0.119/posts/hot")
       .then((res) => res.json())
       .then((data) => setHotIssues(data))
       .catch((err) => console.error("핫 이슈 불러오기 실패:", err));
@@ -54,7 +54,7 @@ export default function HomePage() {
       }
     }
 
-    fetch(`http://127.0.0.1:8000/posts${regionIdParam}`)
+    fetch(`http://10.107.0.119/posts${regionIdParam}`)
       .then((res) => res.json())
       .then((data: any) => { // 👈 타입 에러 방지를 위해 any로 임시 변경 (또는 { items: Post[] }로 지정)
         const posts = data.items || []; // 👈 data 안의 items 배열을 꺼냅니다!
@@ -65,7 +65,7 @@ export default function HomePage() {
       })
       .catch((err) => console.error("게시글 불러오기 실패:", err));
 
-    fetch(`http://127.0.0.1:8000/volunteers${regionIdParam}`)
+    fetch(`http://10.107.0.119/volunteers${regionIdParam}`)
       .then((res) => res.json())
       .then((data) => setRecentVolunteers(data.items ? data.items.slice(0, 3) : []))
       .catch((err) => console.error("참여활동 불러오기 실패:", err));
