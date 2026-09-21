@@ -55,7 +55,7 @@ export default function PostDetailPage() {
 
   const fetchData = useCallback(async (userId: number) => {
     try {
-      const postRes = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
+      const postRes = await fetch(`http://10.0.2.2:8000/posts/${postId}`);
       if (!postRes.ok) throw new Error("게시글을 찾을 수 없습니다.");
       const postData = await postRes.json();
       setPost(postData);
@@ -64,26 +64,26 @@ export default function PostDetailPage() {
       setAdminStatusInput(postData.issue_status || "REVIEW");
       setAdminMemoInput(postData.admin_memo || "");
 
-      const commentsRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/comments`);
+      const commentsRes = await fetch(`http://10.0.2.2:8000/posts/${postId}/comments`);
       if (commentsRes.ok) setComments(await commentsRes.json());
 
-      const likeRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/like/status?user_id=${userId}`);
+      const likeRes = await fetch(`http://10.0.2.2:8000/posts/${postId}/like/status?user_id=${userId}`);
       if (likeRes.ok) {
         const likeData = await likeRes.json();
         setLikeCount(likeData.like_count);
         setIsLiked(likeData.liked);
       }
 
-      const historyRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/history`);
+      const historyRes = await fetch(`http://10.0.2.2:8000/posts/${postId}/history`);
       if (historyRes.ok) setHistories(await historyRes.json());
 
-      const volRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/volunteers`);
+      const volRes = await fetch(`http://10.0.2.2:8000/posts/${postId}/volunteers`);
       if (volRes.ok) {
         setRelatedVolunteers(await volRes.json());
       }
 
       if (userId > 0) {
-        const followRes = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow/status?user_id=${userId}`);
+        const followRes = await fetch(`http://10.0.2.2:8000/posts/${postId}/follow/status?user_id=${userId}`);
         if (followRes.ok) {
           const followData = await followRes.json();
           setIsFollowing(followData.following);
@@ -114,7 +114,7 @@ export default function PostDetailPage() {
   const handleDeletePost = async () => {
     if (!confirm("게시글을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -126,7 +126,7 @@ export default function PostDetailPage() {
 
   const handleUpdatePost = async () => {
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(editForm)
@@ -143,7 +143,7 @@ export default function PostDetailPage() {
   const handleAdminUpdate = async () => {
     if (!confirm("관리자 변경 사항을 적용하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/status`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ 
@@ -164,7 +164,7 @@ export default function PostDetailPage() {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
 
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/like`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}/like`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -180,7 +180,7 @@ export default function PostDetailPage() {
     const token = localStorage.getItem("token");
     if (!token) return alert("로그인이 필요합니다.");
 
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/follow`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}/follow`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -200,7 +200,7 @@ export default function PostDetailPage() {
     if (!token) return alert("로그인이 필요합니다.");
     if (!newComment.trim()) return;
 
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/comments`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ content: newComment })
@@ -215,7 +215,7 @@ export default function PostDetailPage() {
   const handleDeleteComment = async (commentId: number) => {
     if (!confirm("댓글을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/posts/comments/${commentId}`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/comments/${commentId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -234,7 +234,7 @@ export default function PostDetailPage() {
       finalReason = `기타: ${customReason}`;
     }
 
-    const res = await fetch(`http://127.0.0.1:8000/posts/${postId}/report`, {
+    const res = await fetch(`http://10.0.2.2:8000/posts/${postId}/report`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ reason: finalReason })

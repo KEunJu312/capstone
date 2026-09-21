@@ -19,7 +19,7 @@ export default function SignupPage() {
 
   // 1. 페이지 로딩 시 백엔드에서 지역 목록 가져오기
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/regions")
+    fetch("http://10.0.2.2:8000/regions")
       .then((res) => res.json())
       .then((data) => {
         setRegions(data);
@@ -40,7 +40,7 @@ export default function SignupPage() {
   setLoading(true);
 
   try {
-    const res = await fetch("http://127.0.0.1:8000/auth/signup", {
+    const res = await fetch("http://10.0.2.2:8000/auth/signup", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

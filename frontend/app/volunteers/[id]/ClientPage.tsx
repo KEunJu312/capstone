@@ -35,7 +35,7 @@ export default function VolunteerDetailPage() {
 
   const fetchData = useCallback(async (userId: number) => {
     try {
-      const volRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`);
+      const volRes = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}`);
       if (!volRes.ok) throw new Error("활동을 찾을 수 없습니다.");
       const volData = await volRes.json();
       setVolunteer(volData);
@@ -46,7 +46,7 @@ export default function VolunteerDetailPage() {
         start_date: volData.start_date.split('T')[0], end_date: volData.end_date.split('T')[0]
       });
 
-      const statusRes = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/status?user_id=${userId}`);
+      const statusRes = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/status?user_id=${userId}`);
       if (statusRes.ok) {
         const statusData = await statusRes.json();
         setAppCount(statusData.app_count);
@@ -78,7 +78,7 @@ export default function VolunteerDetailPage() {
     if (!token) return alert("로그인이 필요합니다.");
     if (!confirm("이 활동에 참여 신청하시겠습니까?")) return;
 
-    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/apply`, {
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/apply`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -95,7 +95,7 @@ export default function VolunteerDetailPage() {
   const handleDelete = async () => {
     if (!confirm("정말 이 활동을 삭제하시겠습니까?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`, {
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -115,7 +115,7 @@ export default function VolunteerDetailPage() {
       end_date: new Date(`${editForm.end_date}T23:59:59`).toISOString()
     };
 
-    const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}`, {
+    const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload)
@@ -277,7 +277,7 @@ export default function VolunteerDetailPage() {
                     onClick={async () => {
                       if(!confirm("신청을 취소하시겠습니까?")) return;
                       const token = localStorage.getItem("token");
-                      const res = await fetch(`http://127.0.0.1:8000/volunteers/${volunteerId}/apply`, { 
+                      const res = await fetch(`http://10.0.2.2:8000/volunteers/${volunteerId}/apply`, { 
                         method: "DELETE", 
                         headers: { Authorization: `Bearer ${token}` } 
                       });

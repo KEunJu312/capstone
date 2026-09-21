@@ -17,7 +17,7 @@ export default function Navbar() {
   // 알림 불러오는 함수
   const fetchNotifications = async (token: string) => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/posts/my/notifications", {
+      const res = await fetch("http://10.0.2.2:8000/posts/my/notifications", {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -60,7 +60,7 @@ export default function Navbar() {
     if (!token) return;
     
     // 백엔드에 읽음 처리 요청
-    await fetch(`http://127.0.0.1:8000/posts/my/notifications/${noti.id}/read`, {
+    await fetch(`http://10.0.2.2:8000/posts/my/notifications/${noti.id}/read`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}` }
     });
     
