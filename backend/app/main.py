@@ -16,8 +16,10 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="우리동네 ON API")
 
-os.makedirs("uploads", exist_ok=True) # 사진을 저장할 폴더 자동 생성
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads") # 프론트에서 /uploads 경로로 사진 접근 허용
+# 🌟 2. uploads 폴더를 외부에서 읽을 수 있도록 개방
+# 프론트엔드에서 /static/uploads/... 로 요청하면, 백엔드의 uploads/... 폴더를 보여주도록 연결합니다.
+os.makedirs("uploads", exist_ok=True)
+app.mount("/static/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(

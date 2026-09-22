@@ -77,13 +77,15 @@ def verify_mission(
     if not mission or mission.mission_date != today_str:
         raise HTTPException(status_code=400, detail="유효하지 않거나 종료된 미션입니다.")
 
-    # 2) 중복 인증 검증
+    # 🌟 2) 기존 인증 내역 검증 (반려된 경우만 재제출 통과)
     existing = db.query(MissionVerification).filter(
         MissionVerification.user_id == current_user.id,
         MissionVerification.mission_id == mission_id,
         MissionVerification.mission_date == today_str
     ).first()
-    if existing:
+    
+    # 기록이 있는데 반려된 상태가 아니라면(대기 중이거나 이미 승인됨) 에러 발생
+    if existing and existing.status != "REJECTED":
         raise HTTPException(status_code=400, detail="오늘 이미 이 미션에 인증을 제출하셨습니다.")
 
     # 3) 파일 검증 (확장자 및 용량)
@@ -103,19 +105,26 @@ def verify_mission(
         f.write(file_bytes)
     file_url = f"/static/uploads/missions/{unique_filename}"
 
-    # 5) DB 저장 (PENDING 상태)
-    new_verification = MissionVerification(
-        mission_id=mission_id,
-        user_id=current_user.id,
-        photo_url=file_url,
-        mission_date=today_str,
-        status="PENDING"
-    )
-    db.add(new_verification)
+    # 🌟 5) DB 저장 (기존 반려 내역이 있으면 덮어쓰기, 없으면 새로 생성)
+    if existing and existing.status == "REJECTED":
+        existing.photo_url = file_url
+        existing.status = "PENDING"
+        existing.submitted_at = get_kst_now()  # 제출 시간 갱신
+        existing.reject_reason = None          # 반려 사유 초기화
+    else:
+        new_verification = MissionVerification(
+            mission_id=mission_id,
+            user_id=current_user.id,
+            photo_url=file_url,
+            mission_date=today_str,
+            status="PENDING"
+        )
+        db.add(new_verification)
+
     db.commit()
 
     return {"status": "success", "message": "인증 제출이 완료되었습니다. 관리자 승인 대기 중입니다."}
-
+    
 # ---------------------------------------------------------
 # 3. 미션 인증 승인 (관리자 전용)
 # ---------------------------------------------------------
@@ -197,3 +206,27 @@ def create_test_mission(db: Session = Depends(get_db)):
     db.add(new_mission)
     db.commit()
     return {"message": "오늘의 미션 생성 완료!"}
+
+@router.get("/verifications")
+def get_pending_verifications(
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin) # 관리자만 접근 가능
+):
+    # PENDING 상태인 인증 내역을 모두 가져옵니다.
+    verifications = db.query(MissionVerification).filter(MissionVerification.status == "PENDING").all()
+    
+    result = []
+    for v in verifications:
+        user = db.query(User).filter(User.id == v.user_id).first()
+        mission = db.query(DailyMission).filter(DailyMission.id == v.mission_id).first()
+        
+        result.append({
+            "id": v.id,
+            "mission_title": mission.title,
+            "user_email": user.email,
+            "photo_url": v.photo_url,
+            "submitted_at": v.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if v.submitted_at else "",
+            "mission_date": v.mission_date
+        })
+        
+    return result
