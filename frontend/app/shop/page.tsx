@@ -35,7 +35,7 @@ export default function ShopPage() {
 
   const fetchData = async () => {
     try {
-      const res = await fetch("http://10.0.2.2:8000/shop/products");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products`);
       if (res.ok) {
         const data = await res.json();
         setProducts(data);
@@ -51,7 +51,7 @@ export default function ShopPage() {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         setIsAdmin(Number(payload.sub) === 1);
-        const userRes = await fetch("http://10.0.2.2:8000/users/me", { headers: { Authorization: `Bearer ${token}` } });
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers: { Authorization: `Bearer ${token}` } });
         if (userRes.ok) setUserInfo(await userRes.json());
       } catch (e) { console.error(e); }
     }
@@ -76,7 +76,7 @@ export default function ShopPage() {
     isCoupon ? setIsSyncingCoupon(true) : setIsSyncingLocal(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://10.0.2.2:8000/shop/products/sync/${type}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products/sync/${type}`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -95,7 +95,7 @@ export default function ShopPage() {
     const token = localStorage.getItem("token");
     const payload = { name, description, price: Number(price), image_url: imageUrl, category };
     const method = editingId ? "PUT" : "POST";
-    const url = editingId ? `http://10.0.2.2:8000/shop/products/${editingId}` : "http://10.0.2.2:8000/shop/products";
+    const url = editingId ? `${process.env.NEXT_PUBLIC_API_URL}/shop/products/${editingId}` : `${process.env.NEXT_PUBLIC_API_URL}/shop/products`;
 
     const res = await fetch(url, {
       method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload)
@@ -110,7 +110,7 @@ export default function ShopPage() {
     if (!isLoggedIn) return alert("로그인이 필요합니다.");
     if (!confirm(`[${productName}] 상품을 교환하시겠습니까?\n차감 포인트: ${productPrice}P`)) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://10.0.2.2:8000/shop/products/${productId}/buy`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products/${productId}/buy`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { alert("교환되었습니다! 마이페이지 쿠폰함에서 확인하세요."); fetchData(); } 
     else { const err = await res.json(); alert(err.detail); }
   };

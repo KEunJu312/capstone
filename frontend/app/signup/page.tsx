@@ -19,7 +19,8 @@ export default function SignupPage() {
 
   // 1. 페이지 로딩 시 백엔드에서 지역 목록 가져오기
   useEffect(() => {
-    fetch("http://10.0.2.2:8000/regions")
+    console.log("현재 API 주소는?:", process.env.NEXT_PUBLIC_API_URL);
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`)
       .then((res) => res.json())
       .then((data) => {
         setRegions(data);
@@ -40,7 +41,7 @@ export default function SignupPage() {
   setLoading(true);
 
   try {
-    const res = await fetch("http://10.0.2.2:8000/auth/signup", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
