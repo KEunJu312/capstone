@@ -16,6 +16,8 @@ from app.database import get_db
 from app.models import Post, User, Comment, PostLike
 from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
 from app.security import get_current_user
+# 기존 get_current_user 옆에 get_current_admin을 추가하세요.
+from app.dependencies import get_current_user, get_current_admin
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
@@ -312,9 +314,10 @@ def update_issue_status(
 
 # 관리자 대시보드 통계 API
 @router.get("/admin/stats")
-def get_admin_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+def get_admin_stats(
+    db: Session = Depends(get_db), 
+    admin: User = Depends(get_current_admin) # 🌟 get_current_admin이 알아서 admin@test.com인지 검사해 줍니다.
+):
 
     total_posts = db.query(Post).count()
     total_issues = db.query(Post).filter(Post.post_type == "ISSUE").count()
@@ -393,10 +396,11 @@ def report_post(
 
 # 2. 관리자용: 신고된 목록 조회
 @router.get("/admin/reports")
-def get_admin_reports(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
-    
+def get_admin_reports(
+    db: Session = Depends(get_db), 
+    admin: User = Depends(get_current_admin) # 🌟 여기도 똑같이 적용
+):
+
     reports = db.query(Report).filter(Report.status == "PENDING").order_by(Report.created_at.desc()).all()
     
     result = []

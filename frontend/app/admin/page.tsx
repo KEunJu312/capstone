@@ -71,18 +71,20 @@ export default function AdminDashboardPage() {
     }
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      if (Number(payload.sub) !== 1) {
-        alert("관리자(ID: 1)만 접근 가능한 페이지입니다.");
+      
+      // 🌟 [버그 수정] ID 1번 고정이 아닌, 이메일 기준으로 관리자 검증
+      if (payload.email !== "admin@test.com") {
+        alert("관리자만 접근 가능한 페이지입니다.");
         router.push("/");
         return;
       }
+      
       fetchAdminData(token);
     } catch (e) {
       router.push("/");
     }
   }, [fetchAdminData, router]);
 
-  // 🌟 [수정] 신고 처리 로직 (반려 / 삭제 승인)
   const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {
     const actionText = action === "REJECT" ? "반려" : "게시글 삭제 및 승인";
     if (!confirm(`이 신고 내역을 '${actionText}' 처리하시겠습니까?`)) return;
@@ -90,7 +92,7 @@ export default function AdminDashboardPage() {
     let adminMemo = "";
     if (action === "REJECT") {
       const memo = prompt("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시글로 확인됨");
-      if (memo === null) return; // 취소 누름
+      if (memo === null) return;
       adminMemo = memo;
     } else {
       const memo = prompt("게시글 삭제 사유를 간략히 입력해주세요 (선택):", "운영원칙 위반에 따른 강제 삭제");
@@ -127,6 +129,26 @@ export default function AdminDashboardPage() {
             시스템 정상 운용 중
           </span>
         </div>
+
+        {/* 🌟 [추가] 관리자 퀵 메뉴 (데일리 미션 심사 바로가기) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link href="/admin/missions" className="bg-green-50 hover:bg-green-100 border border-green-200 p-6 rounded-xl shadow-sm transition flex justify-between items-center group">
+            <div>
+              <h2 className="text-lg font-bold text-green-800 mb-1">🎯 데일리 미션 심사</h2>
+              <p className="text-sm text-green-600">유저들이 올린 인증 사진을 검토하고 포인트를 지급하세요.</p>
+            </div>
+            <span className="text-green-500 text-2xl group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
+          
+          {/* 공간을 맞추기 위한 향후 확장용 카드 (상점 관리 등) */}
+          <Link href="/shop" className="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-6 rounded-xl shadow-sm transition flex justify-between items-center group">
+            <div>
+              <h2 className="text-lg font-bold text-blue-800 mb-1">🎁 포인트 상점 관리</h2>
+              <p className="text-sm text-blue-600">등록된 상품을 확인하고 교환 내역을 관리하세요.</p>
+            </div>
+            <span className="text-blue-500 text-2xl group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
+        </section>
 
         {/* 1. 시스템 현황 통계 */}
         <section>
@@ -222,7 +244,6 @@ export default function AdminDashboardPage() {
                         <Link href={`/posts/${r.post.id}`} target="_blank" className="font-bold text-gray-900 hover:text-blue-600 hover:underline text-sm truncate block">
                           📌 {r.post.title}
                         </Link>
-                        {/* 🌟 [수정] 반려 / 승인 두 개의 버튼으로 분리 */}
                         <div className="flex gap-2 mt-3">
                           <button
                             onClick={() => handleReportAction(r.report_id, "REJECT")}

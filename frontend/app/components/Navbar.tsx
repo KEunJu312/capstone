@@ -35,7 +35,8 @@ export default function Navbar() {
       // 관리자 체크 로직
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
-        if (Number(payload.sub) === 1) {
+        // ✅ 백엔드와 동일하게 이메일로 관리자 여부를 확인합니다.
+        if (payload.email === "admin@test.com") { 
           setIsAdmin(true);
         } else {
           setIsAdmin(false);
