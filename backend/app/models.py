@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
+import pytz
 
 
 class User(Base):
@@ -213,3 +214,38 @@ class IssueFollow(Base):
     user_id = Column(Integer, index=True)  # 팔로우한 유저
     post_id = Column(Integer, index=True)  # 팔로우 대상 게시글(이슈)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+def get_kst_now():
+    return datetime.now(pytz.timezone('Asia/Seoul'))
+
+
+class DailyMission(Base):
+    __tablename__ = "daily_missions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(String, nullable=False)
+    reward_points = Column(Integer, default=20)
+    mission_date = Column(String, index=True, nullable=False) # "2026-09-22"
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=get_kst_now)
+
+class MissionVerification(Base):
+    __tablename__ = "mission_verifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    mission_id = Column(Integer, ForeignKey("daily_missions.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    photo_url = Column(String, nullable=False)
+    mission_date = Column(String, nullable=False) # "2026-09-22"
+    submitted_at = Column(DateTime, default=get_kst_now)
+    status = Column(String, default="PENDING") # PENDING, APPROVED, REJECTED
+    reviewed_at = Column(DateTime, nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True) # 관리자 ID
+    reject_reason = Column(String, nullable=True)
+
+    # 🌟 동일 유저가 같은 날, 같은 미션을 여러 번 제출하지 못하도록 DB 단 차단
+    __table_args__ = (
+        UniqueConstraint('user_id', 'mission_id', 'mission_date', name='uq_user_mission_date'),
+    )
+

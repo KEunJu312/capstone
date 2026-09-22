@@ -8,7 +8,7 @@ import asyncio
 
 from app.database import Base, engine, get_db, SessionLocal
 from app.models import Region  # Region을 직접 import
-from app.routers import auth, posts, volunteers, users, shop
+from app.routers import auth, posts, volunteers, users, shop, missions
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 
 # DB 테이블 생성
@@ -63,6 +63,7 @@ app.include_router(posts.router)
 app.include_router(volunteers.router)
 app.include_router(users.router)
 app.include_router(shop.router)
+app.include_router(missions.router)
 
 @app.get("/")
 def read_root():
