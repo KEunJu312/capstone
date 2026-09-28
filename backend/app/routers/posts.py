@@ -457,10 +457,9 @@ def process_report(
     action: str, # "REJECT" (반려) 또는 "RESOLVE" (삭제 및 승인)
     admin_memo: str = "",
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    admin: User = Depends(get_current_admin) # 👈 1. get_current_user 대신 get_current_admin 사용
 ):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
+    # 👈 2. 이곳에 있던 'if current_user.id != 1:' 강제 검사 로직을 삭제했습니다.
 
     report = db.query(Report).filter(Report.id == report_id).first()
     if not report:
