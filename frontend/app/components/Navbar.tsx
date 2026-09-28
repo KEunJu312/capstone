@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useToast } from '@/app/components/ToastContext';
 
 export default function Navbar() {
@@ -13,6 +13,10 @@ export default function Navbar() {
 
   const [notifications, setNotifications] = useState<any[]>([]);
   const [showNoti, setShowNoti] = useState(false);
+
+  // 🌟 [추가] 종 아이콘의 위치를 파악하기 위한 Ref와 알림창 방향 상태
+  const bellRef = useRef<HTMLButtonElement>(null);
+  const [dropdownClass, setDropdownClass] = useState("right-0");
 
   const { showToast } = useToast();
 
@@ -52,6 +56,26 @@ export default function Navbar() {
       setIsAdmin(false);
     }
   }, [pathname]);
+
+  // 🌟 [추가] 화면 크기가 변하거나 알림창을 열 때 위치를 실시간으로 계산하는 로직
+  useEffect(() => {
+    const updatePosition = () => {
+      if (showNoti && bellRef.current) {
+        const rect = bellRef.current.getBoundingClientRect();
+        // 종 아이콘이 화면 왼쪽 절반(가운데 기준 왼쪽)에 있으면 알림창을 오른쪽으로 펼치고 (left-0)
+        // 화면 오른쪽 절반에 있으면 왼쪽으로 펼칩니다 (right-0)
+        if (rect.left < window.innerWidth / 2) {
+          setDropdownClass("left-0");
+        } else {
+          setDropdownClass("right-0");
+        }
+      }
+    };
+
+    updatePosition(); // 열릴 때 위치 1회 계산
+    window.addEventListener("resize", updatePosition); // 창 크기 조절 시 실시간 반응
+    return () => window.removeEventListener("resize", updatePosition);
+  }, [showNoti]);
 
   const handleNotificationClick = async (noti: any) => {
     const token = localStorage.getItem("token");
@@ -120,11 +144,13 @@ export default function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
           {isLoggedIn ? (
             <>
               <div className="relative mr-2 notification-container">
+                {/* 🌟 [수정] ref={bellRef} 를 추가하여 종 아이콘의 실시간 위치를 추적합니다 */}
                 <button 
+                  ref={bellRef}
                   onClick={() => {
                     const nextOpen = !showNoti;
                     setShowNoti(nextOpen);
@@ -144,7 +170,8 @@ export default function Navbar() {
                 </button>
                 
                 {showNoti && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-2">
+                  /* 🌟 [수정] 위에서 계산한 dropdownClass(left-0 또는 right-0)를 적용합니다 */
+                  <div className={`absolute mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-2 ${dropdownClass}`}>
                     <h4 className="text-sm font-bold border-b pb-2 mb-2 px-2">새로운 알림</h4>
                     <div className="max-h-64 overflow-y-auto space-y-1">
                       {notifications.length === 0 ? (
