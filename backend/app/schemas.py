@@ -22,7 +22,7 @@ class UserResponse(BaseModel):
     is_admin: bool # 🌟 이 줄이 없으면 프론트에서 절대 버튼이 안 뜹니다!
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # 로그인 성공 시 발급할 토큰 데이터
 class TokenResponse(BaseModel):
@@ -108,6 +108,7 @@ class VolunteerResponse(BaseModel):
     end_date: datetime   # 👈 추가
     created_at: datetime
     app_count: int = 0
+    issue_id: Optional[int] = None
 
     class Config:
         from_attributes = True

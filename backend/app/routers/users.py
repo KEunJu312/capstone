@@ -4,11 +4,12 @@ from typing import List
 
 from app.database import get_db
 # 👇 Comment 모델 임포트 추가! (팀원이 models.py에 만들어두었다고 가정)
-from app.models import User, Post, Comment, Volunteer, VolunteerApplication, VolunteerCertification
+from app.models import User, Post, Comment, Volunteer, VolunteerApplication, VolunteerCertification, IssueFollow
 from app.schemas import PostResponse, VolunteerResponse
 from app.security import get_current_user
 from app.models import PointHistory
-from app.models import Volunteer
+
+
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -21,7 +22,8 @@ def get_my_info(current_user: User = Depends(get_current_user)):
         "region_id": current_user.region_id,
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,
-        "is_admin": current_user.is_admin
+        # 🌟 이메일 안전장치 추가
+        "is_admin": current_user.is_admin or current_user.email == "admin@test.com"
     }
 
 # 2. 내가 쓴 동네 소식 조회
@@ -57,10 +59,10 @@ def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(ge
     histories = db.query(PointHistory).filter(PointHistory.user_id == current_user.id).order_by(PointHistory.created_at.desc()).all()
     return [{"id": h.id, "amount": h.amount, "description": h.description, "created_at": h.created_at} for h in histories]
 
-# 5. [추가됨] 관리자 전용: 전체 대기 중인 인증 내역 조회
+# 5. 관리자 전용: 전체 대기 중인 인증 내역 조회
 @router.get("/admin/certifications")
 def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1:
+    if not current_user.is_admin: # 🌟 수정됨
         return []
     
     certs = db.query(VolunteerCertification).filter(VolunteerCertification.status == "PENDING").order_by(VolunteerCertification.created_at.desc()).all()
@@ -69,13 +71,8 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
         vol = db.query(Volunteer).filter(Volunteer.id == c.volunteer_id).first()
         user = db.query(User).filter(User.id == c.user_id).first()
         result.append({
-            "cert_id": c.id,
-            "volunteer_id": vol.id,
-            "volunteer_title": vol.title,
-            "user_email": user.email,
-            "content": c.content,
-            "image_url": c.image_url,
-            "created_at": c.created_at
+            "cert_id": c.id, "volunteer_id": vol.id, "volunteer_title": vol.title,
+            "user_email": user.email, "content": c.content, "image_url": c.image_url, "created_at": c.created_at
         })
     return result
 
@@ -110,3 +107,21 @@ def get_my_hosted_volunteers(
     # 내가 작성한 봉사활동만 최신순으로 가져오기
     vols = db.query(Volunteer).filter(Volunteer.user_id == current_user.id).order_by(Volunteer.created_at.desc()).all()
     return vols
+
+# 🌟 기존 "/me/follows" 를 "/me/followed-issues" 로 변경합니다.
+@router.get("/me/followed-issues")
+def get_my_followed_issues(
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    # 1. 내가 팔로우한 기록(IssueFollow)을 최신순으로 모두 가져옵니다.
+    follows = db.query(IssueFollow).filter(IssueFollow.user_id == current_user.id).order_by(IssueFollow.created_at.desc()).all()
+    
+    result = []
+    # 2. 팔로우 기록에 해당하는 원본 게시글(Post)을 찾아 리스트에 담습니다.
+    for f in follows:
+        post = db.query(Post).filter(Post.id == f.post_id).first()
+        if post:
+            result.append(post)
+            
+    return result

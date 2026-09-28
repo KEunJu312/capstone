@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 
-interface MyInfo { id: number; email: string; total_point: number; }
+interface MyInfo { id: number; email: string; total_point: number; is_admin: boolean; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
 interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; start_date: string; end_date: string; }
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; }
@@ -48,7 +48,10 @@ export default function MyPage() {
         const info = await infoRes.json();
         setMyInfo(info);
         
-        if (info.id === 1) {
+        // 🌟 [수정됨] id === 1 하드코딩 대신 is_admin 값으로 관리자 판별
+        const isAdminUser = info.is_admin === true || info.email === 'admin@test.com';
+
+        if (isAdminUser) {
           setActiveTab("ADMIN_CERTS");
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/certifications`, { headers }).then(res => res.json()).then(setAdminCerts);
         } else {
@@ -90,7 +93,8 @@ export default function MyPage() {
   };
 
   const handleCompleteVolunteer = async (volunteerId: number, isOfficial: boolean) => {
-    const msg = isOfficial && myInfo?.id === 1 
+    const isAdminUser = myInfo?.is_admin === true || myInfo?.email === 'admin@test.com';
+    const msg = isOfficial && isAdminUser 
       ? "이 활동을 마감하고 참여자 전원에게 포인트를 일괄 지급할까요?" 
       : "모집을 조기 마감하시겠습니까?";
     if (!confirm(msg)) return;
@@ -130,6 +134,8 @@ export default function MyPage() {
     </div>
   );
 
+  const isAdminUser = myInfo.is_admin === true || myInfo.email === 'admin@test.com';
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 relative">
       {previewImg && (
@@ -144,7 +150,7 @@ export default function MyPage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold">{myInfo.email.split('@')[0]} 님</h2>
-              {myInfo.id === 1 && <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">관리자</span>}
+              {isAdminUser && <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">관리자</span>}
             </div>
             <p className="text-sm opacity-80 mt-1">{myInfo.email}</p>
           </div>
@@ -155,7 +161,7 @@ export default function MyPage() {
         </section>
 
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-2 scrollbar-hide">
-          {myInfo.id === 1 ? (
+          {isAdminUser ? (
             <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500 hover:text-gray-700"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span></button>
           ) : (
             <>
@@ -254,7 +260,7 @@ export default function MyPage() {
                                 📝 주최자 결과 인증
                               </button>
                               
-                              {vol.status !== "COMPLETED" && myInfo?.id === 1 && (
+                              {vol.status !== "COMPLETED" && isAdminUser && (
                                 <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded hover:bg-orange-700 transition shadow-sm">
                                   마감 및 포인트 일괄 지급
                                 </button>

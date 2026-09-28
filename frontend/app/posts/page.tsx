@@ -36,18 +36,17 @@ export default function PostsPage() {
 
   const [isNotice, setIsNotice] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number>(0);
+  
+  // 🌟 [추가] 관리자 여부 상태
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  // 🌟 [추가] 페이지네이션 상태
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  // 🌟 [추가] 리스트 데이터를 불러오는 중인지, 에러가 났는지 확인하는 상태
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 🌟 [수정] 백엔드에서 탭(post_type)과 페이지(page) 기준으로 데이터를 필터링해서 가져오도록 수정
   const fetchPosts = useCallback(async (regionId: number | "all", tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
-    // 🌟 [추가] 시작할 때 로딩 켜고 에러 초기화
     setIsFetching(true);
     setError(null);
     
@@ -56,10 +55,9 @@ export default function PostsPage() {
       const params = new URLSearchParams();
       
       if (regionId !== "all") params.append("region_id", String(regionId));
-      if (tab !== "ALL") params.append("post_type", tab); // 백엔드 필터링 적용
+      if (tab !== "ALL") params.append("post_type", tab); 
       if (query) params.append("search", query);
       
-      // 페이지네이션 파라미터 추가
       params.append("page", String(page));
       params.append("page_size", "10");
       
@@ -69,20 +67,16 @@ export default function PostsPage() {
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
-        // 🌟 [수정] 바뀐 응답 구조에 맞게 상태 업데이트
         setPosts(data.items);
         setTotalPages(data.total_pages);
         setCurrentPage(data.current_page);
       } else {
-        // 🌟 [추가] 서버에서 에러 응답을 줄 때
         setError("데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
     } catch (err) {
       console.error("게시글 불러오기 실패:", err);
-      // 🌟 [추가] 서버가 꺼져있거나 인터넷이 끊겼을 때
       setError("서버와 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
-      // 🌟 [추가] 성공하든 실패하든 로딩은 끝남
       setIsFetching(false);
     }
   }, []);
@@ -113,6 +107,15 @@ export default function PostsPage() {
           if (payload.sub) {
             setCurrentUserId(Number(payload.sub));
           }
+
+          // 🌟 [추가] 백엔드에서 정확한 관리자 정보 가져오기
+          const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (userRes.ok) {
+            const userData = await userRes.json();
+            setIsAdmin(userData.is_admin === true || userData.email === 'admin@test.com');
+          }
         } catch (e) {
           console.error("토큰 파싱 에러", e);
         }
@@ -126,14 +129,14 @@ export default function PostsPage() {
   const handleRegionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value === "all" ? "all" : Number(e.target.value);
     setSelectedRegion(val);
-    fetchPosts(val, activeTab, searchQuery, 1); // 필터 변경 시 1페이지로 리셋
+    fetchPosts(val, activeTab, searchQuery, 1); 
   };
 
   const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
     setActiveTab(tabId);
     if (tabId === "GENERAL") setPostType("GENERAL");
     if (tabId === "ISSUE") setPostType("ISSUE");
-    fetchPosts(selectedRegion, tabId, searchQuery, 1); // 탭 변경 시 1페이지로 리셋
+    fetchPosts(selectedRegion, tabId, searchQuery, 1); 
   };
 
   const handlePageChange = (page: number) => {
@@ -164,7 +167,7 @@ export default function PostsPage() {
         if (activeTab === "ALL") setPostType("GENERAL");
         
         setActiveTab("ALL");
-        fetchPosts(selectedRegion, "ALL", searchQuery, 1); // 새 글 작성 후 1페이지로 이동
+        fetchPosts(selectedRegion, "ALL", searchQuery, 1); 
       }
     } finally {
       setLoading(false);
@@ -190,7 +193,7 @@ export default function PostsPage() {
       <form 
         onSubmit={(e) => {
           e.preventDefault();
-          fetchPosts(selectedRegion, activeTab, searchQuery, 1); // 검색 시 1페이지로 리셋
+          fetchPosts(selectedRegion, activeTab, searchQuery, 1); 
         }} 
         className="flex gap-2"
       >
@@ -222,7 +225,8 @@ export default function PostsPage() {
 
       {isLoggedIn && (
         <form onSubmit={handleCreatePost} className="bg-white p-5 rounded-xl shadow-sm border space-y-4">
-          {currentUserId === 1 && (
+          {/* 🌟 [수정됨] id === 1 대신 isAdmin 검사로 완벽 대응 */}
+          {isAdmin && (
             <label className="flex items-center gap-2 cursor-pointer w-fit">
               <input 
                 type="checkbox" 
@@ -274,14 +278,12 @@ export default function PostsPage() {
       )}
 
       <section className="space-y-4">
-        {/* 🌟 [수정] 1. 로딩 중일 때 */}
         {isFetching ? (
           <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-3"></div>
             <p className="text-gray-500 text-sm font-medium">동네 소식을 불러오는 중입니다...</p>
           </div>
         ) : error ? (
-          /* 🌟 [수정] 2. 에러가 났을 때 */
           <div className="py-16 text-center bg-red-50 rounded-xl border border-red-100 flex flex-col items-center justify-center">
             <span className="text-3xl mb-3">⚠️</span>
             <p className="text-red-700 text-sm font-bold mb-4">{error}</p>
@@ -293,7 +295,6 @@ export default function PostsPage() {
             </button>
           </div>
         ) : posts.length === 0 ? (
-          /* 🌟 [수정] 3. 게시글이 텅 비었을 때 */
           <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
             <span className="text-4xl mb-3 opacity-50">📭</span>
             <p className="text-gray-600 font-bold mb-1">해당 조건에 등록된 게시글이 없습니다.</p>
@@ -326,7 +327,8 @@ export default function PostsPage() {
                   </span>
                 )}
 
-                {post.user_id === 1 && (
+                {/* 🌟 [수정됨] post.user_id === 1 대신 공지사항일 때 관리자 뱃지가 뜨도록 통일 */}
+                {post.is_notice && (
                   <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
                     👑 관리자
                   </span>
@@ -341,7 +343,6 @@ export default function PostsPage() {
         )} 
       </section>
 
-      {/* 🌟 [추가] 페이지네이션 버튼 렌더링 영역 */}
       {totalPages >= 1 && (
         <div className="flex justify-center items-center gap-2 mt-8 pt-4">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (

@@ -123,10 +123,14 @@ export default function HomePage() {
               hotIssues.map((issue) => (
                 <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border hover:border-red-300 transition block">
                   <div className="flex justify-between items-start mb-2">
-                    {/* 🌟 핫 이슈에 배지 추가 */}
+                    {/* 🌟 하드코딩 제거: 공지사항 여부에 따라 관리자 뱃지 노출 */}
                     <div className="flex gap-1 items-center flex-wrap">
-                      {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">📢 공지</span>}
-                      {issue.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>}
+                      {issue.is_notice && (
+                        <>
+                          <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">📢 공지</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>
+                        </>
+                      )}
                       <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">
                         {issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
                       </span>
@@ -153,10 +157,14 @@ export default function HomePage() {
             {recentPosts.length > 0 ? (
               recentPosts.map((post) => (
                 <Link key={post.id} href={`/posts/${post.id}`} className="block border border-gray-100 p-4 rounded-lg hover:bg-gray-50 transition">
-                  {/* 🌟 동네 이야기 배지 추가 */}
+                  {/* 🌟 하드코딩 제거: 공지사항 여부에 따라 관리자 뱃지 노출 */}
                   <div className="flex items-center gap-2 mb-1">
-                    {post.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>}
-                    {post.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>}
+                    {post.is_notice && (
+                      <>
+                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>
+                      </>
+                    )}
                     <h4 className="font-semibold text-gray-900 truncate">{post.title}</h4>
                   </div>
                   <p className="text-xs text-gray-400">{new Date(post.created_at + "Z").toLocaleDateString("ko-KR")}</p>
@@ -201,10 +209,14 @@ export default function HomePage() {
           {recentIssues.length > 0 ? (
             recentIssues.map((issue) => (
               <Link href={`/posts/${issue.id}`} key={issue.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-blue-300 transition block">
-                {/* 🌟 주요 생활 의견 배지 추가 */}
+                {/* 🌟 하드코딩 제거: 공지사항 여부에 따라 관리자 뱃지 노출 */}
                 <div className="flex items-center gap-2 mb-2">
-                  {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>}
-                  {issue.user_id === 1 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>}
+                  {issue.is_notice && (
+                    <>
+                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 flex-shrink-0">📢 공지</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white flex-shrink-0">👑 관리자</span>
+                    </>
+                  )}
                   <h4 className="font-bold text-gray-900 truncate">{issue.title}</h4>
                 </div>
                 <div className="flex justify-between items-center text-sm">

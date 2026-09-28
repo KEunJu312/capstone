@@ -35,7 +35,10 @@ def create_post(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # '생활 의견(ISSUE)' 카테고리로 글을 쓰면 자동으로 '검토 중(REVIEW)' 상태를 부여합니다.
+    # 🌟 [수정] 일반 유저가 공지사항 작성을 시도하면 서버 단에서 강력 차단
+    if post.is_notice and not current_user.is_admin:
+        raise HTTPException(status_code=403, detail="공지사항은 관리자만 작성할 수 있습니다.")
+
     initial_status = "REVIEW" if post.post_type == "ISSUE" else None
 
     db_post = Post(
@@ -45,7 +48,7 @@ def create_post(
         issue_status=initial_status,   
         user_id=current_user.id,
         region_id=current_user.region_id,
-        is_notice=post.is_notice if current_user.id == 1 else False
+        is_notice=post.is_notice if current_user.is_admin else False # 🌟 id == 1 대신 is_admin 사용
     )
     
     db.add(db_post)
@@ -124,11 +127,10 @@ def update_post(
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     
-    # 작성자 본인이거나 관리자(1번 유저)만 수정 가능
-    if post.user_id != current_user.id and current_user.id != 1:
+    # 🌟 [수정] id == 1 검사를 is_admin 으로 변경
+    if post.user_id != current_user.id and not current_user.is_admin:
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
     
-    # 변경된 값만 업데이트
     if post_in.title is not None:
         post.title = post_in.title
     if post_in.content is not None:
@@ -457,15 +459,14 @@ def process_report(
     action: str, # "REJECT" (반려) 또는 "RESOLVE" (삭제 및 승인)
     admin_memo: str = "",
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin) # 👈 1. get_current_user 대신 get_current_admin 사용
+    admin: User = Depends(get_current_admin) # 🌟 핵심: current_user 대신 get_current_admin 사용
 ):
-    # 👈 2. 이곳에 있던 'if current_user.id != 1:' 강제 검사 로직을 삭제했습니다.
+    # (과거에 있던 if current_user.id != 1: raise 403 부분 삭제됨)
 
     report = db.query(Report).filter(Report.id == report_id).first()
     if not report:
         raise HTTPException(status_code=404, detail="신고 내역을 찾을 수 없습니다.")
 
-    # 원본 게시글 정보 가져오기 (알림 메시지용)
     post = db.query(Post).filter(Post.id == report.post_id).first()
     post_title = post.title if post else "삭제된 게시글"
 
@@ -474,14 +475,12 @@ def process_report(
         report.admin_memo = admin_memo
         report.processed_at = datetime.utcnow()
         
-        # 🌟 [추가] 신고자에게 반려 알림 전송
         notif = Notification(
             user_id=report.user_id,
             message=f"🚨 접수하신 신고가 반려되었습니다. (관리자 코멘트: {admin_memo})",
             link=f"/posts/{report.post_id}" if post else "/"
         )
         db.add(notif)
-        
         db.commit()
         return {"message": "신고가 반려 처리되었습니다."}
         
@@ -490,15 +489,13 @@ def process_report(
         report.admin_memo = admin_memo
         report.processed_at = datetime.utcnow()
         
-        # 🌟 [추가] 신고자에게 삭제 승인 알림 전송
         notif = Notification(
             user_id=report.user_id,
             message=f"🚨 접수하신 신고가 승인되어 게시글이 삭제 조치되었습니다. (처리 내용: {admin_memo})",
-            link="/" # 게시글이 이미 삭제되었으므로 클릭 시 메인 홈으로 이동
+            link="/"
         )
         db.add(notif)
         
-        # 원본 게시글 삭제 로직
         if post:
             db.delete(post)
             
@@ -515,7 +512,8 @@ def update_post_status(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
 ):
-    if current_user.id != 1:
+    # 🌟 [수정] id == 1 검사를 is_admin 으로 변경
+    if not current_user.is_admin:
         raise HTTPException(status_code=403, detail="관리자만 상태를 변경할 수 있습니다.")
         
     post = db.query(Post).filter(Post.id == post_id).first()
