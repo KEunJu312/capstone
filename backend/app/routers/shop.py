@@ -22,7 +22,7 @@ def get_products(db: Session = Depends(get_db)):
 # 2. 상품 등록 (관리자 전용)
 @router.post("/products", response_model=ProductResponse)
 def create_product(product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.")
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.") # 🌟 수정됨
     new_product = Product(**product.dict())
     db.add(new_product)
     db.commit()
@@ -72,15 +72,10 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
 # 5. 상품 수정 (관리자 전용)
 @router.put("/products/{product_id}", response_model=ProductResponse)
 def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.")
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.") # 🌟 수정됨
     db_product = db.query(Product).filter(Product.id == product_id).first()
     if not db_product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
-    
-    db_product.name = product.name
-    db_product.description = product.description
-    db_product.price = product.price
-    db_product.image_url = product.image_url
-    db_product.category = product.category # 카테고리 업데이트
+    db_product.name = product.name; db_product.description = product.description; db_product.price = product.price; db_product.image_url = product.image_url; db_product.category = product.category
     db.commit()
     db.refresh(db_product)
     return db_product
@@ -143,24 +138,19 @@ def sync_locals_logic(db: Session):
     return added
 
 
-# --- [API 엔드포인트] 관리자가 수동으로 버튼 누를 때 ---
+# API 엔드포인트 관리자 수동 연동
 @router.post("/products/sync/coupons")
 def sync_coupons_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
-    try:
-        added = sync_coupons_logic(db)
-        return {"message": f"쿠폰 API 연동 완료! {added}개의 새 쿠폰이 추가되었습니다."}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") # 🌟 수정됨
+    added = sync_coupons_logic(db)
+    return {"message": f"쿠폰 연동 완료! {added}개 추가됨"}
 
 @router.post("/products/sync/locals")
 def sync_locals_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
-    try:
-        added = sync_locals_logic(db)
-        return {"message": f"특산물 API 연동 완료! {added}개의 새 특산물이 추가되었습니다."}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") # 🌟 수정됨
+    added = sync_locals_logic(db)
+    return {"message": f"특산물 연동 완료! {added}개 추가됨"}
+    
 # 마이페이지용: 나의 활동 내역 가져오기
 @router.get("/my/activity")
 def get_my_activity(

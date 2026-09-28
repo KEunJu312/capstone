@@ -17,6 +17,7 @@ interface Post {
   created_at: string;
   updated_at: string | null;
   is_notice: boolean;
+  is_admin: boolean;
 }
 
 interface Comment {
@@ -314,11 +315,11 @@ export default function PostDetailPage() {
                       상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
                     </span>
                  )}
-                 {post.user_id === 1 && (
-                   <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
-                     👑 관리자
-                   </span>
-                 )}
+                 {post.is_admin && (
+                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
+                      👑 관리자
+                    </span>
+                  )}
               </div>
 
               {isEditing ? (

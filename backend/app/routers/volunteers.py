@@ -15,6 +15,7 @@ from app.models import Volunteer, VolunteerApplication, User, VolunteerCertifica
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user
 from app.dependencies import get_current_admin
+from app.models import PointHistory
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 
@@ -22,26 +23,24 @@ router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 class PromoteRequest(BaseModel):
     reward_point: int
 
-# 1. 참여/봉사 목록 조회
+# 1. 참여/봉사 목록 조회 (🌟 issue_id 누락 복구)
 @router.get("", response_model=VolunteerListResponse)
 @router.get("/", response_model=VolunteerListResponse)
 def get_volunteers(
     region_id: Optional[int] = None, 
     activity_type: Optional[str] = None, 
-    search: Optional[str] = None, # 👈 검색어 추가
-    page: int = 1,                # 👈 페이지 추가
-    limit: int = 10,              # 👈 한 페이지당 개수
+    search: Optional[str] = None, 
+    page: int = 1,                
+    limit: int = 10,              
     db: Session = Depends(get_db)
 ):
     query = db.query(Volunteer)
     if region_id: query = query.filter(Volunteer.region_id == region_id)
     if activity_type: query = query.filter(Volunteer.activity_type == activity_type)
-    if search: query = query.filter(Volunteer.title.ilike(f"%{search}%")) # 검색 적용
+    if search: query = query.filter(Volunteer.title.ilike(f"%{search}%")) 
         
     total_count = query.count()
     total_pages = math.ceil(total_count / limit) if total_count > 0 else 1
-    
-    # 페이지네이션(offset, limit) 적용
     volunteers = query.order_by(Volunteer.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
     
     result = []
@@ -52,13 +51,14 @@ def get_volunteers(
             "capacity": vol.capacity, "activity_type": vol.activity_type, "reward_point": vol.reward_point,
             "status": vol.status, "start_date": vol.start_date, "end_date": vol.end_date,
             "user_id": vol.user_id, "region_id": vol.region_id, "created_at": vol.created_at,
-            "app_count": count
+            "app_count": count,
+            "issue_id": vol.issue_id # 🌟 핵심: 프론트엔드가 생활 의견과 연동할 수 있도록 값을 내려줍니다!
         }
         result.append(vol_dict)
         
     return {"total_count": total_count, "total_pages": total_pages, "current_page": page, "items": result}
 
-# 2. 활동 등록 (권한에 따른 타입/포인트 강제 할당)
+# 2. 활동 등록 (🌟 id==1 제거)
 @router.post("", response_model=VolunteerResponse)
 @router.post("/", response_model=VolunteerResponse)
 def create_volunteer(
@@ -66,28 +66,15 @@ def create_volunteer(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
 ):
-    is_admin = (current_user.id == 1) # 1번 유저를 관리자로 지정
-
-    # 일반 사용자는 무조건 '주민 활동(COMMUNITY)'에 포인트 0으로 강제 고정
-    if not is_admin:
+    # 🌟 하드코딩 제거: DB의 진짜 is_admin 값을 확인
+    if not current_user.is_admin:
         vol_in.activity_type = "COMMUNITY"
         vol_in.reward_point = 0
-    else:
-        # 관리자는 프론트에서 보낸 타입(OFFICIAL)과 포인트를 인정
-        pass
 
     new_vol = Volunteer(
-        title=vol_in.title,
-        content=vol_in.content,
-        location=vol_in.location,
-        capacity=vol_in.capacity,
-        activity_type=vol_in.activity_type,
-        reward_point=vol_in.reward_point,
-        start_date=vol_in.start_date, # 👈 추가
-        end_date=vol_in.end_date,     # 👈 추가
-        user_id=current_user.id,
-        region_id=current_user.region_id,
-        issue_id=vol_in.issue_id
+        title=vol_in.title, content=vol_in.content, location=vol_in.location, capacity=vol_in.capacity,
+        activity_type=vol_in.activity_type, reward_point=vol_in.reward_point, start_date=vol_in.start_date, 
+        end_date=vol_in.end_date, user_id=current_user.id, region_id=current_user.region_id, issue_id=vol_in.issue_id
     )
     db.add(new_vol)
     db.commit()
@@ -200,75 +187,54 @@ def get_volunteer_status(volunteer_id: int, user_id: int = 0, db: Session = Depe
         
     return {"app_count": app_count, "is_applied": is_applied}
 
-# 7. 활동 삭제 (작성자 또는 관리자)
+# 7. 활동 삭제 (🌟 id==1 제거)
 @router.delete("/{volunteer_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_volunteer(
-    volunteer_id: int, 
-    db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
-):
+def delete_volunteer(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
-    if not vol:
-        raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
-    
-    # 작성자 본인이거나 관리자(1번 유저)만 삭제 가능
-    if vol.user_id != current_user.id and current_user.id != 1:
+    if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
+    if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
-    
     db.delete(vol)
     db.commit()
     return None
 
-# 7-2. 활동 수정 (작성자 또는 관리자)
+# 7-2. 활동 수정 (🌟 id==1 제거)
 @router.patch("/{volunteer_id}", response_model=VolunteerResponse)
-def update_volunteer(
-    volunteer_id: int, 
-    vol_in: VolunteerUpdate,
-    db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
-):
+def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
-    if not vol:
-        raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
-    
-    # 작성자 본인이거나 관리자(1번 유저)만 수정 가능
-    if vol.user_id != current_user.id and current_user.id != 1:
+    if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
+    if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
     
-    # 전달받은 값만 업데이트
     if vol_in.title is not None: vol.title = vol_in.title
     if vol_in.content is not None: vol.content = vol_in.content
     if vol_in.location is not None: vol.location = vol_in.location
     if vol_in.capacity is not None: vol.capacity = vol_in.capacity
-    if vol_in.start_date is not None: vol.start_date = vol_in.start_date # 👈 추가
-    if vol_in.end_date is not None: vol.end_date = vol_in.end_date       # 👈 추가
-
+    if vol_in.start_date is not None: vol.start_date = vol_in.start_date
+    if vol_in.end_date is not None: vol.end_date = vol_in.end_date
     db.commit()
     db.refresh(vol)
     return vol
 
-from app.models import PointHistory # 파일 맨 위 import 영역에 추가하세요 (있으면 생략)
 
-# 8. 활동 마감 및 포인트 일괄 지급 (관리자 또는 주최자)
+
+# 8. 활동 마감 및 포인트 일괄 지급 (🌟 id==1 제거)
 @router.post("/{volunteer_id}/complete")
 def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
-    if current_user.id != 1 and vol.user_id != current_user.id:
+    if not current_user.is_admin and vol.user_id != current_user.id: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="활동 마감 권한이 없습니다.")
     if vol.status == "COMPLETED":
         raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
-
-    # 🌟 [추가] 일반 주최자가 공식(포인트) 활동을 강제 마감하려고 할 때 차단
-    if vol.activity_type == "OFFICIAL" and current_user.id != 1:
+    if vol.activity_type == "OFFICIAL" and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="공식 활동의 마감 및 포인트 일괄 지급은 관리자만 가능합니다.")
 
     vol.status = "COMPLETED"
     given_count = 0
     
-    # 공식 활동이고 관리자일 경우 참여자 일괄 포인트 지급
-    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0 and current_user.id == 1:
+    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0 and current_user.is_admin: # 🌟 수정됨
         applications = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).all()
         for app in applications:
             u = db.query(User).filter(User.id == app.user_id).first()
@@ -278,9 +244,8 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
                 given_count += 1
             
     db.commit()
-    if given_count > 0:
-        return {"message": f"활동이 마감되었습니다. ({given_count}명 포인트 지급 완료)"}
-    return {"message": "주민 활동이 성공적으로 마감되었습니다."}
+    return {"message": f"활동이 마감되었습니다. ({given_count}명 포인트 지급 완료)"}
+
 
 # 9. 활동 인증글 작성 (기간 무관, 주최자/신청자 모두 가능)
 @router.post("/{volunteer_id}/certifications")
@@ -315,47 +280,38 @@ def create_certification_with_file(
     return {"message": "인증 제출이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다."}
 
 
-# 10. 활동 인증 목록 조회 (관리자는 전부, 일반 시민은 본인 것만)
+# 10. 활동 인증 목록 조회 (🌟 id==1 제거)
 @router.get("/{volunteer_id}/certifications", response_model=List[VolunteerCertificationResponse])
-def get_certifications(
-    volunteer_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
+def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     query = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id)
-    if current_user.id != 1:
+    if not current_user.is_admin: # 🌟 수정됨
         query = query.filter(VolunteerCertification.user_id == current_user.id)
     return query.all()
 
-# 11. [관리자 전용] 개별 인증 승인 및 포인트 지급
+# 11. 관리자 전용 개별 인증 승인 (🌟 id==1 제거)
 @router.post("/certifications/{cert_id}/approve")
 def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
-
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.") # 🌟 수정됨
+    # (내용 기존 동일)
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
     if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
     if cert.status == "APPROVED": raise HTTPException(status_code=400, detail="이미 승인된 인증입니다.")
-
     vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).first()
-
     cert.status = "APPROVED"
-
-    # 공식 활동이면 개별 인증 시에도 포인트 지급
     if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
         u.total_point += vol.reward_point
         db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 인증 승인 보상"))
-
     db.commit()
     return {"message": "승인 완료 (포인트 지급됨)"}
 
-# 11-2. 활동 인증 반려 (관리자 전용)
+# 11-2. 활동 인증 반려 (🌟 id==1 제거)
 @router.post("/certifications/{cert_id}/reject")
 def reject_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if current_user.id != 1: raise HTTPException(status_code=403, detail="권한이 없습니다.")
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="권한이 없습니다.") # 🌟 수정됨
+    # (내용 기존 동일)
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
     if not cert: raise HTTPException(status_code=404, detail="인증 내역이 없습니다.")
-    
     cert.status = "REJECTED"
     db.commit()
     return {"message": "인증이 반려되었습니다."}

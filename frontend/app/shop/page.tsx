@@ -6,7 +6,10 @@ import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext"; // 🌟 추가
 
 interface Product { id: number; name: string; description: string; price: number; image_url?: string; category: string; }
-interface UserInfo { total_point: number; }
+interface UserInfo {
+  total_point: number;
+  is_admin: boolean;
+}
 
 const shuffleArray = (array: any[]) => [...array].sort(() => 0.5 - Math.random());
 
@@ -48,12 +51,19 @@ export default function ShopPage() {
     if (token) {
       setIsLoggedIn(true);
       try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        setIsAdmin(Number(payload.sub) === 1);
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers: { Authorization: `Bearer ${token}` } });
-        if (userRes.ok) setUserInfo(await userRes.json());
-      } catch (e) { console.error(e); }
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (userRes.ok) {
+        const userData = await userRes.json();
+        setUserInfo(userData);
+        setIsAdmin(userData.is_admin === true);
+      }
+    } catch (e) {
+      console.error(e);
     }
+  }
   };
 
   useEffect(() => { fetchData(); }, []);
