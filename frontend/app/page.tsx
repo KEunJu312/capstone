@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import HomeMissionWidget from './components/HomeMissionWidget'; // 🌟 경로에 맞게 임포트
 
 // 1. 🛠️ 에러 해결: 백엔드에서 받아오는 데이터에 맞게 content와 user_id 추가
 interface Post {
@@ -82,21 +83,8 @@ export default function HomePage() {
         </h2>
       </div>
 
-      {/* 🌟 데일리 미션 바로가기 배너 추가 */}
-      <div className="bg-green-50 border border-green-100 rounded-2xl p-5 flex items-center justify-between shadow-sm">
-        <div>
-          <h2 className="text-green-800 font-bold text-lg flex items-center gap-1">
-            오늘의 미션 🎯
-          </h2>
-          <p className="text-green-600 text-sm mt-1">인증하고 포인트를 받아보세요!</p>
-        </div>
-        <Link 
-          href="/missions" 
-          className="bg-green-500 hover:bg-green-600 text-white text-sm font-bold py-2 px-4 rounded-xl transition-colors whitespace-nowrap"
-        >
-          참여하기
-        </Link>
-      </div>
+      {/* 🌟 여기에 미션 위젯 추가! */}
+        <HomeMissionWidget />
 
       {/* 오늘의 용인 */}
       <section className="bg-white rounded-xl shadow-sm border p-6">

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { useToast } from "@/app/components/ToastContext"; 
 
 interface Volunteer {
   id: number;
@@ -23,6 +24,7 @@ export default function VolunteerDetailPage() {
   const router = useRouter();
   const params = useParams();
   const volunteerId = params.id;
+  const { showToast } = useToast(); 
 
   const [volunteer, setVolunteer] = useState<Volunteer | null>(null);
   const [appCount, setAppCount] = useState(0);
@@ -33,6 +35,10 @@ export default function VolunteerDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0, start_date: "", end_date: "" });
 
+  // 🌟 전환 모달용 상태 관리
+  const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
+  const [promotePoint, setPromotePoint] = useState<number>(30);
+
   const fetchData = useCallback(async (userId: number) => {
     try {
       const volRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`);
@@ -40,7 +46,6 @@ export default function VolunteerDetailPage() {
       const volData = await volRes.json();
       setVolunteer(volData);
       
-      // 수정 폼에 데이터 넣기 (YYYY-MM-DD 포맷 맞추기)
       setEditForm({ 
         title: volData.title, content: volData.content, location: volData.location, capacity: volData.capacity,
         start_date: volData.start_date.split('T')[0], end_date: volData.end_date.split('T')[0]
@@ -53,7 +58,7 @@ export default function VolunteerDetailPage() {
         setIsApplied(statusData.is_applied);
       }
     } catch (err: any) {
-      alert(err.message);
+      showToast(err.message, 'error'); 
       router.push("/volunteers");
     }
   }, [volunteerId, router]);
@@ -67,7 +72,14 @@ export default function VolunteerDetailPage() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         userId = Number(payload.sub);
         setCurrentUserId(userId);
-        setIsAdmin(userId === 1);
+        
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data) setIsAdmin(data.is_admin === true);
+        });
       } catch (e) { console.error(e); }
     }
     fetchData(userId);
@@ -75,7 +87,7 @@ export default function VolunteerDetailPage() {
 
   const handleApply = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("로그인이 필요합니다.");
+    if (!token) return showToast("로그인이 필요합니다.", 'error'); 
     if (!confirm("이 활동에 참여 신청하시겠습니까?")) return;
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, {
@@ -84,11 +96,11 @@ export default function VolunteerDetailPage() {
     });
 
     if (res.ok) {
-      alert("신청이 완료되었습니다!");
+      showToast("신청이 완료되었습니다!", 'success'); 
       fetchData(currentUserId);
     } else {
       const errorData = await res.json();
-      alert(errorData.detail || "신청에 실패했습니다.");
+      showToast(errorData.detail || "신청에 실패했습니다.", 'error'); 
     }
   };
 
@@ -100,13 +112,13 @@ export default function VolunteerDetailPage() {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok || res.status === 204) {
-      alert("삭제되었습니다.");
+      showToast("삭제되었습니다.", 'success'); 
       router.push("/volunteers");
     }
   };
 
   const handleUpdate = async () => {
-    if (new Date(editForm.start_date) > new Date(editForm.end_date)) return alert("종료일이 시작일보다 빠를 수 없습니다.");
+    if (new Date(editForm.start_date) > new Date(editForm.end_date)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error'); 
     
     const token = localStorage.getItem("token");
     const payload = {
@@ -121,11 +133,31 @@ export default function VolunteerDetailPage() {
       body: JSON.stringify(payload)
     });
     if (res.ok) {
-      alert("수정되었습니다.");
+      showToast("수정되었습니다.", 'success'); 
       setIsEditing(false);
       fetchData(currentUserId);
     } else {
-      alert("수정에 실패했습니다.");
+      showToast("수정에 실패했습니다.", 'error'); 
+    }
+  };
+
+  // 🌟 [수정됨] 모달에서 호출되는 실제 전환 실행 함수
+  const executePromote = async () => {
+    if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
+    
+    const token = localStorage.getItem("token");
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/promote`, {
+      method: "PATCH", 
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
+      body: JSON.stringify({ reward_point: promotePoint })
+    });
+    
+    if (res.ok) { 
+      showToast("공식 활동으로 전환되었습니다!", 'success'); 
+      setIsPromoteModalOpen(false);
+      fetchData(currentUserId); 
+    } else {
+      showToast("전환 처리에 실패했습니다.", 'error');
     }
   };
 
@@ -135,7 +167,6 @@ export default function VolunteerDetailPage() {
   const isFull = appCount >= volunteer.capacity;
   const isOfficial = volunteer.activity_type === "OFFICIAL";
 
-  // 시간 및 상태 계산
   const now = new Date();
   const start = new Date(volunteer.start_date + 'Z');
   const end = new Date(volunteer.end_date + 'Z');
@@ -159,22 +190,53 @@ export default function VolunteerDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
-      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href="/volunteers" className="text-gray-500 hover:text-gray-800">← 목록으로</Link>
-          <h1 className="text-lg font-bold text-green-600">지역 참여 상세</h1>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gray-50 text-gray-800 relative">
+      
+      {/* 🌟 공식 활동 전환 모달 (관리자 전용) */}
+      {isPromoteModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xl">⚙️</span>
+              <h3 className="text-lg font-extrabold text-gray-900">공식 활동으로 전환</h3>
+            </div>
+            <p className="text-sm text-gray-500 mb-5 leading-relaxed">
+              이 주민 활동을 지역 사회에 기여하는 <strong className="text-indigo-600">공식 활동</strong>으로 전환하시겠습니까?
+            </p>
+            
+            <div className="space-y-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">보상 포인트</label>
+                <div className="relative">
+                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-bold" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
+                </div>
+              </div>
+             
+            </div>
 
-      <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
+            <div className="flex gap-2 mt-6">
+              <button onClick={() => setIsPromoteModalOpen(false)} className="flex-1 bg-white border border-gray-200 text-gray-700 font-bold py-2.5 rounded-xl hover:bg-gray-50 transition">취소</button>
+              <button onClick={executePromote} className="flex-1 bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 shadow-sm transition">전환하기</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-3xl mx-auto p-4 mt-6 space-y-4">
+        <div>
+          <Link href="/volunteers" className="inline-flex items-center text-sm font-semibold text-gray-500 hover:text-gray-800 bg-white px-3 py-1.5 rounded-lg border border-gray-200 shadow-sm transition">
+            ← 목록으로 돌아가기
+          </Link>
+        </div>
+
         <article className={`bg-white p-8 rounded-xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-green-100'}`}>
           <div className="flex justify-between items-start mb-6">
             <div className="flex gap-2">
               {isOfficial ? (
-                <span className="bg-yellow-400 text-yellow-900 text-sm font-extrabold px-3 py-1 rounded">공식 활동</span>
+                <span className="bg-yellow-400 text-yellow-900 text-sm font-extrabold px-3 py-1 rounded shadow-sm">공식 활동</span>
               ) : (
-                <span className="bg-gray-100 text-gray-700 text-sm font-bold px-3 py-1 rounded">주민 제안 활동</span>
+                <span className="bg-gray-100 text-gray-600 border border-gray-200 text-sm font-bold px-3 py-1 rounded">🏘 주민 활동</span>
               )}
               <span className={`text-sm font-bold px-3 py-1 rounded ${statusClass}`}>
                 {statusText}
@@ -183,6 +245,16 @@ export default function VolunteerDetailPage() {
             
             {(isAuthor || isAdmin) && (
               <div className="flex gap-2">
+                {/* 🌟 [수정됨] 텍스트 및 모달 호출로 변경 */}
+                {isAdmin && !isOfficial && (
+                  <button 
+                    onClick={() => setIsPromoteModalOpen(true)} 
+                    className="text-sm bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 px-3 py-1.5 rounded-md hover:bg-indigo-100 mr-1 shadow-sm transition flex items-center gap-1"
+                  >
+                    ⚙️ 공식 활동으로 전환
+                  </button>
+                )}
+                
                 {isEditing ? (
                   <>
                     <button onClick={handleUpdate} className="text-sm bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-md hover:bg-blue-100">저장</button>
@@ -204,24 +276,14 @@ export default function VolunteerDetailPage() {
             <h1 className="text-2xl font-bold text-gray-900 mb-4">{volunteer.title}</h1>
           )}
           
-          <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700">
+          <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700 border border-gray-100">
             <div className="flex justify-between border-b pb-2 items-center">
               <span className="text-gray-500">📅 모집 기간</span> 
               {isEditing ? (
                 <div className="flex gap-2">
-                  <input 
-                    type="date" 
-                    value={editForm.start_date} 
-                    onChange={e => setEditForm({...editForm, start_date: e.target.value})} 
-                    className="border rounded px-2 py-1 text-xs" 
-                  />
+                  <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
                   <span>~</span>
-                  <input 
-                    type="date" 
-                    value={editForm.end_date} 
-                    onChange={e => setEditForm({...editForm, end_date: e.target.value})} 
-                    className="border rounded px-2 py-1 text-xs" 
-                  />
+                  <input type="date" value={editForm.end_date} onChange={e => setEditForm({...editForm, end_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
                 </div>
               ) : (
                 <span className="font-semibold">{start.toLocaleDateString('ko-KR')} ~ {end.toLocaleDateString('ko-KR')}</span>
@@ -243,9 +305,9 @@ export default function VolunteerDetailPage() {
                 <span className="font-semibold">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1">(정원 초과)</span>}</span>
               )}
             </p>
-            <p className="flex justify-between pt-2">
+            <p className="flex justify-between pt-2 items-center">
               <span className="text-gray-500">🎁 참여 혜택</span> 
-              <span className={`font-semibold ${isOfficial ? 'text-yellow-600' : 'text-gray-500'}`}>
+              <span className={`font-bold ${isOfficial ? 'text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded' : 'text-gray-400'}`}>
                 {isOfficial ? `${volunteer.reward_point} P 지급` : '포인트 없음 (자율 참여)'}
               </span>
             </p>
@@ -271,7 +333,6 @@ export default function VolunteerDetailPage() {
               ) : isAuthor ? (
                 <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
               ) : isApplied ? (
-                /* 👇 모집 기간(시작 전)이면 취소 버튼 표시! */
                 now < end ? (
                   <button 
                     onClick={async () => {
@@ -282,12 +343,12 @@ export default function VolunteerDetailPage() {
                         headers: { Authorization: `Bearer ${token}` } 
                       });
                       if(res.ok) { 
-                        alert("신청이 취소되었습니다."); 
+                        showToast("신청이 취소되었습니다.", 'success'); 
                         fetchData(currentUserId); 
                       }
                       else { 
                         const err = await res.json(); 
-                        alert(err.detail); 
+                        showToast(err.detail, 'error'); 
                       }
                     }} 
                     className="bg-red-100 hover:bg-red-200 text-red-700 px-6 py-3 rounded-lg font-bold text-sm transition"

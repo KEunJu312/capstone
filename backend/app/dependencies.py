@@ -42,8 +42,6 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
 # 2. 현재 로그인한 유저가 '관리자'인지 확인하는 함수
 def get_current_admin(current_user: User = Depends(get_current_user)):
-    # 🌟 현재 DB 모델에 관리자 구분(is_admin) 컬럼이 없으므로, 임시로 이메일로 구분합니다.
-    # 테스트하실 관리자 이메일 주소로 변경해 주세요!
-    if current_user.email != "admin@test.com": 
+    if not current_user.is_admin: 
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     return current_user

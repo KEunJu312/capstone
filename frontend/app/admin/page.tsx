@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useToast } from '@/app/components/ToastContext';
 
 interface Report {
   report_id: number;
@@ -40,6 +41,8 @@ export default function AdminDashboardPage() {
   const [recentIssues, setRecentIssues] = useState<RecentIssue[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { showToast } = useToast();
+
   const fetchAdminData = useCallback(async (token: string) => {
     try {
       const [reportRes, statsRes] = await Promise.all([
@@ -53,7 +56,7 @@ export default function AdminDashboardPage() {
         setStats(statsData.stats);
         setRecentIssues(statsData.recent_issues);
       } else {
-        alert("관리자 권한이 없거나 데이터를 불러오지 못했습니다.");
+        showToast("관리자 권한이 없거나 데이터를 불러오지 못했습니다.", "error");
         router.push("/");
       }
     } catch (err) {
@@ -61,7 +64,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [router, showToast]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -72,9 +75,8 @@ export default function AdminDashboardPage() {
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
       
-      // 🌟 [버그 수정] ID 1번 고정이 아닌, 이메일 기준으로 관리자 검증
       if (payload.email !== "admin@test.com") {
-        alert("관리자만 접근 가능한 페이지입니다.");
+        showToast("관리자만 접근 가능한 페이지입니다.", "error");
         router.push("/");
         return;
       }
@@ -83,7 +85,7 @@ export default function AdminDashboardPage() {
     } catch (e) {
       router.push("/");
     }
-  }, [fetchAdminData, router]);
+  }, [fetchAdminData, router, showToast]);
 
   const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {
     const actionText = action === "REJECT" ? "반려" : "게시글 삭제 및 승인";
@@ -107,10 +109,10 @@ export default function AdminDashboardPage() {
     });
 
     if (res.ok) {
-      alert(`성공적으로 ${actionText} 처리되었습니다.`);
+      showToast(`성공적으로 ${actionText} 처리되었습니다.`, "success");
       fetchAdminData(token!); 
     } else {
-      alert("신고 처리에 실패했습니다.");
+      showToast("신고 처리에 실패했습니다.", "error");
     }
   };
 
@@ -130,7 +132,6 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
-        {/* 🌟 [추가] 관리자 퀵 메뉴 (데일리 미션 심사 바로가기) */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Link href="/admin/missions" className="bg-green-50 hover:bg-green-100 border border-green-200 p-6 rounded-xl shadow-sm transition flex justify-between items-center group">
             <div>
@@ -140,7 +141,6 @@ export default function AdminDashboardPage() {
             <span className="text-green-500 text-2xl group-hover:translate-x-1 transition-transform">→</span>
           </Link>
           
-          {/* 공간을 맞추기 위한 향후 확장용 카드 (상점 관리 등) */}
           <Link href="/shop" className="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-6 rounded-xl shadow-sm transition flex justify-between items-center group">
             <div>
               <h2 className="text-lg font-bold text-blue-800 mb-1">🎁 포인트 상점 관리</h2>
@@ -150,7 +150,6 @@ export default function AdminDashboardPage() {
           </Link>
         </section>
 
-        {/* 1. 시스템 현황 통계 */}
         <section>
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
             📊 지역 커뮤니티 현황
@@ -183,7 +182,6 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
-          {/* 2. 최근 등록된 생활 의견 */}
           <section className="bg-white rounded-xl shadow-sm border p-6 flex flex-col h-[400px]">
             <div className="flex justify-between items-center mb-4 border-b pb-2">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -214,7 +212,6 @@ export default function AdminDashboardPage() {
             </div>
           </section>
 
-          {/* 3. 신고 접수 내역 관리 */}
           <section className="bg-white rounded-xl shadow-sm border border-red-100 p-6 flex flex-col h-[400px]">
             <div className="flex justify-between items-center mb-4 border-b border-red-100 pb-2">
               <h2 className="text-lg font-bold text-red-700 flex items-center gap-2">

@@ -18,10 +18,11 @@ class UserResponse(BaseModel):
     id: int
     email: str
     region_id: int
-    created_at: datetime
+    total_point: int
+    is_admin: bool # 🌟 이 줄이 없으면 프론트에서 절대 버튼이 안 뜹니다!
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 # 로그인 성공 시 발급할 토큰 데이터
 class TokenResponse(BaseModel):
