@@ -12,11 +12,14 @@ class User(Base):
     password = Column(String, nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+    total_point = Column(Integer, default=0) 
 
-    total_point = Column(Integer, default=0) # 👈 이 줄을 추가하세요
+    # 🌟 관리자 여부를 판별하는 컬럼 추가
+    is_admin = Column(Boolean, default=False, nullable=False)
 
     region = relationship("Region", back_populates="users")
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
+
 
 class Region(Base):
     __tablename__ = "regions"

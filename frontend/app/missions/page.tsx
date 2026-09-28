@@ -2,7 +2,8 @@
 
 import { useState, useEffect, ChangeEvent } from 'react';
 import axios from 'axios';
-import { useRouter } from 'next/navigation'; // 🌟 1. 라우터 임포트 추가
+import { useRouter } from 'next/navigation'; 
+import { useToast } from '@/app/components/ToastContext';
 
 interface Verification {
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -19,7 +20,8 @@ interface Mission {
 }
 
 export default function DailyMissionPage() {
-  const router = useRouter(); // 🌟 2. 라우터 초기화
+  const router = useRouter(); 
+  const { showToast } = useToast();
 
   const [mission, setMission] = useState<Mission | null>(null);
   const [verification, setVerification] = useState<Verification | null>(null);
@@ -31,9 +33,8 @@ export default function DailyMissionPage() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     
-    // 🌟 3. 토큰이 없으면 경고 후 로그인 페이지로 쫓아내기
     if (!token) {
-        alert('로그인이 필요한 서비스입니다.');
+        showToast('로그인이 필요한 서비스입니다.', 'info');
         router.push('/login'); 
         return; 
     }
@@ -47,7 +48,7 @@ export default function DailyMissionPage() {
     })
     .catch(err => console.error('미션 로딩 실패', err))
     .finally(() => setIsFetched(true)); 
-  }, [router]);
+  }, [router, showToast]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -72,10 +73,10 @@ export default function DailyMissionPage() {
           Authorization: `Bearer ${token}` 
         }
       });
-      alert('인증 제출 완료! 관리자 승인 대기 중입니다.');
+      showToast('인증 제출 완료! 관리자 승인 대기 중입니다.', 'success');
       setVerification({ status: 'PENDING', submitted_at: new Date().toLocaleString() });
     } catch (error) {
-      alert('제출에 실패했습니다.');
+      showToast('제출에 실패했습니다.', 'error');
     } finally {
       setIsLoading(false);
     }

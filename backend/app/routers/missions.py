@@ -22,12 +22,12 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 def get_kst_today_str():
     return datetime.datetime.now(pytz.timezone('Asia/Seoul')).strftime("%Y-%m-%d")
 
-# 🌟 이름 충돌 해결: DailyMission -> DailyMissionResponse
-class DailyMissionResponse(BaseModel):
-    id: int
+# --- 미션 생성용 데이터 형식(Schema) 정의 ---
+class MissionCreateRequest(BaseModel):
     title: str
     description: str
     reward_points: int
+    mission_date: str
 
 # ---------------------------------------------------------
 # 1. 오늘의 미션 및 내 인증 상태 조회 (유저용)
@@ -132,12 +132,15 @@ def verify_mission(
 def approve_mission(
     verify_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin) # 🌟 관리자 권한 검증 필수
+    admin: User = Depends(get_current_admin)
 ):
     verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).first()
     if not verification:
         raise HTTPException(status_code=404, detail="인증 내역을 찾을 수 없습니다.")
     
+    # 🌟 [핵심 차단 로직] 이미 승인된 상태라면 즉시 튕겨냅니다.
+    if verification.status == "APPROVED":
+        raise HTTPException(status_code=400, detail="이미 승인되어 포인트가 지급된 인증입니다.")
     if verification.status != "PENDING":
         raise HTTPException(status_code=400, detail="대기 중인 인증만 처리할 수 있습니다.")
 
@@ -146,20 +149,27 @@ def approve_mission(
 
     # 1) 상태 업데이트
     verification.status = "APPROVED"
-    verification.reviewed_at = get_kst_now() # 🌟 models.py에서 임포트한 함수 사용
+    verification.reviewed_at = get_kst_now()
     verification.reviewed_by = admin.id
 
-    # 2) 포인트 지급 및 내역 생성
+    # 2) 포인트 지급
     user.total_point += mission.reward_points
-    point_history = PointHistory(user_id=user.id, amount=mission.reward_points, description=f"데일리 미션 승인: {mission.title}")
+    
+    # 🌟 PointHistory에 어떤 미션(mission.id)으로 받은 포인트인지 명확히 기록
+    point_history = PointHistory(
+        user_id=user.id, 
+        amount=mission.reward_points, 
+        description=f"[미션 #{mission.id}] 데일리 미션 승인: {mission.title}"
+    )
     db.add(point_history)
-
-    # 3) 알림 생성
-    notification = Notification(user_id=user.id, message=f"데일리 미션 '{mission.title}' 인증이 승인되어 {mission.reward_points}P가 지급되었습니다!")
-    db.add(notification)
-
+    
+    # 🌟 유저에게 기분 좋은 승인 알림 보내기 (추가)
+    db.add(Notification(user_id=user.id, message=f"'{mission.title}' 미션이 승인되어 {mission.reward_points}P가 지급되었습니다! 🎉"))
+    
     db.commit()
+
     return {"status": "success", "message": "승인 완료 및 포인트 지급이 처리되었습니다."}
+
 
 # ---------------------------------------------------------
 # 4. 미션 인증 반려 (관리자 전용)
@@ -186,26 +196,32 @@ def reject_mission(
     db.commit()
     return {"status": "success", "message": "반려 처리되었습니다."}
 
-# missions.py 맨 아래에 추가
-@router.post("/test-create")
-def create_test_mission(db: Session = Depends(get_db)):
-    today_str = get_kst_today_str()
-    
-    # 이미 오늘 미션이 있는지 확인
-    exist = db.query(DailyMission).filter(DailyMission.mission_date == today_str).first()
-    if exist:
-        return {"message": "이미 오늘의 미션이 있습니다!"}
+# ---------------------------------------------------------
+# [관리자 전용] 데일리 미션 등록
+# ---------------------------------------------------------
+@router.post("/admin/create")
+def create_mission_admin(
+    req: MissionCreateRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin)
+):
+    # 같은 날짜에 이미 미션이 있는지 확인 (하루에 하나의 미션만)
+    existing = db.query(DailyMission).filter(DailyMission.mission_date == req.mission_date).first()
+    if existing:
+        raise HTTPException(status_code=400, detail=f"{req.mission_date} 에는 이미 등록된 미션이 있습니다.")
         
     new_mission = DailyMission(
-        title="텀블러 사용하기 🥤",
-        description="일회용 컵 대신 개인 텀블러를 사용한 사진을 찍어 인증해주세요!",
-        reward_points=20,
-        mission_date=today_str,
+        title=req.title,
+        description=req.description,
+        reward_points=req.reward_points,
+        mission_date=req.mission_date,
         is_active=True
     )
     db.add(new_mission)
     db.commit()
-    return {"message": "오늘의 미션 생성 완료!"}
+    
+    return {"status": "success", "message": "새로운 데일리 미션이 등록되었습니다!"}
+
 
 @router.get("/verifications")
 def get_pending_verifications(
@@ -230,3 +246,15 @@ def get_pending_verifications(
         })
         
     return result
+
+# ---------------------------------------------------------
+# [관리자 전용] 데일리 미션 전체 목록 조회
+# ---------------------------------------------------------
+@router.get("/admin/list")
+def get_admin_mission_list(
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin)
+):
+    # 최신 날짜순으로 정렬하여 모든 미션 반환
+    missions = db.query(DailyMission).order_by(DailyMission.mission_date.desc()).all()
+    return missions

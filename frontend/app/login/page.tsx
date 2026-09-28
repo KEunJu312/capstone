@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useToast } from '@/app/components/ToastContext';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,16 +26,15 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok) {
-        // 발급받은 JWT 토큰을 브라우저에 저장
         localStorage.setItem("token", data.access_token);
-        alert("로그인 성공!");
-        router.push("/"); // 메인 게시판 화면으로 이동
+        showToast("로그인 성공!", "success");
+        router.push("/"); 
       } else {
-        alert(`로그인 실패: ${data.detail || "계정 정보를 확인해 주세요."}`);
+        showToast(`로그인 실패: ${data.detail || "계정 정보를 확인해 주세요."}`, "error");
       }
     } catch (err) {
       console.error(err);
-      alert("서버 연결에 실패했습니다. 백엔드가 켜져 있는지 확인하세요.");
+      showToast("서버 연결에 실패했습니다. 백엔드가 켜져 있는지 확인하세요.", "error");
     } finally {
       setLoading(false);
     }

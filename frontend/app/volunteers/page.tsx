@@ -3,12 +3,14 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useToast } from "@/app/components/ToastContext"; 
 
 interface Volunteer { id: number; title: string; location: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
 interface Region { id: number; name: string; }
 
 export default function VolunteerPage() {
   const router = useRouter();
+  const { showToast } = useToast(); 
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   
@@ -34,12 +36,15 @@ export default function VolunteerPage() {
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isAdmin = currentUserId === 1;
+  // 🌟 [추가] 목록 페이지용 전환 모달 상태 관리
+  const [promoteModal, setPromoteModal] = useState({ isOpen: false, volunteerId: 0, title: "" });
+  const [promotePoint, setPromotePoint] = useState<number>(30);
 
   useEffect(() => {
     const fetchIssues = async () => {
@@ -72,7 +77,6 @@ export default function VolunteerPage() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
-        // 🌟 중복되었던 setVolunteers 코드 정리
         setVolunteers(data.items || []); 
         setTotalPages(data.total_pages || 1);
       } else {
@@ -102,6 +106,14 @@ export default function VolunteerPage() {
           setCurrentUserId(Number(payload.sub));
           if (payload.region_id) defaultRegion = payload.region_id;
           setSelectedRegion(defaultRegion);
+
+          const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (userRes.ok) {
+            const userData = await userRes.json();
+            setIsAdmin(userData.is_admin === true); 
+          }
         } catch (e) { console.error(e); }
       }
       fetchVolunteers(defaultRegion, filterType, 1, "");
@@ -122,8 +134,8 @@ export default function VolunteerPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!startDate || !endDate) return alert("모집 기간을 설정해주세요.");
-    if (new Date(startDate) > new Date(endDate)) return alert("종료일이 시작일보다 빠를 수 없습니다.");
+    if (!startDate || !endDate) return showToast("모집 기간을 설정해주세요.", 'error'); 
+    if (new Date(startDate) > new Date(endDate)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error'); 
     
     const token = localStorage.getItem("token");
     if (!token) return;
@@ -140,21 +152,35 @@ export default function VolunteerPage() {
         setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate(""); setSelectedIssueId("");
         setIsFormOpen(false); 
         fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
-        alert(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!");
+        showToast(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!", 'success'); 
       }
     } finally { setLoading(false); }
   };
 
-  const handlePromote = async (volunteerId: number, currentTitle: string) => {
-    const pointInput = prompt(`'${currentTitle}' 활동을 공식 활동으로 승인합니다.\n지급할 포인트를 입력하세요 (숫자만):`, "500");
-    if (pointInput === null) return; 
-    const point = Number(pointInput);
-    if (isNaN(point) || point < 0) return alert("올바른 포인트를 입력해주세요.");
+  // 🌟 [추가] 모달 열기 함수
+  const openPromoteModal = (id: number, title: string) => {
+    setPromoteModal({ isOpen: true, volunteerId: id, title });
+    setPromotePoint(30); // 기본값 30
+  };
+
+  // 🌟 [수정됨] prompt 대신 모달에서 실행되는 실제 전환 로직
+  const executePromote = async () => {
+    if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
+    
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/promote`, {
-      method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: point })
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${promoteModal.volunteerId}/promote`, {
+      method: "PATCH", 
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
+      body: JSON.stringify({ reward_point: promotePoint })
     });
-    if (res.ok) { alert("승격되었습니다!"); fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); }
+    
+    if (res.ok) { 
+      showToast("공식 활동으로 전환되었습니다!", 'success'); 
+      setPromoteModal({ isOpen: false, volunteerId: 0, title: "" });
+      fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
+    } else {
+      showToast("전환 처리에 실패했습니다.", 'error');
+    }
   };
 
   const getStatusBadge = (vol: Volunteer) => {
@@ -167,7 +193,39 @@ export default function VolunteerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
+    <div className="min-h-screen bg-gray-50 text-gray-800 relative">
+      
+      {/* 🌟 공식 활동 전환 모달 (목록 페이지용) */}
+      {promoteModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xl">⚙️</span>
+              <h3 className="text-lg font-extrabold text-gray-900">공식 활동으로 전환</h3>
+            </div>
+            <p className="text-sm text-gray-500 mb-5 leading-relaxed">
+              '<strong className="text-indigo-600">{promoteModal.title}</strong>' 활동을 지역 사회에 기여하는 공식 활동으로 전환하시겠습니까?
+            </p>
+            
+            <div className="space-y-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">보상 포인트</label>
+                <div className="relative">
+                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-bold" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
+                </div>
+              </div>
+              
+            </div>
+
+            <div className="flex gap-2 mt-6">
+              <button onClick={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })} className="flex-1 bg-white border border-gray-200 text-gray-700 font-bold py-2.5 rounded-xl hover:bg-gray-50 transition">취소</button>
+              <button onClick={executePromote} className="flex-1 bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 shadow-sm transition">전환하기</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="max-w-4xl mx-auto p-4 space-y-6 mt-4">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border">
           <h2 className="text-xl font-bold whitespace-nowrap">우리동네 참여 활동</h2>
@@ -280,7 +338,22 @@ export default function VolunteerPage() {
                     </div>
                   </div>
                   <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
-                    {vol.activity_type === "OFFICIAL" ? <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span> : <div className="flex gap-2"><span className="text-sm text-gray-400">자율 참여</span>{isAdmin && <button onClick={() => handlePromote(vol.id, vol.title)} className="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded hover:bg-indigo-200 transition">승격하기 ⬆️</button>}</div>}
+                    {vol.activity_type === "OFFICIAL" ? (
+                      <span className="font-bold text-yellow-600">🎁 {vol.reward_point}P 지급</span>
+                    ) : (
+                      <div className="flex gap-2">
+                        <span className="text-sm text-gray-400">자율 참여</span>
+                        {/* 🌟 [수정됨] prompt 대신 모달 호출 및 텍스트 변경 */}
+                        {isAdmin && (
+                          <button 
+                            onClick={() => openPromoteModal(vol.id, vol.title)} 
+                            className="text-xs bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 px-2 py-1 rounded hover:bg-indigo-100 transition shadow-sm flex items-center gap-1"
+                          >
+                            ⚙️ 공식 활동 전환
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <Link href={`/volunteers/${vol.id}`} className="text-sm font-semibold text-green-600 hover:underline">상세 보기 →</Link>
                   </div>
                 </div>

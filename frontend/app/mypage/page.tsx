@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useToast } from '@/app/components/ToastContext';
 
 interface MyInfo { id: number; email: string; total_point: number; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
@@ -16,6 +17,8 @@ interface MyHostedVol { id: number; title: string; location: string; capacity: n
 
 export default function MyPage() {
   const router = useRouter();
+  const { showToast } = useToast();
+
   const [myInfo, setMyInfo] = useState<MyInfo | null>(null);
   const [myPoints, setMyPoints] = useState<PointHistory[]>([]);
   const [myApps, setMyApps] = useState<MyApp[]>([]);
@@ -36,7 +39,7 @@ export default function MyPage() {
 
   const fetchMyData = useCallback(async () => {
     const token = localStorage.getItem("token");
-    if (!token) { alert("로그인이 필요합니다."); return router.push("/login"); }
+    if (!token) { showToast("로그인이 필요합니다.", "info"); return router.push("/login"); }
     const headers = { Authorization: `Bearer ${token}` };
 
     try {
@@ -60,7 +63,7 @@ export default function MyPage() {
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/followed-issues`, { headers }).then(res => res.ok ? res.json() : []).then(setMyFollowedIssues).catch(() => {});
       }
     } catch (err) { console.error(err); }
-  }, [router]);
+  }, [router, showToast]);
 
   useEffect(() => { fetchMyData(); }, [fetchMyData]);
 
@@ -78,11 +81,11 @@ export default function MyPage() {
     });
 
     if (res.ok) {
-      alert("인증글과 사진이 성공적으로 등록되었습니다!");
+      showToast("인증글과 사진이 성공적으로 등록되었습니다!", "success");
       setCertifyingVolId(null); setCertContent(""); setCertFile(null);
       fetchMyData();
     } else {
-      const err = await res.json(); alert(err.detail);
+      const err = await res.json(); showToast(err.detail, "error");
     }
   };
 
@@ -94,30 +97,30 @@ export default function MyPage() {
 
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { alert("활동이 성공적으로 마감되었습니다!"); fetchMyData(); } 
-    else { const err = await res.json(); alert(err.detail); }
+    if (res.ok) { showToast("활동이 성공적으로 마감되었습니다!", "success"); fetchMyData(); } 
+    else { const err = await res.json(); showToast(err.detail, "error"); }
   };
 
   const handleCancelApp = async (volunteerId: number) => {
     if (!confirm("정말 이 활동 신청을 취소하시겠습니까?")) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { alert("취소되었습니다."); fetchMyData(); } 
-    else { const err = await res.json(); alert(err.detail); }
+    if (res.ok) { showToast("취소되었습니다.", "success"); fetchMyData(); } 
+    else { const err = await res.json(); showToast(err.detail, "error"); }
   };
 
   const handleApprove = async (certId: number) => {
     if (!confirm("이 인증을 승인하고 포인트를 지급할까요?")) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/approve`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { alert("승인 완료!"); fetchMyData(); }
+    if (res.ok) { showToast("승인 완료!", "success"); fetchMyData(); }
   };
 
   const handleReject = async (certId: number) => {
     if (!confirm("정말 이 인증을 반려하시겠습니까? (유저가 재인증을 해야합니다)")) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/reject`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { alert("반려 처리되었습니다."); fetchMyData(); }
+    if (res.ok) { showToast("반려 처리되었습니다.", "info"); fetchMyData(); }
   };
 
   if (!myInfo) return (
@@ -169,7 +172,6 @@ export default function MyPage() {
           
           {activeTab === "MY_VOLUNTEERS" && (
             <div className="space-y-8">
-              {/* 1. 내가 신청한 봉사 섹션 */}
               <div>
                 <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
                   <span className="text-green-600">🙋</span> 내가 신청한 봉사
@@ -225,7 +227,6 @@ export default function MyPage() {
                 }
               </div>
 
-              {/* 2. 내가 주최한 봉사 섹션 */}
               <div>
                 <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4 border-t pt-8">
                   <span className="text-orange-600">📢</span> 내가 주최한 봉사
@@ -249,12 +250,10 @@ export default function MyPage() {
                             <span>신청자: <strong className="text-orange-600">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
                             
                             <div className="flex items-center gap-2">
-                              {/* 🌟 주최자용 결과 보고(인증) 버튼 상시 노출 */}
                               <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded hover:bg-blue-600 transition shadow-sm">
                                 📝 주최자 결과 인증
                               </button>
                               
-                              {/* 🌟 수정됨: 일반 사용자의 '조기 마감' 버튼 완전 제거, 오직 관리자(ID=1)에게만 노출 */}
                               {vol.status !== "COMPLETED" && myInfo?.id === 1 && (
                                 <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded hover:bg-orange-700 transition shadow-sm">
                                   마감 및 포인트 일괄 지급

@@ -14,6 +14,7 @@ from app.database import get_db
 from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user
+from app.dependencies import get_current_admin
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 
@@ -99,10 +100,8 @@ def promote_volunteer(
     volunteer_id: int, 
     req: PromoteRequest,
     db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
+    admin: User = Depends(get_current_admin)
 ):
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
 
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
     if not vol:

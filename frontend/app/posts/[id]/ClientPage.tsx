@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { useToast } from '@/app/components/ToastContext';
 
 interface Post {
   id: number;
@@ -29,6 +30,7 @@ export default function PostDetailPage() {
   const router = useRouter();
   const params = useParams();
   const postId = params.id;
+  const { showToast } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -91,10 +93,10 @@ export default function PostDetailPage() {
       }
 
     } catch (err: any) {
-      alert(err.message);
+      showToast(err.message, "error");
       router.push("/");
     }
-  }, [postId, router]);
+  }, [postId, router, showToast]);
 
   useEffect(() => {
     if (!postId) return;
@@ -119,7 +121,7 @@ export default function PostDetailPage() {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok || res.status === 204) {
-      alert("삭제되었습니다.");
+      showToast("삭제되었습니다.", "success");
       router.push("/posts");
     }
   };
@@ -132,11 +134,11 @@ export default function PostDetailPage() {
       body: JSON.stringify(editForm)
     });
     if (res.ok) {
-      alert("수정되었습니다.");
+      showToast("수정되었습니다.", "success");
       setIsEditing(false);
       fetchData(currentUserId);
     } else {
-      alert("수정에 실패했습니다.");
+      showToast("수정에 실패했습니다.", "error");
     }
   };
 
@@ -153,16 +155,16 @@ export default function PostDetailPage() {
     });
     
     if (res.ok) {
-      alert("이슈 상태와 메모가 업데이트되었습니다.");
+      showToast("이슈 상태와 메모가 업데이트되었습니다.", "success");
       fetchData(currentUserId);
     } else {
-      alert("상태 변경에 실패했습니다. (관리자 권한 필요)");
+      showToast("상태 변경에 실패했습니다. (관리자 권한 필요)", "error");
     }
   };
 
   const handleLikeToggle = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("로그인이 필요합니다.");
+    if (!token) return showToast("로그인이 필요합니다.", "info");
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/like`, {
       method: "POST",
@@ -178,7 +180,7 @@ export default function PostDetailPage() {
 
   const handleFollowToggle = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("로그인이 필요합니다.");
+    if (!token) return showToast("로그인이 필요합니다.", "info");
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/follow`, {
       method: "POST",
@@ -189,7 +191,7 @@ export default function PostDetailPage() {
       const data = await res.json();
       setIsFollowing(data.following);
       if (data.following) {
-        alert("이 이슈를 팔로우했습니다. 진행 상황을 알림으로 받습니다!");
+        showToast("이 이슈를 팔로우했습니다. 진행 상황을 알림으로 받습니다!", "success");
       }
     }
   };
@@ -197,7 +199,7 @@ export default function PostDetailPage() {
   const handleCreateComment = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-    if (!token) return alert("로그인이 필요합니다.");
+    if (!token) return showToast("로그인이 필요합니다.", "info");
     if (!newComment.trim()) return;
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
@@ -224,12 +226,12 @@ export default function PostDetailPage() {
 
   const handleReportSubmit = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("로그인이 필요합니다.");
+    if (!token) return showToast("로그인이 필요합니다.", "info");
 
     let finalReason = reportReason;
     if (reportReason === "기타") {
       if (!customReason.trim()) {
-        return alert("기타 상세 사유를 입력해 주세요.");
+        return showToast("기타 상세 사유를 입력해 주세요.", "error");
       }
       finalReason = `기타: ${customReason}`;
     }
@@ -242,12 +244,12 @@ export default function PostDetailPage() {
 
     const data = await res.json();
     if (res.ok) {
-      alert("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.");
+      showToast("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.", "success");
       setShowReportModal(false);
       setReportReason("욕설/비방");
       setCustomReason("");
     } else {
-      alert(data.detail || "신고 처리에 실패했습니다.");
+      showToast(data.detail || "신고 처리에 실패했습니다.", "error");
     }
   };
 
@@ -257,7 +259,6 @@ export default function PostDetailPage() {
     <div className="min-h-screen bg-gray-50 text-gray-800">
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
         
-        {/* 관리자 이슈 컨트롤 패널 */}
         {currentUserId === 1 && post.post_type === 'ISSUE' && (
           <div className="bg-gray-800 text-white p-5 rounded-xl shadow-sm mb-2">
             <h3 className="font-bold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
