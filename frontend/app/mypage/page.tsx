@@ -48,7 +48,6 @@ export default function MyPage() {
         const info = await infoRes.json();
         setMyInfo(info);
         
-        // 🌟 [수정됨] id === 1 하드코딩 대신 is_admin 값으로 관리자 판별
         const isAdminUser = info.is_admin === true || info.email === 'admin@test.com';
 
         if (isAdminUser) {
@@ -128,102 +127,112 @@ export default function MyPage() {
   };
 
   if (!myInfo) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
-      <p className="text-gray-500 font-medium">내 정보를 불러오는 중입니다...</p>
+      <p className="text-gray-500 font-bold">내 정보를 불러오는 중입니다...</p>
     </div>
   );
 
   const isAdminUser = myInfo.is_admin === true || myInfo.email === 'admin@test.com';
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800 relative">
+    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 relative">
       {previewImg && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4" onClick={() => setPreviewImg(null)}>
-          <img src={previewImg} alt="원본 사진" className="max-w-full max-h-full rounded-lg shadow-2xl" />
-          <p className="absolute top-4 right-4 text-white font-bold cursor-pointer text-lg bg-gray-800 px-3 py-1 rounded-full">✕ 닫기</p>
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm" onClick={() => setPreviewImg(null)}>
+          <img src={previewImg} alt="원본 사진" className="max-w-full max-h-full rounded-2xl shadow-2xl" />
+          <p className="absolute top-6 right-6 text-white font-bold cursor-pointer text-sm bg-gray-800/80 px-4 py-2 rounded-full hover:bg-gray-700 transition">✕ 닫기</p>
         </div>
       )}
       
-      <main className="max-w-4xl mx-auto p-4 mt-6 space-y-6">
-        <section className="bg-gradient-to-r from-green-500 to-blue-500 p-8 rounded-xl shadow-md text-white flex justify-between items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-bold">{myInfo.email.split('@')[0]} 님</h2>
-              {isAdminUser && <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">관리자</span>}
+      <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
+        
+        {/* 🌟 눈 편한 블루-인디고 그라데이션으로 변경된 프로필 배너 */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+          <div className="z-10">
+            <div className="flex items-center gap-3 mb-2">
+              <h2 className="text-3xl font-black">{myInfo.email.split('@')[0]} 님</h2>
+              {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm">👑 관리자</span>}
             </div>
-            <p className="text-sm opacity-80 mt-1">{myInfo.email}</p>
+            <p className="text-sm font-medium text-blue-100">{myInfo.email}</p>
           </div>
-          <div className="text-right">
-            <p className="text-sm font-medium opacity-90">사용 가능한 포인트</p>
-            <p className="text-4xl font-extrabold mt-1">{(myInfo.total_point ?? 0).toLocaleString()} <span className="text-xl">P</span></p>
+          <div className="z-10 sm:text-right bg-white/10 p-5 rounded-2xl backdrop-blur-sm border border-white/20">
+            <p className="text-sm font-bold text-blue-100 mb-1">사용 가능한 보유 포인트</p>
+            <p className="text-4xl sm:text-5xl font-black tracking-tight text-white">
+              {(myInfo.total_point ?? 0).toLocaleString()} <span className="text-2xl sm:text-3xl font-extrabold ml-1 opacity-90">P</span>
+            </p>
           </div>
+
+          <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div className="absolute right-40 -top-10 w-32 h-32 bg-blue-400/20 rounded-full blur-xl pointer-events-none"></div>
         </section>
 
-        <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-2 scrollbar-hide">
+        {/* 2. 네비게이션 탭 */}
+        <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
           {isAdminUser ? (
-            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "ADMIN_CERTS" ? "border-b-2 border-red-600 text-red-600" : "text-gray-500 hover:text-gray-700"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1">{adminCerts.length}</span></button>
+            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "ADMIN_CERTS" ? "bg-red-600 text-white shadow-[0_-4px_10px_rgba(220,38,38,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full ml-1.5">{adminCerts.length}</span></button>
           ) : (
             <>
-              <button onClick={() => setActiveTab("POINTS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "POINTS" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-500 hover:text-gray-700"}`}>포인트 내역</button>
-              <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "MY_VOLUNTEERS" ? "border-b-2 border-green-600 text-green-600" : "text-gray-500 hover:text-gray-700"}`}>🤝 나의 봉사 (신청/주최)</button>
-              <button onClick={() => setActiveTab("COUPONS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "COUPONS" ? "border-b-2 border-pink-600 text-pink-600" : "text-gray-500 hover:text-gray-700"}`}>🎁 내 쿠폰함</button>
+              <button onClick={() => setActiveTab("POINTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POINTS" ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>포인트 내역</button>
+              <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🤝 나의 봉사 (신청/주최)</button>
+              <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
             </>
           )}
-          <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "FOLLOWED_ISSUES" ? "border-b-2 border-yellow-500 text-yellow-600" : "text-gray-500 hover:text-gray-700"}`}>⭐ 관심 이슈</button>
-          <button onClick={() => setActiveTab("POSTS")} className={`px-4 py-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "POSTS" ? "border-b-2 border-purple-600 text-purple-600" : "text-gray-500 hover:text-gray-700"}`}>📝 내가 쓴 글/댓글</button>
+          <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⭐ 관심 이슈</button>
+          <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>📝 내가 쓴 글/댓글</button>
         </div>
 
-        <section className="space-y-4">
+        {/* 3. 메인 콘텐츠 영역 */}
+        <section className="space-y-6">
           
+          {/* 나의 봉사 */}
           {activeTab === "MY_VOLUNTEERS" && (
             <div className="space-y-8">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
-                  <span className="text-green-600">🙋</span> 내가 신청한 봉사
+              <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+                <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                  <span className="bg-green-100 text-green-600 p-2 rounded-xl text-lg">🙋</span> 내가 신청한 봉사
                 </h3>
-                {myApps.length === 0 ? <p className="text-gray-500 text-center py-8 bg-white rounded-xl border">신청한 활동이 없습니다.</p> :
-                  <div className="grid gap-4">
+                {myApps.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">신청한 활동이 없습니다.</p> :
+                  <div className="grid gap-5">
                     {myApps.map(app => {
                       const canCancel = new Date() <= new Date(app.end_date + 'Z');
                       return (
-                        <div key={app.application_id} className="bg-white p-5 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition">
-                          <div className="flex justify-between items-center mb-2">
-                            <h3 className="font-bold text-lg text-gray-900">{app.title}</h3>
-                            <div className="flex gap-2 items-center">
-                              {app.cert_status === 'APPROVED' ? <span className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">✅ 인증 승인 완료</span>
-                              : app.cert_status === 'PENDING' ? <span className="bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">⏳ 승인 대기중</span>
-                              : app.cert_status === 'REJECTED' ? <span className="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full border border-red-200">❌ 반려됨 (재인증 필요)</span>
+                        <div key={app.application_id} className="bg-white p-6 rounded-2xl border border-green-100 shadow-sm hover:shadow-md transition-all">
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+                            <h3 className="font-extrabold text-lg text-gray-900 line-clamp-1">{app.title}</h3>
+                            <div className="flex shrink-0">
+                              {app.cert_status === 'APPROVED' ? <span className="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg">✅ 인증 승인 완료</span>
+                              : app.cert_status === 'PENDING' ? <span className="bg-yellow-100 text-yellow-700 text-xs font-black px-3 py-1.5 rounded-lg">⏳ 승인 대기중</span>
+                              : app.cert_status === 'REJECTED' ? <span className="bg-red-50 text-red-600 text-xs font-black px-3 py-1.5 rounded-lg border border-red-200">❌ 반려됨 (재인증 필요)</span>
                               : null}
                             </div>
                           </div>
                           
-                          <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-                            <span className="text-xs text-gray-500">모집 기간: {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
+                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mt-2">
+                            <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg">📅 {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
                             
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 w-full sm:w-auto">
                               {(!app.cert_status || app.cert_status === 'REJECTED') && (
                                 <>
-                                  {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="text-xs bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 px-3 py-1.5 rounded-md border transition">신청 취소</button>}
-                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-md hover:bg-green-600 shadow-sm">📷 활동 인증하기</button>
+                                  {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
+                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors">📷 활동 인증하기</button>
                                 </>
                               )}
                             </div>
                           </div>
 
                           {app.cert_status && app.cert_status !== 'REJECTED' && (
-                            <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 flex gap-4">
-                              {app.cert_image_url && <img src={`${process.env.NEXT_PUBLIC_API_URL}${app.cert_image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${app.cert_image_url}`)} className="w-16 h-16 object-cover rounded border cursor-pointer hover:opacity-80 transition" />}
-                              <div><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-700">"{app.cert_content}"</p></div>
+                            <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
+                              {app.cert_image_url && <img src={`${process.env.NEXT_PUBLIC_API_URL}${app.cert_image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${app.cert_image_url}`)} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
+                              <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-black mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{app.cert_content}"</p></div>
                             </div>
                           )}
 
                           {certifyingVolId === app.volunteer_id && (!app.cert_status || app.cert_status === 'REJECTED') && (
-                            <form onSubmit={(e) => handleSubmitCert(e, app.volunteer_id)} className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-4">
+                            <form onSubmit={(e) => handleSubmitCert(e, app.volunteer_id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-green-200 space-y-4">
                               {app.cert_status === 'REJECTED' && <p className="text-sm text-red-600 font-bold mb-2">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>}
-                              <div><label className="block text-sm font-semibold mb-1">인증 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border p-2 rounded cursor-pointer" /></div>
-                              <div><label className="block text-sm font-semibold mb-1">활동 소감</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동 내용이나 소감을 적어주세요." className="w-full border p-2 rounded-md text-sm" rows={3} /></div>
-                              <div className="flex justify-end gap-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-4 py-2 bg-gray-200 rounded text-sm font-bold">취소</button><button type="submit" className="px-4 py-2 bg-green-600 text-white rounded text-sm font-bold">인증 제출</button></div>
+                              <div><label className="block text-sm font-extrabold text-gray-800 mb-2">인증 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
+                              <div><label className="block text-sm font-extrabold text-gray-800 mb-2">활동 소감</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동 내용이나 소감을 적어주세요." className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none resize-none" rows={3} /></div>
+                              <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-300">취소</button><button type="submit" className="px-6 py-2.5 bg-green-600 text-white rounded-xl text-sm font-bold hover:bg-green-700 shadow-sm">인증 제출</button></div>
                             </form>
                           )}
                         </div>
@@ -233,47 +242,47 @@ export default function MyPage() {
                 }
               </div>
 
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4 border-t pt-8">
-                  <span className="text-orange-600">📢</span> 내가 주최한 봉사
+              <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+                <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                  <span className="bg-orange-100 text-orange-600 p-2 rounded-xl text-lg">📢</span> 내가 주최한 봉사
                 </h3>
-                {myHostedVols.length === 0 ? <p className="text-gray-500 text-center py-8 bg-white rounded-xl border">주최 중인 활동이 없습니다.</p> :
-                  <div className="grid gap-4">
+                {myHostedVols.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">주최 중인 활동이 없습니다.</p> :
+                  <div className="grid gap-5">
                     {myHostedVols.map(vol => {
                       const isEnded = vol.status === 'COMPLETED' || new Date() > new Date(vol.end_date + 'Z');
                       return (
-                        <div key={vol.id} className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 hover:shadow-md transition">
-                          <div className="flex justify-between items-center mb-2">
-                            <span className={`text-xs font-bold px-2 py-1 rounded ${isEnded ? 'bg-gray-100 text-gray-600' : 'bg-green-100 text-green-700'}`}>
+                        <div key={vol.id} className="bg-white p-6 rounded-2xl shadow-sm border border-orange-200 hover:shadow-md transition-all">
+                          <div className="flex justify-between items-center mb-3">
+                            <span className={`text-[11px] font-black px-2.5 py-1 rounded-md ${isEnded ? 'bg-gray-100 text-gray-600' : 'bg-green-100 text-green-700'}`}>
                               {isEnded ? '✅ 모집/활동 종료' : '🏃 진행 중'}
                             </span>
-                            <Link href={`/volunteers/${vol.id}`} className="text-xs text-orange-600 font-bold hover:underline">게시글 보기 →</Link>
+                            <Link href={`/volunteers/detail?id=${vol.id}`} className="text-xs text-orange-600 font-extrabold hover:underline">게시글 보기 →</Link>
                           </div>
                           
-                          <h3 className="font-bold text-lg text-gray-900 truncate mb-3">{vol.title}</h3>
+                          <h3 className="font-extrabold text-lg text-gray-900 truncate mb-4">{vol.title}</h3>
                           
-                          <div className="flex flex-wrap justify-between items-center gap-2 text-sm text-gray-600">
-                            <span>신청자: <strong className="text-orange-600">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
+                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-sm">
+                            <span className="font-medium text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">신청자: <strong className="text-orange-600 font-black">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
                             
-                            <div className="flex items-center gap-2">
-                              <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded hover:bg-blue-600 transition shadow-sm">
+                            <div className="flex gap-2 w-full sm:w-auto">
+                              <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
                                 📝 주최자 결과 인증
                               </button>
                               
                               {vol.status !== "COMPLETED" && isAdminUser && (
-                                <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded hover:bg-orange-700 transition shadow-sm">
-                                  마감 및 포인트 일괄 지급
+                                <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="flex-1 sm:flex-none bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-orange-700 transition shadow-sm">
+                                  마감 및 포인트 지급
                                 </button>
                               )}
                             </div>
                           </div>
 
                           {certifyingVolId === vol.id && (
-                            <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-4">
-                              <p className="text-sm font-bold text-blue-700 mb-2">※ 주최자 권한으로 활동 결과를 보고합니다. 관리자 승인 시 포인트가 지급됩니다.</p>
-                              <div><label className="block text-sm font-semibold mb-1">결과 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border p-2 rounded cursor-pointer" /></div>
-                              <div><label className="block text-sm font-semibold mb-1">완료 보고 내용</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동이 어떻게 마무리되었는지 적어주세요." className="w-full border p-2 rounded-md text-sm" rows={3} /></div>
-                              <div className="flex justify-end gap-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-4 py-2 bg-gray-200 rounded text-sm font-bold">취소</button><button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded text-sm font-bold">보고서 제출</button></div>
+                            <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-blue-200 space-y-4">
+                              <p className="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다. 관리자 승인 시 포인트가 지급됩니다.</p>
+                              <div><label className="block text-sm font-extrabold text-gray-800 mb-2">결과 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
+                              <div><label className="block text-sm font-extrabold text-gray-800 mb-2">완료 보고 내용</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동이 어떻게 마무리되었는지 구체적으로 적어주세요." className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none" rows={3} /></div>
+                              <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-300">취소</button><button type="submit" className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 shadow-sm">보고서 제출</button></div>
                             </form>
                           )}
                         </div>
@@ -285,97 +294,147 @@ export default function MyPage() {
             </div>
           )}
 
+          {/* 포인트 내역 */}
           {activeTab === "POINTS" && (
-            myPoints.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">아직 적립/사용된 포인트가 없습니다.</p> :
-            <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-              {myPoints.map((p, idx) => (
-                <div key={p.id} className={`p-5 flex justify-between items-center ${idx !== myPoints.length - 1 ? 'border-b border-gray-100' : ''}`}>
-                  <div><p className="font-bold text-gray-800">{p.description}</p><p className="text-xs text-gray-400 mt-1">{new Date(p.created_at + 'Z').toLocaleString('ko-KR')}</p></div>
-                  <span className={`font-extrabold text-lg ${p.amount > 0 ? 'text-blue-600' : 'text-red-500'}`}>{p.amount > 0 ? '+' : ''}{p.amount} P</span>
-                </div>
-              ))}
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">💰</span> 포인트 적립/사용 내역
+              </h3>
+              {myPoints.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">아직 적립/사용된 포인트가 없습니다.</p> :
+              <div className="overflow-hidden border border-gray-100 rounded-2xl">
+                {myPoints.map((p, idx) => (
+                  <div key={p.id} className={`p-5 flex justify-between items-center bg-white hover:bg-gray-50 transition-colors ${idx !== myPoints.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                    <div>
+                      <p className="font-extrabold text-gray-800 text-[15px]">{p.description}</p>
+                      <p className="text-xs font-medium text-gray-400 mt-1.5">{new Date(p.created_at + 'Z').toLocaleString('ko-KR')}</p>
+                    </div>
+                    <span className={`font-black text-lg ${p.amount > 0 ? 'text-blue-600' : 'text-red-500'}`}>
+                      {p.amount > 0 ? '+' : ''}{p.amount.toLocaleString()} P
+                    </span>
+                  </div>
+                ))}
+              </div>}
             </div>
           )}
 
+          {/* 내 쿠폰함 */}
           {activeTab === "COUPONS" && (
-            myCoupons.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">교환한 쿠폰이 없습니다. 상점에서 포인트로 쿠폰을 교환해보세요!</p> :
-            <div className="grid gap-4 sm:grid-cols-2">
-              {myCoupons.map(coupon => (
-                <div key={coupon.id} className={`bg-white p-5 rounded-xl shadow-sm border flex gap-4 ${coupon.is_used ? 'opacity-50' : 'border-pink-200 hover:shadow-md transition'}`}>
-                  <div className="w-16 h-16 bg-pink-50 rounded-lg flex items-center justify-center text-2xl shrink-0">🎁</div>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start mb-1">
-                      <h3 className="font-bold text-gray-900 line-clamp-1">{coupon.name}</h3>
-                      {coupon.is_used ? <span className="text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded whitespace-nowrap ml-2">사용완료</span> : <span className="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded font-bold whitespace-nowrap ml-2">미사용</span>}
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-pink-100 text-pink-600 p-2 rounded-xl text-lg">🎁</span> 내 쿠폰함
+              </h3>
+              {myCoupons.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">교환한 쿠폰이 없습니다. 상점에서 포인트로 쿠폰을 교환해보세요!</p> :
+              <div className="grid gap-5 sm:grid-cols-2">
+                {myCoupons.map(coupon => (
+                  <div key={coupon.id} className={`p-5 rounded-2xl shadow-sm border flex gap-4 items-center ${coupon.is_used ? 'bg-gray-50 opacity-60 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
+                    <div className="w-16 h-16 bg-pink-50 rounded-xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start mb-1.5">
+                        <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2">{coupon.name}</h3>
+                        {coupon.is_used ? <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold whitespace-nowrap shrink-0">사용완료</span> : <span className="text-[10px] bg-pink-100 text-pink-600 px-2 py-1 rounded-md font-black whitespace-nowrap shrink-0">미사용</span>}
+                      </div>
+                      <p className="text-xs text-gray-500 mb-2 line-clamp-1 font-medium">{coupon.description}</p>
+                      <p className="text-[11px] font-bold text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
                     </div>
-                    <p className="text-sm text-gray-500 mb-2 line-clamp-2">{coupon.description}</p>
-                    <p className="text-xs text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>}
             </div>
           )}
 
+          {/* 전체 인증 승인 관리 (관리자) */}
           {activeTab === "ADMIN_CERTS" && (
-            adminCerts.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">승인 대기 중인 인증이 없습니다.</p> :
-            <div className="grid gap-4">
-              {adminCerts.map(cert => (
-                <div key={cert.cert_id} className="bg-white p-5 rounded-xl shadow-sm border border-red-200 flex flex-col md:flex-row gap-4">
-                  {cert.image_url ? <img src={`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`)} className="w-full md:w-32 md:h-32 object-cover rounded-lg border cursor-pointer hover:opacity-80 transition" /> : <div className="w-full md:w-32 md:h-32 bg-gray-100 rounded-lg flex items-center justify-center text-xs text-gray-400 border">사진 없음</div>}
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div><p className="text-xs text-gray-500 font-bold">[{cert.user_email}] 님의 인증 요청</p><h3 className="font-bold text-gray-900 mt-1">{cert.volunteer_title}</h3><p className="text-sm text-gray-700 mt-2 bg-gray-50 p-2 rounded border">"{cert.content}"</p><p className="text-xs text-gray-400 mt-2">{new Date(cert.created_at + 'Z').toLocaleString('ko-KR')}</p></div>
-                    <div className="mt-4 flex gap-2 justify-end">
-                      <button onClick={() => handleReject(cert.cert_id)} className="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-md text-sm font-bold hover:bg-red-100">반려하기</button>
-                      <button onClick={() => handleApprove(cert.cert_id)} className="bg-indigo-600 text-white px-6 py-2 rounded-md text-sm font-bold hover:bg-indigo-700">승인하기 (포인트 지급)</button>
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-red-100 text-red-600 p-2 rounded-xl text-lg">👑</span> 전체 활동 인증 승인 대기열
+              </h3>
+              {adminCerts.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">승인 대기 중인 인증이 없습니다.</p> :
+              <div className="grid gap-5">
+                {adminCerts.map(cert => (
+                  <div key={cert.cert_id} className="bg-white p-6 rounded-2xl shadow-sm border border-red-200 flex flex-col md:flex-row gap-5 hover:shadow-md transition-shadow">
+                    {cert.image_url ? 
+                      <img src={`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`)} className="w-full md:w-36 md:h-36 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" /> 
+                      : 
+                      <div className="w-full md:w-36 md:h-36 bg-gray-50 rounded-xl flex items-center justify-center text-sm font-bold text-gray-400 border border-gray-200 shrink-0">사진 없음</div>
+                    }
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">[{cert.user_email}] 님의 인증 요청</p>
+                        <h3 className="font-extrabold text-gray-900 text-lg line-clamp-1">{cert.volunteer_title}</h3>
+                        <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">"{cert.content}"</p>
+                        <p className="text-xs font-bold text-gray-400 mt-3">{new Date(cert.created_at + 'Z').toLocaleString('ko-KR')}</p>
+                      </div>
+                      <div className="mt-5 flex gap-2 justify-end pt-4 border-t border-gray-100">
+                        <button onClick={() => handleReject(cert.cert_id)} className="bg-white border-2 border-red-200 text-red-600 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 transition-colors">반려하기</button>
+                        <button onClick={() => handleApprove(cert.cert_id)} className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-700 shadow-md transition-colors">승인하기 (포인트 지급)</button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>}
             </div>
           )}
 
+          {/* 관심 이슈 */}
           {activeTab === "FOLLOWED_ISSUES" && (
-            myFollowedIssues.length === 0 ? <p className="text-gray-500 text-center py-12 bg-white rounded-xl border">아직 팔로우한 관심 이슈가 없습니다.</p> :
-            <div className="grid gap-4 sm:grid-cols-2">
-              {myFollowedIssues.map(issue => (
-                <Link key={issue.id} href={`/posts/${issue.id}`} className="bg-white p-5 rounded-xl shadow-sm border border-gray-200 hover:border-yellow-400 hover:shadow-md transition block group">
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-lg group-hover:scale-110 transition-transform">⭐</span>
-                    <span className={`text-[10px] font-bold px-2 py-1 rounded flex-shrink-0 ${issue.issue_status === 'RESOLVED' ? 'bg-green-100 text-green-700' : issue.issue_status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>{issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}</span>
-                  </div>
-                  <h3 className="font-bold text-gray-900 truncate mb-1 group-hover:text-yellow-600 transition-colors">{issue.title}</h3>
-                  <p className="text-xs text-gray-400 mt-2">등록일: {new Date(issue.created_at + 'Z').toLocaleDateString()}</p>
-                </Link>
-              ))}
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-yellow-100 text-yellow-600 p-2 rounded-xl text-lg">⭐</span> 팔로우 중인 관심 이슈
+              </h3>
+              {myFollowedIssues.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">아직 팔로우한 관심 이슈가 없습니다.</p> :
+              <div className="grid gap-5 sm:grid-cols-2">
+                {myFollowedIssues.map(issue => (
+                  <Link key={issue.id} href={`/posts/detail?id=${issue.id}`} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:border-yellow-400 hover:shadow-md transition-all block group relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-yellow-50 rounded-bl-full -z-10 group-hover:scale-150 transition-transform"></div>
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-2xl group-hover:scale-110 transition-transform drop-shadow-sm">⭐</span>
+                      <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm flex-shrink-0 ${issue.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : issue.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}>{issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}</span>
+                    </div>
+                    <h3 className="font-extrabold text-gray-900 text-base truncate mb-2 group-hover:text-yellow-600 transition-colors">{issue.title}</h3>
+                    <p className="text-[11px] font-bold text-gray-400">등록일: {new Date(issue.created_at + 'Z').toLocaleDateString()}</p>
+                  </Link>
+                ))}
+              </div>}
             </div>
           )}
 
+          {/* 내가 쓴 글/댓글 */}
           {activeTab === "POSTS" && (
-            <div className="bg-white rounded-xl shadow-sm border p-6">
-              <div className="flex gap-4 border-b border-gray-100 pb-3 mb-4">
-                <button onClick={() => setPostSubTab("POSTS")} className={`font-bold transition ${postSubTab === "POSTS" ? "text-purple-600" : "text-gray-400 hover:text-gray-600"}`}>내가 쓴 글</button>
-                <button onClick={() => setPostSubTab("COMMENTS")} className={`font-bold transition ${postSubTab === "COMMENTS" ? "text-purple-600" : "text-gray-400 hover:text-gray-600"}`}>내가 쓴 댓글</button>
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-purple-100 text-purple-600 p-2 rounded-xl text-lg">📝</span> 내 활동 기록
+              </h3>
+              
+              <div className="flex gap-2 border-b border-gray-100 pb-0 mb-6">
+                <button onClick={() => setPostSubTab("POSTS")} className={`px-5 py-3 text-sm font-bold transition-all rounded-t-xl ${postSubTab === "POSTS" ? "bg-purple-50 text-purple-700 border border-b-0 border-purple-100" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600 border border-b-0 border-transparent"}`}>내가 쓴 글</button>
+                <button onClick={() => setPostSubTab("COMMENTS")} className={`px-5 py-3 text-sm font-bold transition-all rounded-t-xl ${postSubTab === "COMMENTS" ? "bg-purple-50 text-purple-700 border border-b-0 border-purple-100" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600 border border-b-0 border-transparent"}`}>내가 쓴 댓글</button>
               </div>
 
               {postSubTab === "POSTS" && (
-                myPosts.length === 0 ? <p className="text-gray-500 text-center py-8">작성한 글이 없습니다.</p> :
-                <ul className="space-y-3">
+                myPosts.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">작성한 글이 없습니다.</p> :
+                <ul className="space-y-4">
                   {myPosts.map(post => (
-                    <li key={post.id} className="p-4 border rounded-lg hover:border-purple-300 hover:shadow-sm transition cursor-pointer" onClick={() => router.push(`/posts/${post.id}`)}>
-                      <div className="flex gap-2 items-center mb-1">{post.category && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{post.category}</span>}<h4 className="font-bold text-gray-800 line-clamp-1">{post.title}</h4></div>
-                      <p className="text-xs text-gray-400">{new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</p>
+                    <li key={post.id} className="p-5 border border-gray-100 bg-white rounded-2xl hover:border-purple-300 hover:shadow-md transition-all cursor-pointer group" onClick={() => router.push(`/posts/detail?id=${post.id}`)}>
+                      <div className="flex gap-2 items-center mb-2">
+                        {post.category && <span className="text-[10px] font-extrabold bg-gray-100 text-gray-600 px-2 py-1 rounded-md">{post.category}</span>}
+                        <h4 className="font-extrabold text-gray-900 text-sm line-clamp-1 group-hover:text-purple-600 transition-colors">{post.title}</h4>
+                      </div>
+                      <p className="text-[11px] font-bold text-gray-400">{new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</p>
                     </li>
                   ))}
                 </ul>
               )}
 
               {postSubTab === "COMMENTS" && (
-                myComments.length === 0 ? <p className="text-gray-500 text-center py-8">작성한 댓글이 없습니다.</p> :
-                <ul className="space-y-3">
+                myComments.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">작성한 댓글이 없습니다.</p> :
+                <ul className="space-y-4">
                   {myComments.map(comment => (
-                    <li key={comment.id} className="p-4 border rounded-lg hover:border-purple-300 hover:shadow-sm transition cursor-pointer" onClick={() => router.push(`/posts/${comment.post_id}`)}>
-                      <p className="text-sm text-gray-800 line-clamp-2 mb-2">"{comment.content}"</p>
-                      <div className="flex justify-between items-center text-xs"><span className="text-gray-500 truncate mr-2">원문: {comment.post_title}</span><span className="text-gray-400 shrink-0">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span></div>
+                    <li key={comment.id} className="p-5 border border-gray-100 bg-white rounded-2xl hover:border-purple-300 hover:shadow-md transition-all cursor-pointer group" onClick={() => router.push(`/posts/detail?id=${comment.post_id}`)}>
+                      <p className="text-sm font-medium text-gray-800 line-clamp-2 mb-3 bg-gray-50 p-3 rounded-xl border border-gray-100 group-hover:border-purple-100 transition-colors">"{comment.content}"</p>
+                      <div className="flex flex-col sm:flex-row justify-between sm:items-center text-[11px] gap-2">
+                        <span className="text-gray-500 truncate font-bold bg-gray-100 px-2 py-1 rounded-md">원문: {comment.post_title}</span>
+                        <span className="text-gray-400 font-bold shrink-0">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
+                      </div>
                     </li>
                   ))}
                 </ul>
