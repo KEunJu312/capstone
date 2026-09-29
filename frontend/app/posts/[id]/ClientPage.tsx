@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 
@@ -29,8 +29,8 @@ interface Comment {
 
 export default function PostDetailPage() {
   const router = useRouter();
-  const params = useParams();
-  const postId = params.id;
+  const searchParams = useSearchParams();
+  const postId = searchParams.get("id");
   const { showToast } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
