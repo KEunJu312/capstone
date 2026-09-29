@@ -45,6 +45,10 @@
 | Authentication | JWT, Naver OAuth, Kakao OAuth |
 | Version Control | Git, GitHub |
 
+## 💻 실행 방법
+
+개발환경 및 실행 방법은
+[개발환경 가이드](docs/개발환경가이드_모여용.pdf)를 참고
 
 ## 👥 팀원
 
