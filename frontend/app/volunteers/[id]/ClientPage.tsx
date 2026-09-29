@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext"; 
 
@@ -22,8 +22,8 @@ interface Volunteer {
 
 export default function VolunteerDetailPage() {
   const router = useRouter();
-  const params = useParams();
-  const volunteerId = params.id;
+  const searchParams = useSearchParams();
+  const volunteerId = searchParams.get("id");
   const { showToast } = useToast(); 
 
   const [volunteer, setVolunteer] = useState<Volunteer | null>(null);
