@@ -23,7 +23,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [nickname, setNickname] = useState(""); // 2단계에서 사용할 닉네임
+  const [nickname, setNickname] = useState(""); 
   
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
@@ -46,8 +46,8 @@ export default function SignupPage() {
 
       if (provider && social_id) {
         setSocialData({ provider, social_id });
-        if (urlNickname) setNickname(urlNickname); // 인풋창에 닉네임 자동 세팅
-        setStep(2); // 1단계 건너뛰기
+        if (urlNickname) setNickname(urlNickname); 
+        setStep(2); 
       }
     }
   }, []);
@@ -55,12 +55,11 @@ export default function SignupPage() {
   const handleNextToStep2 = () => {
     if (!email || !password || !passwordConfirm) return showToast("모든 정보를 입력해주세요.", "error");
     if (password !== passwordConfirm) return showToast("비밀번호가 일치하지 않습니다.", "error");
-    if (!agreeTerms || !agreePrivacy) return showToast("필수 약관에 동의해야 합니다.", "error");
+    if (!agreeTerms || !agreePrivacy) return showToast("필수 약관 동의해야 합니다.", "error");
     setStep(2);
   };
 
   const handleSignupSubmit = async () => {
-    // 🌟 소셜 유저인 경우 2단계에서 약관 동의를 했는지 검증
     if (socialData && (!agreeTerms || !agreePrivacy)) {
       return showToast("필수 약관에 동의해야 합니다.", "error");
     }
@@ -113,8 +112,12 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex flex-col font-sans">
-      <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden">
-        <h1 className="text-lg font-black text-center text-green-600">우리동네 ON</h1>
+      {/* 🌟 수정된 회원가입 모바일 상단 헤더 영역 */}
+      <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden flex justify-center">
+        <h1 className="text-lg font-black text-green-600 flex items-center justify-center gap-2">
+          <img src="/모여용.png" alt="모여용 로고" className="h-10 w-auto object-contain" />
+          모여용
+        </h1>
       </header>
 
       <main className="flex-1 w-full max-w-md mx-auto flex flex-col p-6 sm:p-10 md:my-10 md:bg-white md:rounded-3xl md:shadow-lg relative">
@@ -136,7 +139,8 @@ export default function SignupPage() {
           <div className="flex-1 flex flex-col animate-fadeIn">
             <div className="mb-6">
               <span className="text-green-600 font-extrabold text-sm mb-1 block">STEP 1. 계정 정보</span>
-              <h2 className="text-2xl font-black text-gray-900 mb-2">우리동네 ON 시작하기</h2>
+              {/* 🌟 텍스트 변경 */}
+              <h2 className="text-2xl font-black text-gray-900 mb-2">모여용 시작하기</h2>
             </div>
 
             <div className="space-y-4 flex-1">
@@ -170,7 +174,8 @@ export default function SignupPage() {
 
             <div className="flex-1 space-y-6">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2 ml-1">우리동네 ON에서 사용할 닉네임</label>
+                {/* 🌟 텍스트 변경 */}
+                <label className="block text-xs font-bold text-gray-700 mb-2 ml-1">모여용에서 사용할 닉네임</label>
                 <input 
                   type="text" 
                   placeholder="예: 기흥구보안관" 
@@ -197,7 +202,6 @@ export default function SignupPage() {
                 </div>
               </div>
               
-              {/* 🌟 소셜 로그인으로 가입하는 유저에게만 2단계에서 약관 동의 체크박스 표시 */}
               {socialData && (
                 <div className="pt-2 space-y-2 mt-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
                   <p className="text-xs font-bold text-gray-500 mb-2">원활한 서비스 이용을 위해 약관 동의가 필요합니다.</p>
@@ -229,13 +233,15 @@ export default function SignupPage() {
           <div className="flex-1 flex flex-col items-center justify-center text-center animate-fadeIn py-10">
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-4xl mb-6">🎉</div>
             <h2 className="text-3xl font-black text-gray-900 mb-4">{nickname} 님, 환영합니다!</h2>
-            <p className="text-gray-500 leading-relaxed mb-8">이제 우리동네 ON에서<br/>내 동네의 이야기를 만나보세요.</p>
+            {/* 🌟 텍스트 변경 */}
+            <p className="text-gray-500 leading-relaxed mb-8">이제 모여용에서<br/>내 동네의 이야기를 만나보세요.</p>
             <div className="bg-gray-50 border border-gray-100 py-3 px-8 rounded-full mb-10 inline-flex items-center gap-2">
               <span className="text-lg">📍</span>
               <span className="font-bold text-gray-800">{selectedRegionName} 주민</span>
             </div>
+            {/* 🌟 텍스트 변경 */}
             <Link href={socialData || typeof window !== 'undefined' && localStorage.getItem('token') ? "/" : "/login"} className="w-full bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
-              {socialData || (typeof window !== 'undefined' && localStorage.getItem('token')) ? "우리동네 ON 시작하기" : "로그인하고 시작하기"}
+              {socialData || (typeof window !== 'undefined' && localStorage.getItem('token')) ? "모여용 시작하기" : "로그인하고 시작하기"}
             </Link>
           </div>
         )}

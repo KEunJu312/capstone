@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react"; // (맨 위에 없으면 추가)
+import { useEffect } from "react"; 
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
 
@@ -41,12 +41,11 @@ export default function LoginPage() {
     }
   };
 
-  // 🌟 소셜 로그인 버튼 연결 로직
   const handleOAuthLogin = (provider: string) => {
-    // 백엔드의 소셜 로그인 시작 엔드포인트로 이동합니다. (향후 백엔드 라우터에 맞게 수정 가능)
     const endpoint = provider === '카카오' ? '/auth/kakao/login' : '/auth/naver/login';
     window.location.href = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
   };
+  
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -63,10 +62,15 @@ export default function LoginPage() {
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex items-center justify-center font-sans">
       <main className="w-full max-w-5xl mx-auto flex overflow-hidden md:rounded-3xl md:shadow-xl md:h-[650px] bg-white">
         
-        {/* 🟦 PC 화면 전용: 좌측 서비스 소개 영역 (모바일에서는 숨김) */}
+        {/* 🟦 PC 화면 전용: 좌측 서비스 소개 영역 */}
         <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-green-500 to-blue-600 text-white p-12 flex-col justify-between">
           <div>
-            <h1 className="text-3xl font-black mb-4">우리동네 ON</h1>
+            {/* 🌟 로고 적용 및 이름 변경 부분 (PC) */}
+            {/* 🌟 수정된 로그인 페이지 PC 영역 (좌측 배너) */}
+            <div className="flex items-center gap-3 mb-6">
+              <img src="/모여용.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
+              <h1 className="text-3xl font-black">모여용</h1>
+            </div>
             <h2 className="text-2xl font-bold mb-6 leading-snug">
               우리 동네를 더 가깝게,<br />
               이웃과 함께하는 그린 커뮤니티
@@ -82,7 +86,8 @@ export default function LoginPage() {
             </ul>
           </div>
           <div className="text-sm opacity-70">
-            © 2026 우리동네 ON. All rights reserved.
+            {/* 🌟 카피라이트 변경 */}
+            © 2026 모여용. All rights reserved.
           </div>
         </div>
 
@@ -90,8 +95,12 @@ export default function LoginPage() {
         <div className="w-full md:w-1/2 p-6 sm:p-10 lg:p-12 flex flex-col overflow-y-auto">
           
           {/* 모바일에서만 보이는 헤더 타이틀 */}
+          {/* 🌟 수정된 로그인 페이지 모바일 영역 (우측 폼 상단) */}
           <div className="md:hidden text-center mb-8 mt-4">
-            <h1 className="text-2xl font-black text-green-600 mb-2">우리동네 ON</h1>
+            <div className="flex justify-center items-center gap-2 mb-2">
+              <img src="/모여용.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
+              <h1 className="text-2xl font-black text-green-600">모여용</h1>
+            </div>
             <p className="text-gray-500 text-sm font-medium">우리 동네를 더 가깝게</p>
           </div>
 
@@ -100,7 +109,7 @@ export default function LoginPage() {
               로그인
             </h2>
 
-            {/* 소셜 로그인 버튼 (앱 기준 우선 배치) */}
+            {/* 소셜 로그인 버튼 */}
             <div className="space-y-3 mb-6">
               <button 
                 type="button" 

@@ -14,7 +14,6 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [showNoti, setShowNoti] = useState(false);
 
-  // 🌟 [추가] 종 아이콘의 위치를 파악하기 위한 Ref와 알림창 방향 상태
   const bellRef = useRef<HTMLButtonElement>(null);
   const [dropdownClass, setDropdownClass] = useState("right-0");
 
@@ -57,13 +56,10 @@ export default function Navbar() {
     }
   }, [pathname]);
 
-  // 🌟 [추가] 화면 크기가 변하거나 알림창을 열 때 위치를 실시간으로 계산하는 로직
   useEffect(() => {
     const updatePosition = () => {
       if (showNoti && bellRef.current) {
         const rect = bellRef.current.getBoundingClientRect();
-        // 종 아이콘이 화면 왼쪽 절반(가운데 기준 왼쪽)에 있으면 알림창을 오른쪽으로 펼치고 (left-0)
-        // 화면 오른쪽 절반에 있으면 왼쪽으로 펼칩니다 (right-0)
         if (rect.left < window.innerWidth / 2) {
           setDropdownClass("left-0");
         } else {
@@ -72,8 +68,8 @@ export default function Navbar() {
       }
     };
 
-    updatePosition(); // 열릴 때 위치 1회 계산
-    window.addEventListener("resize", updatePosition); // 창 크기 조절 시 실시간 반응
+    updatePosition(); 
+    window.addEventListener("resize", updatePosition); 
     return () => window.removeEventListener("resize", updatePosition);
   }, [showNoti]);
 
@@ -124,10 +120,11 @@ export default function Navbar() {
       <div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-y-4">
         
         <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
-          <Link href="/" className="text-xl font-bold text-blue-600 flex-shrink-0">
-            우리동네 ON
+          {/* 🌟 로고 적용 및 이름 변경 부분 */}
+          <Link href="/" className="text-xl font-bold text-blue-600 flex-shrink-0 flex items-center gap-2">
+            <img src="/모여용.png" alt="모여용 로고" className="h-12 w-auto object-contain" />
           </Link>
-          
+                  
           <nav className="flex gap-4 overflow-x-auto pb-1 sm:pb-0">
             <Link href="/" className={`text-sm font-bold whitespace-nowrap ${pathname === '/' ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>홈</Link>
             <Link href="/posts" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/posts') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>동네 소식</Link>
@@ -148,7 +145,6 @@ export default function Navbar() {
           {isLoggedIn ? (
             <>
               <div className="relative mr-2 notification-container">
-                {/* 🌟 [수정] ref={bellRef} 를 추가하여 종 아이콘의 실시간 위치를 추적합니다 */}
                 <button 
                   ref={bellRef}
                   onClick={() => {
@@ -170,7 +166,6 @@ export default function Navbar() {
                 </button>
                 
                 {showNoti && (
-                  /* 🌟 [수정] 위에서 계산한 dropdownClass(left-0 또는 right-0)를 적용합니다 */
                   <div className={`absolute mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-2 ${dropdownClass}`}>
                     <h4 className="text-sm font-bold border-b pb-2 mb-2 px-2">새로운 알림</h4>
                     <div className="max-h-64 overflow-y-auto space-y-1">
