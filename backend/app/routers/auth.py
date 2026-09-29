@@ -58,18 +58,23 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
 
     return {"access_token": token, "token_type": "bearer"}
 
-    # ==========================================
+
+# ==========================================
 # 🌟 소셜 로그인 (카카오/네이버) API 영역
 # ==========================================
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 # --- 1. 카카오 로그인 API ---
-KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID", "4c5acf0a09d58e146df9e137591ee0f1")
+# .env 파일에서 KAKAO_CLIENT_ID 값을 자동으로 불러옵니다.
+KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID")
 KAKAO_REDIRECT_URI = "http://localhost:8000/auth/kakao/callback"
 
 @router.get("/kakao/login")
 def kakao_login():
+    if not KAKAO_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="서버 환경 변수(카카오 키)가 설정되지 않았습니다.")
+    
     # 카카오 로그인 창으로 리다이렉트
     auth_url = f"https://kauth.kakao.com/oauth/authorize?client_id={KAKAO_CLIENT_ID}&redirect_uri={KAKAO_REDIRECT_URI}&response_type=code"
     return RedirectResponse(url=auth_url)
@@ -102,12 +107,16 @@ def kakao_callback(code: str, db: Session = Depends(get_db)):
 
 
 # --- 2. 네이버 로그인 API ---
-NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID", "we1CkPrIFw0HEVgvmD2h")
-NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET", "TufrcVpfFV")
+# .env 파일에서 네이버 키 값들을 자동으로 불러옵니다.
+NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
+NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
 NAVER_REDIRECT_URI = "http://localhost:8000/auth/naver/callback"
 
 @router.get("/naver/login")
 def naver_login():
+    if not NAVER_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="서버 환경 변수(네이버 키)가 설정되지 않았습니다.")
+        
     auth_url = f"https://nid.naver.com/oauth2.0/authorize?client_id={NAVER_CLIENT_ID}&redirect_uri={NAVER_REDIRECT_URI}&response_type=code&state=TEST"
     return RedirectResponse(url=auth_url)
 
