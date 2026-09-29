@@ -19,7 +19,7 @@ app = FastAPI(title="우리동네 ON API")
 # 🌟 2. uploads 폴더를 외부에서 읽을 수 있도록 개방
 # 프론트엔드에서 /static/uploads/... 로 요청하면, 백엔드의 uploads/... 폴더를 보여주도록 연결합니다.
 os.makedirs("uploads", exist_ok=True)
-app.mount("/static/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(

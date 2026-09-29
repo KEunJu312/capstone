@@ -1,18 +1,9 @@
-'use client';
+"use client";
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/app/components/ToastContext'; 
-
-interface PendingVerification {
-  id: number;
-  mission_title: string;
-  user_email: string;
-  photo_url: string;
-  submitted_at: string;
-  mission_date: string;
-}
+import { useToast } from '@/app/components/ToastContext';
 
 interface Mission {
   id: number;
@@ -20,273 +11,322 @@ interface Mission {
   description: string;
   reward_points: number;
   mission_date: string;
-  is_active: boolean;
 }
 
-export default function AdminMissionDashboard() {
+interface Verification {
+  id: number;
+  mission_id: number;
+  user_email: string;
+  photo_url: string; 
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  submitted_at: string;
+  reject_reason?: string;
+  mission_title?: string;
+}
+
+export default function AdminMissionPage() {
   const router = useRouter();
-  
-  const [activeTab, setActiveTab] = useState<'verifications' | 'manage'>('verifications');
-  
-  const [verifications, setVerifications] = useState<PendingVerification[]>([]);
+  const { showToast } = useToast();
+
+  const [activeTab, setActiveTab] = useState<'VERIFY' | 'CREATE'>('VERIFY');
   const [missions, setMissions] = useState<Mission[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [verifications, setVerifications] = useState<Verification[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const [selectedImage, setSelectedImage] = useState<string | null>(null); 
-  const [scale, setScale] = useState(1);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [newPoints, setNewPoints] = useState(20);
+  const [newDate, setNewDate] = useState(new Date().toISOString().split('T')[0]);
 
-  const { showToast } = useToast(); 
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectingId, setRejectingId] = useState<number | null>(null);
 
-  const [newMission, setNewMission] = useState({
-    title: '',
-    description: '',
-    reward_points: 20,
-    mission_date: new Date().toISOString().split('T')[0], 
-  });
-
-  const fetchData = async () => {
+  useEffect(() => {
     const token = localStorage.getItem('token');
-    if (!token) return router.push('/login');
+    if (!token) {
+      router.push('/login');
+      return;
+    }
 
     try {
-      const [verificationsRes, missionsRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/list`, { headers: { Authorization: `Bearer ${token}` } })
-      ]);
-      setVerifications(verificationsRes.data);
-      setMissions(missionsRes.data);
-    } catch (error: any) {
-      if (error.response?.status === 403) {
-        showToast('관리자 권한이 없습니다.', 'error');
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.email !== 'admin@test.com') {
+        showToast('관리자 전용 페이지입니다.', 'error');
         router.push('/');
+        return;
       }
-    } finally {
-      setIsLoading(false);
+    } catch (e) {
+      router.push('/');
+    }
+
+    fetchMissions(token);
+    fetchVerifications(token);
+  }, [router, showToast]);
+
+  const fetchMissions = async (token: string) => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/list`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setMissions(res.data.items || res.data || []);
+    } catch (err) {
+      console.error("미션 목록 불러오기 실패:", err);
     }
   };
 
-  useEffect(() => { fetchData(); }, []);
-
-  const handleApprove = async (id: number) => {
-    if (!confirm('이 인증을 승인하고 포인트를 지급하시겠습니까?')) return;
+  const fetchVerifications = async (token: string) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications/${id}/approve`, {}, {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      showToast('승인 완료 및 포인트가 지급되었습니다!', 'success'); 
-      fetchData(); 
-    } catch (error: any) {
-      showToast(error.response?.data?.detail || '처리에 실패했습니다.', 'error'); 
-    }
-  };
-
-  const handleReject = async (id: number) => {
-    const reason = prompt('반려 사유를 입력해주세요: (예: 사진 흐림, 조건 불충족 등)');
-    if (!reason) return;
-    try {
-      const token = localStorage.getItem('token');
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications/${id}/reject?reject_reason=${encodeURIComponent(reason)}`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      showToast('반려 처리 완료!', 'success');
-      fetchData(); 
-    } catch (error) {
-      showToast('처리에 실패했습니다.', 'error');
+      setVerifications(res.data.items || res.data || []);
+    } catch (err) {
+      console.error("심사 대기열 불러오기 실패:", err);
     }
   };
 
   const handleCreateMission = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMission.title || !newMission.description || !newMission.mission_date) {
-      return showToast('모든 항목을 입력해주세요.', 'error');
-    }
+    setLoading(true);
+    const token = localStorage.getItem('token');
 
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/create`, newMission, {
+      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/create`, {
+        title: newTitle,
+        description: newDesc,
+        reward_points: newPoints,
+        mission_date: newDate
+      }, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      showToast('새로운 미션이 등록되었습니다!', 'success');
-      setNewMission({ title: '', description: '', reward_points: 20, mission_date: newMission.mission_date });
-      fetchData(); 
-    } catch (error: any) {
-      showToast(error.response?.data?.detail || '미션 등록에 실패했습니다.', 'error');
+
+      showToast('새 데일리 미션이 등록되었습니다!', 'success');
+      setNewTitle('');
+      setNewDesc('');
+      fetchMissions(token!);
+      setActiveTab('VERIFY'); 
+    } catch (error) {
+      showToast('미션 등록에 실패했습니다.', 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (isLoading) return <div className="p-10 text-center">데이터를 불러오는 중...</div>;
+  const handleAction = async (veriId: number, status: 'APPROVED' | 'REJECTED') => {
+    const token = localStorage.getItem('token');
+    
+    try {
+      if (status === 'APPROVED') {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/missions/verifications/${veriId}/approve`, 
+          {}, 
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        showToast('승인되었습니다.', 'success');
+      } else {
+        if (!rejectReason.trim()) {
+          showToast('반려 사유를 입력해주세요.', 'error');
+          return;
+        }
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/missions/verifications/${veriId}/reject?reject_reason=${encodeURIComponent(rejectReason)}`, 
+          {}, 
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        showToast('반려되었습니다.', 'success');
+      }
+
+      setRejectingId(null);
+      setRejectReason('');
+      fetchVerifications(token!);
+    } catch (err: any) {
+      console.error(err);
+      const errorMsg = err.response?.data?.detail || '처리 중 서버 오류가 발생했습니다.';
+      showToast(errorMsg, 'error');
+    }
+  };
+
+  // 🌟 [핵심 수정] DB에 /static/uploads 로 잘못 저장된 옛날 경로들을 자동으로 보정
+  const getImageUrl = (path: string | undefined | null) => {
+    if (!path) return 'https://via.placeholder.com/400x300?text=No+Image';
+    if (path.startsWith('http')) return path; 
+    
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || '';
+    let cleanPath = path.startsWith('/') ? path : `/${path}`;
+    
+    // 백엔드 설정에 맞게 /static 글자 제거
+    if (cleanPath.startsWith('/static/uploads')) {
+      cleanPath = cleanPath.replace('/static/uploads', '/uploads');
+    }
+    
+    return `${baseUrl}${cleanPath}`;
+  };
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">🎯 데일리 미션 관리</h1>
-      </div>
-
-      <div className="flex gap-4 border-b border-gray-200 mb-6">
-        <button 
-          onClick={() => setActiveTab('verifications')}
-          className={`pb-3 px-2 font-bold text-lg transition-colors ${activeTab === 'verifications' ? 'border-b-4 border-blue-600 text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
-        >
-          사진 심사 대기열 ({verifications.length})
-        </button>
-        <button 
-          onClick={() => setActiveTab('manage')}
-          className={`pb-3 px-2 font-bold text-lg transition-colors ${activeTab === 'manage' ? 'border-b-4 border-blue-600 text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
-        >
-          미션 등록 및 내역
-        </button>
-      </div>
-
-      {activeTab === 'verifications' && (
-        <>
-          {verifications.length === 0 ? (
-            <div className="bg-gray-50 p-10 rounded-2xl text-center text-gray-500">
-              현재 승인 대기 중인 미션이 없습니다.
+    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
+      <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
+        
+        {/* 관리자 배너 */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+          <div className="z-10">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-4xl">🎯</span>
+              <h1 className="text-3xl font-black tracking-tight">데일리 미션 관리</h1>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {verifications.map((v) => (
-                <div key={v.id} className="border border-gray-200 rounded-2xl overflow-hidden shadow-sm bg-white">
-                  <img 
-                    src={`${process.env.NEXT_PUBLIC_API_URL}${v.photo_url}`} 
-                    alt="인증 사진" 
-                    className="w-full h-48 object-cover bg-gray-100 cursor-pointer hover:opacity-90 transition-opacity" 
-                    onClick={() => {
-                      setSelectedImage(`${process.env.NEXT_PUBLIC_API_URL}${v.photo_url}`);
-                      setScale(1);
-                    }}
-                  />
-                  <div className="p-4">
-                    <h3 className="font-bold text-lg text-blue-600 mb-1">{v.mission_title}</h3>
-                    <p className="text-sm text-gray-600 mb-1">유저: {v.user_email}</p>
-                    <p className="text-xs text-gray-400 mb-4">제출일시: {v.submitted_at}</p>
-                    <div className="flex gap-2">
-                      <button onClick={() => handleApprove(v.id)} className="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-2 rounded-xl transition">승인</button>
-                      <button onClick={() => handleReject(v.id)} className="flex-1 bg-red-100 hover:bg-red-200 text-red-600 font-bold py-2 rounded-xl transition">반려</button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-
-      {activeTab === 'manage' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm h-fit">
-            <h2 className="font-bold text-lg mb-4 flex items-center gap-2">📝 새 미션 등록</h2>
-            <form onSubmit={handleCreateMission} className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">진행 날짜</label>
-                <input 
-                  type="date" 
-                  value={newMission.mission_date} 
-                  onChange={(e) => setNewMission({...newMission, mission_date: e.target.value})}
-                  className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
-                  required 
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">미션 제목</label>
-                <input 
-                  type="text" placeholder="예: 텀블러 사용하기 🥤"
-                  value={newMission.title} 
-                  onChange={(e) => setNewMission({...newMission, title: e.target.value})}
-                  className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
-                  required 
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">상세 설명</label>
-                <textarea 
-                  placeholder="예: 개인 텀블러를 사용한 사진을 찍어주세요." rows={3}
-                  value={newMission.description} 
-                  onChange={(e) => setNewMission({...newMission, description: e.target.value})}
-                  className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none" 
-                  required 
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">보상 포인트</label>
-                <input 
-                  type="number" min="0" step="10"
-                  value={newMission.reward_points} 
-                  onChange={(e) => setNewMission({...newMission, reward_points: parseInt(e.target.value)})}
-                  className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
-                  required 
-                />
-              </div>
-              <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
-                등록하기
-              </button>
-            </form>
+            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">오늘의 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
           </div>
 
-          <div className="lg:col-span-2">
-            <h2 className="font-bold text-lg mb-4">📅 전체 미션 내역</h2>
-            <div className="space-y-3">
-              {missions.length === 0 ? (
-                <div className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">등록된 미션이 없습니다.</div>
+          <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div className="absolute right-40 -top-10 w-32 h-32 bg-yellow-300/20 rounded-full blur-xl pointer-events-none"></div>
+        </section>
+
+        {/* 탭 네비게이션 */}
+        <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
+          <button 
+            onClick={() => setActiveTab("VERIFY")} 
+            className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "VERIFY" ? "bg-white text-blue-600 shadow-[0_-4px_10px_rgba(37,99,235,0.1)] border border-b-0 border-blue-100" : "bg-gray-50 text-gray-500 hover:bg-white hover:text-gray-800 border border-b-0 border-gray-200"}`}
+          >
+            사진 심사 대기열 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{verifications.length}</span>
+          </button>
+          <button 
+            onClick={() => setActiveTab("CREATE")} 
+            className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "CREATE" ? "bg-white text-green-600 shadow-[0_-4px_10px_rgba(22,163,74,0.1)] border border-b-0 border-green-100" : "bg-gray-50 text-gray-500 hover:bg-white hover:text-gray-800 border border-b-0 border-gray-200"}`}
+          >
+            미션 등록 및 내역
+          </button>
+        </div>
+
+        {/* 콘텐츠 영역 */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* 심사 탭 */}
+          {activeTab === 'VERIFY' && (
+            <div className="lg:col-span-3 bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm">
+              <h2 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
+                <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">📷</span> 유저 인증 심사
+              </h2>
+              
+              {verifications.length === 0 ? (
+                <div className="text-center py-16 bg-gray-50 rounded-2xl">
+                  <span className="text-4xl mb-3 block">✨</span>
+                  <p className="text-sm font-bold text-gray-500">현재 대기 중인 인증 사진이 없습니다.</p>
+                </div>
               ) : (
-                missions.map(mission => (
-                  <div key={mission.id} className="flex justify-between items-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-xs font-bold px-2 py-1 rounded ${
-                          mission.mission_date === new Date().toISOString().split('T')[0] 
-                            ? 'bg-green-100 text-green-700' 
-                            : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {mission.mission_date}
-                        </span>
-                        <h3 className="font-bold text-gray-900">{mission.title}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {verifications.map(v => (
+                    <div key={v.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all group flex flex-col justify-between">
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <p className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md w-fit mb-1">{v.user_email}</p>
+                          <h4 className="font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors">{v.mission_title}</h4>
+                        </div>
+                        <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm shrink-0">대기 중</span>
                       </div>
-                      <p className="text-sm text-gray-500 truncate max-w-sm">{mission.description}</p>
+                      
+                      <div className="w-full aspect-video bg-gray-100 rounded-xl mb-4 overflow-hidden border border-gray-200">
+                        <img 
+                          src={getImageUrl(v.photo_url)} 
+                          alt="인증사진" 
+                          className="w-full h-full object-cover" 
+                          onError={(e) => { e.currentTarget.src = "https://via.placeholder.com/400x300?text=Image+Not+Found"; }}
+                        />
+                      </div>
+
+                      {rejectingId === v.id ? (
+                        <div className="space-y-3 bg-red-50 p-4 rounded-xl border border-red-100">
+                          <input 
+                            type="text" 
+                            placeholder="반려 사유 입력 (예: 메모 날짜 불일치)" 
+                            value={rejectReason} 
+                            onChange={e => setRejectReason(e.target.value)} 
+                            className="w-full bg-white border border-red-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                          />
+                          <div className="flex gap-2">
+                            <button onClick={() => setRejectingId(null)} className="flex-1 bg-white text-gray-600 border border-gray-200 text-xs font-bold py-2 rounded-lg hover:bg-gray-50">취소</button>
+                            <button onClick={() => handleAction(v.id, 'REJECTED')} className="flex-1 bg-red-600 text-white text-xs font-bold py-2 rounded-lg hover:bg-red-700 shadow-sm">반려 확정</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2 mt-auto">
+                          <button onClick={() => setRejectingId(v.id)} className="flex-1 bg-white text-red-600 border-2 border-red-100 text-sm font-bold py-2.5 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors">반려</button>
+                          <button onClick={() => handleAction(v.id, 'APPROVED')} className="flex-1 bg-blue-600 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors">승인 (포인트 지급)</button>
+                        </div>
+                      )}
                     </div>
-                    <div className="font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full whitespace-nowrap">
-                      {mission.reward_points}P
-                    </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {selectedImage && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-6"
-          onClick={() => { setSelectedImage(null); setScale(1); }}
-        >
-          <div 
-            className="relative w-full h-full flex overflow-auto custom-scrollbar"
-            onClick={(e) => e.stopPropagation()}
-            onWheel={(e) => {
-              if (e.deltaY < 0) setScale((prev) => Math.min(prev + 0.2, 5));
-              else setScale((prev) => Math.max(prev - 0.2, 0.5));
-            }}
-          >
-            <button 
-              className="fixed top-6 right-8 text-white text-4xl font-bold hover:text-gray-300 z-[60] bg-black/50 w-12 h-12 rounded-full flex items-center justify-center"
-              onClick={() => { setSelectedImage(null); setScale(1); }}
-            >
-              &times;
-            </button>
-            <img 
-              src={selectedImage} 
-              alt="확대된 인증 사진" 
-              className="m-auto transition-all duration-150 ease-out shadow-2xl"
-              style={{ height: `${scale * 85}vh`, maxWidth: "none", objectFit: "contain" }} 
-            />
-          </div>
-          <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-black/70 text-white px-5 py-2.5 rounded-full text-sm pointer-events-none z-[60] font-bold shadow-lg">
-            마우스 휠로 확대/축소 ({(scale * 100).toFixed(0)}%)
-          </div>
+          {/* 등록 및 내역 탭 */}
+          {activeTab === 'CREATE' && (
+            <>
+              {/* 좌측: 새 미션 폼 */}
+              <div className="lg:col-span-1">
+                <form onSubmit={handleCreateMission} className="bg-white p-7 rounded-3xl border border-green-100 shadow-sm space-y-5 sticky top-24">
+                  <div className="border-b border-gray-100 pb-3 mb-2">
+                    <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
+                      <span className="text-xl">📝</span> 새 미션 등록
+                    </h3>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <label className="text-xs font-extrabold text-gray-700 ml-1">진행 날짜</label>
+                    <input type="date" required value={newDate} onChange={e => setNewDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-extrabold text-gray-700 ml-1">미션 제목</label>
+                    <input type="text" required placeholder="예: 텀블러 사용하기 🥤" value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-extrabold text-gray-700 ml-1">상세 설명</label>
+                    <textarea required placeholder="예: 개인 텀블러를 사용한 사진을 찍어주세요." rows={3} value={newDesc} onChange={e => setNewDesc(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none resize-none" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-extrabold text-yellow-700 ml-1">보상 포인트</label>
+                    <input type="number" required min="0" value={newPoints} onChange={e => setNewPoints(Number(e.target.value))} className="w-full border border-yellow-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-yellow-500 bg-yellow-50 font-bold" />
+                  </div>
+                  <button type="submit" disabled={loading} className="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl hover:bg-green-700 shadow-md transition-all mt-4">
+                    {loading ? '등록 중...' : '미션 등록하기'}
+                  </button>
+                </form>
+              </div>
+
+              {/* 우측: 미션 내역 리스트 */}
+              <div className="lg:col-span-2 bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm">
+                <h3 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
+                  <span className="bg-gray-100 p-2 rounded-xl text-lg">🗓️</span> 전체 미션 내역
+                </h3>
+                
+                {missions.length === 0 ? (
+                  <div className="text-center py-12 bg-gray-50 rounded-2xl">
+                    <p className="text-sm font-bold text-gray-500">등록된 데일리 미션이 없습니다.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {missions.map(m => (
+                      <div key={m.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="text-[10px] font-black bg-green-100 text-green-700 px-2 py-0.5 rounded-md">{m.mission_date}</span>
+                            <h4 className="font-extrabold text-gray-900 group-hover:text-green-600 transition-colors">{m.title}</h4>
+                          </div>
+                          <p className="text-xs text-gray-500">{m.description}</p>
+                        </div>
+                        <span className="bg-blue-50 text-blue-600 text-sm font-black px-4 py-2 rounded-xl shrink-0">
+                          {m.reward_points}P 지급
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
         </div>
-      )}
+      </main>
     </div>
   );
 }
