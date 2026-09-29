@@ -8,11 +8,16 @@ import pytz
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
-    email = Column(String, unique=True, index=True, nullable=False)
-    password = Column(String, nullable=False)
+    # 🌟 1. 이메일과 비밀번호를 필수가 아니게 해제 (nullable=True 로 변경)
+    email = Column(String, unique=True, index=True, nullable=True)
+    password = Column(String, nullable=True)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     total_point = Column(Integer, default=0) 
+
+    # 🌟 2. 소셜 로그인을 위한 식별 컬럼 추가
+    login_provider = Column(String, default="LOCAL", nullable=False) # "LOCAL", "KAKAO", "NAVER"
+    social_id = Column(String, unique=True, index=True, nullable=True) # 카카오/네이버에서 주는 고유 회원번호
 
     # 🌟 관리자 여부를 판별하는 컬럼 추가
     is_admin = Column(Boolean, default=False, nullable=False)
