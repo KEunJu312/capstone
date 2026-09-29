@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useToast } from "@/app/components/ToastContext"; // 🌟 추가
+import { useToast } from "@/app/components/ToastContext";
 
 interface Region {
   id: number;
@@ -12,87 +12,219 @@ interface Region {
 
 export default function SignupPage() {
   const router = useRouter();
-  const { showToast } = useToast(); // 🌟 추가
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [regionId, setRegionId] = useState<number | "">("");
+  const { showToast } = useToast();
+
+  // 진행 단계 상태 (1: 계정, 2: 동네설정, 3: 완료)
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(false);
 
+  // 폼 상태
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [nickname, setNickname] = useState(""); // UI용 (백엔드 스키마에 없으므로 전송 제외 가능)
+  
+  // 약관 동의 상태
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [agreePrivacy, setAgreePrivacy] = useState(false);
+
+  // 지역 설정 상태
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [selectedRegionId, setSelectedRegionId] = useState<number | "">("");
+  const [selectedRegionName, setSelectedRegionName] = useState("");
+
+  // 페이지 로드 시 지역 목록 가져오기
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`)
       .then((res) => res.json())
-      .then((data) => {
-        setRegions(data);
-        if (data.length > 0) setRegionId(data[0].id);
-      })
-      .catch((err) => console.error("지역 로딩 실패:", err));
+      .then((data) => setRegions(data))
+      .catch((err) => console.error("지역 로딩 실패", err));
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Step 1 -> Step 2 진행 로직
+  const handleNextToStep2 = () => {
+    if (!email || !password || !passwordConfirm || !nickname) {
+      return showToast("모든 정보를 입력해주세요.", "error");
+    }
+    if (password !== passwordConfirm) {
+      return showToast("비밀번호가 일치하지 않습니다.", "error");
+    }
+    if (!agreeTerms || !agreePrivacy) {
+      return showToast("필수 약관에 동의해야 합니다.", "error");
+    }
+    setStep(2);
+  };
 
-    if (!regionId) {
-      showToast("내 동네를 선택해주세요.", 'error'); // 🌟 수정
-      return;
+  // Step 2 -> Step 3 (실제 회원가입 처리)
+  const handleSignupSubmit = async () => {
+    if (!selectedRegionId) {
+      return showToast("우리 동네(지역)를 선택해주세요.", "error");
     }
 
     setLoading(true);
-
     try {
+      // 🌟 현재 백엔드의 UserCreate 스키마(email, password, region_id)에 맞춰 전송
+      const payload = {
+        email,
+        password,
+        region_id: Number(selectedRegionId)
+      };
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, region_id: Number(regionId) }),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
-        showToast("회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.", 'success'); // 🌟 수정
-        router.push("/login");
+        // 선택한 지역 이름을 저장 (완료 화면 표시용)
+        const region = regions.find((r) => r.id === Number(selectedRegionId));
+        if (region) setSelectedRegionName(region.name);
+        
+        setStep(3); // 가입 완료 화면으로 이동
       } else {
         const errorData = await res.json();
-        showToast(`가입 실패: ${errorData.detail || "오류가 발생했습니다."}`, 'error'); // 🌟 수정
+        showToast(errorData.detail || "회원가입에 실패했습니다.", "error");
       }
-    } catch (err) {
-      console.error("회원가입 요청 실패:", err);
-      showToast("서버에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인해주세요.", 'error'); // 🌟 수정
+    } catch (error) {
+      showToast("서버와 연결할 수 없습니다.", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-md p-8">
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">우리동네 ON 회원가입</h2>
+    <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex flex-col font-sans">
+      
+      {/* 🌟 공통 인증 헤더 & 프로그레스 바 */}
+      <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden">
+        <h1 className="text-lg font-black text-center text-green-600">우리동네 ON</h1>
+      </header>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">이메일</label>
-            <input type="email" required className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" />
+      <main className="flex-1 w-full max-w-md mx-auto flex flex-col p-6 sm:p-10 md:my-10 md:bg-white md:rounded-3xl md:shadow-lg relative">
+        
+        {/* 진행률 표시기 (Progress Bar) */}
+        <div className="mb-8">
+          <div className="flex justify-between items-center relative z-10 px-2">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${step >= 1 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-400'}`}>1</div>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${step >= 2 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-400'}`}>2</div>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${step === 3 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-400'}`}>3</div>
           </div>
+          <div className="absolute top-10 left-10 right-10 h-1 bg-gray-100 -z-0 hidden sm:block">
+            <div className="h-full bg-green-600 transition-all duration-300" style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}></div>
+          </div>
+          <div className="flex justify-between mt-2 px-1">
+            <span className={`text-xs font-bold ${step >= 1 ? 'text-green-700' : 'text-gray-400'}`}>계정</span>
+            <span className={`text-xs font-bold ${step >= 2 ? 'text-green-700' : 'text-gray-400'}`}>우리동네</span>
+            <span className={`text-xs font-bold ${step === 3 ? 'text-green-700' : 'text-gray-400'}`}>완료</span>
+          </div>
+        </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">비밀번호</label>
-            <input type="password" required className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-          </div>
+        {/* ================= STEP 1: 계정 정보 ================= */}
+        {step === 1 && (
+          <div className="flex-1 flex flex-col animate-fadeIn">
+            <div className="mb-6">
+              <span className="text-green-600 font-extrabold text-sm mb-1 block">STEP 1. 계정 정보</span>
+              <h2 className="text-2xl font-black text-gray-900 mb-2">우리동네 ON 시작하기</h2>
+              <p className="text-gray-500 text-sm">서비스 이용을 위한 기본 정보를 입력해주세요.</p>
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">내 동네 선택</label>
-            <select className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" value={regionId} onChange={(e) => setRegionId(Number(e.target.value))}>
-              {regions.map((reg) => (<option key={reg.id} value={reg.id}>{reg.name}</option>))}
-            </select>
-          </div>
+            <div className="space-y-4 flex-1">
+              <input type="email" placeholder="이메일 주소" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white transition-colors" />
+              <input type="text" placeholder="닉네임 (활동명)" value={nickname} onChange={e => setNickname(e.target.value)} className="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white transition-colors" />
+              <input type="password" placeholder="비밀번호" value={password} onChange={e => setPassword(e.target.value)} className="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white transition-colors" />
+              <input type="password" placeholder="비밀번호 확인" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} className="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white transition-colors" />
+              
+              <div className="pt-4 space-y-2">
+                <label className="flex items-center gap-3 cursor-pointer p-2 rounded hover:bg-gray-50">
+                  <input type="checkbox" checked={agreeTerms} onChange={e => setAgreeTerms(e.target.value === 'on')} className="w-5 h-5 text-green-600 rounded border-gray-300 focus:ring-green-500" />
+                  <span className="text-sm text-gray-700 font-medium">[필수] 서비스 이용약관 동의</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer p-2 rounded hover:bg-gray-50">
+                  <input type="checkbox" checked={agreePrivacy} onChange={e => setAgreePrivacy(e.target.value === 'on')} className="w-5 h-5 text-green-600 rounded border-gray-300 focus:ring-green-500" />
+                  <span className="text-sm text-gray-700 font-medium">[필수] 개인정보 수집 및 이용 동의</span>
+                </label>
+              </div>
+            </div>
 
-          <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-md text-sm transition">
-            {loading ? "가입 중..." : "가입하기"}
-          </button>
-          <div className="text-center mt-4">
-            <span className="text-sm text-gray-500">이미 계정이 있으신가요? </span>
-            <Link href="/login" className="text-sm font-semibold text-blue-600 hover:underline">로그인하기</Link>
+            <button onClick={handleNextToStep2} className="w-full bg-gray-900 text-white py-4 rounded-xl text-sm font-bold hover:bg-gray-800 transition-colors mt-8 shadow-sm">
+              다음 단계로
+            </button>
           </div>
-        </form>
-      </div>
+        )}
+
+        {/* ================= STEP 2: 지역 설정 ================= */}
+        {step === 2 && (
+          <div className="flex-1 flex flex-col animate-fadeIn">
+            <div className="mb-6">
+              <span className="text-green-600 font-extrabold text-sm mb-1 block">STEP 2. 지역 설정</span>
+              <h2 className="text-2xl font-black text-gray-900 mb-2">우리동네를 설정해주세요.</h2>
+              <p className="text-gray-500 text-sm leading-relaxed">
+                선택한 지역을 기준으로<br/>동네 소식과 생활 의견을 보여드려요.
+              </p>
+            </div>
+
+            <div className="flex-1 bg-green-50/50 p-6 rounded-2xl border border-green-100 flex flex-col items-center justify-center gap-6 mb-8">
+              <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm">📍</div>
+              
+              <div className="w-full space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-600 mb-1 ml-1">거주 시/군</label>
+                  <select disabled className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-100 text-gray-500 font-bold appearance-none">
+                    <option>용인시</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-green-700 mb-1 ml-1">관심 구/동 선택</label>
+                  <select 
+                    value={selectedRegionId} 
+                    onChange={e => setSelectedRegionId(Number(e.target.value))}
+                    className="w-full border-2 border-green-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-green-500 bg-white font-bold text-gray-800 shadow-sm"
+                  >
+                    <option value="" disabled>-- 동네를 선택해주세요 --</option>
+                    {regions.map(r => (
+                      <option key={r.id} value={r.id}>{r.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-auto">
+              <button onClick={() => setStep(1)} className="w-1/3 bg-gray-100 text-gray-600 py-4 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
+                이전
+              </button>
+              <button onClick={handleSignupSubmit} disabled={loading} className="w-2/3 bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
+                {loading ? "처리 중..." : "가입 완료"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ================= STEP 3: 가입 완료 ================= */}
+        {step === 3 && (
+          <div className="flex-1 flex flex-col items-center justify-center text-center animate-fadeIn py-10">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-4xl mb-6">
+              🎉
+            </div>
+            
+            <h2 className="text-3xl font-black text-gray-900 mb-4">가입이 완료됐어요!</h2>
+            <p className="text-gray-500 leading-relaxed mb-8">
+              이제 우리동네 ON에서<br/>내 동네의 이야기를 만나보세요.
+            </p>
+
+            <div className="bg-gray-50 border border-gray-100 py-3 px-8 rounded-full mb-10 inline-flex items-center gap-2">
+              <span className="text-lg">📍</span>
+              <span className="font-bold text-gray-800">{selectedRegionName} 주민</span>
+            </div>
+
+            <Link href="/login" className="w-full bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
+              로그인하고 시작하기
+            </Link>
+          </div>
+        )}
+
+      </main>
     </div>
   );
 }
