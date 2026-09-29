@@ -48,13 +48,16 @@ class PostResponse(BaseModel):
     content: str
     user_id: int
     region_id: int
-    post_type: str                      # ▼ 추가
-    issue_status: Optional[str] = None  # ▼ 추가
+    post_type: str                      
+    issue_status: Optional[str] = None  
     created_at: datetime
     updated_at: Optional[datetime] = None
 
     admin_memo: Optional[str] = None
-    is_notice: bool = False # 👈 응답에 공지 여부 추가
+    is_notice: bool = False 
+    
+    # 🌟 팀원 피드백 반영: 기본값 False 추가
+    author_is_admin: bool = False 
 
     class Config:
         from_attributes = True

@@ -56,6 +56,12 @@ class Post(Base):
     
     is_notice = Column(Boolean, default=False)
 
+    # 🌟 추가: 작성자가 관리자인지 확인하는 속성
+    @property
+    def author_is_admin(self) -> bool:
+        return self.author.is_admin if self.author else False
+
+
 class Comment(Base):
     __tablename__ = "comments"
 
