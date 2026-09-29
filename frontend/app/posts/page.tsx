@@ -13,7 +13,6 @@ interface Post {
   issue_status: string | null;
   created_at: string;
   is_notice: boolean;
-  author_is_admin: boolean; // 🌟 이 줄을 3개 파일 모두 추가!
 }
 
 interface Region {
@@ -35,9 +34,7 @@ export default function PostsPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // 🌟 [추가] 폼 열림/닫힘 상태 관리
   const [isFormOpen, setIsFormOpen] = useState(false);
-
   const [isNotice, setIsNotice] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number>(0);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -157,7 +154,12 @@ export default function PostsPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, content, post_type: postType, is_notice: isNotice }),
+        body: JSON.stringify({ 
+          title, 
+          content, 
+          post_type: postType, 
+          is_notice: isAdmin ? isNotice : false 
+        }),
       });
 
       if (res.ok) {
@@ -168,7 +170,7 @@ export default function PostsPage() {
         if (activeTab === "ALL") setPostType("GENERAL");
         
         setActiveTab("ALL");
-        setIsFormOpen(false); // 🌟 작성 완료 시 폼 닫기
+        setIsFormOpen(false); 
         fetchPosts(selectedRegion, "ALL", searchQuery, 1); 
       }
     } finally {
@@ -180,7 +182,6 @@ export default function PostsPage() {
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
       <main className="max-w-[900px] mx-auto p-4 space-y-8 mt-6">
         
-        {/* 헤더 & 지역 필터 */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
           <div>
             <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
@@ -200,7 +201,6 @@ export default function PostsPage() {
           </select>
         </div>
 
-        {/* 검색창 */}
         <form 
           onSubmit={(e) => {
             e.preventDefault();
@@ -223,7 +223,6 @@ export default function PostsPage() {
           </button>
         </form>
 
-        {/* 탭 메뉴 */}
         <div className="flex gap-2 border-b border-gray-200 pb-0">
           {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: "🏘 동네 이야기" }, { id: "ISSUE", label: "🔥 생활 의견" }].map(tab => (
             <button
@@ -240,7 +239,6 @@ export default function PostsPage() {
           ))}
         </div>
 
-        {/* 🌟 폼 열림/닫힘 토글 영역 */}
         {isLoggedIn && (
           !isFormOpen ? (
             <button
@@ -259,7 +257,6 @@ export default function PostsPage() {
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">이웃들과 나누고 싶은 소식이나 의견을 자유롭게 적어주세요.</p>
                 </div>
-                {/* 폼 닫기 버튼 */}
                 <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
                   ✕
                 </button>
@@ -331,77 +328,76 @@ export default function PostsPage() {
           )
         )}
 
-      <section className="space-y-4">
-        {isFetching ? (
-          <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-3"></div>
-            <p className="text-gray-500 text-sm font-medium">동네 소식을 불러오는 중입니다...</p>
-          </div>
-        ) : error ? (
-          <div className="py-16 text-center bg-red-50 rounded-xl border border-red-100 flex flex-col items-center justify-center">
-            <span className="text-3xl mb-3">⚠️</span>
-            <p className="text-red-700 text-sm font-bold mb-4">{error}</p>
-            <button 
-              onClick={() => fetchPosts(selectedRegion, activeTab, searchQuery, currentPage)}
-              className="bg-white border border-red-200 text-red-600 px-5 py-2 rounded-lg text-sm font-semibold hover:bg-red-50 shadow-sm transition"
-            >
-              다시 시도하기 🔄
-            </button>
-          </div>
-        ) : posts.length === 0 ? (
-          <div className="py-16 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-            <span className="text-4xl mb-3 opacity-50">📭</span>
-            <p className="text-gray-600 font-bold mb-1">해당 조건에 등록된 게시글이 없습니다.</p>
-            <p className="text-gray-400 text-xs">새로운 글을 작성하여 이웃과 소통해 보세요!</p>
-          </div>
-        ) : (
-          posts.map(post => (
-            <Link 
-              href={`/posts/${post.id}`} 
-              key={post.id} 
-              className={`block p-5 rounded-xl shadow-sm border transition ${
-                post.is_notice 
-                  ? 'bg-purple-50 border-purple-300 hover:border-purple-400' 
-                  : 'bg-white border-gray-200 hover:border-blue-400'
-              }`}
-            >
-              <div className="flex gap-2 items-center flex-wrap mb-2">
-                {/* 1. 공지사항 뱃지 (독립) */}
-                {post.is_notice && (
-                  <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
-                    📢 공지
+        <section className="space-y-4">
+          {isFetching ? (
+            <div className="py-20 text-center bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
+              <p className="text-gray-500 font-bold">동네 소식을 불러오는 중입니다...</p>
+            </div>
+          ) : error ? (
+            <div className="py-20 text-center bg-red-50 rounded-3xl border border-red-100 flex flex-col items-center justify-center">
+              <span className="text-4xl mb-4">⚠️</span>
+              <p className="text-red-700 font-bold mb-5">{error}</p>
+              <button 
+                onClick={() => fetchPosts(selectedRegion, activeTab, searchQuery, currentPage)}
+                className="bg-white border border-red-200 text-red-600 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 shadow-sm transition-all"
+              >
+                다시 시도하기 🔄
+              </button>
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="py-24 text-center bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+              <span className="text-5xl mb-4 opacity-30">📭</span>
+              <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 게시글이 없습니다.</p>
+              <p className="text-gray-400 text-sm">가장 먼저 이웃들에게 소식을 전해 보세요!</p>
+            </div>
+          ) : (
+            posts.map(post => (
+              <Link 
+                href={`/posts/detail?id=${post.id}`} 
+                key={post.id} 
+                className={`block p-6 rounded-3xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 ${
+                  post.is_notice 
+                    ? 'bg-gradient-to-r from-purple-50 to-white border-purple-200 hover:border-purple-400' 
+                    : 'bg-white border-gray-100 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  {post.is_notice && (
+                    <span className="text-[11px] font-black px-2.5 py-1 rounded-md bg-purple-100 text-purple-700">
+                      📢 공지
+                    </span>
+                  )}
+                  <span className={`text-[11px] font-black px-2.5 py-1 rounded-md ${post.post_type === 'ISSUE' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'}`}>
+                    {post.post_type === 'ISSUE' ? '💡 생활 의견' : '🏘 동네 이야기'}
                   </span>
-                )}
+                  
+                  {post.post_type === 'ISSUE' && (
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm ${
+                      post.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : 
+                      post.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'
+                    }`}>
+                      {post.issue_status === 'RESOLVED' ? '해결완료' : post.issue_status === 'PARTICIPATING' ? '참여 중' : '검토 중'}
+                    </span>
+                  )}
 
-                {/* 2. 관리자 뱃지 (독립) */}
-                {post.author_is_admin && (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
-                    👑 관리자
-                  </span>
-                )}
+                  {post.is_notice && (
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-900 text-white shadow-sm">
+                      👑 관리자
+                    </span>
+                  )}
+                </div>
+                
+                <h3 className="text-lg font-extrabold text-gray-900 mb-2 leading-snug group-hover:text-blue-600">{post.title}</h3>
+                <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{post.content}</p>
+                <div className="text-xs font-medium text-gray-400 mt-4 flex items-center gap-1">
+                  🕒 {new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}
+                </div>
+              </Link>
+            ))
+          )} 
+        </section>
 
-                {/* 3. 카테고리 뱃지 (🌟 복구됨!) */}
-                <span className={`text-[10px] font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                  {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
-                </span>
-
-                {/* 4. 이슈 진행 상태 뱃지 */}
-                {post.post_type === 'ISSUE' && (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
-                    {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
-                  </span>
-                )}
-              </div>
-              
-              <h3 className="font-bold text-gray-900 mb-1">{post.title}</h3>
-              <p className="text-sm text-gray-600 line-clamp-2">{post.content}</p>
-              <div className="text-xs text-gray-400 mt-3">{new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}</div>
-            </Link>
-          ))
-        )} 
-      </section>
-
-        {/* 페이지네이션 */}
         {totalPages >= 1 && (
           <div className="flex justify-center items-center gap-2 mt-10 pt-4">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
