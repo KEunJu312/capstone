@@ -13,6 +13,9 @@ from app.models import PointHistory
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
+# 🌟 나중에 관리자 이메일을 바꿀 때는 아래 변수 값만 수정하시면 됩니다!
+ADMIN_EMAIL = "admin@test.com"
+
 # 1. 내 정보 조회
 @router.get("/me")
 def get_my_info(current_user: User = Depends(get_current_user)):
@@ -22,8 +25,8 @@ def get_my_info(current_user: User = Depends(get_current_user)):
         "region_id": current_user.region_id,
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,
-        # 🌟 이메일 안전장치 추가
-        "is_admin": current_user.is_admin or current_user.email == "admin@test.com"
+        # 🌟 하드코딩 제거: ADMIN_EMAIL 변수를 바라보도록 수정
+        "is_admin": current_user.is_admin or current_user.email == ADMIN_EMAIL
     }
 
 # 2. 내가 쓴 동네 소식 조회

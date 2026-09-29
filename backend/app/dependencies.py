@@ -40,9 +40,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     
     return user
 
+# 🌟 나중에 관리자 이메일을 바꿀 때는 아래 변수 값만 수정하시면 됩니다!
+ADMIN_EMAIL = "admin@test.com"
+
 # 2. 현재 로그인한 유저가 '관리자'인지 확인하는 함수
 def get_current_admin(current_user: User = Depends(get_current_user)):
-    # 🌟 DB 값이 없더라도 이메일이 admin@test.com이면 무조건 관리자 패스!
-    if not current_user.is_admin and current_user.email != "admin@test.com": 
+    # 🌟 하드코딩 제거: ADMIN_EMAIL 변수를 바라보도록 수정
+    if not current_user.is_admin and current_user.email != ADMIN_EMAIL: 
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     return current_user
