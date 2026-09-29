@@ -22,10 +22,10 @@ def get_my_info(current_user: User = Depends(get_current_user)):
     return {
         "id": current_user.id,
         "email": current_user.email,
+        "nickname": current_user.nickname, # 🌟 드디어 닉네임 추가!
         "region_id": current_user.region_id,
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,
-        # 🌟 하드코딩 제거: ADMIN_EMAIL 변수를 바라보도록 수정
         "is_admin": current_user.is_admin or current_user.email == ADMIN_EMAIL
     }
 

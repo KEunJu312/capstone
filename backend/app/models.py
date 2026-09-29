@@ -14,6 +14,7 @@ class User(Base):
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     total_point = Column(Integer, default=0) 
+    nickname = Column(String, nullable=True)
 
     # 🌟 2. 소셜 로그인을 위한 식별 컬럼 추가
     login_provider = Column(String, default="LOCAL", nullable=False) # "LOCAL", "KAKAO", "NAVER"

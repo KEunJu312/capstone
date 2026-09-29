@@ -7,6 +7,7 @@ class UserCreate(BaseModel):
     email: str
     password: str
     region_id: int
+    nickname: str
 
 # 로그인 요청 데이터
 class UserLogin(BaseModel):
@@ -20,6 +21,7 @@ class UserResponse(BaseModel):
     region_id: int
     total_point: int
     is_admin: bool # 🌟 이 줄이 없으면 프론트에서 절대 버튼이 안 뜹니다!
+    nickname: str | None = None
 
     class Config:
         from_attributes = True
