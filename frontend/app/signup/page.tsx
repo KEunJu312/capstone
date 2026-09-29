@@ -14,17 +14,18 @@ export default function SignupPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  // 진행 단계 상태 (1: 계정, 2: 동네설정, 3: 완료)
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(false);
+
+  // 🌟 소셜 로그인 정보 저장용 상태
+  const [socialData, setSocialData] = useState<{ provider: string; social_id: string } | null>(null);
 
   // 폼 상태
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [nickname, setNickname] = useState(""); // UI용 (백엔드 스키마에 없으므로 전송 제외 가능)
+  const [nickname, setNickname] = useState("");
   
-  // 약관 동의 상태
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
 
@@ -33,51 +34,68 @@ export default function SignupPage() {
   const [selectedRegionId, setSelectedRegionId] = useState<number | "">("");
   const [selectedRegionName, setSelectedRegionName] = useState("");
 
-  // 페이지 로드 시 지역 목록 가져오기
   useEffect(() => {
+    // 1. 지역 목록 로드
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`)
       .then((res) => res.json())
       .then((data) => setRegions(data))
       .catch((err) => console.error("지역 로딩 실패", err));
+
+    // 🌟 2. URL에서 소셜 로그인 파라미터 감지 (예: ?provider=KAKAO&social_id=12345)
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const provider = params.get("provider");
+      const social_id = params.get("social_id");
+
+      if (provider && social_id) {
+        setSocialData({ provider, social_id });
+        // 소셜 가입자는 이메일 입력(STEP 1)을 건너뛰고 바로 동네 설정(STEP 2)으로 직행
+        setStep(2);
+      }
+    }
   }, []);
 
-  // Step 1 -> Step 2 진행 로직
   const handleNextToStep2 = () => {
-    if (!email || !password || !passwordConfirm || !nickname) {
-      return showToast("모든 정보를 입력해주세요.", "error");
-    }
-    if (password !== passwordConfirm) {
-      return showToast("비밀번호가 일치하지 않습니다.", "error");
-    }
-    if (!agreeTerms || !agreePrivacy) {
-      return showToast("필수 약관에 동의해야 합니다.", "error");
-    }
+    if (!email || !password || !passwordConfirm || !nickname) return showToast("모든 정보를 입력해주세요.", "error");
+    if (password !== passwordConfirm) return showToast("비밀번호가 일치하지 않습니다.", "error");
+    if (!agreeTerms || !agreePrivacy) return showToast("필수 약관에 동의해야 합니다.", "error");
     setStep(2);
   };
 
-  // Step 2 -> Step 3 (실제 회원가입 처리)
   const handleSignupSubmit = async () => {
-    if (!selectedRegionId) {
-      return showToast("우리 동네(지역)를 선택해주세요.", "error");
-    }
+    if (!selectedRegionId) return showToast("우리 동네(지역)를 선택해주세요.", "error");
 
     setLoading(true);
     try {
-      // 🌟 현재 백엔드의 UserCreate 스키마(email, password, region_id)에 맞춰 전송
-      const payload = {
-        email,
-        password,
-        region_id: Number(selectedRegionId)
-      };
+      // 🌟 소셜 가입인지 이메일 가입인지에 따라 다르게 Payload 구성
+      const payload = socialData 
+        ? {
+            login_provider: socialData.provider,
+            social_id: socialData.social_id,
+            region_id: Number(selectedRegionId)
+          }
+        : {
+            email,
+            password,
+            region_id: Number(selectedRegionId)
+          };
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, {
+      // 🌟 호출할 엔드포인트도 분리 가능 (백엔드 설계에 맞춤)
+      const endpoint = socialData ? "/auth/social/signup" : "/auth/signup";
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       if (res.ok) {
-        // 선택한 지역 이름을 저장 (완료 화면 표시용)
+        const data = await res.json();
+        // 소셜 로그인의 경우 가입 성공 즉시 토큰을 내려받아 저장하도록 구현 추천
+        if (data.access_token) {
+          localStorage.setItem("token", data.access_token);
+        }
+
         const region = regions.find((r) => r.id === Number(selectedRegionId));
         if (region) setSelectedRegionName(region.name);
         
@@ -96,7 +114,7 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex flex-col font-sans">
       
-      {/* 🌟 공통 인증 헤더 & 프로그레스 바 */}
+      {/* 공통 인증 헤더 & 프로그레스 바 */}
       <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden">
         <h1 className="text-lg font-black text-center text-green-600">우리동네 ON</h1>
       </header>
@@ -120,8 +138,8 @@ export default function SignupPage() {
           </div>
         </div>
 
-        {/* ================= STEP 1: 계정 정보 ================= */}
-        {step === 1 && (
+        {/* ================= STEP 1: 계정 정보 (일반 가입자만 노출) ================= */}
+        {step === 1 && !socialData && (
           <div className="flex-1 flex flex-col animate-fadeIn">
             <div className="mb-6">
               <span className="text-green-600 font-extrabold text-sm mb-1 block">STEP 1. 계정 정보</span>
@@ -191,10 +209,12 @@ export default function SignupPage() {
             </div>
 
             <div className="flex gap-3 mt-auto">
-              <button onClick={() => setStep(1)} className="w-1/3 bg-gray-100 text-gray-600 py-4 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
-                이전
-              </button>
-              <button onClick={handleSignupSubmit} disabled={loading} className="w-2/3 bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
+              {!socialData && (
+                <button onClick={() => setStep(1)} className="w-1/3 bg-gray-100 text-gray-600 py-4 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
+                  이전
+                </button>
+              )}
+              <button onClick={handleSignupSubmit} disabled={loading} className={`${socialData ? 'w-full' : 'w-2/3'} bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm`}>
                 {loading ? "처리 중..." : "가입 완료"}
               </button>
             </div>
@@ -218,8 +238,12 @@ export default function SignupPage() {
               <span className="font-bold text-gray-800">{selectedRegionName} 주민</span>
             </div>
 
-            <Link href="/login" className="w-full bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
-              로그인하고 시작하기
+            {/* 🌟 소셜 가입자(또는 토큰이 이미 있는 경우)는 로그인 화면을 거치지 않고 바로 홈으로 진입 */}
+            <Link 
+              href={socialData || typeof window !== 'undefined' && localStorage.getItem('token') ? "/" : "/login"} 
+              className="w-full bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm"
+            >
+              {socialData || (typeof window !== 'undefined' && localStorage.getItem('token')) ? "우리동네 ON 시작하기" : "로그인하고 시작하기"}
             </Link>
           </div>
         )}

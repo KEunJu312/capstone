@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react"; // (맨 위에 없으면 추가)
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
 
@@ -28,7 +29,6 @@ export default function LoginPage() {
         const data = await res.json();
         localStorage.setItem("token", data.access_token);
         showToast("로그인되었습니다.", "success");
-        // 로그인 성공 후 페이지 강제 새로고침으로 전역 상태(토큰) 동기화
         window.location.href = "/";
       } else {
         const errorData = await res.json();
@@ -41,10 +41,23 @@ export default function LoginPage() {
     }
   };
 
+  // 🌟 소셜 로그인 버튼 연결 로직
   const handleOAuthLogin = (provider: string) => {
-    // 향후 백엔드 OAuth 연동 시 사용할 함수
-    showToast(`${provider} 로그인은 현재 준비 중입니다.`, "info");
+    // 백엔드의 소셜 로그인 시작 엔드포인트로 이동합니다. (향후 백엔드 라우터에 맞게 수정 가능)
+    const endpoint = provider === '카카오' ? '/auth/kakao/login' : '/auth/naver/login';
+    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
   };
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("token");
+      if (token) {
+        localStorage.setItem("token", token);
+        showToast("소셜 계정으로 로그인되었습니다.", "success");
+        window.location.href = "/";
+      }
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex items-center justify-center font-sans">
