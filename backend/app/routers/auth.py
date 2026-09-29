@@ -1,5 +1,6 @@
 import os
 import requests
+import urllib.parse
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
@@ -79,9 +80,9 @@ def kakao_login():
     auth_url = f"https://kauth.kakao.com/oauth/authorize?client_id={KAKAO_CLIENT_ID}&redirect_uri={KAKAO_REDIRECT_URI}&response_type=code"
     return RedirectResponse(url=auth_url)
 
+# --- 1. 카카오 로그인 API ---
 @router.get("/kakao/callback")
 def kakao_callback(code: str, db: Session = Depends(get_db)):
-    # 1. 코드를 카카오 토큰으로 교환
     token_res = requests.post("https://kauth.kakao.com/oauth/token", data={
         "grant_type": "authorization_code",
         "client_id": KAKAO_CLIENT_ID,
@@ -89,6 +90,21 @@ def kakao_callback(code: str, db: Session = Depends(get_db)):
         "code": code
     })
     access_token = token_res.json().get("access_token")
+
+# 🌟 닉네임 가져오기 추가
+    user_info = requests.get("https://kapi.kakao.com/v2/user/me", headers={"Authorization": f"Bearer {access_token}"}).json()
+    social_id = str(user_info.get("id"))
+    nickname = user_info.get("properties", {}).get("nickname", "카카오이웃") # 카카오 닉네임 추출
+
+    user = db.query(User).filter(User.login_provider == "KAKAO", User.social_id == social_id).first()
+
+    if user:
+        token = create_access_token({"sub": str(user.id), "email": user.email or "", "region_id": user.region_id})
+        return RedirectResponse(url=f"{FRONTEND_URL}/login?token={token}")
+    else:
+        # 한글 닉네임이 깨지지 않도록 인코딩하여 전달
+        encoded_nickname = urllib.parse.quote(nickname)
+        return RedirectResponse(url=f"{FRONTEND_URL}/signup?provider=KAKAO&social_id={social_id}&nickname={encoded_nickname}")
 
     # 2. 토큰으로 유저 고유번호(social_id) 조회
     user_res = requests.get("https://kapi.kakao.com/v2/user/me", headers={"Authorization": f"Bearer {access_token}"})
@@ -120,21 +136,25 @@ def naver_login():
     auth_url = f"https://nid.naver.com/oauth2.0/authorize?client_id={NAVER_CLIENT_ID}&redirect_uri={NAVER_REDIRECT_URI}&response_type=code&state=TEST"
     return RedirectResponse(url=auth_url)
 
+# --- 2. 네이버 로그인 API ---
 @router.get("/naver/callback")
 def naver_callback(code: str, state: str, db: Session = Depends(get_db)):
     token_url = f"https://nid.naver.com/oauth2.0/token?grant_type=authorization_code&client_id={NAVER_CLIENT_ID}&client_secret={NAVER_CLIENT_SECRET}&code={code}&state={state}"
     access_token = requests.get(token_url).json().get("access_token")
     
-    user_res = requests.get("https://openapi.naver.com/v1/nid/me", headers={"Authorization": f"Bearer {access_token}"})
-    social_id = str(user_res.json().get("response", {}).get("id"))
+    # 🌟 닉네임 가져오기 추가
+    user_info = requests.get("https://openapi.naver.com/v1/nid/me", headers={"Authorization": f"Bearer {access_token}"}).json().get("response", {})
+    social_id = str(user_info.get("id"))
+    nickname = user_info.get("nickname", "네이버이웃") # 네이버 닉네임 추출
 
     user = db.query(User).filter(User.login_provider == "NAVER", User.social_id == social_id).first()
 
     if user:
-        token = create_access_token({"sub": str(user.id), "region_id": user.region_id})
+        token = create_access_token({"sub": str(user.id), "email": user.email or "", "region_id": user.region_id})
         return RedirectResponse(url=f"{FRONTEND_URL}/login?token={token}")
     else:
-        return RedirectResponse(url=f"{FRONTEND_URL}/signup?provider=NAVER&social_id={social_id}")
+        encoded_nickname = urllib.parse.quote(nickname)
+        return RedirectResponse(url=f"{FRONTEND_URL}/signup?provider=NAVER&social_id={social_id}&nickname={encoded_nickname}")
 
 
 # --- 3. 소셜 가입자 전용 회원가입 처리 API ---
@@ -142,6 +162,7 @@ class SocialUserCreate(BaseModel):
     login_provider: str
     social_id: str
     region_id: int
+    nickname: str # 🌟 프론트엔드에서 받을 닉네임
 
 @router.post("/social/signup")
 def social_signup(user_in: SocialUserCreate, db: Session = Depends(get_db)):
@@ -153,10 +174,11 @@ def social_signup(user_in: SocialUserCreate, db: Session = Depends(get_db)):
         login_provider=user_in.login_provider,
         social_id=user_in.social_id,
         region_id=user_in.region_id,
+        nickname=user_in.nickname # 🌟 DB 저장
     )
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
-    token = create_access_token({"sub": str(new_user.id), "region_id": new_user.region_id})
+    token = create_access_token({"sub": str(new_user.id), "email": "", "region_id": new_user.region_id})
     return {"access_token": token, "token_type": "bearer"}

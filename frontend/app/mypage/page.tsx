@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 
-interface MyInfo { id: number; email: string; total_point: number; is_admin: boolean; }
+interface MyInfo { id: number; email: string | null; nickname: string | null; total_point: number; is_admin: boolean; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
 interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; start_date: string; end_date: string; }
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; }
@@ -146,15 +146,26 @@ export default function MyPage() {
       
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
-        {/* 🌟 눈 편한 블루-인디고 그라데이션으로 변경된 프로필 배너 */}
+        {/* 🌟 눈 편한 블루-인디고 그라데이션 프로필 배너 (중복 문구 제거) */}
         <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-3xl font-black">{myInfo.email.split('@')[0]} 님</h2>
+            <div className="flex items-center gap-3 mb-1.5">
+              <h2 className="text-3xl font-black">
+                {myInfo.nickname || (myInfo.email ? myInfo.email.split('@')[0] : '동네 이웃')} 님
+              </h2>
               {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm">👑 관리자</span>}
             </div>
-            <p className="text-sm font-medium text-blue-100">{myInfo.email}</p>
+            
+            {/* 이메일이 있으면 이메일을, 없으면 소셜 연동 배지 띄우기 */}
+            {myInfo.email ? (
+              <p className="text-sm font-medium text-blue-100">{myInfo.email}</p>
+            ) : (
+              <p className="text-xs font-bold text-blue-100 bg-white/10 px-3 py-1 rounded-md w-fit backdrop-blur-sm border border-white/20">
+                ✓ 소셜 연동 계정
+              </p>
+            )}
           </div>
+          
           <div className="z-10 sm:text-right bg-white/10 p-5 rounded-2xl backdrop-blur-sm border border-white/20">
             <p className="text-sm font-bold text-blue-100 mb-1">사용 가능한 보유 포인트</p>
             <p className="text-4xl sm:text-5xl font-black tracking-tight text-white">
