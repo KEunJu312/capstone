@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation"; // 🌟 useSearchParams 대신 useParams 사용
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 
@@ -17,7 +17,6 @@ interface Post {
   created_at: string;
   updated_at: string | null;
   is_notice: boolean;
-  author_is_admin: boolean; 
 }
 
 interface Comment {
@@ -27,19 +26,18 @@ interface Comment {
   created_at: string;
 }
 
-// 🌟 ClientWrapper에서 params를 넘겨주므로 props 에러가 나지 않도록 파라미터 타입 지정
-export default function PostDetailPage({ params: wrapperParams }: { params?: any }) {
+export default function PostDetailPage() {
   const router = useRouter();
-  const params = useParams(); 
-  const postId = params?.id || wrapperParams?.id; // 🌟 정상적으로 /posts/123 에서 123을 추출
+  const searchParams = useSearchParams();
+  const postId = searchParams.get("id");
   const { showToast } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
-  
   const [isAdmin, setIsAdmin] = useState(false);
+  
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -93,35 +91,44 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
           setIsFollowing(followData.following);
         }
       }
-
     } catch (err: any) {
       showToast(err.message, "error");
-      router.push("/");
+      router.push("/posts");
     }
   }, [postId, router, showToast]);
 
   useEffect(() => {
-    if (!postId) return;
-    
-    let userId = 0;
     const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        userId = Number(payload.sub);
-        setCurrentUserId(userId);
-
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data) setIsAdmin(data.is_admin === true || data.email === 'admin@test.com');
-        });
-      } catch (e) { console.error(e); }
+    
+    // 🌟 [핵심 로직] 로그인 안 되어있으면 상세 페이지를 보여주지 않고 즉시 로그인 창으로 튕겨냅니다.
+    if (!token) {
+      showToast("상세 내용을 보려면 로그인이 필요합니다.", "info");
+      router.push("/login");
+      return;
     }
+
+    // 토큰 확인 후 ID 대기
+    if (!postId) return;
+
+    let userId = 0;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      userId = Number(payload.sub);
+      setCurrentUserId(userId);
+
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data) setIsAdmin(data.is_admin === true || data.email === 'admin@test.com');
+      });
+    } catch (e) { 
+      console.error(e); 
+    }
+    
     fetchData(userId);
-  }, [postId, fetchData]);
+  }, [postId, fetchData, router, showToast]);
 
   const handleDeletePost = async () => {
     if (!confirm("게시글을 삭제하시겠습니까?")) return;
@@ -158,7 +165,10 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status: adminStatusInput, admin_memo: adminMemoInput })
+      body: JSON.stringify({ 
+        status: adminStatusInput, 
+        admin_memo: adminMemoInput 
+      })
     });
     
     if (res.ok) {
@@ -171,8 +181,6 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
 
   const handleLikeToggle = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return showToast("로그인이 필요합니다.", "info");
-
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/like`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
@@ -187,8 +195,6 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
 
   const handleFollowToggle = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return showToast("로그인이 필요합니다.", "info");
-
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/follow`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
@@ -206,7 +212,6 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
   const handleCreateComment = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-    if (!token) return showToast("로그인이 필요합니다.", "info");
     if (!newComment.trim()) return;
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
@@ -233,8 +238,6 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
 
   const handleReportSubmit = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return showToast("로그인이 필요합니다.", "info");
-
     let finalReason = reportReason;
     if (reportReason === "기타") {
       if (!customReason.trim()) {
@@ -260,20 +263,25 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
     }
   };
 
-  if (!post) return <div className="p-8 text-center">로딩 중...</div>;
+  if (!post) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
+      <p className="text-gray-500 font-bold">게시글을 불러오는 중입니다...</p>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
-      <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
+    <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
+      <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {isAdmin && post.post_type === 'ISSUE' && (
-          <div className="bg-gray-800 text-white p-5 rounded-xl shadow-sm mb-2">
-            <h3 className="font-bold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
+          <div className="bg-gray-800 text-white p-6 rounded-3xl shadow-lg mb-2 border border-gray-700">
+            <h3 className="font-extrabold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <span className="text-sm text-gray-300 w-16">진행 상태</span>
+                <span className="text-sm font-bold text-gray-300 w-16">진행 상태</span>
                 <select
-                  className="text-sm border border-gray-600 rounded px-3 py-1.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="text-sm font-bold border border-gray-600 rounded-xl px-4 py-2.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   value={adminStatusInput}
                   onChange={(e) => setAdminStatusInput(e.target.value)}
                 >
@@ -283,9 +291,9 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
                 </select>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-sm text-gray-300 w-16 pt-2">안내 메모</span>
+                <span className="text-sm font-bold text-gray-300 w-16 pt-3">안내 메모</span>
                 <textarea
-                  className="flex-1 text-sm border border-gray-600 rounded px-3 py-2 bg-gray-700 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 text-sm border border-gray-600 rounded-xl px-4 py-3 bg-gray-700 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={2}
                   placeholder="주민들에게 진행 상황을 알려주는 메모를 남겨주세요."
                   value={adminMemoInput}
@@ -295,7 +303,7 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
               <div className="flex justify-end pt-2">
                 <button
                   onClick={handleAdminUpdate}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-sm font-bold transition shadow-sm"
                 >
                   변경 사항 저장
                 </button>
@@ -304,49 +312,48 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
           </div>
         )}
 
-        <article className="bg-white p-8 rounded-xl shadow-sm border">
-          <div className="flex justify-between items-start border-b pb-4 mb-6">
-            <div className="w-full mr-4">
-              <div className="flex gap-2 items-center flex-wrap mb-2">
-                {post.is_notice && (
-                  <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
-                    📢 공지
-                  </span>
-                )}
-
-                {post.author_is_admin && (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
-                    👑 관리자
-                  </span>
-                )}
-
-                <span className={`text-[10px] font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                  {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
-                </span>
-
-                {post.post_type === 'ISSUE' && (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
-                    {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
-                  </span>
-                )}
+        <article className="bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-gray-100">
+          <div className="flex flex-col sm:flex-row justify-between items-start border-b border-gray-100 pb-6 mb-6 gap-4">
+            <div className="w-full">
+              <div className="flex items-center flex-wrap gap-2 mb-3">
+                 {post.is_notice && (
+                   <span className="text-[11px] font-black px-2.5 py-1 rounded-md bg-purple-100 text-purple-700 shadow-sm">
+                     📢 공지사항
+                   </span>
+                 )}
+                 <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
+                    {post.post_type === 'ISSUE' ? '🔥 생활 의견' : '🏘 동네 이야기'}
+                 </span>
+                 {post.post_type === 'ISSUE' && (
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm ${
+                      post.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : 
+                      post.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'
+                    }`}>
+                      {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
+                    </span>
+                 )}
+                 {post.is_notice && (
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-gray-900 text-white shadow-sm">
+                      👑 관리자
+                    </span>
+                  )}
               </div>
+
               {isEditing ? (
                 <input 
                   type="text" 
                   value={editForm.title} 
                   onChange={e => setEditForm({...editForm, title: e.target.value})} 
-                  className="w-full text-2xl font-bold text-gray-900 mb-2 border border-gray-300 rounded px-2 py-1"
+                  className="w-full text-2xl font-black text-gray-900 mb-2 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               ) : (
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">{post.title}</h1>
+                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-snug">{post.title}</h1>
               )}
               
-              <div className="text-sm text-gray-500 flex items-center">
-                <span>작성일: {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
+              <div className="text-xs font-bold text-gray-400 flex items-center">
+                <span>🕒 {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
                 {post.updated_at && (
-                  <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">
-                    (수정됨: {new Date(post.updated_at + 'Z').toLocaleString('ko-KR')})
-                  </span>
+                  <span className="ml-2 bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md">수정됨</span>
                 )}
               </div>
             </div>
@@ -355,13 +362,13 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
               <div className="flex gap-2 flex-shrink-0">
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdatePost} className="text-sm bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-md hover:bg-blue-100">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">취소</button>
+                    <button onClick={handleUpdatePost} className="text-xs bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="text-xs bg-gray-100 text-gray-600 font-bold px-4 py-2.5 rounded-xl hover:bg-gray-200 transition">취소</button>
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">수정</button>
-                    <button onClick={handleDeletePost} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-100">삭제</button>
+                    <button onClick={() => setIsEditing(true)} className="text-xs bg-gray-50 text-gray-600 font-bold border border-gray-200 px-4 py-2.5 rounded-xl hover:bg-gray-100 transition">수정</button>
+                    <button onClick={handleDeletePost} className="text-xs bg-white text-red-600 font-bold border border-red-200 px-4 py-2.5 rounded-xl hover:bg-red-50 transition">삭제</button>
                   </>
                 )}
               </div>
@@ -369,50 +376,51 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
           </div>
           
           {post.post_type === 'ISSUE' && post.admin_memo && (
-            <div className="bg-blue-50 border-l-4 border-blue-500 p-5 mb-6 rounded-r-lg">
-              <h4 className="text-sm font-bold text-blue-800 mb-2 flex items-center gap-2">
+            <div className="bg-blue-50 border border-blue-100 p-6 mb-8 rounded-2xl relative overflow-hidden shadow-sm">
+              <div className="absolute left-0 top-0 w-1.5 h-full bg-blue-500"></div>
+              <h4 className="text-sm font-black text-blue-800 mb-2 flex items-center gap-2">
                 📢 관리자 안내
               </h4>
-              <p className="text-sm text-blue-800 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm font-medium text-blue-800 whitespace-pre-wrap leading-relaxed">
                 {post.admin_memo}
               </p>
             </div>
           )}
 
-          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[120px] mb-8">
+          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px] mb-10 text-[15px]">
             {isEditing ? (
               <textarea 
-                rows={6} 
+                rows={8} 
                 value={editForm.content} 
                 onChange={e => setEditForm({...editForm, content: e.target.value})} 
-                className="w-full border border-gray-300 rounded-md px-3 py-2" 
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none resize-none" 
               />
             ) : (
               post.content
             )}
           </div>
 
-          <div className="pt-4 border-t flex justify-between items-center">
+          <div className="pt-6 border-t border-gray-100 flex justify-between items-center">
             <div className="flex items-center gap-3">
               <button 
                 onClick={handleLikeToggle}
-                className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
-                  isLiked ? "bg-red-50 border-red-200 text-red-500" : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50"
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-full border-2 transition-all shadow-sm ${
+                  isLiked ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                <span>{isLiked ? "❤️" : "🤍"}</span>
-                <span className="font-semibold">공감 {likeCount}</span>
+                <span className={isLiked ? "scale-110 transition-transform" : ""}>{isLiked ? "❤️" : "🤍"}</span>
+                <span className="font-bold text-sm">공감 {likeCount}</span>
               </button>
 
               {(post.post_type === 'ISSUE' || post.is_notice) && (
                 <button 
                   onClick={handleFollowToggle}
-                  className={`flex items-center gap-2 px-6 py-2 rounded-full border transition ${
-                    isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-bold" : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50"
+                  className={`flex items-center gap-2 px-6 py-2.5 rounded-full border-2 transition-all shadow-sm ${
+                    isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-black hover:bg-yellow-100" : "bg-white border-gray-200 text-gray-600 font-bold hover:border-gray-300 hover:bg-gray-50"
                   }`}
                 >
-                  <span>{isFollowing ? "⭐" : "☆"}</span>
-                  <span className="font-semibold">{isFollowing ? "팔로잉" : "이슈 팔로우"}</span>
+                  <span className={isFollowing ? "scale-110 transition-transform text-yellow-500" : ""}>{isFollowing ? "⭐" : "☆"}</span>
+                  <span className="text-sm">{isFollowing ? "팔로잉" : "이슈 팔로우"}</span>
                 </button>
               )}
             </div>
@@ -420,7 +428,7 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
             {currentUserId > 0 && currentUserId !== post.user_id && (
               <button 
                 onClick={() => setShowReportModal(true)}
-                className="text-xs text-gray-400 hover:text-red-500 transition underline flex-shrink-0"
+                className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors underline flex-shrink-0"
               >
                 🚨 게시글 신고
               </button>
@@ -429,27 +437,27 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
         </article>
 
         {post.post_type === 'ISSUE' && histories.length > 0 && (
-          <div className="bg-white p-6 rounded-xl shadow-sm border">
-            <h3 className="text-base font-bold text-gray-800 mb-5 flex items-center gap-2">
-              📋 이슈 처리 현황
+          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-black text-gray-900 mb-6 flex items-center gap-2">
+              <span className="bg-gray-100 p-2 rounded-xl">📋</span> 이슈 처리 현황
             </h3>
-            <div className="space-y-4 border-l-2 border-blue-100 ml-2 pl-4">
+            <div className="space-y-6 border-l-2 border-blue-100 ml-4 pl-6 relative">
               {histories.map((h, idx) => (
                 <div key={idx} className="relative">
-                  <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-blue-500 rounded-full border-2 border-white box-content"></div>
-                  <div className="flex gap-3 items-center mb-1">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${
-                      h.status === 'RESOLVED' ? 'bg-green-100 text-green-700' : 
-                      h.status === 'PARTICIPATING' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                  <div className="absolute -left-[31px] top-1 w-3 h-3 bg-blue-500 rounded-full border-[3px] border-white box-content shadow-sm"></div>
+                  <div className="flex gap-3 items-center mb-2">
+                    <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm ${
+                      h.status === 'RESOLVED' ? 'bg-green-500 text-white' : 
+                      h.status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'
                     }`}>
                       {h.status === 'RESOLVED' ? '✅ 해결됨' : h.status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
                     </span>
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-gray-400 font-bold">
                       {new Date(h.created_at + 'Z').toLocaleString('ko-KR')}
                     </span>
                   </div>
                   {h.admin_memo && (
-                    <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
+                    <p className="text-sm font-medium text-gray-700 bg-gray-50 p-4 rounded-2xl border border-gray-100 mt-2 leading-relaxed">
                       {h.admin_memo}
                     </p>
                   )}
@@ -460,25 +468,25 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
         )}
 
         {post.post_type === 'ISSUE' && relatedVolunteers.length > 0 && (
-          <div className="bg-green-50 border border-green-200 p-6 rounded-xl shadow-sm">
-            <h3 className="text-base font-bold text-green-900 mb-4 flex items-center gap-2">
-              🌱 이 문제와 관련된 참여활동이 진행 중입니다!
+          <div className="bg-gradient-to-r from-emerald-50 to-green-50 border border-green-100 p-8 rounded-3xl shadow-sm">
+            <h3 className="text-base font-black text-green-900 mb-5 flex items-center gap-2">
+              <span className="text-xl">🌱</span> 이 문제와 관련된 참여활동이 진행 중입니다!
             </h3>
             <div className="space-y-3">
               {relatedVolunteers.map((vol) => (
-                <div key={vol.id} className="bg-white p-4 rounded-lg border border-green-100 flex justify-between items-center hover:shadow-md transition">
+                <div key={vol.id} className="bg-white p-5 rounded-2xl border border-green-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:shadow-md transition-all group">
                   <div>
-                    <h4 className="font-bold text-gray-900 mb-1">{vol.title}</h4>
-                    <p className="text-xs text-gray-500">
-                      모집 인원: {vol.capacity}명 <span className="mx-1">|</span> 
-                      보상: <span className="text-blue-600 font-bold">{vol.reward_point}P</span>
+                    <h4 className="font-extrabold text-gray-900 mb-1 group-hover:text-green-600 transition-colors">{vol.title}</h4>
+                    <p className="text-xs font-bold text-gray-500">
+                      모집 인원: {vol.capacity}명 <span className="mx-2 text-gray-300">|</span> 
+                      보상: <span className="text-green-600 font-black">{vol.reward_point}P</span>
                     </p>
                   </div>
                   <Link 
-                    href={`/volunteers/${vol.id}`} 
-                    className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-green-700 transition"
+                    href={`/volunteers/detail?id=${vol.id}`} 
+                    className="bg-green-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-green-700 shadow-sm transition-colors w-full sm:w-auto text-center"
                   >
-                    참여하기
+                    참여하기 ➔
                   </Link>
                 </div>
               ))}
@@ -486,76 +494,77 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
           </div>
         )}
 
-        <section className="bg-white p-8 rounded-xl shadow-sm border space-y-6">
-          <h2 className="text-lg font-bold">댓글 {comments.length}</h2>
+        <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <h2 className="text-xl font-black text-gray-900">댓글 <span className="text-blue-600">{comments.length}</span></h2>
 
-          {currentUserId > 0 ? (
-            <form onSubmit={handleCreateComment} className="flex gap-2">
-              <input 
-                type="text" 
-                value={newComment} 
-                onChange={e => setNewComment(e.target.value)}
-                placeholder="따뜻한 댓글을 남겨주세요." 
-                className="flex-1 border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-blue-700">
-                등록
-              </button>
-            </form>
-          ) : (
-            <div className="bg-gray-100 p-4 text-center text-sm text-gray-500 rounded-md">
-              댓글을 작성하려면 로그인이 필요합니다.
-            </div>
-          )}
+          <form onSubmit={handleCreateComment} className="flex gap-2">
+            <input 
+              type="text" 
+              value={newComment} 
+              onChange={e => setNewComment(e.target.value)}
+              placeholder="따뜻한 댓글을 남겨주세요." 
+              className="flex-1 border border-gray-200 rounded-2xl px-5 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
+            />
+            <button type="submit" className="bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
+              등록
+            </button>
+          </form>
 
-          <div className="space-y-4">
+          <div className="space-y-0 divide-y divide-gray-100">
             {comments.map(comment => (
-              <div key={comment.id} className="border-b border-gray-100 pb-4 last:border-0">
-                <div className="flex justify-between items-start mb-1">
+              <div key={comment.id} className="py-5">
+                <div className="flex justify-between items-center mb-2">
                   <div className="flex gap-2 items-center">
-                    <span className="font-semibold text-sm">익명 주민</span>
-                    <span className="text-xs text-gray-400">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
+                    <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-[10px]">👤</span>
+                    <span className="font-extrabold text-sm text-gray-800">익명 주민</span>
+                    <span className="text-[11px] font-bold text-gray-400 ml-1">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
                   {(currentUserId === comment.user_id || isAdmin) && (
-                    <button onClick={() => handleDeleteComment(comment.id)} className="text-xs text-red-400 hover:text-red-600">삭제</button>
+                    <button onClick={() => handleDeleteComment(comment.id)} className="text-[11px] font-bold text-red-400 hover:text-red-600 bg-red-50 px-2 py-1 rounded-md transition-colors">삭제</button>
                   )}
                 </div>
-                <p className="text-sm text-gray-700">{comment.content}</p>
+                <p className="text-sm font-medium text-gray-700 pl-8 leading-relaxed">{comment.content}</p>
               </div>
             ))}
           </div>
         </section>
         
         {showReportModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white p-6 rounded-xl max-w-sm w-full space-y-4 shadow-xl">
-              <h3 className="font-bold text-lg text-gray-900">🚨 게시글 신고</h3>
-              <p className="text-xs text-gray-500">부적절한 게시글 사유를 선택해 주세요. 관리자 검토 후 조치됩니다.</p>
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+            <div className="bg-white p-8 rounded-3xl max-w-sm w-full space-y-5 shadow-2xl">
+              <h3 className="font-black text-xl text-red-600 flex items-center gap-2">
+                <span>🚨</span> 게시글 신고
+              </h3>
+              <p className="text-xs font-bold text-gray-500 leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100">
+                부적절한 게시글 사유를 선택해 주세요.<br/>관리자 검토 후 조치됩니다.
+              </p>
               
-              <select 
-                value={reportReason} 
-                onChange={(e) => {
-                  setReportReason(e.target.value);
-                  if (e.target.value !== "기타") setCustomReason("");
-                }}
-                className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500"
-              >
-                <option value="욕설/비방">욕설 및 타인 비방</option>
-                <option value="광고/홍보">상업적 광고 및 홍보글</option>
-                <option value="부적절한 내용">공공질서에 어긋나는 부적절한 내용</option>
-                <option value="기타">기타 사유</option>
-              </select>
+              <div className="space-y-3">
+                <select 
+                  value={reportReason} 
+                  onChange={(e) => {
+                    setReportReason(e.target.value);
+                    if (e.target.value !== "기타") setCustomReason("");
+                  }}
+                  className="w-full border border-gray-200 rounded-xl p-3.5 text-sm font-bold text-gray-700 focus:ring-2 focus:ring-red-500 outline-none bg-white"
+                >
+                  <option value="욕설/비방">욕설 및 타인 비방</option>
+                  <option value="광고/홍보">상업적 광고 및 홍보글</option>
+                  <option value="부적절한 내용">공공질서에 어긋나는 부적절한 내용</option>
+                  <option value="기타">기타 사유</option>
+                </select>
 
-              {reportReason === "기타" && (
-                <input
-                  type="text"
-                  placeholder="어떤 문제가 있는지 짧게 설명해 주세요."
-                  value={customReason}
-                  onChange={(e) => setCustomReason(e.target.value)}
-                  className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 mt-2"
-                  autoFocus
-                />
-              )}
+                {reportReason === "기타" && (
+                  <input
+                    type="text"
+                    placeholder="어떤 문제가 있는지 짧게 설명해 주세요."
+                    value={customReason}
+                    onChange={(e) => setCustomReason(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-3.5 text-sm font-medium focus:ring-2 focus:ring-red-500 outline-none bg-white"
+                    autoFocus
+                  />
+                )}
+              </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button 
@@ -564,13 +573,13 @@ export default function PostDetailPage({ params: wrapperParams }: { params?: any
                     setReportReason("욕설/비방");
                     setCustomReason("");
                   }}
-                  className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200"
+                  className="flex-1 py-3 text-sm font-bold bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors"
                 >
                   취소
                 </button>
                 <button 
                   onClick={handleReportSubmit}
-                  className="px-4 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 font-semibold"
+                  className="flex-1 py-3 text-sm font-bold bg-red-600 text-white rounded-xl hover:bg-red-700 shadow-md transition-colors"
                 >
                   신고 접수
                 </button>

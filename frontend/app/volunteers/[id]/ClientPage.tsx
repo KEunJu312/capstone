@@ -35,7 +35,6 @@ export default function VolunteerDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0, start_date: "", end_date: "" });
 
-  // 🌟 전환 모달용 상태 관리
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
   const [promotePoint, setPromotePoint] = useState<number>(30);
 
@@ -51,39 +50,51 @@ export default function VolunteerDetailPage() {
         start_date: volData.start_date.split('T')[0], end_date: volData.end_date.split('T')[0]
       });
 
-      const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/status?user_id=${userId}`);
-      if (statusRes.ok) {
-        const statusData = await statusRes.json();
-        setAppCount(statusData.app_count);
-        setIsApplied(statusData.is_applied);
+      if (userId > 0) {
+        const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/status?user_id=${userId}`);
+        if (statusRes.ok) {
+          const statusData = await statusRes.json();
+          setAppCount(statusData.app_count);
+          setIsApplied(statusData.is_applied);
+        }
       }
     } catch (err: any) {
       showToast(err.message, 'error'); 
       router.push("/volunteers");
     }
-  }, [volunteerId, router]);
+  }, [volunteerId, router, showToast]);
 
   useEffect(() => {
-    if (!volunteerId) return;
-    let userId = 0;
     const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        userId = Number(payload.sub);
-        setCurrentUserId(userId);
-        
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data) setIsAdmin(data.is_admin === true);
-        });
-      } catch (e) { console.error(e); }
+
+    // 🌟 1. 로그인되어 있지 않다면 즉시 로그인 페이지로 이동
+    if (!token) {
+      showToast("활동 상세 내용을 보려면 로그인이 필요합니다.", "info");
+      router.push("/login");
+      return;
     }
+
+    if (!volunteerId) return;
+
+    let userId = 0;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      userId = Number(payload.sub);
+      setCurrentUserId(userId);
+      
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data) setIsAdmin(data.is_admin === true || data.email === 'admin@test.com');
+      });
+    } catch (e) { 
+      console.error(e); 
+    }
+
     fetchData(userId);
-  }, [volunteerId, fetchData]);
+  }, [volunteerId, fetchData, router, showToast]);
 
   const handleApply = async () => {
     const token = localStorage.getItem("token");
@@ -141,7 +152,6 @@ export default function VolunteerDetailPage() {
     }
   };
 
-  // 🌟 [수정됨] 모달에서 호출되는 실제 전환 실행 함수
   const executePromote = async () => {
     if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
     
@@ -161,7 +171,12 @@ export default function VolunteerDetailPage() {
     }
   };
 
-  if (!volunteer) return <div className="p-8 text-center">로딩 중...</div>;
+  if (!volunteer) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600 mb-4"></div>
+      <p className="text-gray-500 font-bold">참여 활동을 불러오는 중입니다...</p>
+    </div>
+  );
 
   const isAuthor = currentUserId === volunteer.user_id;
   const isFull = appCount >= volunteer.capacity;
@@ -172,98 +187,95 @@ export default function VolunteerDetailPage() {
   const end = new Date(volunteer.end_date + 'Z');
   
   let statusText = "모집중";
-  let statusClass = "bg-green-100 text-green-800";
+  let statusClass = "bg-green-100 text-green-700";
   let canApply = true;
 
   if (volunteer.status === "COMPLETED" || now > end) {
     statusText = "활동 종료";
-    statusClass = "bg-gray-200 text-gray-500";
+    statusClass = "bg-gray-100 text-gray-500";
     canApply = false;
   } else if (now < start) {
     statusText = "모집 예정";
-    statusClass = "bg-blue-100 text-blue-800";
+    statusClass = "bg-blue-100 text-blue-700";
     canApply = false;
   } else if (isFull) {
     statusText = "정원 마감";
-    statusClass = "bg-red-100 text-red-800";
+    statusClass = "bg-red-100 text-red-600";
     canApply = false;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800 relative">
+    <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-28 relative font-sans">
       
-      {/* 🌟 공식 활동 전환 모달 (관리자 전용) */}
       {isPromoteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xl">⚙️</span>
-              <h3 className="text-lg font-extrabold text-gray-900">공식 활동으로 전환</h3>
+          <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full p-8 transform transition-all">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-2xl">⚙️</span>
+              <h3 className="text-xl font-black text-gray-900">공식 활동으로 전환</h3>
             </div>
-            <p className="text-sm text-gray-500 mb-5 leading-relaxed">
-              이 주민 활동을 지역 사회에 기여하는 <strong className="text-indigo-600">공식 활동</strong>으로 전환하시겠습니까?
+            <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+              이 주민 활동을 지역 사회에 기여하는 <strong className="text-indigo-600 font-extrabold">공식 활동</strong>으로 전환하시겠습니까?
             </p>
             
-            <div className="space-y-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+            <div className="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">보상 포인트</label>
+                <label className="block text-xs font-bold text-gray-700 mb-2">보상 포인트 설정</label>
                 <div className="relative">
-                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-bold" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
+                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-200 rounded-xl pl-4 pr-10 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-bold bg-white" />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
                 </div>
               </div>
-             
             </div>
 
-            <div className="flex gap-2 mt-6">
-              <button onClick={() => setIsPromoteModalOpen(false)} className="flex-1 bg-white border border-gray-200 text-gray-700 font-bold py-2.5 rounded-xl hover:bg-gray-50 transition">취소</button>
-              <button onClick={executePromote} className="flex-1 bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 shadow-sm transition">전환하기</button>
+            <div className="flex gap-3 mt-8">
+              <button onClick={() => setIsPromoteModalOpen(false)} className="flex-1 bg-gray-100 text-gray-600 font-bold py-3.5 rounded-xl hover:bg-gray-200 transition">취소</button>
+              <button onClick={executePromote} className="flex-1 bg-indigo-600 text-white font-bold py-3.5 rounded-xl hover:bg-indigo-700 shadow-md transition">전환하기</button>
             </div>
           </div>
         </div>
       )}
 
-      <main className="max-w-3xl mx-auto p-4 mt-6 space-y-4">
+      <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-6">
         <div>
-          <Link href="/volunteers" className="inline-flex items-center text-sm font-semibold text-gray-500 hover:text-gray-800 bg-white px-3 py-1.5 rounded-lg border border-gray-200 shadow-sm transition">
+          <Link href="/volunteers" className="inline-flex items-center text-xs font-bold text-gray-500 hover:text-gray-900 bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm transition">
             ← 목록으로 돌아가기
           </Link>
         </div>
 
-        <article className={`bg-white p-8 rounded-xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-green-100'}`}>
-          <div className="flex justify-between items-start mb-6">
-            <div className="flex gap-2">
+        <article className={`bg-white p-8 sm:p-10 rounded-3xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-gray-100'}`}>
+          <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 border-b border-gray-100 pb-6">
+            <div className="flex gap-2 flex-wrap">
               {isOfficial ? (
-                <span className="bg-yellow-400 text-yellow-900 text-sm font-extrabold px-3 py-1 rounded shadow-sm">공식 활동</span>
+                <span className="bg-yellow-400 text-yellow-900 text-xs font-black px-3 py-1.5 rounded-lg shadow-sm">👑 공식 활동</span>
               ) : (
-                <span className="bg-gray-100 text-gray-600 border border-gray-200 text-sm font-bold px-3 py-1 rounded">🏘 주민 활동</span>
+                <span className="bg-gray-100 text-gray-700 text-xs font-black px-3 py-1.5 rounded-lg">🏘 주민 활동</span>
               )}
-              <span className={`text-sm font-bold px-3 py-1 rounded ${statusClass}`}>
+              <span className={`text-xs font-black px-3 py-1.5 rounded-lg ${statusClass}`}>
                 {statusText}
               </span>
             </div>
             
             {(isAuthor || isAdmin) && (
-              <div className="flex gap-2">
-                {/* 🌟 [수정됨] 텍스트 및 모달 호출로 변경 */}
+              <div className="flex gap-2 flex-shrink-0">
                 {isAdmin && !isOfficial && (
                   <button 
                     onClick={() => setIsPromoteModalOpen(true)} 
-                    className="text-sm bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 px-3 py-1.5 rounded-md hover:bg-indigo-100 mr-1 shadow-sm transition flex items-center gap-1"
+                    className="text-xs bg-indigo-50 text-indigo-700 font-extrabold border border-indigo-200 px-3.5 py-2 rounded-xl hover:bg-indigo-100 transition shadow-sm"
                   >
-                    ⚙️ 공식 활동으로 전환
+                    ⚙️ 공식 전환
                   </button>
                 )}
                 
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdate} className="text-sm bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-md hover:bg-blue-100">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">취소</button>
+                    <button onClick={handleUpdate} className="text-xs bg-blue-600 text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="text-xs bg-gray-100 text-gray-600 font-bold px-4 py-2 rounded-xl hover:bg-gray-200 transition">취소</button>
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="text-sm bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-md hover:bg-gray-100">수정</button>
-                    <button onClick={handleDelete} className="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-100">삭제</button>
+                    <button onClick={() => setIsEditing(true)} className="text-xs bg-gray-50 text-gray-600 font-bold border border-gray-200 px-4 py-2 rounded-xl hover:bg-gray-100 transition">수정</button>
+                    <button onClick={handleDelete} className="text-xs bg-white text-red-600 font-bold border border-red-200 px-4 py-2 rounded-xl hover:bg-red-50 transition">삭제</button>
                   </>
                 )}
               </div>
@@ -271,51 +283,51 @@ export default function VolunteerDetailPage() {
           </div>
           
           {isEditing ? (
-            <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full text-2xl font-bold border rounded-md px-3 py-2 mb-4" />
+            <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full text-2xl font-black border border-gray-200 rounded-xl px-4 py-3 mb-6 focus:ring-2 focus:ring-green-500 outline-none" />
           ) : (
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">{volunteer.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-6 leading-snug">{volunteer.title}</h1>
           )}
           
-          <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-2 text-sm text-gray-700 border border-gray-100">
-            <div className="flex justify-between border-b pb-2 items-center">
-              <span className="text-gray-500">📅 모집 기간</span> 
+          <div className="bg-gray-50 p-6 rounded-2xl mb-8 space-y-3 text-sm font-medium text-gray-700 border border-gray-100">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 gap-2">
+              <span className="text-gray-400 font-bold">📅 모집 기간</span> 
               {isEditing ? (
-                <div className="flex gap-2">
-                  <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
+                <div className="flex gap-2 items-center">
+                  <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-white font-bold" />
                   <span>~</span>
-                  <input type="date" value={editForm.end_date} onChange={e => setEditForm({...editForm, end_date: e.target.value})} className="border rounded px-2 py-1 text-xs" />
+                  <input type="date" value={editForm.end_date} onChange={e => setEditForm({...editForm, end_date: e.target.value})} className="border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-white font-bold" />
                 </div>
               ) : (
-                <span className="font-semibold">{start.toLocaleDateString('ko-KR')} ~ {end.toLocaleDateString('ko-KR')}</span>
+                <span className="font-extrabold text-gray-900">{start.toLocaleDateString('ko-KR')} ~ {end.toLocaleDateString('ko-KR')}</span>
               )}
             </div>
-            <p className="flex justify-between border-b pb-2 pt-2 items-center">
-              <span className="text-gray-500">📍 활동 장소</span> 
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
+              <span className="text-gray-400 font-bold">📍 활동 장소</span> 
               {isEditing ? (
-                <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border rounded-md px-2 py-1 text-right w-1/2" />
+                <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-1/2 font-bold" />
               ) : (
-                <span className="font-semibold">{volunteer.location}</span>
+                <span className="font-extrabold text-gray-900">{volunteer.location}</span>
               )}
-            </p>
-            <p className="flex justify-between border-b pb-2 pt-2 items-center">
-              <span className="text-gray-500">👥 모집 인원</span> 
+            </div>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
+              <span className="text-gray-400 font-bold">👥 모집 인원</span> 
               {isEditing ? (
-                <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border rounded-md px-2 py-1 text-right w-24" />
+                <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-28 font-bold" />
               ) : (
-                <span className="font-semibold">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1">(정원 초과)</span>}</span>
+                <span className="font-extrabold text-gray-900">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1 font-bold">(정원 마감)</span>}</span>
               )}
-            </p>
-            <p className="flex justify-between pt-2 items-center">
-              <span className="text-gray-500">🎁 참여 혜택</span> 
-              <span className={`font-bold ${isOfficial ? 'text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded' : 'text-gray-400'}`}>
+            </div>
+            <div className="flex justify-between pt-1 items-center">
+              <span className="text-gray-400 font-bold">🎁 참여 혜택</span> 
+              <span className={`font-black ${isOfficial ? 'text-yellow-700 bg-yellow-100/70 px-3 py-1 rounded-lg text-xs' : 'text-gray-400 text-xs'}`}>
                 {isOfficial ? `${volunteer.reward_point} P 지급` : '포인트 없음 (자율 참여)'}
               </span>
-            </p>
+            </div>
           </div>
 
-          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px]">
+          <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px] text-[15px]">
             {isEditing ? (
-              <textarea rows={6} value={editForm.content} onChange={e => setEditForm({...editForm, content: e.target.value})} className="w-full border rounded-md px-3 py-2" />
+              <textarea rows={8} value={editForm.content} onChange={e => setEditForm({...editForm, content: e.target.value})} className="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-green-500 outline-none resize-none" />
             ) : (
               volunteer.content
             )}
@@ -323,15 +335,16 @@ export default function VolunteerDetailPage() {
         </article>
 
         {!isAdmin && (
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center sticky bottom-4">
+          <div className="bg-white p-5 rounded-3xl shadow-lg border border-gray-100 flex justify-between items-center fixed bottom-6 left-4 right-4 max-w-[800px] mx-auto z-40 backdrop-blur-md bg-white/95">
             <div>
-              <p className="text-sm font-semibold text-gray-800">현재 <span className="text-green-600">{appCount}명</span> 참여 중!</p>
+              <p className="text-xs text-gray-400 font-bold">참여 현황</p>
+              <p className="text-sm font-black text-gray-900">현재 <span className="text-green-600 font-black">{appCount}명</span> 참여 중</p>
             </div>
-            <div className="flex gap-2">
+            <div>
               {currentUserId === 0 ? (
-                <Link href="/login" className="bg-green-600 text-white px-6 py-3 rounded-lg font-bold text-sm">로그인 후 참여하기</Link>
+                <Link href="/login" className="bg-green-600 text-white px-7 py-3 rounded-2xl font-black text-sm shadow-md block hover:bg-green-700 transition">로그인 후 참여하기</Link>
               ) : isAuthor ? (
-                <button disabled className="bg-gray-200 text-gray-500 px-6 py-3 rounded-lg font-bold text-sm">내가 등록한 활동</button>
+                <button disabled className="bg-gray-100 text-gray-400 px-7 py-3 rounded-2xl font-bold text-sm cursor-not-allowed">내가 등록한 활동</button>
               ) : isApplied ? (
                 now < end ? (
                   <button 
@@ -345,23 +358,22 @@ export default function VolunteerDetailPage() {
                       if(res.ok) { 
                         showToast("신청이 취소되었습니다.", 'success'); 
                         fetchData(currentUserId); 
-                      }
-                      else { 
+                      } else { 
                         const err = await res.json(); 
                         showToast(err.detail, 'error'); 
                       }
                     }} 
-                    className="bg-red-100 hover:bg-red-200 text-red-700 px-6 py-3 rounded-lg font-bold text-sm transition"
+                    className="bg-red-50 hover:bg-red-100 text-red-600 px-7 py-3 rounded-2xl font-black text-sm border border-red-200 transition"
                   >
                     참여 취소하기
                   </button>
                 ) : (
-                  <button disabled className="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-lg font-bold text-sm">✓ 참여 신청 완료</button>
+                  <button disabled className="bg-green-50 text-green-700 px-7 py-3 rounded-2xl font-black text-sm border border-green-200">✓ 참여 완료</button>
                 )
               ) : !canApply ? (
-                <button disabled className="bg-gray-300 text-gray-600 px-6 py-3 rounded-lg font-bold text-sm">{statusText}</button>
+                <button disabled className="bg-gray-100 text-gray-400 px-7 py-3 rounded-2xl font-bold text-sm cursor-not-allowed">{statusText}</button>
               ) : (
-                <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-md">참여 신청하기</button>
+                <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-9 py-3 rounded-2xl font-black text-sm shadow-md transition-all">참여 신청하기 ➔</button>
               )}
             </div>
           </div>

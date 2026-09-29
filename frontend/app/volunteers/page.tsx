@@ -141,9 +141,14 @@ export default function VolunteerPage() {
     setLoading(true);
     try {
       const payload = {
-        title, content, location, capacity: Number(capacity),
-        activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", reward_point: isAdmin ? Number(rewardPoint) : 0,
-        start_date: new Date(`${startDate}T00:00:00`).toISOString(), end_date: new Date(`${endDate}T23:59:59`).toISOString(),
+        title, 
+        content, 
+        location, 
+        capacity: Number(capacity),
+        activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", 
+        reward_point: isAdmin ? Number(rewardPoint) : 0,
+        start_date: new Date(`${startDate}T00:00:00`).toISOString(), 
+        end_date: new Date(`${endDate}T23:59:59`).toISOString(),
         issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
@@ -192,7 +197,6 @@ export default function VolunteerPage() {
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans relative">
       
-      {/* 공식 활동 전환 모달 */}
       {promoteModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full p-8 transform transition-all">
@@ -224,7 +228,6 @@ export default function VolunteerPage() {
 
       <main className="max-w-[900px] mx-auto p-4 space-y-8 mt-6">
         
-        {/* 헤더 & 지역 필터 */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
           <div>
             <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
@@ -242,7 +245,6 @@ export default function VolunteerPage() {
           </select>
         </div>
 
-        {/* 검색창 */}
         <form onSubmit={handleSearch} className="flex gap-2">
           <div className="relative flex-1">
             <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">🔍</span>
@@ -251,7 +253,6 @@ export default function VolunteerPage() {
           <button type="submit" className="bg-gray-900 text-white px-8 py-3.5 rounded-2xl text-sm font-bold hover:bg-green-600 transition-colors shadow-sm whitespace-nowrap">검색</button>
         </form>
 
-        {/* 탭 메뉴 */}
         <div className="flex gap-2 border-b border-gray-200 pb-0">
           {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: "🌱 주민 제안" }, { id: "OFFICIAL", label: "🎁 공식 활동" }].map(tab => (
             <button key={tab.id} onClick={() => { setFilterType(tab.id as any); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
@@ -261,7 +262,6 @@ export default function VolunteerPage() {
           ))}
         </div>
 
-        {/* 🌟 폼 열림/닫힘 토글 영역 (디자인 고도화) */}
         {isLoggedIn && (
           !isFormOpen ? (
             <button
@@ -269,7 +269,7 @@ export default function VolunteerPage() {
               className="w-full bg-white border-2 border-dashed border-gray-300 rounded-3xl py-7 text-gray-500 font-bold hover:border-green-400 hover:text-green-600 hover:bg-green-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
             >
               <span className="text-2xl group-hover:scale-110 transition-transform">🤝</span> 
-              <span>새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!</span>
+              <span>{isAdmin ? "새로운 공식 활동을 등록해 보세요!" : "새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!"}</span>
             </button>
           ) : (
             <form onSubmit={handleCreate} className={`bg-white p-8 rounded-3xl shadow-lg border space-y-6 ${isAdmin ? 'border-yellow-200 bg-yellow-50/10' : 'border-green-100'}`}>
@@ -344,7 +344,7 @@ export default function VolunteerPage() {
 
               <div className="flex justify-between items-center pt-4 border-t border-gray-100">
                 <span className="text-xs text-gray-500 hidden md:block">
-                  {isAdmin ? "등록 시 지정한 날짜에 맞춰 모집이 진행됩니다." : "※ 관리자 검토를 통해 공식 포인트 활동으로 승격될 수 있습니다."}
+                  {isAdmin ? "등록 시 지정한 날짜에 맞춰 공식 모집이 진행됩니다." : "※ 관리자 검토를 통해 공식 포인트 활동으로 승격될 수 있습니다."}
                 </span>
                 <div className="flex gap-3 w-full md:w-auto">
                   <button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 md:flex-none px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">취소</button>
@@ -385,7 +385,6 @@ export default function VolunteerPage() {
               const badge = getStatusBadge(vol);
               return (
                 <div key={vol.id} className={`p-6 rounded-3xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 flex flex-col justify-between min-h-[180px] relative overflow-hidden ${vol.activity_type === "OFFICIAL" ? 'bg-gradient-to-br from-yellow-50 to-white border-yellow-200' : 'bg-white hover:border-green-300'}`}>
-                  {/* 카드 상단 장식선 */}
                   {vol.activity_type === "OFFICIAL" && <div className="absolute top-0 left-0 w-full h-1 bg-yellow-400"></div>}
                   
                   <div>
@@ -421,8 +420,7 @@ export default function VolunteerPage() {
                         )}
                       </div>
                     )}
-                    {/* 🌟 404 에러 원인이었던 링크를 ?id= 방식으로 완벽 수정 */}
-                    <Link href={`/volunteers/${vol.id}`} className="text-sm font-extrabold text-green-600 hover:text-white hover:bg-green-500 px-4 py-2 rounded-xl transition-all">
+                    <Link href={`/volunteers/detail?id=${vol.id}`} className="text-sm font-extrabold text-green-600 hover:text-white hover:bg-green-500 px-4 py-2 rounded-xl transition-all">
                       상세 보기 →
                     </Link>
                   </div>
