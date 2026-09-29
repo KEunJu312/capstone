@@ -13,6 +13,7 @@ interface Post {
   post_type: string;
   issue_status: string | null;
   is_notice: boolean;
+  author_is_admin: boolean; 
 }
 
 interface Volunteer {
@@ -75,7 +76,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
       <main className="max-w-[1200px] mx-auto px-4 pt-6">
         
-        {/* 1. 슬림해진 메인 히어로 배너 */}
+        {/* 1. 메인 히어로 배너 */}
         <section className="relative bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-600 rounded-2xl p-6 md:px-10 md:py-8 text-white shadow-lg mb-6 overflow-hidden flex flex-col md:flex-row justify-between items-center">
           <div className="z-10 relative w-full md:w-auto flex flex-col items-start">
             <div className="inline-flex items-center gap-1.5 mb-3 bg-white/20 backdrop-blur-md border border-white/30 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
@@ -143,12 +144,13 @@ export default function HomePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {hotIssues.length > 0 ? (
                   hotIssues.map((issue) => (
-                    <Link className="bg-gradient-to-b from-white to-gray-50 p-5 rounded-2xl border border-gray-200 hover:border-red-300 hover:shadow-lg hover:-translate-y-1 transition-all group flex flex-col h-full relative overflow-hidden" href={`/posts/detail?id=${issue.id}`} key={issue.id}>
+                    <Link className="bg-gradient-to-b from-white to-gray-50 p-5 rounded-2xl border border-gray-200 hover:border-red-300 hover:shadow-lg hover:-translate-y-1 transition-all group flex flex-col h-full relative overflow-hidden" href={`/posts/${issue.id}`} key={issue.id}>
                       <div className="absolute top-0 left-0 w-full h-1 bg-red-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                       
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex gap-1 items-center flex-wrap">
-                          {issue.is_notice && <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700">공지</span>}
+                          {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">📢 공지</span>}
+                          {issue.author_is_admin && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>}
                           <span className={`text-[10px] font-extrabold px-2 py-1 rounded-md shadow-sm ${
                             issue.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : 
                             issue.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'
@@ -184,12 +186,16 @@ export default function HomePage() {
                 <div className="space-y-3">
                   {recentIssues.length > 0 ? (
                     recentIssues.map((issue) => (
-                      <Link className="flex flex-col p-3.5 bg-gray-50 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-blue-100 transition-all group" href={`/posts/detail?id=${issue.id}`} key={issue.id}>
+                      <Link className="flex flex-col p-3.5 bg-gray-50 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-blue-100 transition-all group" href={`/posts/${issue.id}`} key={issue.id}>
                         <div className="flex justify-between items-center mb-1.5">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${issue.issue_status === 'RESOLVED' ? 'text-green-600 bg-green-100' : 'text-blue-600 bg-blue-100'}`}>
-                            {issue.issue_status === 'RESOLVED' ? '해결됨' : '진행중'}
-                          </span>
-                          <span className="text-[10px] text-gray-400">{new Date(issue.created_at + 'Z').toLocaleDateString()}</span>
+                          <div className="flex items-center gap-1">
+                            {issue.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">공지</span>}
+                            {issue.author_is_admin && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${issue.issue_status === 'RESOLVED' ? 'text-green-600 bg-green-100' : 'text-blue-600 bg-blue-100'}`}>
+                              {issue.issue_status === 'RESOLVED' ? '해결됨' : '진행중'}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-gray-400 shrink-0 ml-2">{new Date(issue.created_at + 'Z').toLocaleDateString()}</span>
                         </div>
                         <h4 className="font-bold text-gray-800 truncate text-sm group-hover:text-blue-600 transition-colors">{issue.title}</h4>
                       </Link>
@@ -211,14 +217,15 @@ export default function HomePage() {
                 <div className="space-y-3">
                   {recentPosts.length > 0 ? (
                     recentPosts.map((post) => (
-                      <Link className="flex gap-3 items-center p-3 bg-white rounded-2xl hover:bg-orange-50/30 border border-gray-100 hover:border-orange-200 transition-all group" href={`/posts/detail?id=${post.id}`} key={post.id}>
+                      <Link className="flex gap-3 items-center p-3 bg-white rounded-2xl hover:bg-orange-50/30 border border-gray-100 hover:border-orange-200 transition-all group" href={`/posts/${post.id}`} key={post.id}>
                         <div className="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-orange-100 group-hover:text-orange-500 shrink-0 transition-colors">
                           👤
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-0.5">
+                          <div className="flex items-center gap-1 mb-0.5">
                             {post.is_notice && <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">공지</span>}
-                            <h4 className="font-bold text-gray-800 truncate text-sm group-hover:text-orange-600 transition-colors">{post.title}</h4>
+                            {post.author_is_admin && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-white">👑 관리자</span>}
+                            <h4 className="font-bold text-gray-800 truncate text-sm group-hover:text-orange-600 transition-colors ml-1">{post.title}</h4>
                           </div>
                           <p className="text-[10px] text-gray-400">{new Date(post.created_at + "Z").toLocaleDateString("ko-KR")}</p>
                         </div>
@@ -285,7 +292,7 @@ export default function HomePage() {
                             <p className="flex items-center gap-1">👥 <span className="font-medium">{vol.capacity}명 모집</span></p>
                             <p className="flex items-center gap-1">💰 <span className="font-bold text-blue-600">{vol.reward_point}P 지급</span></p>
                           </div>
-                          <Link className="bg-gray-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-green-600 hover:shadow-md transition-all" href={`/volunteers/detail?id=${vol.id}`}>
+                          <Link className="bg-gray-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-green-600 hover:shadow-md transition-all" href={`/volunteers/${vol.id}`}>
                             참여하기
                           </Link>
                         </div>

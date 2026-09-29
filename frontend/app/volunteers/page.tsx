@@ -422,7 +422,7 @@ export default function VolunteerPage() {
                       </div>
                     )}
                     {/* 🌟 404 에러 원인이었던 링크를 ?id= 방식으로 완벽 수정 */}
-                    <Link href={`/volunteers/detail?id=${vol.id}`} className="text-sm font-extrabold text-green-600 hover:text-white hover:bg-green-500 px-4 py-2 rounded-xl transition-all">
+                    <Link href={`/volunteers/${vol.id}`} className="text-sm font-extrabold text-green-600 hover:text-white hover:bg-green-500 px-4 py-2 rounded-xl transition-all">
                       상세 보기 →
                     </Link>
                   </div>

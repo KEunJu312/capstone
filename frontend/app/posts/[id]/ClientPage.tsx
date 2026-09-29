@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation"; // 🌟 useSearchParams 대신 useParams 사용
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 
-// 🌟 백엔드 응답 스키마에 맞춰 불필요한 is_admin 제거
 interface Post {
   id: number;
   title: string;
@@ -18,6 +17,7 @@ interface Post {
   created_at: string;
   updated_at: string | null;
   is_notice: boolean;
+  author_is_admin: boolean; 
 }
 
 interface Comment {
@@ -27,10 +27,11 @@ interface Comment {
   created_at: string;
 }
 
-export default function PostDetailPage() {
+// 🌟 ClientWrapper에서 params를 넘겨주므로 props 에러가 나지 않도록 파라미터 타입 지정
+export default function PostDetailPage({ params: wrapperParams }: { params?: any }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const postId = searchParams.get("id");
+  const params = useParams(); 
+  const postId = params?.id || wrapperParams?.id; // 🌟 정상적으로 /posts/123 에서 123을 추출
   const { showToast } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
@@ -38,9 +39,7 @@ export default function PostDetailPage() {
   const [newComment, setNewComment] = useState("");
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   
-  // 🌟 [추가] 관리자 여부 상태
   const [isAdmin, setIsAdmin] = useState(false);
-  
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -51,7 +50,6 @@ export default function PostDetailPage() {
   const [adminMemoInput, setAdminMemoInput] = useState("");
 
   const [histories, setHistories] = useState<any[]>([]);
-
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("욕설/비방");
   const [customReason, setCustomReason] = useState("");
@@ -113,7 +111,6 @@ export default function PostDetailPage() {
         userId = Number(payload.sub);
         setCurrentUserId(userId);
 
-        // 🌟 [추가] 백엔드에서 정확한 관리자 정보 가져오기
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
           headers: { Authorization: `Bearer ${token}` }
         })
@@ -161,10 +158,7 @@ export default function PostDetailPage() {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ 
-        status: adminStatusInput, 
-        admin_memo: adminMemoInput 
-      })
+      body: JSON.stringify({ status: adminStatusInput, admin_memo: adminMemoInput })
     });
     
     if (res.ok) {
@@ -272,7 +266,6 @@ export default function PostDetailPage() {
     <div className="min-h-screen bg-gray-50 text-gray-800">
       <main className="max-w-3xl mx-auto p-4 mt-6 space-y-6">
         
-        {/* 🌟 [수정됨] 하드코딩 제거: isAdmin 검사 */}
         {isAdmin && post.post_type === 'ISSUE' && (
           <div className="bg-gray-800 text-white p-5 rounded-xl shadow-sm mb-2">
             <h3 className="font-bold mb-4 flex items-center gap-2">🛠 관리자 이슈 컨트롤 패널</h3>
@@ -314,28 +307,29 @@ export default function PostDetailPage() {
         <article className="bg-white p-8 rounded-xl shadow-sm border">
           <div className="flex justify-between items-start border-b pb-4 mb-6">
             <div className="w-full mr-4">
-              <div className="flex items-center gap-2 mb-3">
-                 {post.is_notice && (
-                   <span className="text-xs font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
-                     📢 공지사항
-                   </span>
-                 )}
-                 <span className={`text-xs font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                    {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
-                 </span>
-                 {post.post_type === 'ISSUE' && (
-                    <span className="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
-                      상태: {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 주민 참여 중' : '👀 검토 중'}
-                    </span>
-                 )}
-                 {/* 🌟 [수정됨] 존재하지 않는 post.is_admin 대신 다른 컴포넌트와 통일하여 post.is_notice 확인 */}
-                 {post.is_notice && (
-                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
-                      👑 관리자
-                    </span>
-                  )}
-              </div>
+              <div className="flex gap-2 items-center flex-wrap mb-2">
+                {post.is_notice && (
+                  <span className="text-[10px] font-extrabold px-2 py-1 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                    📢 공지
+                  </span>
+                )}
 
+                {post.author_is_admin && (
+                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-gray-800 text-white shadow-sm">
+                    👑 관리자
+                  </span>
+                )}
+
+                <span className={`text-[10px] font-bold px-2 py-1 rounded ${post.post_type === 'ISSUE' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
+                  {post.post_type === 'ISSUE' ? '생활 의견' : '동네 이야기'}
+                </span>
+
+                {post.post_type === 'ISSUE' && (
+                  <span className="text-[10px] font-bold px-2 py-1 rounded bg-gray-100 text-gray-700 border">
+                    {post.issue_status === 'RESOLVED' ? '✅ 해결됨' : post.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}
+                  </span>
+                )}
+              </div>
               {isEditing ? (
                 <input 
                   type="text" 
@@ -357,7 +351,6 @@ export default function PostDetailPage() {
               </div>
             </div>
             
-            {/* 🌟 [수정됨] 글 작성자 본인이거나 관리자(isAdmin)일 경우 삭제/수정 버튼 보이기 */}
             {(currentUserId === post.user_id || isAdmin) && (
               <div className="flex gap-2 flex-shrink-0">
                 {isEditing ? (
@@ -523,7 +516,6 @@ export default function PostDetailPage() {
                     <span className="font-semibold text-sm">익명 주민</span>
                     <span className="text-xs text-gray-400">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
-                  {/* 🌟 [수정됨] 댓글 작성자 본인이거나 관리자(isAdmin)일 경우 삭제 버튼 보이기 */}
                   {(currentUserId === comment.user_id || isAdmin) && (
                     <button onClick={() => handleDeleteComment(comment.id)} className="text-xs text-red-400 hover:text-red-600">삭제</button>
                   )}
