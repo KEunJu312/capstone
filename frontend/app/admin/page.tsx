@@ -72,19 +72,11 @@ export default function AdminDashboardPage() {
       router.push("/login");
       return;
     }
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      
-      if (payload.email !== "admin@test.com") {
-        showToast("관리자만 접근 가능한 페이지입니다.", "error");
-        router.push("/");
-        return;
-      }
-      
-      fetchAdminData(token);
-    } catch (e) {
-      router.push("/");
-    }
+    
+    // 하드코딩된 이메일 검증 로직을 완전히 삭제하고, 
+    // 백엔드 API(fetchAdminData)의 안전한 권한 검증 결과에 100% 의존합니다.
+    fetchAdminData(token);
+    
   }, [fetchAdminData, router, showToast]);
 
   const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {

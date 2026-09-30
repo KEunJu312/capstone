@@ -115,7 +115,7 @@ export default function SignupPage() {
       {/* 🌟 수정된 회원가입 모바일 상단 헤더 영역 */}
       <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden flex justify-center">
         <h1 className="text-lg font-black text-green-600 flex items-center justify-center gap-2">
-          <img src="/모여용.png" alt="모여용 로고" className="h-10 w-auto object-contain" />
+          <img src="/MoyeoYong.png" alt="모여용 로고" className="h-10 w-auto object-contain" />
           모여용
         </h1>
       </header>

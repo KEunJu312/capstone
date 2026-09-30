@@ -31,7 +31,8 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     new_user = User(
         email=user_in.email,
         password=hashed,
-        region_id=user_in.region_id
+        region_id=user_in.region_id,
+        nickname=user_in.nickname
     )
     db.add(new_user)
     db.commit()

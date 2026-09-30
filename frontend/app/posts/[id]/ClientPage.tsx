@@ -121,7 +121,8 @@ export default function PostDetailPage() {
       })
       .then(res => res.ok ? res.json() : null)
       .then(data => {
-        if (data) setIsAdmin(data.is_admin === true || data.email === 'admin@test.com');
+        // 🌟 하드코딩 이메일 검사 제거
+        if (data) setIsAdmin(data.is_admin === true);
       });
     } catch (e) { 
       console.error(e); 

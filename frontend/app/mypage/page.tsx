@@ -7,7 +7,8 @@ import { useToast } from '@/app/components/ToastContext';
 
 interface MyInfo { id: number; email: string | null; nickname: string | null; total_point: number; is_admin: boolean; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
-interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; start_date: string; end_date: string; }
+// 맨 뒤에 activity_type: string; 을 추가합니다.
+interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; start_date: string; end_date: string; activity_type?: string; }
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
@@ -48,17 +49,20 @@ export default function MyPage() {
         const info = await infoRes.json();
         setMyInfo(info);
         
-        const isAdminUser = info.is_admin === true || info.email === 'admin@test.com';
+        const isAdminUser = info.is_admin === true; // 🌟 하드코딩 제거됨
 
         if (isAdminUser) {
           setActiveTab("ADMIN_CERTS");
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/certifications`, { headers }).then(res => res.json()).then(setAdminCerts);
         } else {
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.json()).then(setMyPoints);
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/applications`, { headers }).then(res => res.json()).then(setMyApps);
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/hosted-volunteers`, { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
+          setActiveTab("POINTS");
         }
+
+        // 🌟 관리자도 자신의 포인트와 주최한 봉사 목록을 정상적으로 불러오도록 수정
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.json()).then(setMyPoints);
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/applications`, { headers }).then(res => res.json()).then(setMyApps);
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/hosted-volunteers`, { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
 
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/posts`, { headers }).then(res => res.ok ? res.json() : []).then(setMyPosts).catch(() => {});
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/comments`, { headers }).then(res => res.ok ? res.json() : []).then(setMyComments).catch(() => {});
@@ -92,7 +96,7 @@ export default function MyPage() {
   };
 
   const handleCompleteVolunteer = async (volunteerId: number, isOfficial: boolean) => {
-    const isAdminUser = myInfo?.is_admin === true || myInfo?.email === 'admin@test.com';
+    const isAdminUser = myInfo?.is_admin === true;
     const msg = isOfficial && isAdminUser 
       ? "이 활동을 마감하고 참여자 전원에게 포인트를 일괄 지급할까요?" 
       : "모집을 조기 마감하시겠습니까?";
@@ -133,7 +137,7 @@ export default function MyPage() {
     </div>
   );
 
-  const isAdminUser = myInfo.is_admin === true || myInfo.email === 'admin@test.com';
+  const isAdminUser = myInfo.is_admin === true;
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 relative">
@@ -179,19 +183,18 @@ export default function MyPage() {
 
         {/* 2. 네비게이션 탭 */}
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
-          {isAdminUser ? (
+          {/* 🌟 관리자에게만 추가로 보이는 탭 */}
+          {isAdminUser && (
             <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "ADMIN_CERTS" ? "bg-red-600 text-white shadow-[0_-4px_10px_rgba(220,38,38,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full ml-1.5">{adminCerts.length}</span></button>
-          ) : (
-            <>
-              <button onClick={() => setActiveTab("POINTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POINTS" ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>포인트 내역</button>
-              <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🤝 나의 봉사 (신청/주최)</button>
-              <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
-            </>
           )}
+          
+          {/* 🌟 관리자, 일반 유저 모두에게 공통으로 노출되도록 조건문(삼항 연산자) 제거 */}
+          <button onClick={() => setActiveTab("POINTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POINTS" ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>포인트 내역</button>
+          <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🤝 나의 봉사 (신청/주최)</button>
+          <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
           <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⭐ 관심 이슈</button>
           <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>📝 내가 쓴 글/댓글</button>
         </div>
-
         {/* 3. 메인 콘텐츠 영역 */}
         <section className="space-y-6">
           
@@ -222,10 +225,21 @@ export default function MyPage() {
                             <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg">📅 {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              {(!app.cert_status || app.cert_status === 'REJECTED') && (
+                              {/* 주민 활동(COMMUNITY)이거나 타입이 없을 때만 인증 버튼 표시 */}
+                              {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type !== 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
                                   <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors">📷 활동 인증하기</button>
+                                </>
+                              )}
+                              
+                              {/* 공식 활동(OFFICIAL)일 때는 인증 버튼 대신 안내 문구 표시 */}
+                              {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type === 'OFFICIAL' && (
+                                <>
+                                  {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
+                                  <div className="flex-1 sm:flex-none text-[11px] bg-gray-100 text-gray-500 font-extrabold px-4 py-2.5 rounded-xl border border-gray-200 flex items-center justify-center">
+                                    👑 출석 시 자동 지급
+                                  </div>
                                 </>
                               )}
                             </div>
@@ -370,7 +384,10 @@ export default function MyPage() {
                     }
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
-                        <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">[{cert.user_email}] 님의 인증 요청</p>
+                        {/* 이메일이 없으면 '동네 이웃'으로 대체 표시되도록 || 연산자 추가 */}
+                        <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
+                          [{cert.user_email || '동네 이웃'}] 님의 인증 요청
+                        </p>
                         <h3 className="font-extrabold text-gray-900 text-lg line-clamp-1">{cert.volunteer_title}</h3>
                         <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">"{cert.content}"</p>
                         <p className="text-xs font-bold text-gray-400 mt-3">{new Date(cert.created_at + 'Z').toLocaleString('ko-KR')}</p>

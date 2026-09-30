@@ -68,7 +68,7 @@ export default function LoginPage() {
             {/* 🌟 로고 적용 및 이름 변경 부분 (PC) */}
             {/* 🌟 수정된 로그인 페이지 PC 영역 (좌측 배너) */}
             <div className="flex items-center gap-3 mb-6">
-              <img src="/모여용.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
+              <img src="/MoyeoYong.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
               <h1 className="text-3xl font-black">모여용</h1>
             </div>
             <h2 className="text-2xl font-bold mb-6 leading-snug">
@@ -98,7 +98,7 @@ export default function LoginPage() {
           {/* 🌟 수정된 로그인 페이지 모바일 영역 (우측 폼 상단) */}
           <div className="md:hidden text-center mb-8 mt-4">
             <div className="flex justify-center items-center gap-2 mb-2">
-              <img src="/모여용.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
+              <img src="/MoyeoYong.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
               <h1 className="text-2xl font-black text-green-600">모여용</h1>
             </div>
             <p className="text-gray-500 text-sm font-medium">우리 동네를 더 가깝게</p>
