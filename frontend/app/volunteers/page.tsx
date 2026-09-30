@@ -166,22 +166,28 @@ export default function VolunteerPage() {
     setPromotePoint(30); 
   };
 
-  const executePromote = async () => {
+const executePromote = async () => {
     if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
     
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${promoteModal.volunteerId}/promote`, {
-      method: "PATCH", 
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
-      body: JSON.stringify({ reward_point: promotePoint })
-    });
-    
-    if (res.ok) { 
-      showToast("공식 활동으로 전환되었습니다!", 'success'); 
-      setPromoteModal({ isOpen: false, volunteerId: 0, title: "" });
-      fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
-    } else {
-      showToast("전환 처리에 실패했습니다.", 'error');
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${promoteModal.volunteerId}/promote`, {
+        method: "PATCH", 
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
+        body: JSON.stringify({ reward_point: promotePoint })
+      });
+      
+      if (res.ok) { 
+        showToast("공식 활동으로 전환되었습니다!", 'success'); 
+        setPromoteModal({ isOpen: false, volunteerId: 0, title: "" });
+        fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
+      } else {
+        // 🌟 백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
+        const errorData = await res.json();
+        showToast(errorData.detail || "전환 처리에 실패했습니다.", 'error');
+      }
+    } catch (error) {
+      showToast("서버와 통신하는 중 오류가 발생했습니다.", 'error');
     }
   };
 
