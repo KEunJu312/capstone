@@ -17,6 +17,7 @@ interface Post {
   created_at: string;
   updated_at: string | null;
   is_notice: boolean;
+  author_nickname?: string;
 }
 
 interface Comment {
@@ -24,6 +25,7 @@ interface Comment {
   content: string;
   user_id: number;
   created_at: string;
+  author_nickname?: string;
 }
 
 export default function PostDetailPage() {
@@ -54,6 +56,8 @@ export default function PostDetailPage() {
 
   const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
+
+  const [isAnonymousComment, setIsAnonymousComment] = useState(false);
 
   const fetchData = useCallback(async (userId: number) => {
     try {
@@ -218,7 +222,10 @@ export default function PostDetailPage() {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ content: newComment })
+      body: JSON.stringify({ 
+        content: newComment,
+      is_anonymous: isAnonymousComment
+     })
     });
 
     if (res.ok) {
@@ -351,7 +358,11 @@ export default function PostDetailPage() {
                 <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-snug">{post.title}</h1>
               )}
               
-              <div className="text-xs font-bold text-gray-400 flex items-center">
+              {/* [수정 후] */}
+              <div className="text-xs font-bold text-gray-400 flex items-center gap-2">
+                <span className="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md">
+                  👤 {post.author_nickname || '동네 이웃'}
+                </span>
                 <span>🕒 {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
                 {post.updated_at && (
                   <span className="ml-2 bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md">수정됨</span>
@@ -509,6 +520,15 @@ export default function PostDetailPage() {
             <button type="submit" className="bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
               등록
             </button>
+            <label className="flex items-center gap-2 cursor-pointer ml-1 w-fit">
+              <input 
+                type="checkbox" 
+                checked={isAnonymousComment}
+                onChange={(e) => setIsAnonymousComment(e.target.checked)}
+                className="w-4 h-4 text-blue-600 rounded border-gray-300"
+              />
+              <span className="text-xs font-bold text-gray-500 hover:text-gray-700">익명으로 댓글 달기</span>
+            </label>
           </form>
 
           <div className="space-y-0 divide-y divide-gray-100">
@@ -517,7 +537,10 @@ export default function PostDetailPage() {
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex gap-2 items-center">
                     <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-[10px]">👤</span>
-                    <span className="font-extrabold text-sm text-gray-800">익명 주민</span>
+                    {/* [수정 후] */}
+                    <span className="font-extrabold text-sm text-gray-800">
+                      {comment.author_nickname || '동네 이웃'}
+                    </span>
                     <span className="text-[11px] font-bold text-gray-400 ml-1">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
                   {(currentUserId === comment.user_id || isAdmin) && (

@@ -37,6 +37,7 @@ class PostCreate(BaseModel):
     content: str
     post_type: str = "GENERAL" # ▼ 추가: 작성 시 타입 받기 (기본값 GENERAL 설정)
     is_notice: Optional[bool] = False # 👈 글 작성 시 공지 여부 추가
+    is_anonymous: Optional[bool] = False
 
 # 게시글 수정 데이터 (기존 유지)
 class PostUpdate(BaseModel):
@@ -54,6 +55,7 @@ class PostResponse(BaseModel):
     issue_status: Optional[str] = None  
     created_at: datetime
     updated_at: Optional[datetime] = None
+    author_nickname: Optional[str] = None
 
     admin_memo: Optional[str] = None
     is_notice: bool = False 
@@ -68,6 +70,7 @@ class PostResponse(BaseModel):
 
 class CommentCreate(BaseModel):
     content: str
+    is_anonymous: Optional[bool] = False
 
 class CommentResponse(BaseModel):
     id: int
@@ -75,6 +78,7 @@ class CommentResponse(BaseModel):
     post_id: int
     user_id: int
     created_at: datetime
+    author_nickname: Optional[str] = None
 
     class Config:
         from_attributes = True
