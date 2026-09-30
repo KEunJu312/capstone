@@ -36,17 +36,15 @@ export default function Navbar() {
     if (token) {
       setIsLoggedIn(true);
       
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.email === "admin@test.com") { 
-          setIsAdmin(true);
-        } else {
-          setIsAdmin(false);
-        }
-      } catch (e) {
-        console.error("토큰 파싱 에러:", e);
-        setIsAdmin(false);
-      }
+      // 🌟 프론트엔드에서 토큰을 뜯어 이메일을 검사하지 않고, 백엔드 API에 진짜 권한(is_admin)을 묻습니다.
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data) setIsAdmin(data.is_admin === true);
+      })
+      .catch(e => console.error("권한 확인 에러:", e));
 
       fetchNotifications(token);
       
@@ -55,7 +53,6 @@ export default function Navbar() {
       setIsAdmin(false);
     }
   }, [pathname]);
-
   useEffect(() => {
     const updatePosition = () => {
       if (showNoti && bellRef.current) {
@@ -122,7 +119,7 @@ export default function Navbar() {
         <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
           {/* 🌟 로고 적용 및 이름 변경 부분 */}
           <Link href="/" className="text-xl font-bold text-blue-600 flex-shrink-0 flex items-center gap-2">
-            <img src="/모여용.png" alt="모여용 로고" className="h-12 w-auto object-contain" />
+            <img src="/MoyeoYong.png" alt="모여용 로고" className="h-12 w-auto object-contain" />
           </Link>
                   
           <nav className="flex gap-4 overflow-x-auto pb-1 sm:pb-0">

@@ -21,7 +21,7 @@ class UserResponse(BaseModel):
     region_id: int
     total_point: int
     is_admin: bool # 🌟 이 줄이 없으면 프론트에서 절대 버튼이 안 뜹니다!
-    nickname: str | None = None
+    nickname: Optional[str] = None
 
     class Config:
         from_attributes = True

@@ -48,20 +48,12 @@ export default function AdminMissionPage() {
       return;
     }
 
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.email !== 'admin@test.com') {
-        showToast('관리자 전용 페이지입니다.', 'error');
-        router.push('/');
-        return;
-      }
-    } catch (e) {
-      router.push('/');
-    }
-
+    // 하드코딩 이메일 검증 로직 제거.
+    // 백엔드의 fetchMissions / fetchVerifications 호출 결과에 따라 
+    // 관리자가 아니면 서버에서 403 에러 등을 반환하며 방어합니다.
     fetchMissions(token);
     fetchVerifications(token);
-  }, [router, showToast]);
+  }, [router]);
 
   const fetchMissions = async (token: string) => {
     try {

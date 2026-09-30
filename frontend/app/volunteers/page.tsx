@@ -111,7 +111,8 @@ export default function VolunteerPage() {
           });
           if (userRes.ok) {
             const userData = await userRes.json();
-            setIsAdmin(userData.is_admin === true || userData.email === 'admin@test.com'); 
+            // 🌟 하드코딩 이메일 검사 제거
+            setIsAdmin(userData.is_admin === true); 
           }
         } catch (e) { console.error(e); }
       }

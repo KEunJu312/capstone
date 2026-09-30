@@ -52,7 +52,8 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
             "start_date": vol.start_date,
-            "end_date": vol.end_date
+            "end_date": vol.end_date,
+            "activity_type": vol.activity_type
         })
     return result
 
@@ -75,7 +76,7 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
         user = db.query(User).filter(User.id == c.user_id).first()
         result.append({
             "cert_id": c.id, "volunteer_id": vol.id, "volunteer_title": vol.title,
-            "user_email": user.email, "content": c.content, "image_url": c.image_url, "created_at": c.created_at
+            "user_email": user.email, "content": c.content, "image_url": c.image_url, "created_at": c.created_at, "volunteer_title": vol.title if vol else "알 수 없는 활동"
         })
     return result
 
