@@ -96,6 +96,10 @@ def promote_volunteer(
     if vol.activity_type == "OFFICIAL":
         raise HTTPException(status_code=400, detail="이미 공식 활동입니다.")
 
+    # 추가된 방어 로직: 모집 인원(capacity)이 10명 미만이면 차단
+    if vol.capacity < 10:
+        raise HTTPException(status_code=400, detail="모집 인원이 10명 이상인 활동만 공식으로 전환할 수 있습니다.")
+
     # 공식 활동으로 변경하고 포인트 부여
     vol.activity_type = "OFFICIAL"
     vol.reward_point = req.reward_point

@@ -11,10 +11,30 @@ from app.models import Region  # Region을 직접 import
 from app.routers import auth, posts, volunteers, users, shop, missions
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 
+
+# main.py 상단에 임포트 추가
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.background import BackgroundScheduler
+from app.scheduler import process_expired_volunteers
+
+# 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler = BackgroundScheduler()
+    # 매일 밤 00시 00분에 process_expired_volunteers 함수 실행
+    scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
+    scheduler.start()
+    print("⏰ 자정 포인트 일괄 지급 스케줄러 시작됨")
+    
+    yield
+    
+    # 서버 종료 시 스케줄러도 함께 종료
+    scheduler.shutdown()
+
 # DB 테이블 생성
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="우리동네 ON API")
+app = FastAPI(title="우리동네 ON API", lifespan=lifespan)
 
 # 🌟 2. uploads 폴더를 외부에서 읽을 수 있도록 개방
 # 프론트엔드에서 /static/uploads/... 로 요청하면, 백엔드의 uploads/... 폴더를 보여주도록 연결합니다.
