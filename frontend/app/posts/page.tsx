@@ -13,6 +13,7 @@ interface Post {
   issue_status: string | null;
   created_at: string;
   is_notice: boolean;
+  author_nickname?: string;
 }
 
 interface Region {
@@ -44,6 +45,7 @@ export default function PostsPage() {
 
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   const fetchPosts = useCallback(async (regionId: number | "all", tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
     setIsFetching(true);
@@ -159,7 +161,8 @@ export default function PostsPage() {
           title, 
           content, 
           post_type: postType, 
-          is_notice: isAdmin ? isNotice : false 
+          is_notice: isAdmin ? isNotice : false,
+          is_anonymous: isAnonymous
         }),
       });
 
@@ -317,6 +320,18 @@ export default function PostsPage() {
                 />
               </div>
 
+              {/*3. UI 체크박스 추가 (공지사항 체크박스 바로 아래나, 버튼 근처에 배치 */}
+              {/* 아래 코드를 공지사항 체크박스 밑이나 제목(title) 입력란 근처에 붙여넣으세요 */}
+              <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-gray-50 rounded-xl border border-gray-200 transition-colors hover:bg-gray-100 mt-2">
+                <input 
+                  type="checkbox" 
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                />
+                <span className="text-sm font-bold text-gray-700">👻 익명으로 작성하기</span>
+              </label>
+
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
                   취소
@@ -391,8 +406,12 @@ export default function PostsPage() {
                 
                 <h3 className="text-lg font-extrabold text-gray-900 mb-2 leading-snug group-hover:text-blue-600">{post.title}</h3>
                 <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{post.content}</p>
-                <div className="text-xs font-medium text-gray-400 mt-4 flex items-center gap-1">
-                  🕒 {new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}
+                {/* [수정 후] 닉네임 요소 추가 */}
+                <div className="text-xs font-medium text-gray-400 mt-4 flex justify-between items-center">
+                  <span>🕒 {new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}</span>
+                  <span className="bg-gray-50 text-gray-500 px-2 py-1 rounded-md font-bold">
+                    👤 {post.author_nickname || '동네 이웃'}
+                  </span>
                 </div>
               </Link>
             ))

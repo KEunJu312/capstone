@@ -14,6 +14,7 @@ interface Post {
   issue_status: string | null;
   is_notice: boolean;
   author_is_admin: boolean; 
+  author_nickname?: string;
 }
 
 interface Volunteer {

@@ -48,7 +48,8 @@ def create_post(
         issue_status=initial_status,   
         user_id=current_user.id,
         region_id=current_user.region_id,
-        is_notice=post.is_notice if current_user.is_admin else False # 🌟 id == 1 대신 is_admin 사용
+        is_notice=post.is_notice if current_user.is_admin else False, # 🌟 id == 1 대신 is_admin 사용
+        is_anonymous=post.is_anonymous
     )
     
     db.add(db_post)
@@ -87,6 +88,13 @@ def get_posts(
     
     # 4. 데이터 자르기
     posts = query.offset(skip).limit(page_size).all()
+    for p in posts:
+        user = db.query(User).filter(User.id == p.user_id).first()
+        # [수정 후] 이렇게 if-else로 바꿔서 익명일 때 가려주세요!
+        if getattr(p, "is_anonymous", False):  # 게시글(p) 또는 댓글(c)
+            p.author_nickname = "익명 주민"
+        else:
+            p.author_nickname = user.nickname if user and user.nickname else "동네 이웃"
     
     return {
         "total_count": total_count,
@@ -113,6 +121,10 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+
+    user = db.query(User).filter(User.id == post.user_id).first()
+    post.author_nickname = user.nickname if user and user.nickname else "동네 이웃"
+
     return post
 
 # 게시글 수정 (작성자 또는 관리자 전용)
@@ -166,7 +178,18 @@ def delete_post(
 # 1. 특정 게시글의 댓글 목록 조회
 @router.get("/{post_id}/comments", response_model=List[CommentResponse])
 def get_comments(post_id: int, db: Session = Depends(get_db)):
-    return db.query(Comment).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
+    # 🌟 return을 빼고 comments 변수에 담아야 아래 반복문이 실행됩니다.
+    comments = db.query(Comment).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
+
+    # 🌟 댓글마다 닉네임 매핑 (익명 처리 포함)
+    for c in comments:
+        user = db.query(User).filter(User.id == c.user_id).first()
+        if getattr(c, "is_anonymous", False):
+            c.author_nickname = "익명 주민"
+        else:
+            c.author_nickname = user.nickname if user and user.nickname else "동네 이웃"
+        
+    return comments
 
 # 2. 댓글 작성
 @router.post("/{post_id}/comments", response_model=CommentResponse)
@@ -175,8 +198,14 @@ def create_comment(
     comment_in: CommentCreate, 
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
+    # ❌ 괄호 안에 있던 is_anonymous=comment_in.is_anonymous 삭제 완료!
 ):
-    new_comment = Comment(content=comment_in.content, post_id=post_id, user_id=current_user.id)
+    new_comment = Comment(
+        content=comment_in.content, 
+        post_id=post_id, 
+        user_id=current_user.id,
+        is_anonymous=comment_in.is_anonymous  # 👈 여기에만 있으면 됩니다.
+    )
     db.add(new_comment)
 
     # 👇 내 글에 남이 댓글을 달았을 때만 알림 전송 로직 추가

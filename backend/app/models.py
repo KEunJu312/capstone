@@ -62,6 +62,8 @@ class Post(Base):
     
     is_notice = Column(Boolean, default=False)
 
+    is_anonymous = Column(Boolean, default=False)
+
     # 🌟 추가: 작성자가 관리자인지 확인하는 속성
     @property
     def author_is_admin(self) -> bool:
@@ -79,6 +81,8 @@ class Comment(Base):
 
     post = relationship("Post", back_populates="comments")
     author = relationship("User")
+
+    is_anonymous = Column(Boolean, default=False)
 
 
 class PostLike(Base):
