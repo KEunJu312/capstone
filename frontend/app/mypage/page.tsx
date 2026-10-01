@@ -7,14 +7,20 @@ import { useToast } from '@/app/components/ToastContext';
 
 interface MyInfo { id: number; email: string | null; nickname: string | null; total_point: number; is_admin: boolean; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
-// 맨 뒤에 activity_type: string; 을 추가합니다.
-interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; start_date: string; end_date: string; activity_type?: string; }
-interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; }
+interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
+interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
 interface MyCoupon { id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
-interface MyHostedVol { id: number; title: string; location: string; capacity: number; app_count: number; status: string; created_at: string; end_date: string; activity_type: string; }
+interface MyHostedVol { 
+  id: number; title: string; location: string; capacity: number; app_count: number; 
+  status: string; created_at: string; end_date: string; activity_type: string; 
+  cert_status?: string | null; 
+  cert_image_url?: string | null; 
+  cert_content?: string | null;
+  cert_reject_reason?: string | null; 
+}
 
 export default function MyPage() {
   const router = useRouter();
@@ -23,6 +29,7 @@ export default function MyPage() {
   const [myInfo, setMyInfo] = useState<MyInfo | null>(null);
   const [myPoints, setMyPoints] = useState<PointHistory[]>([]);
   const [myApps, setMyApps] = useState<MyApp[]>([]);
+  const [adminCertTab, setAdminCertTab] = useState<"REPORTS" | "CERTS">("REPORTS");
   const [adminCerts, setAdminCerts] = useState<AdminCert[]>([]);
   const [myPosts, setMyPosts] = useState<MyPost[]>([]);
   const [myComments, setMyComments] = useState<MyComment[]>([]);
@@ -49,7 +56,7 @@ export default function MyPage() {
         const info = await infoRes.json();
         setMyInfo(info);
         
-        const isAdminUser = info.is_admin === true; // 🌟 하드코딩 제거됨
+        const isAdminUser = info.is_admin === true; 
 
         if (isAdminUser) {
           setActiveTab("ADMIN_CERTS");
@@ -58,7 +65,6 @@ export default function MyPage() {
           setActiveTab("POINTS");
         }
 
-        // 🌟 관리자도 자신의 포인트와 주최한 봉사 목록을 정상적으로 불러오도록 수정
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.json()).then(setMyPoints);
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/applications`, { headers }).then(res => res.json()).then(setMyApps);
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
@@ -123,11 +129,24 @@ export default function MyPage() {
     if (res.ok) { showToast("승인 완료!", "success"); fetchMyData(); }
   };
 
+  // 🌟 관리자 반려 시 사유 입력 창 및 백엔드 전송 추가
   const handleReject = async (certId: number) => {
-    if (!confirm("정말 이 인증을 반려하시겠습니까? (유저가 재인증을 해야합니다)")) return;
+    const reason = prompt("반려 사유를 입력해주세요 (유저에게 알림이 전송됩니다):", "내용 보완 필요");
+    if (reason === null) return; // 취소 누르면 중단
+
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/reject`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { showToast("반려 처리되었습니다.", "info"); fetchMyData(); }
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/reject?reason=${encodeURIComponent(reason)}`, { 
+      method: "POST", 
+      headers: { Authorization: `Bearer ${token}` } 
+    });
+    
+    if (res.ok) { 
+      showToast("반려 처리 및 알림 전송이 완료되었습니다.", "info"); 
+      fetchMyData(); 
+    } else {
+      const err = await res.json();
+      showToast(err.detail || "반려 처리에 실패했습니다.", "error");
+    }
   };
 
   if (!myInfo) return (
@@ -150,7 +169,7 @@ export default function MyPage() {
       
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
-        {/* 🌟 눈 편한 블루-인디고 그라데이션 프로필 배너 (중복 문구 제거) */}
+        {/* 프로필 배너 */}
         <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-1.5">
@@ -160,7 +179,6 @@ export default function MyPage() {
               {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm">👑 관리자</span>}
             </div>
             
-            {/* 이메일이 있으면 이메일을, 없으면 소셜 연동 배지 띄우기 */}
             {myInfo.email ? (
               <p className="text-sm font-medium text-blue-100">{myInfo.email}</p>
             ) : (
@@ -181,26 +199,27 @@ export default function MyPage() {
           <div className="absolute right-40 -top-10 w-32 h-32 bg-blue-400/20 rounded-full blur-xl pointer-events-none"></div>
         </section>
 
-        {/* 2. 네비게이션 탭 */}
+        {/* 네비게이션 탭 */}
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
-          {/* 🌟 관리자에게만 추가로 보이는 탭 */}
           {isAdminUser && (
             <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "ADMIN_CERTS" ? "bg-red-600 text-white shadow-[0_-4px_10px_rgba(220,38,38,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full ml-1.5">{adminCerts.length}</span></button>
           )}
           
-          {/* 🌟 관리자, 일반 유저 모두에게 공통으로 노출되도록 조건문(삼항 연산자) 제거 */}
           <button onClick={() => setActiveTab("POINTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POINTS" ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>포인트 내역</button>
           <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🤝 나의 봉사 (신청/주최)</button>
           <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
           <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⭐ 관심 이슈</button>
           <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>📝 내가 쓴 글/댓글</button>
         </div>
-        {/* 3. 메인 콘텐츠 영역 */}
+
+        {/* 메인 콘텐츠 영역 */}
         <section className="space-y-6">
           
           {/* 나의 봉사 */}
           {activeTab === "MY_VOLUNTEERS" && (
             <div className="space-y-8">
+              
+              {/* --- 1. 내가 신청한 봉사 --- */}
               <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
                   <span className="bg-green-100 text-green-600 p-2 rounded-xl text-lg">🙋</span> 내가 신청한 봉사
@@ -225,7 +244,6 @@ export default function MyPage() {
                             <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg">📅 {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              {/* 주민 활동(COMMUNITY)이거나 타입이 없을 때만 인증 버튼 표시 */}
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type !== 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
@@ -233,13 +251,10 @@ export default function MyPage() {
                                 </>
                               )}
                               
-                              {/* 공식 활동(OFFICIAL)일 때는 인증 버튼 대신 안내 문구 표시 */}
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type === 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
-                                  <div className="flex-1 sm:flex-none text-[11px] bg-gray-100 text-gray-500 font-extrabold px-4 py-2.5 rounded-xl border border-gray-200 flex items-center justify-center">
-                                    👑 출석 시 자동 지급
-                                  </div>
+                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors">📷 참여자 인증하기</button>
                                 </>
                               )}
                             </div>
@@ -254,7 +269,13 @@ export default function MyPage() {
 
                           {certifyingVolId === app.volunteer_id && (!app.cert_status || app.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, app.volunteer_id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-green-200 space-y-4">
-                              {app.cert_status === 'REJECTED' && <p className="text-sm text-red-600 font-bold mb-2">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>}
+                              {/* 🌟 반려되었을 경우 관리자 사유 출력 */}
+                              {app.cert_status === 'REJECTED' && (
+                                <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
+                                  <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
+                                  {app.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100">💬 반려 사유: {app.cert_reject_reason}</p>}
+                                </div>
+                              )}
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">인증 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">활동 소감</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동 내용이나 소감을 적어주세요." className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none resize-none" rows={3} /></div>
                               <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-300">취소</button><button type="submit" className="px-6 py-2.5 bg-green-600 text-white rounded-xl text-sm font-bold hover:bg-green-700 shadow-sm">인증 제출</button></div>
@@ -267,6 +288,7 @@ export default function MyPage() {
                 }
               </div>
 
+              {/* --- 2. 내가 주최한 봉사 --- */}
               <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
                   <span className="bg-orange-100 text-orange-600 p-2 rounded-xl text-lg">📢</span> 내가 주최한 봉사
@@ -290,21 +312,45 @@ export default function MyPage() {
                             <span className="font-medium text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">신청자: <strong className="text-orange-600 font-black">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
-                                📝 주최자 결과 인증
-                              </button>
+                              {vol.cert_status && vol.cert_status !== 'REJECTED' ? (
+                                <button disabled className="flex-1 sm:flex-none bg-blue-100 text-blue-700 text-xs font-black px-4 py-2.5 rounded-xl cursor-not-allowed">
+                                  ✅ 보고서 제출 완료
+                                </button>
+                              ) : (
+                                <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
+                                  📝 {vol.cert_status === 'REJECTED' ? '보고서 재작성' : '주최자 결과 인증'}
+                                </button>
+                              )}
                               
                               {vol.status !== "COMPLETED" && isAdminUser && (
                                 <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="flex-1 sm:flex-none bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-orange-700 transition shadow-sm">
-                                  마감 및 포인트 지급
+                                  마감 처리
                                 </button>
                               )}
                             </div>
                           </div>
 
-                          {certifyingVolId === vol.id && (
+                          {vol.cert_status && vol.cert_status !== 'REJECTED' && (
+                            <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
+                              {vol.cert_image_url && <img src={`${process.env.NEXT_PUBLIC_API_URL}${vol.cert_image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${vol.cert_image_url}`)} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs text-gray-500 font-black mb-1">제출한 보고서</p>
+                                <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{vol.cert_content}"</p>
+                              </div>
+                            </div>
+                          )}
+
+                          {certifyingVolId === vol.id && (!vol.cert_status || vol.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-blue-200 space-y-4">
-                              <p className="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다. 관리자 승인 시 포인트가 지급됩니다.</p>
+                              <p className="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다.</p>
+                              
+                              {/* 🌟 주최자 보고서 반려되었을 경우 관리자 사유 출력 */}
+                              {vol.cert_status === 'REJECTED' && (
+                                <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
+                                  <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
+                                  {vol.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100">💬 반려 사유: {vol.cert_reject_reason}</p>}
+                                </div>
+                              )}
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">결과 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">완료 보고 내용</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동이 어떻게 마무리되었는지 구체적으로 적어주세요." className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none" rows={3} /></div>
                               <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-300">취소</button><button type="submit" className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 shadow-sm">보고서 제출</button></div>
@@ -316,6 +362,57 @@ export default function MyPage() {
                   </div>
                 }
               </div>
+            </div>
+          )}
+
+          {/* 전체 인증 승인 관리 (관리자) */}
+          {activeTab === "ADMIN_CERTS" && (
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
+                <span className="bg-red-100 text-red-600 p-2 rounded-xl text-lg">👑</span> 전체 활동 인증 승인 대기열
+              </h3>
+              
+              <div className="flex gap-2 border-b border-gray-100 pb-0 mb-6">
+                <button onClick={() => setAdminCertTab("REPORTS")} className={`px-5 py-3 text-sm font-bold transition-all rounded-t-xl ${adminCertTab === "REPORTS" ? "bg-red-50 text-red-700 border border-b-0 border-red-100" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600 border border-b-0 border-transparent"}`}>
+                  주최자 결과 보고서 ({adminCerts.filter(c => c.is_report).length})
+                </button>
+                <button onClick={() => setAdminCertTab("CERTS")} className={`px-5 py-3 text-sm font-bold transition-all rounded-t-xl ${adminCertTab === "CERTS" ? "bg-red-50 text-red-700 border border-b-0 border-red-100" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600 border border-b-0 border-transparent"}`}>
+                  참여자 개별 인증 ({adminCerts.filter(c => !c.is_report).length})
+                </button>
+              </div>
+
+              {(() => {
+                const currentList = adminCerts.filter(c => adminCertTab === "REPORTS" ? c.is_report : !c.is_report);
+                if (currentList.length === 0) return <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">대기 중인 {adminCertTab === "REPORTS" ? "보고서가" : "인증 내역이"} 없습니다.</p>;
+
+                return (
+                  <div className="grid gap-5">
+                    {currentList.map(cert => (
+                      <div key={cert.cert_id} className="bg-white p-6 rounded-2xl shadow-sm border border-red-200 flex flex-col md:flex-row gap-5 hover:shadow-md transition-shadow">
+                        {cert.image_url ? 
+                          <img src={`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`)} className="w-full md:w-36 md:h-36 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" /> 
+                          : <div className="w-full md:w-36 md:h-36 bg-gray-50 rounded-xl flex items-center justify-center text-sm font-bold text-gray-400 border border-gray-200 shrink-0">사진 없음</div>
+                        }
+                        <div className="flex-1 flex flex-col justify-between">
+                          <div>
+                            <div className="bg-red-50 text-red-700 text-xs font-black px-3 py-1.5 rounded-lg w-fit mb-3 border border-red-100">📌 봉사명: {cert.volunteer_title}</div>
+                            <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
+                              {adminCertTab === "REPORTS" ? "주최자" : "참여자"} [{cert.user_email || '동네 이웃'}] 님의 제출 내용
+                            </p>
+                            <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">"{cert.content}"</p>
+                            <p className="text-xs font-bold text-gray-400 mt-3">{new Date(cert.created_at).toLocaleString('ko-KR')}</p>
+                          </div>
+                          <div className="mt-5 flex gap-2 justify-end pt-4 border-t border-gray-100">
+                            {/* 🌟 관리자가 반려 버튼을 누르면 prompt 창이 떠서 사유를 입력받고 백엔드로 전달 */}
+                            <button onClick={() => handleReject(cert.cert_id)} className="bg-white border-2 border-red-200 text-red-600 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 transition-colors">반려하기</button>
+                            <button onClick={() => handleApprove(cert.cert_id)} className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-700 shadow-md transition-colors">승인하기 {adminCertTab === "CERTS" ? "(포인트 지급)" : "(보고서 확인)"}</button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -360,42 +457,6 @@ export default function MyPage() {
                       </div>
                       <p className="text-xs text-gray-500 mb-2 line-clamp-1 font-medium">{coupon.description}</p>
                       <p className="text-[11px] font-bold text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>}
-            </div>
-          )}
-
-          {/* 전체 인증 승인 관리 (관리자) */}
-          {activeTab === "ADMIN_CERTS" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
-              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-red-100 text-red-600 p-2 rounded-xl text-lg">👑</span> 전체 활동 인증 승인 대기열
-              </h3>
-              {adminCerts.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">승인 대기 중인 인증이 없습니다.</p> :
-              <div className="grid gap-5">
-                {adminCerts.map(cert => (
-                  <div key={cert.cert_id} className="bg-white p-6 rounded-2xl shadow-sm border border-red-200 flex flex-col md:flex-row gap-5 hover:shadow-md transition-shadow">
-                    {cert.image_url ? 
-                      <img src={`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${cert.image_url}`)} className="w-full md:w-36 md:h-36 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" /> 
-                      : 
-                      <div className="w-full md:w-36 md:h-36 bg-gray-50 rounded-xl flex items-center justify-center text-sm font-bold text-gray-400 border border-gray-200 shrink-0">사진 없음</div>
-                    }
-                    <div className="flex-1 flex flex-col justify-between">
-                      <div>
-                        {/* 이메일이 없으면 '동네 이웃'으로 대체 표시되도록 || 연산자 추가 */}
-                        <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
-                          [{cert.user_email || '동네 이웃'}] 님의 인증 요청
-                        </p>
-                        <h3 className="font-extrabold text-gray-900 text-lg line-clamp-1">{cert.volunteer_title}</h3>
-                        <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">"{cert.content}"</p>
-                        <p className="text-xs font-bold text-gray-400 mt-3">{new Date(cert.created_at + 'Z').toLocaleString('ko-KR')}</p>
-                      </div>
-                      <div className="mt-5 flex gap-2 justify-end pt-4 border-t border-gray-100">
-                        <button onClick={() => handleReject(cert.cert_id)} className="bg-white border-2 border-red-200 text-red-600 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 transition-colors">반려하기</button>
-                        <button onClick={() => handleApprove(cert.cert_id)} className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-700 shadow-md transition-colors">승인하기 (포인트 지급)</button>
-                      </div>
                     </div>
                   </div>
                 ))}

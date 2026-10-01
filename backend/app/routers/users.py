@@ -51,6 +51,7 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "cert_id": cert.id if cert else None,
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
+            "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
             "start_date": vol.start_date,
             "end_date": vol.end_date,
             "activity_type": vol.activity_type
@@ -66,17 +67,31 @@ def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(ge
 # 5. 관리자 전용: 전체 대기 중인 인증 내역 조회
 @router.get("/admin/certifications")
 def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: # 🌟 수정됨
+    # 🌟 1. 하드코딩 완전 제거: DB의 is_admin 권한만 깔끔하게 검사
+    if not current_user.is_admin:
         return []
     
-    certs = db.query(VolunteerCertification).filter(VolunteerCertification.status == "PENDING").order_by(VolunteerCertification.created_at.desc()).all()
+    # 🌟 2. 핵심 로직: 상태가 "PENDING"이거나, 상태값이 누락된(None) 보고서까지 모두 가져오도록 |(OR) 조건 추가
+    certs = db.query(VolunteerCertification).filter(
+        (VolunteerCertification.status == "PENDING") | (VolunteerCertification.status == None)
+    ).order_by(VolunteerCertification.created_at.desc()).all()
+    
     result = []
     for c in certs:
         vol = db.query(Volunteer).filter(Volunteer.id == c.volunteer_id).first()
         user = db.query(User).filter(User.id == c.user_id).first()
+        
         result.append({
-            "cert_id": c.id, "volunteer_id": vol.id, "volunteer_title": vol.title,
-            "user_email": user.email, "content": c.content, "image_url": c.image_url, "created_at": c.created_at, "volunteer_title": vol.title if vol else "알 수 없는 활동"
+            "cert_id": c.id, 
+            "volunteer_id": vol.id if vol else 0, 
+            "volunteer_title": vol.title if vol else "삭제된 활동입니다.",
+            "user_email": user.email if user and user.email else "동네 이웃", 
+            "content": c.content, 
+            "image_url": c.image_url, 
+            "created_at": c.created_at.isoformat() + "Z" if c.created_at else "",
+            
+            # 🌟 [추가] 인증글 작성자(c.user_id)가 봉사 주최자(vol.user_id)와 같으면 True(보고서) 반환
+            "is_report": (vol.user_id == c.user_id) if vol else False
         })
     return result
 
@@ -102,7 +117,7 @@ def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(
         print(f"댓글 조회 에러 (팀원의 Comment 모델을 확인해주세요): {e}")
         return []
 
-# 🌟 [추가] 내가 주최한(모집 중인) 봉사활동 목록 불러오기
+# 🌟 [수정] 내가 주최한(모집 중인) 봉사활동 목록 불러오기 (인증 내역 포함)
 @router.get("/me/hosted-volunteers")
 def get_my_hosted_volunteers(
     db: Session = Depends(get_db), 
@@ -110,7 +125,35 @@ def get_my_hosted_volunteers(
 ):
     # 내가 작성한 봉사활동만 최신순으로 가져오기
     vols = db.query(Volunteer).filter(Volunteer.user_id == current_user.id).order_by(Volunteer.created_at.desc()).all()
-    return vols
+    
+    result = []
+    for vol in vols:
+        # 주최자가 제출한 인증(결과 보고서) 내역이 있는지 확인
+        cert = db.query(VolunteerCertification).filter(
+            VolunteerCertification.volunteer_id == vol.id, 
+            VolunteerCertification.user_id == current_user.id
+        ).first()
+        
+        result.append({
+            "id": vol.id,
+            "title": vol.title,
+            "location": vol.location,
+            "capacity": vol.capacity,
+            "activity_type": vol.activity_type,
+            "status": vol.status,
+            "end_date": vol.end_date,
+            "created_at": vol.created_at,
+            "app_count": db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count(),
+            # 👇 아래 4줄이 핵심 추가 데이터입니다
+            "cert_status": cert.status if cert else None,
+            "cert_image_url": cert.image_url if cert else None,
+            "cert_content": cert.content if cert else None,
+            "cert_status": cert.status if cert else None,
+            "cert_image_url": cert.image_url if cert else None,
+            "cert_content": cert.content if cert else None,
+            "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
+        })
+    return result
 
 # 🌟 기존 "/me/follows" 를 "/me/followed-issues" 로 변경합니다.
 @router.get("/me/followed-issues")

@@ -160,6 +160,7 @@ class VolunteerCertification(Base):
     image_url = Column(String, nullable=True) # 나중에 사진 연동을 위해 컬럼만 우선 생성
     status = Column(String, default="PENDING") # PENDING(대기중), APPROVED(승인됨), REJECTED(반려)
     created_at = Column(DateTime, default=datetime.utcnow)
+    reject_reason = Column(String, nullable=True)
 
     volunteer = relationship("Volunteer")
     user = relationship("User")

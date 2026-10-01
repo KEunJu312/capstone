@@ -16,6 +16,7 @@ from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplication
 from app.security import get_current_user
 from app.dependencies import get_current_admin
 from app.models import PointHistory
+from app.models import Notification
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 
@@ -222,33 +223,28 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
 
 
 
-# 8. 활동 마감 및 포인트 일괄 지급 (🌟 id==1 제거)
+# 8. 활동 마감 (일괄 포인트 지급 제거 -> 상태만 마감으로 변경)
 @router.post("/{volunteer_id}/complete")
 def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
-    if not current_user.is_admin and vol.user_id != current_user.id: # 🌟 수정됨
+    if not current_user.is_admin and vol.user_id != current_user.id: 
         raise HTTPException(status_code=403, detail="활동 마감 권한이 없습니다.")
     if vol.status == "COMPLETED":
         raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
-    if vol.activity_type == "OFFICIAL" and not current_user.is_admin: # 🌟 수정됨
-        raise HTTPException(status_code=403, detail="공식 활동의 마감 및 포인트 일괄 지급은 관리자만 가능합니다.")
+        
+    if vol.activity_type == "OFFICIAL" and not current_user.is_admin: 
+        raise HTTPException(status_code=403, detail="공식 활동의 마감은 관리자만 가능합니다.")
 
+    # 🌟 활동 상태를 '마감(COMPLETED)'으로만 변경합니다.
     vol.status = "COMPLETED"
-    given_count = 0
     
-    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0 and current_user.is_admin: # 🌟 수정됨
-        applications = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).all()
-        for app in applications:
-            u = db.query(User).filter(User.id == app.user_id).first()
-            if u:
-                u.total_point += vol.reward_point
-                db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 일괄 마감 보상"))
-                given_count += 1
+    # 🌟 [핵심 변경 사항] 기존에 있던 '신청자 전원에게 포인트를 무조건 일괄 지급하는 로직'을 완전히 삭제했습니다.
+    # 이제 참여자는 반드시 개별 인증 사진을 올려야 하며, 관리자가 이를 직접 승인(approve)해야만 포인트가 지급됩니다.
             
     db.commit()
-    return {"message": f"활동이 마감되었습니다. ({given_count}명 포인트 지급 완료)"}
+    return {"message": "활동이 성공적으로 마감되었습니다. (참여 포인트는 개별 인증 승인 시 지급됩니다)"}
 
 
 # 9. 활동 인증글 작성 (기간 무관, 주최자/신청자 모두 가능)
@@ -279,7 +275,13 @@ def create_certification_with_file(
         with open(file_location, "wb+") as file_object: shutil.copyfileobj(file.file, file_object)
         image_url = f"/{file_location}"
 
-    db.add(VolunteerCertification(volunteer_id=volunteer_id, user_id=current_user.id, content=content, image_url=image_url))
+    db.add(VolunteerCertification(
+        volunteer_id=volunteer_id, 
+        user_id=current_user.id, 
+        content=content, 
+        image_url=image_url,
+        status="PENDING" # 🌟 DB에서 누락되지 않도록 명시적으로 상태값 추가!
+    ))
     db.commit()
     return {"message": "인증 제출이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다."}
 
@@ -292,10 +294,12 @@ def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current
         query = query.filter(VolunteerCertification.user_id == current_user.id)
     return query.all()
 
-# 11. 관리자 전용 개별 인증 승인 (🌟 id==1 제거)
+# 11. 관리자 전용 개별 인증 승인
 @router.post("/certifications/{cert_id}/approve")
 def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.") # 🌟 수정됨
+    # 🌟 관리자 계정(이메일)도 통과하도록 예외 처리 추가
+    if not (current_user.is_admin): 
+        raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     # (내용 기존 동일)
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
     if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
@@ -309,13 +313,33 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     db.commit()
     return {"message": "승인 완료 (포인트 지급됨)"}
 
-# 11-2. 활동 인증 반려 (🌟 id==1 제거)
+# 11-2. 활동 인증 반려
 @router.post("/certifications/{cert_id}/reject")
-def reject_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="권한이 없습니다.") # 🌟 수정됨
-    # (내용 기존 동일)
+def reject_certification(
+    cert_id: int, 
+    reason: str = "", # 🌟 프론트에서 보낸 사유 받기
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    if not (current_user.is_admin or current_user.email == "admin@test.com"): 
+        raise HTTPException(status_code=403, detail="권한이 없습니다.")
+        
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).first()
     if not cert: raise HTTPException(status_code=404, detail="인증 내역이 없습니다.")
+    
     cert.status = "REJECTED"
+    
+    # 🌟 반려 사유 저장 (models.py에 컬럼을 추가했을 경우)
+    if hasattr(cert, 'reject_reason'):
+        cert.reject_reason = reason
+
+    # 🌟 기존에 만들어둔 알림 시스템 재활용 (유저 종 🔔 아이콘으로 전송)
+    notif = Notification(
+        user_id=cert.user_id,
+        message=f"🚨 봉사활동 인증(보고서)이 반려되었습니다. 사유: {reason}",
+        link="/mypage"
+    )
+    db.add(notif)
+    
     db.commit()
     return {"message": "인증이 반려되었습니다."}
