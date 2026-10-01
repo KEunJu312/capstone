@@ -10,6 +10,7 @@ from app.models import Comment
 from app.models import Notification
 from app.models import Volunteer
 from app.models import IssueFollow
+from datetime import timedelta
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
@@ -397,7 +398,20 @@ def get_admin_stats(
 # 내 알림 목록 가져오기
 @router.get("/my/notifications")
 def get_my_notifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # 1. 기준 시간 계산: 현재 시간으로부터 30일 전
+    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+    
+    # 2. 30일이 지난 오래된 내 알림들을 찾아 DB에서 자동 삭제
+    db.query(Notification).filter(
+        Notification.user_id == current_user.id,
+        Notification.created_at < thirty_days_ago
+    ).delete(synchronize_session=False)
+    
+    db.commit() # 삭제 내역 저장
+
+    # 3. 남은(30일 이내의) 알림만 최신순으로 정렬하여 반환
     return db.query(Notification).filter(Notification.user_id == current_user.id).order_by(Notification.created_at.desc()).all()
+
 
 # 알림 읽음 처리
 @router.patch("/my/notifications/{noti_id}/read")
