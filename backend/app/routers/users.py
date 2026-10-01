@@ -102,7 +102,7 @@ def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(
         print(f"댓글 조회 에러 (팀원의 Comment 모델을 확인해주세요): {e}")
         return []
 
-# 🌟 [추가] 내가 주최한(모집 중인) 봉사활동 목록 불러오기
+# 🌟 [수정] 내가 주최한(모집 중인) 봉사활동 목록 불러오기 (인증 내역 포함)
 @router.get("/me/hosted-volunteers")
 def get_my_hosted_volunteers(
     db: Session = Depends(get_db), 
@@ -110,7 +110,31 @@ def get_my_hosted_volunteers(
 ):
     # 내가 작성한 봉사활동만 최신순으로 가져오기
     vols = db.query(Volunteer).filter(Volunteer.user_id == current_user.id).order_by(Volunteer.created_at.desc()).all()
-    return vols
+    
+    result = []
+    for vol in vols:
+        # 주최자가 제출한 인증(결과 보고서) 내역이 있는지 확인
+        cert = db.query(VolunteerCertification).filter(
+            VolunteerCertification.volunteer_id == vol.id, 
+            VolunteerCertification.user_id == current_user.id
+        ).first()
+        
+        result.append({
+            "id": vol.id,
+            "title": vol.title,
+            "location": vol.location,
+            "capacity": vol.capacity,
+            "activity_type": vol.activity_type,
+            "status": vol.status,
+            "end_date": vol.end_date,
+            "created_at": vol.created_at,
+            "app_count": db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count(),
+            # 👇 아래 4줄이 핵심 추가 데이터입니다
+            "cert_status": cert.status if cert else None,
+            "cert_image_url": cert.image_url if cert else None,
+            "cert_content": cert.content if cert else None,
+        })
+    return result
 
 # 🌟 기존 "/me/follows" 를 "/me/followed-issues" 로 변경합니다.
 @router.get("/me/followed-issues")

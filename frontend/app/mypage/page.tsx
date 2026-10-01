@@ -14,7 +14,14 @@ interface MyPost { id: number; title: string; category?: string; created_at: str
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
 interface MyCoupon { id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
-interface MyHostedVol { id: number; title: string; location: string; capacity: number; app_count: number; status: string; created_at: string; end_date: string; activity_type: string; }
+interface MyHostedVol { 
+  id: number; title: string; location: string; capacity: number; app_count: number; 
+  status: string; created_at: string; end_date: string; activity_type: string; 
+  // 👇 여기부터 3줄 추가
+  cert_status?: string | null; 
+  cert_image_url?: string | null; 
+  cert_content?: string | null; 
+}
 
 export default function MyPage() {
   const router = useRouter();
@@ -201,6 +208,8 @@ export default function MyPage() {
           {/* 나의 봉사 */}
           {activeTab === "MY_VOLUNTEERS" && (
             <div className="space-y-8">
+              
+              {/* --- 1. 내가 신청한 봉사 --- */}
               <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
                   <span className="bg-green-100 text-green-600 p-2 rounded-xl text-lg">🙋</span> 내가 신청한 봉사
@@ -225,7 +234,6 @@ export default function MyPage() {
                             <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg">📅 {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              {/* 주민 활동(COMMUNITY)이거나 타입이 없을 때만 인증 버튼 표시 */}
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type !== 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
@@ -233,7 +241,6 @@ export default function MyPage() {
                                 </>
                               )}
                               
-                              {/* 공식 활동(OFFICIAL)일 때는 인증 버튼 대신 안내 문구 표시 */}
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type === 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
@@ -267,6 +274,7 @@ export default function MyPage() {
                 }
               </div>
 
+              {/* --- 2. 내가 주최한 봉사 --- */}
               <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
                   <span className="bg-orange-100 text-orange-600 p-2 rounded-xl text-lg">📢</span> 내가 주최한 봉사
@@ -290,9 +298,16 @@ export default function MyPage() {
                             <span className="font-medium text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">신청자: <strong className="text-orange-600 font-black">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
-                                📝 주최자 결과 인증
-                              </button>
+                              {/* 🌟 수정: 이미 승인/제출 완료된 경우 버튼 비활성화 및 텍스트 변경 */}
+                              {vol.cert_status && vol.cert_status !== 'REJECTED' ? (
+                                <button disabled className="flex-1 sm:flex-none bg-blue-100 text-blue-700 text-xs font-black px-4 py-2.5 rounded-xl cursor-not-allowed">
+                                  ✅ 보고서 제출 완료
+                                </button>
+                              ) : (
+                                <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
+                                  📝 {vol.cert_status === 'REJECTED' ? '보고서 재작성' : '주최자 결과 인증'}
+                                </button>
+                              )}
                               
                               {vol.status !== "COMPLETED" && isAdminUser && (
                                 <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="flex-1 sm:flex-none bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-orange-700 transition shadow-sm">
@@ -302,9 +317,21 @@ export default function MyPage() {
                             </div>
                           </div>
 
-                          {certifyingVolId === vol.id && (
+                          {/* 🌟 추가: 제출된 보고서 내용 보여주기 */}
+                          {vol.cert_status && vol.cert_status !== 'REJECTED' && (
+                            <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
+                              {vol.cert_image_url && <img src={`${process.env.NEXT_PUBLIC_API_URL}${vol.cert_image_url}`} onClick={() => setPreviewImg(`${process.env.NEXT_PUBLIC_API_URL}${vol.cert_image_url}`)} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs text-gray-500 font-black mb-1">제출한 보고서</p>
+                                <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{vol.cert_content}"</p>
+                              </div>
+                            </div>
+                          )}
+
+                          {certifyingVolId === vol.id && (!vol.cert_status || vol.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-blue-200 space-y-4">
                               <p className="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다. 관리자 승인 시 포인트가 지급됩니다.</p>
+                              {vol.cert_status === 'REJECTED' && <p className="text-sm text-red-600 font-bold mb-2">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>}
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">결과 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">완료 보고 내용</label><textarea required value={certContent} onChange={e => setCertContent(e.target.value)} placeholder="활동이 어떻게 마무리되었는지 구체적으로 적어주세요." className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none" rows={3} /></div>
                               <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCertifyingVolId(null)} className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-300">취소</button><button type="submit" className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 shadow-sm">보고서 제출</button></div>
