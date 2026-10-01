@@ -36,7 +36,6 @@ export default function Navbar() {
     if (token) {
       setIsLoggedIn(true);
       
-      // 🌟 프론트엔드에서 토큰을 뜯어 이메일을 검사하지 않고, 백엔드 API에 진짜 권한(is_admin)을 묻습니다.
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -47,12 +46,12 @@ export default function Navbar() {
       .catch(e => console.error("권한 확인 에러:", e));
 
       fetchNotifications(token);
-      
     } else {
       setIsLoggedIn(false);
       setIsAdmin(false);
     }
   }, [pathname]);
+
   useEffect(() => {
     const updatePosition = () => {
       if (showNoti && bellRef.current) {
@@ -70,19 +69,41 @@ export default function Navbar() {
     return () => window.removeEventListener("resize", updatePosition);
   }, [showNoti]);
 
+  const getNotiStyle = (message: string) => {
+    if (message.includes("댓글")) return { icon: "💬", bg: "bg-blue-50 text-blue-700" };
+    if (message.includes("공감")) return { icon: "❤", bg: "bg-pink-50 text-pink-700" };
+    if (message.includes("삭제")) return { icon: "🗑", bg: "bg-red-50 text-red-700" };
+    if (message.includes("신고") || message.includes("반려")) return { icon: "🚨", bg: "bg-orange-50 text-orange-700" };
+    if (message.includes("상태가")) return { icon: "📢", bg: "bg-purple-50 text-purple-700" };
+    if (message.includes("포인트") || message.includes("지급")) return { icon: "🎁", bg: "bg-green-50 text-green-700" };
+    return { icon: "🔔", bg: "bg-gray-100 text-gray-700" };
+  };
+
+  // 🌟 클릭 시 즉시 이동 및 무한 로딩 주소 버그 보정
   const handleNotificationClick = async (noti: any) => {
     const token = localStorage.getItem("token");
     if (!token) return;
     
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
-      method: "PATCH", headers: { Authorization: `Bearer ${token}` }
-    });
+    if (!noti.is_read) {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
+        method: "PATCH", headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchNotifications(token); 
+    }
     
-    fetchNotifications(token); 
-    setShowNoti(false);        
+    setShowNoti(false);
     
-    if (noti.link) {
-      router.push(noti.link);
+    // 백엔드에서 잘못 생성된 주소(/posts/123)를 올바른 프론트 주소(/posts/detail?id=123)로 보정
+    let targetLink = noti.link;
+    if (targetLink && targetLink.match(/^\/posts\/\d+$/)) {
+      const id = targetLink.split("/").pop();
+      targetLink = `/posts/detail?id=${id}`;
+    }
+
+    if (targetLink && targetLink !== "/") {
+      router.push(targetLink);
+    } else {
+      router.push("/notifications");
     }
   };
 
@@ -103,37 +124,26 @@ export default function Navbar() {
         setShowNoti(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showNoti]);
   
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   return (
-    <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+    <header className="bg-white shadow-sm border-b sticky top-0 z-40">
       <div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-y-4">
-        
         <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
-          {/* 🌟 로고 적용 및 이름 변경 부분 */}
           <Link href="/" className="text-xl font-bold text-blue-600 flex-shrink-0 flex items-center gap-2">
             <img src="/MoyeoYong.png" alt="모여용 로고" className="h-12 w-auto object-contain" />
           </Link>
-                  
           <nav className="flex gap-4 overflow-x-auto pb-1 sm:pb-0">
             <Link href="/" className={`text-sm font-bold whitespace-nowrap ${pathname === '/' ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>홈</Link>
             <Link href="/posts" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/posts') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>동네 소식</Link>
             <Link href="/volunteers" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/volunteers') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>지역 참여</Link>
-            <Link href="/missions" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/missions') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>
-              미션 🎯
-            </Link>
-
+            <Link href="/missions" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/missions') ? 'text-blue-600 border-b-2 border-blue-600 pb-1' : 'text-gray-500 hover:text-gray-900'}`}>미션 🎯</Link>
             {isAdmin && (
-              <Link href="/admin" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/admin') ? 'text-red-600 border-b-2 border-red-600 pb-1' : 'text-red-500 hover:text-red-700'}`}>
-                👑 관리자
-              </Link>
+              <Link href="/admin" className={`text-sm font-bold whitespace-nowrap ${pathname.startsWith('/admin') ? 'text-red-600 border-b-2 border-red-600 pb-1' : 'text-red-500 hover:text-red-700'}`}>👑 관리자</Link>
             )}
           </nav>
         </div>
@@ -152,42 +162,71 @@ export default function Navbar() {
                       if (token) fetchNotifications(token);
                     }
                   }} 
-                  className="text-xl relative p-2"
+                  className="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors flex items-center justify-center"
                 >
-                  🔔
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.7} stroke="currentColor" className="w-[22px] h-[22px] text-gray-700">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75v-.7V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                  </svg>
                   {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                      {unreadCount}
+                    <span className="absolute top-1.5 right-1.5 bg-red-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                      {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
                 </button>
                 
                 {showNoti && (
-                  <div className={`absolute mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-2 ${dropdownClass}`}>
-                    <h4 className="text-sm font-bold border-b pb-2 mb-2 px-2">새로운 알림</h4>
-                    <div className="max-h-64 overflow-y-auto space-y-1">
+                  <div className={`absolute mt-2 w-80 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden ${dropdownClass}`}>
+                    <div className="flex justify-between items-center px-4 py-3 bg-gray-50/80 border-b border-gray-100 backdrop-blur-sm">
+                      <h4 className="text-sm font-black text-gray-900">새로운 알림</h4>
+                      <span className="text-[10px] font-bold bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">{unreadCount}개 안 읽음</span>
+                    </div>
+                    
+                    <div className="max-h-72 overflow-y-auto">
                       {notifications.length === 0 ? (
-                        <p className="text-xs text-gray-500 p-4 text-center">알림이 없습니다.</p>
+                        <div className="p-8 text-center flex flex-col items-center">
+                          <span className="text-3xl mb-2 opacity-50">📭</span>
+                          <p className="text-xs font-bold text-gray-400">도착한 알림이 없습니다.</p>
+                        </div>
                       ) : (
-                        notifications.map(n => (
-                          <div 
-                            key={n.id} 
-                            onClick={() => handleNotificationClick(n)} 
-                            className={`p-3 rounded-lg text-sm cursor-pointer transition ${n.is_read ? 'bg-white text-gray-500' : 'bg-blue-50 text-gray-900 font-medium hover:bg-blue-100'}`}
-                          >
-                            <p>{n.message}</p>
-                            <span className="text-[10px] text-gray-400 mt-1 block">{new Date(n.created_at + 'Z').toLocaleString('ko-KR')}</span>
-                          </div>
-                        ))
+                        <div className="divide-y divide-gray-50">
+                          {notifications.map(n => {
+                            const style = getNotiStyle(n.message);
+                            return (
+                              <div 
+                                key={n.id} 
+                                onClick={() => handleNotificationClick(n)} 
+                                className={`p-4 text-sm cursor-pointer transition-colors flex gap-3 hover:bg-gray-50 ${n.is_read ? 'bg-white opacity-75' : 'bg-blue-50/30'}`}
+                              >
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm ${style.bg}`}>
+                                  {style.icon}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className={`line-clamp-2 leading-snug ${n.is_read ? 'text-gray-600 font-medium' : 'text-gray-900 font-bold'}`}>
+                                    {n.message}
+                                  </p>
+                                  <span className="text-[10px] font-semibold text-gray-400 mt-1.5 block">
+                                    {new Date(n.created_at + 'Z').toLocaleString('ko-KR')}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
+                    </div>
+
+                    <div className="border-t border-gray-100 p-2 bg-gray-50">
+                      <button 
+                        onClick={() => { setShowNoti(false); router.push("/notifications"); }} 
+                        className="w-full text-center py-2 text-xs font-extrabold text-gray-500 hover:text-gray-800 transition-colors rounded-xl hover:bg-gray-200"
+                      >
+                        전체 알림 보기 →
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
-
-              <Link href="/shop" className={`text-sm px-3 py-1.5 rounded-md font-bold transition flex items-center gap-1 ${pathname.startsWith('/shop') ? 'text-blue-600 bg-blue-50' : 'text-blue-600 hover:text-blue-800'}`}>
-                🎁 포인트 상점
-              </Link>
+              <Link href="/shop" className={`text-sm px-3 py-1.5 rounded-md font-bold transition flex items-center gap-1 ${pathname.startsWith('/shop') ? 'text-blue-600 bg-blue-50' : 'text-blue-600 hover:text-blue-800'}`}>🎁 포인트 상점</Link>
               <Link href="/mypage" className={`text-sm px-3 py-1.5 rounded-md font-semibold transition ${pathname.startsWith('/mypage') ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:text-blue-600'}`}>마이페이지</Link>
               <button onClick={handleLogout} className="text-sm bg-gray-200 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-300 transition">로그아웃</button>
             </>

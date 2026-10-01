@@ -70,6 +70,7 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 # --- 1. 카카오 로그인 API ---
 # .env 파일에서 KAKAO_CLIENT_ID 값을 자동으로 불러옵니다.
 KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID")
+KAKAO_CLIENT_SECRET = os.getenv("KAKAO_CLIENT_SECRET")
 KAKAO_REDIRECT_URI = "http://localhost:8000/auth/kakao/callback"
 
 @router.get("/kakao/login")
@@ -87,6 +88,7 @@ def kakao_callback(code: str, db: Session = Depends(get_db)):
     token_res = requests.post("https://kauth.kakao.com/oauth/token", data={
         "grant_type": "authorization_code",
         "client_id": KAKAO_CLIENT_ID,
+        "client_secret": KAKAO_CLIENT_SECRET,
         "redirect_uri": KAKAO_REDIRECT_URI,
         "code": code
     })
