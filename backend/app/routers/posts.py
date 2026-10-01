@@ -158,6 +158,7 @@ def update_post(
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(
     post_id: int,
+    reason: Optional[str] = "", # 🌟 프론트에서 보낸 사유 받기
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -165,9 +166,17 @@ def delete_post(
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     
-    # 권한 검사: 작성자 본인인지 확인 (향후 관리자 권한도 이곳에 추가 가능)
-    if post.user_id != current_user.id:
+    if post.user_id != current_user.id and not current_user.is_admin:
         raise HTTPException(status_code=403, detail="게시글 삭제 권한이 없습니다.")
+
+    # 🌟 관리자가 남의 글을 삭제할 경우 알림(Notification) 남기기
+    if current_user.is_admin and post.user_id != current_user.id:
+        notif = Notification(
+            user_id=post.user_id,
+            message=f"🚨 회원님의 게시글 '{post.title[:10]}...'이(가) 관리자에 의해 삭제되었습니다. 사유: {reason}",
+            link="/" # 글이 삭제되었으므로 홈으로 연결
+        )
+        db.add(notif)
 
     db.delete(post)
     db.commit()
@@ -224,13 +233,28 @@ def create_comment(
 
 # 3. 본인 댓글 삭제
 @router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_comment(comment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_comment(
+    comment_id: int, 
+    reason: Optional[str] = "", # 🌟 프론트에서 보낸 사유 받기
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
     comment = db.query(Comment).filter(Comment.id == comment_id).first()
     if not comment:
         raise HTTPException(status_code=404, detail="댓글을 찾을 수 없습니다.")
-    if comment.user_id != current_user.id:
+        
+    if comment.user_id != current_user.id and not current_user.is_admin:
         raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
     
+    # 🌟 관리자가 남의 댓글을 삭제할 경우 알림 남기기
+    if current_user.is_admin and comment.user_id != current_user.id:
+        notif = Notification(
+            user_id=comment.user_id,
+            message=f"🚨 회원님의 댓글 '{comment.content[:10]}...'이(가) 삭제 조치되었습니다. 사유: {reason}",
+            link="/"
+        )
+        db.add(notif)
+
     db.delete(comment)
     db.commit()
     return None

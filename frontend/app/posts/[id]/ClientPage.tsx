@@ -136,12 +136,24 @@ export default function PostDetailPage() {
   }, [postId, fetchData, router, showToast]);
 
   const handleDeletePost = async () => {
-    if (!confirm("게시글을 삭제하시겠습니까?")) return;
+    let reason = "";
+    
+    // 🌟 관리자가 남의 글을 지울 때만 사유 묻기
+    if (isAdmin && currentUserId !== post?.user_id) {
+      const input = prompt("게시글 삭제 사유를 입력해주세요 (작성자에게 알림이 전송됩니다):", "운영원칙 위반");
+      if (input === null) return; // 취소 누르면 중단
+      reason = input;
+    } else {
+      if (!confirm("게시글을 삭제하시겠습니까?")) return;
+    }
+
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, {
+    // 🌟 사유(reason)를 주소 뒤에 붙여서 서버로 전송
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}?reason=${encodeURIComponent(reason)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
+    
     if (res.ok || res.status === 204) {
       showToast("삭제되었습니다.", "success");
       router.push("/posts");
@@ -235,12 +247,24 @@ export default function PostDetailPage() {
   };
 
   const handleDeleteComment = async (commentId: number) => {
-    if (!confirm("댓글을 삭제하시겠습니까?")) return;
+    const comment = comments.find(c => c.id === commentId);
+    let reason = "";
+    
+    // 🌟 관리자가 남의 댓글을 지울 때만 사유 묻기
+    if (comment && isAdmin && currentUserId !== comment.user_id) {
+      const input = prompt("댓글 삭제 사유를 입력해주세요:", "부적절한 내용");
+      if (input === null) return;
+      reason = input;
+    } else {
+      if (!confirm("댓글을 삭제하시겠습니까?")) return;
+    }
+
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/comments/${commentId}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/comments/${commentId}?reason=${encodeURIComponent(reason)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
+    
     if (res.ok || res.status === 204) fetchData(currentUserId);
   };
 
