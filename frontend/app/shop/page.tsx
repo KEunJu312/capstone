@@ -37,6 +37,8 @@ export default function ShopPage() {
 
   const [displayCoupons, setDisplayCoupons] = useState<Product[]>([]);
   const [displayLocals, setDisplayLocals] = useState<Product[]>([]);
+  // 🌟 수동 등록 쿠폰 상태 추가
+  const [displayManualCoupons, setDisplayManualCoupons] = useState<Product[]>([]);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -50,6 +52,10 @@ export default function ShopPage() {
       if (res.ok) {
         const data = await res.json();
         setProducts(data);
+        
+        // 🌟 수동 등록된 쿠폰 필터링 적용
+        setDisplayManualCoupons(data.filter((p: Product) => p.category === "MANUAL_COUPON"));
+        
         setDisplayCoupons(shuffleArray(data.filter((p: Product) => p.category === "COUPON")).slice(0, 4));
         setDisplayLocals(shuffleArray(data.filter((p: Product) => p.category === "LOCAL")).slice(0, 6));
       }
@@ -68,7 +74,6 @@ export default function ShopPage() {
         if (userRes.ok) {
           const userData = await userRes.json();
           setUserInfo(userData);
-          // 🌟 하드코딩 이메일 검사 제거
           setIsAdmin(userData.is_admin === true);
         }
       } catch (e) {
@@ -176,6 +181,11 @@ export default function ShopPage() {
 
   const isSearching = searchQuery.trim().length > 0;
 
+  // 🌟 검색 시 수동 쿠폰도 필터링
+  const finalManualCoupons = isSearching 
+    ? products.filter(p => p.category === "MANUAL_COUPON" && (p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase())))
+    : displayManualCoupons;
+
   const finalCoupons = isSearching 
     ? products.filter(p => p.category === "COUPON" && (p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase())))
     : displayCoupons;
@@ -278,13 +288,15 @@ export default function ShopPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="text-xs font-bold text-gray-700 block mb-1">카테고리</label>
+                    {/* 🌟 옵션에 스페셜 수동 쿠폰 추가 */}
                     <select 
                       value={category} 
                       onChange={e => setCategory(e.target.value)} 
                       className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none"
                     >
-                      <option value="COUPON">포인트 쿠폰 (리스트형)</option>
+                      <option value="COUPON">자동 동기화 쿠폰 (랜덤 노출)</option>
                       <option value="LOCAL">동네 특산물 (카드 앨범형)</option>
+                      <option value="MANUAL_COUPON">⭐ 스페셜 수동 쿠폰 (별도 칸 고정)</option>
                     </select>
                   </div>
                   <div>
@@ -344,6 +356,74 @@ export default function ShopPage() {
               </form>
             )}
           </div>
+        )}
+
+        {/* 🌟 추가된 수동 쿠폰 전용 섹션 */}
+        {(finalManualCoupons.length > 0 || isAdmin) && (
+          <section className="bg-white p-7 sm:p-8 rounded-3xl border border-purple-100 shadow-sm space-y-6">
+            <div className="flex justify-between items-center border-b border-gray-100 pb-4">
+              <div>
+                <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
+                  <span className="bg-purple-100 text-purple-600 p-2 rounded-xl text-lg">⭐</span> 스페셜 모바일 쿠폰
+                </h3>
+                <p className="text-xs text-gray-500 mt-1">관리자가 등록한 한정판 쿠폰입니다.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {finalManualCoupons.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center py-12 bg-gray-50 rounded-2xl col-span-full">
+                  현재 등록된 스페셜 쿠폰이 없습니다.
+                </p>
+              ) : finalManualCoupons.map(product => (
+                <div 
+                  key={product.id} 
+                  className="bg-purple-50/30 hover:bg-white border border-purple-100 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-4 p-4 rounded-2xl relative group"
+                >
+                  <div 
+                    className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm group-hover:scale-105 transition-transform" 
+                    onClick={() => handleBuy(product.id, product.name, product.price)}
+                  >
+                    <img 
+                      src={product.image_url || "https://cdn-icons-png.flaticon.com/512/869/869687.png"} 
+                      alt={product.name} 
+                      className="w-full h-full object-contain" 
+                    />
+                  </div>
+                  
+                  <div 
+                    className="flex-1 min-w-0 cursor-pointer" 
+                    onClick={() => handleBuy(product.id, product.name, product.price)}
+                  >
+                    <h4 className="font-bold text-gray-900 text-sm truncate mb-0.5 group-hover:text-purple-600 transition-colors">
+                      {product.name}
+                    </h4>
+                    <p className="text-xs text-gray-400 truncate mb-1">{product.description}</p>
+                    <div className="text-base font-black text-purple-600">
+                      {product.price.toLocaleString()} <span className="text-xs font-bold">P</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {isAdmin && (
+                      <button 
+                        onClick={() => handleEditClick(product)} 
+                        className="text-xs bg-white border border-gray-200 text-gray-600 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition font-bold"
+                      >
+                        수정
+                      </button>
+                    )}
+                    <button 
+                      onClick={() => handleBuy(product.id, product.name, product.price)} 
+                      className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm shrink-0"
+                    >
+                      교환
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* 4. 쿠폰 교환 섹션 (2열 카드 그리드) */}
