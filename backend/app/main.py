@@ -11,11 +11,14 @@ from app.models import Region  # Region을 직접 import
 from app.routers import auth, posts, volunteers, users, shop, missions
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 
-
 # main.py 상단에 임포트 추가
 from contextlib import asynccontextmanager
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.scheduler import process_expired_volunteers
+
+from app.models import User, PointLog  
+from sqlalchemy import func
+from datetime import datetime
 
 # 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
 @asynccontextmanager
@@ -130,3 +133,24 @@ def get_local_news(query: str = "용인시"):
     except Exception as e:
         print("뉴스 로딩 실패:", e)
         return []
+
+@app.get("/community/dragon-status")
+def get_community_dragon_status(db: Session = Depends(get_db)):
+    # 테스트를 위해 시작일을 오늘(2026-10-07)로 설정해서 패널티 최소화
+    PROJECT_START_DATE = datetime(2026, 10, 7) 
+    DAILY_DECAY_RATE = 200 # 하루 감소 패널티
+
+    # 🌟 PointLog 대신 기존 User.total_point의 총합으로 대체
+    total_earned = db.query(func.sum(User.total_point)).scalar() or 0
+
+    # 경과일 수 계산 및 감쇠량 처리
+    days_passed = max(0, (datetime.utcnow() - PROJECT_START_DATE).days)
+    total_decay = days_passed * DAILY_DECAY_RATE
+    
+    current_dragon_point = max(0, total_earned - total_decay)
+
+    return {
+        "current_dragon_point": current_dragon_point,
+        "total_earned_all_time": total_earned,
+        "decay_penalty_applied": total_decay
+    }

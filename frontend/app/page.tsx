@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import HomeMissionWidget from './components/HomeMissionWidget'; 
+import CommunityDragon from "./components/CommunityDragon";
 
 interface Post {
   id: number;
@@ -76,6 +77,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
       <main className="max-w-[1200px] mx-auto px-4 pt-6">
+
+        <CommunityDragon />
         
         {/* 1. 메인 히어로 배너 */}
         <section className="relative bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-600 rounded-2xl p-6 md:px-10 md:py-8 text-white shadow-lg mb-6 overflow-hidden flex flex-col md:flex-row justify-between items-center">
