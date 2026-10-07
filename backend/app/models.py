@@ -269,3 +269,12 @@ class MissionVerification(Base):
         UniqueConstraint('user_id', 'mission_id', 'mission_date', name='uq_user_mission_date'),
     )
 
+class PointLog(Base):
+    __tablename__ = "point_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))  # 유저 연결
+    amount = Column(Integer)                           # 획득 시 양수(+), 사용 시 음수(-)
+    description = Column(String)                       # "쓰레기 줍기 보상", "상점 사용" 등
+    created_at = Column(DateTime, default=datetime.utcnow)
+
