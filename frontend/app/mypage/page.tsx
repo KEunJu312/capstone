@@ -15,7 +15,7 @@ interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: st
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
 // 🌟 쿠폰 인터페이스에 user_id, total_amount, remaining_balance 추가
-interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; }
+interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; image_url?: string | null; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
 interface MyHostedVol { 
   id: number; title: string; location: string; capacity: number; app_count: number; 
@@ -539,10 +539,19 @@ export default function MyPage() {
                 {myCoupons.map(coupon => (
                   <div key={coupon.id} className={`p-6 rounded-3xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
                     <div className="flex gap-4 items-start">
-                      <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
+                      {/* 🌟 이미지가 있으면 상품 이미지 출력, 없으면 기본 상자 이모티콘 출력 */}
+                      {coupon.image_url ? (
+                        <img 
+                          src={coupon.image_url.startsWith('http') ? coupon.image_url : `${process.env.NEXT_PUBLIC_API_URL}${coupon.image_url}`} 
+                          alt={coupon.name} 
+                          className="w-16 h-16 rounded-2xl object-cover shadow-sm border border-gray-100 shrink-0 bg-white" 
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-start mb-2">
-                          <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2">{coupon.name}</h3>
+                          <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2" title={coupon.name}>{coupon.name}</h3>
                           {coupon.is_used ? <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold whitespace-nowrap shrink-0">사용완료</span> : <span className="text-[10px] bg-pink-100 text-pink-600 px-2 py-1 rounded-md font-black whitespace-nowrap shrink-0">미사용</span>}
                         </div>
                         {/* 남은 잔액 표시 */}
@@ -551,7 +560,7 @@ export default function MyPage() {
                             잔액: {coupon.remaining_balance?.toLocaleString()}원
                           </p>
                         )}
-                        <p className="text-[11px] text-gray-500 mb-2 line-clamp-1 font-medium">{coupon.description}</p>
+                        <p className="text-[11px] text-gray-500 mb-2 line-clamp-1 font-medium" title={coupon.description}>{coupon.description}</p>
                         <p className="text-[11px] font-bold text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
                       </div>
                     </div>
