@@ -10,7 +10,7 @@ import pytz
 from app.database import get_db
 # 유저 인증 함수가 있는 경로에 맞게 수정하세요 (예: from app.auth import get_current_user)
 from app.dependencies import get_current_user, get_current_admin
-from app.models import DailyMission, MissionVerification, User, PointHistory, Notification, get_kst_now
+from app.models import DailyMission, MissionVerification, User, PointHistory, Notification, get_kst_now, PointLog
 
 router = APIRouter(prefix="/missions", tags=["Missions"])
 
@@ -162,6 +162,14 @@ def approve_mission(
         description=f"[미션 #{mission.id}] 데일리 미션 승인: {mission.title}"
     )
     db.add(point_history)
+
+    # 🌟 용 캐릭터 에너지를 위한 PointLog 추가!
+    point_log = PointLog(
+        user_id=user.id, 
+        amount=mission.reward_points, 
+        description=f"[미션 #{mission.id}] 승인 완료"
+    )
+    db.add(point_log)
     
     # 🌟 유저에게 기분 좋은 승인 알림 보내기 (추가)
     db.add(Notification(user_id=user.id, message=f"'{mission.title}' 미션이 승인되어 {mission.reward_points}P가 지급되었습니다! 🎉"))

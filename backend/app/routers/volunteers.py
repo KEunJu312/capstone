@@ -15,7 +15,7 @@ from app.models import Volunteer, VolunteerApplication, User, VolunteerCertifica
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user
 from app.dependencies import get_current_admin
-from app.models import PointHistory
+from app.models import PointHistory, PointLog
 from app.models import Notification
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
@@ -310,6 +310,8 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
         u.total_point += vol.reward_point
         db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 인증 승인 보상"))
+        # 🌟 용 캐릭터 에너지를 위한 PointLog 추가!
+        db.add(PointLog(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 승인"))    
     db.commit()
     return {"message": "승인 완료 (포인트 지급됨)"}
 
