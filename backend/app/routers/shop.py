@@ -72,6 +72,7 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
             "name": prod.name if prod else "삭제된 상품",
             "description": prod.description if prod else "",
             "price": prod.price if prod else 0,
+            "image_url": prod.image_url if prod else None,
             "created_at": p.created_at,
             "is_used": p.is_used,
             "total_amount": p.total_amount,
@@ -193,6 +194,7 @@ def get_single_my_coupon(coupon_id: int, db: Session = Depends(get_db), current_
         "user_id": p.user_id,
         "name": prod.name if prod else "알 수 없음",
         "description": prod.description if prod else "",
+        "image_url": prod.image_url if prod else None,
         "total_amount": p.total_amount,
         "remaining_balance": p.remaining_balance,
         "is_used": p.is_used
@@ -213,16 +215,31 @@ def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = 
     if coupon.is_used:
         raise HTTPException(status_code=400, detail="이미 전액 사용 완료된 쿠폰입니다.")
         
+    # 🌟 추가된 복합 결제 로직
+    additional_payment = 0
+    actual_deducted = req.deduct_amount
+    
     if coupon.remaining_balance < req.deduct_amount:
-        raise HTTPException(status_code=400, detail=f"잔액이 부족합니다. (현재 잔액: {coupon.remaining_balance}원)")
-
-    coupon.remaining_balance -= req.deduct_amount
-    if coupon.remaining_balance <= 0:
+        # 잔액보다 결제 금액이 더 큰 경우 -> 남은 잔액 모두 차감 후 사용 처리
+        additional_payment = req.deduct_amount - coupon.remaining_balance
+        actual_deducted = coupon.remaining_balance
+        
+        coupon.remaining_balance = 0
         coupon.is_used = True
+        msg = f"쿠폰 잔액 전액({actual_deducted:,}원)이 소진되었습니다. 부족한 {additional_payment:,}원은 현금/카드로 결제해 주세요."
+    else:
+        # 잔액이 결제 금액보다 크거나 같은 경우 -> 정상 차감
+        coupon.remaining_balance -= req.deduct_amount
+        if coupon.remaining_balance <= 0:
+            coupon.is_used = True
+        msg = f"{req.deduct_amount:,}원이 정상 결제되었습니다."
         
     db.commit()
+    
     return {
-        "message": f"{req.deduct_amount}원이 결제되었습니다.",
+        "message": msg,
+        "deducted_from_coupon": actual_deducted,
+        "additional_payment_required": additional_payment,
         "remaining_balance": coupon.remaining_balance,
         "is_used": coupon.is_used
     }
