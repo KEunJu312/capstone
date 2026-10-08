@@ -4,6 +4,9 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
+import Barcode from "react-barcode"; // 🌟 바코드 생성을 위해 추가
+// 👇 아래 한 줄을 새로 추가해 주세요! (타입 검사 우회)
+const BarcodeComponent = Barcode as any;
 
 interface MyInfo { id: number; email: string | null; nickname: string | null; total_point: number; is_admin: boolean; }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
@@ -11,7 +14,8 @@ interface MyApp { application_id: number; volunteer_id: number; title: string; s
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
-interface MyCoupon { id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; }
+// 🌟 쿠폰 인터페이스에 user_id, total_amount, remaining_balance 추가
+interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
 interface MyHostedVol { 
   id: number; title: string; location: string; capacity: number; app_count: number; 
@@ -21,6 +25,79 @@ interface MyHostedVol {
   cert_content?: string | null;
   cert_reject_reason?: string | null; 
 }
+
+// 🌟 바코드 및 실시간 폴링 모달 컴포넌트 추가
+function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupon: MyCoupon, onClose: () => void, onUpdate: () => void }) {
+  const [coupon, setCoupon] = useState(initialCoupon);
+  const [isFullyUsed, setIsFullyUsed] = useState(initialCoupon.is_used);
+
+  // 3초 단위 백그라운드 폴링 (잔액 차감 감지)
+  useEffect(() => {
+    if (isFullyUsed) return;
+    const interval = setInterval(async () => {
+      const token = localStorage.getItem("token");
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons/${coupon.id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        if (res.ok) {
+          const data = await res.json();
+          if (data.remaining_balance !== coupon.remaining_balance) {
+            setCoupon(data);
+            onUpdate(); // 뒤의 목록도 업데이트
+          }
+          if (data.is_used) {
+            setIsFullyUsed(true);
+            clearInterval(interval);
+          }
+        }
+      } catch (e) { console.error(e); }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [coupon.id, coupon.remaining_balance, isFullyUsed, onUpdate]);
+
+  const barcodeValue = `CPN-${coupon.user_id}-${coupon.id}`;
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+      <div className="bg-white p-8 rounded-[2rem] text-center max-w-sm w-full shadow-2xl relative overflow-hidden">
+        {isFullyUsed ? (
+          <div className="py-10 flex flex-col items-center animate-bounce">
+            <span className="text-6xl mb-4">✅</span>
+            <h3 className="text-2xl font-black text-gray-800 mb-2">사용 완료</h3>
+            <p className="text-gray-500 font-bold">전액 결제가 완료되었습니다.</p>
+          </div>
+        ) : (
+          <>
+            <h3 className="text-2xl font-black mb-2 text-gray-900 line-clamp-1">{coupon.name}</h3>
+            <p className="text-sm text-gray-500 mb-8 font-medium">매장 직원에게 아래 바코드를 보여주세요.</p>
+            
+            <div className="flex justify-center mb-8 bg-white p-4 rounded-xl border-2 border-gray-100 shadow-inner">
+              <BarcodeComponent value={barcodeValue} width={1.8} height={70} displayValue={true} background="transparent" />
+            </div>
+
+            <div className="bg-pink-50/50 rounded-2xl p-5 mb-8 text-left border border-pink-100">
+              <div className="flex justify-between mb-2">
+                <span className="text-sm font-bold text-gray-500">총 발행 금액</span>
+                <span className="text-sm font-bold text-gray-800">{coupon.total_amount?.toLocaleString()}원</span>
+              </div>
+              <div className="flex justify-between items-center border-t border-pink-100/50 pt-2 mt-2">
+                <span className="text-sm font-black text-pink-500">현재 남은 잔액</span>
+                <span className="text-xl font-black text-pink-600 transition-all duration-500">{coupon.remaining_balance?.toLocaleString()}원</span>
+              </div>
+            </div>
+          </>
+        )}
+        <button onClick={onClose} className="w-full bg-gray-900 text-white py-4 rounded-2xl font-bold hover:bg-gray-800 transition shadow-md">
+          닫기
+        </button>
+      </div>
+    </div>
+  );
+}
+
 
 export default function MyPage() {
   const router = useRouter();
@@ -44,6 +121,9 @@ export default function MyPage() {
   const [certContent, setCertContent] = useState("");
   const [certFile, setCertFile] = useState<File | null>(null);
   const [previewImg, setPreviewImg] = useState<string | null>(null);
+
+  // 🌟 선택된 바코드 쿠폰 상태 추가
+  const [selectedCoupon, setSelectedCoupon] = useState<MyCoupon | null>(null);
 
   const fetchMyData = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -129,10 +209,9 @@ export default function MyPage() {
     if (res.ok) { showToast("승인 완료!", "success"); fetchMyData(); }
   };
 
-  // 🌟 관리자 반려 시 사유 입력 창 및 백엔드 전송 추가
   const handleReject = async (certId: number) => {
     const reason = prompt("반려 사유를 입력해주세요 (유저에게 알림이 전송됩니다):", "내용 보완 필요");
-    if (reason === null) return; // 취소 누르면 중단
+    if (reason === null) return; 
 
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/reject?reason=${encodeURIComponent(reason)}`, { 
@@ -160,6 +239,19 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 relative">
+      
+      {/* 🌟 선택한 바코드 모달 렌더링 */}
+      {selectedCoupon && (
+        <CouponBarcodeModal 
+          initialCoupon={selectedCoupon} 
+          onClose={() => setSelectedCoupon(null)} 
+          onUpdate={() => {
+            const token = localStorage.getItem("token");
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers: { Authorization: `Bearer ${token}` } }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
+          }} 
+        />
+      )}
+
       {previewImg && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm" onClick={() => setPreviewImg(null)}>
           <img src={previewImg} alt="원본 사진" className="max-w-full max-h-full rounded-2xl shadow-2xl" />
@@ -269,7 +361,6 @@ export default function MyPage() {
 
                           {certifyingVolId === app.volunteer_id && (!app.cert_status || app.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, app.volunteer_id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-green-200 space-y-4">
-                              {/* 🌟 반려되었을 경우 관리자 사유 출력 */}
                               {app.cert_status === 'REJECTED' && (
                                 <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
                                   <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
@@ -344,7 +435,6 @@ export default function MyPage() {
                             <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-blue-200 space-y-4">
                               <p className="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다.</p>
                               
-                              {/* 🌟 주최자 보고서 반려되었을 경우 관리자 사유 출력 */}
                               {vol.cert_status === 'REJECTED' && (
                                 <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
                                   <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
@@ -403,7 +493,6 @@ export default function MyPage() {
                             <p className="text-xs font-bold text-gray-400 mt-3">{new Date(cert.created_at).toLocaleString('ko-KR')}</p>
                           </div>
                           <div className="mt-5 flex gap-2 justify-end pt-4 border-t border-gray-100">
-                            {/* 🌟 관리자가 반려 버튼을 누르면 prompt 창이 떠서 사유를 입력받고 백엔드로 전달 */}
                             <button onClick={() => handleReject(cert.cert_id)} className="bg-white border-2 border-red-200 text-red-600 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 transition-colors">반려하기</button>
                             <button onClick={() => handleApprove(cert.cert_id)} className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-700 shadow-md transition-colors">승인하기 {adminCertTab === "CERTS" ? "(포인트 지급)" : "(보고서 확인)"}</button>
                           </div>
@@ -439,7 +528,7 @@ export default function MyPage() {
             </div>
           )}
 
-          {/* 내 쿠폰함 */}
+          {/* 🌟 내 쿠폰함 (바코드 및 잔액 모달 연결) */}
           {activeTab === "COUPONS" && (
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
@@ -448,15 +537,36 @@ export default function MyPage() {
               {myCoupons.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">교환한 쿠폰이 없습니다. 상점에서 포인트로 쿠폰을 교환해보세요!</p> :
               <div className="grid gap-5 sm:grid-cols-2">
                 {myCoupons.map(coupon => (
-                  <div key={coupon.id} className={`p-5 rounded-2xl shadow-sm border flex gap-4 items-center ${coupon.is_used ? 'bg-gray-50 opacity-60 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
-                    <div className="w-16 h-16 bg-pink-50 rounded-xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start mb-1.5">
-                        <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2">{coupon.name}</h3>
-                        {coupon.is_used ? <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold whitespace-nowrap shrink-0">사용완료</span> : <span className="text-[10px] bg-pink-100 text-pink-600 px-2 py-1 rounded-md font-black whitespace-nowrap shrink-0">미사용</span>}
+                  <div key={coupon.id} className={`p-6 rounded-3xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
+                    <div className="flex gap-4 items-start">
+                      <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-start mb-2">
+                          <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2">{coupon.name}</h3>
+                          {coupon.is_used ? <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold whitespace-nowrap shrink-0">사용완료</span> : <span className="text-[10px] bg-pink-100 text-pink-600 px-2 py-1 rounded-md font-black whitespace-nowrap shrink-0">미사용</span>}
+                        </div>
+                        {/* 남은 잔액 표시 */}
+                        {!coupon.is_used && (
+                          <p className="text-sm font-extrabold text-pink-500 mb-1">
+                            잔액: {coupon.remaining_balance?.toLocaleString()}원
+                          </p>
+                        )}
+                        <p className="text-[11px] text-gray-500 mb-2 line-clamp-1 font-medium">{coupon.description}</p>
+                        <p className="text-[11px] font-bold text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
                       </div>
-                      <p className="text-xs text-gray-500 mb-2 line-clamp-1 font-medium">{coupon.description}</p>
-                      <p className="text-[11px] font-bold text-gray-400">발급일: {new Date(coupon.created_at + 'Z').toLocaleDateString()}</p>
+                    </div>
+                    
+                    <div className="mt-5 pt-5 border-t border-gray-100 flex justify-end">
+                      {coupon.is_used ? (
+                        <span className="text-sm font-bold text-gray-400 w-full text-center py-2.5">사용 완료된 쿠폰</span>
+                      ) : (
+                        <button 
+                          onClick={() => setSelectedCoupon(coupon)}
+                          className="w-full bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-200 text-sm font-black px-5 py-3 rounded-xl transition shadow-sm"
+                        >
+                          바코드 열기
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

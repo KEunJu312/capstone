@@ -190,6 +190,9 @@ class Purchase(Base):
     product_id = Column(Integer, ForeignKey("products.id"))
     created_at = Column(DateTime, default=datetime.utcnow)
     is_used = Column(Boolean, default=False) # 실제 사용(교환) 완료 여부
+    # 👇 아래 두 줄을 추가합니다. (DB 구조 변경 후 재생성 또는 마이그레이션 필요)
+    total_amount = Column(Integer, default=0)       # 총 발행 금액 (예: 100000)
+    remaining_balance = Column(Integer, default=0)  # 현재 남은 잔액
 
 class Notification(Base):
     __tablename__ = "notifications"
