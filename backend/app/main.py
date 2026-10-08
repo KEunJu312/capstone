@@ -28,6 +28,10 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
     scheduler.start()
     print("⏰ 자정 포인트 일괄 지급 스케줄러 시작됨")
+
+    # 🌟 추가된 부분: 기존 startup 이벤트 로직을 이곳으로 가져옵니다.
+    asyncio.create_task(periodic_sync_task())
+    print("🔄 외부 API 자동 동기화 백그라운드 태스크 시작됨")
     
     yield
     
@@ -77,10 +81,6 @@ async def periodic_sync_task():
             
         await asyncio.sleep(3600)  # 3600초(1시간) 동안 대기
 
-# 서버 시작 시 스케줄러 등록
-@app.on_event("startup")
-async def startup_event():
-    asyncio.create_task(periodic_sync_task())
 
 # 라우터 연결
 app.include_router(auth.router)
