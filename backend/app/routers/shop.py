@@ -3,33 +3,35 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from typing import List
 from app.database import get_db
-from app.models import Product, Purchase, User, PointHistory
+from app.models import Product, Purchase, User, PointHistory, Post, Comment
 from app.schemas import ProductCreate, ProductResponse
 from app.security import get_current_user
 from datetime import datetime
 import requests
 import random
+from pydantic import BaseModel # 🌟 바코드 차감 금액 요청 처리를 위해 추가
 
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
+class DeductRequest(BaseModel):
+    deduct_amount: int
+
 # 1. 상품 목록 조회
-# 기존의 상품 조회 API를 찾아서 아래처럼 .filter(Product.is_active == True) 를 꼭 추가해 줘!
 @router.get("/products", response_model=List[ProductResponse])
 def get_products(db: Session = Depends(get_db)):
-    # 👇 is_active가 True(활성화)인 상품들만 화면에 보여지도록 필터링
     return db.query(Product).filter(Product.is_active == True).order_by(Product.id.desc()).all()
 
 # 2. 상품 등록 (관리자 전용)
 @router.post("/products", response_model=ProductResponse)
 def create_product(product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.") # 🌟 수정됨
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.") 
     new_product = Product(**product.dict())
     db.add(new_product)
     db.commit()
     db.refresh(new_product)
     return new_product
 
-# 3. 상품 교환 (포인트 차감)
+# 3. 상품 교환 (포인트 차감) - 🌟 쿠폰 초기 잔액 설정 추가
 @router.post("/products/{product_id}/buy")
 def buy_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     product = db.query(Product).filter(Product.id == product_id).first()
@@ -38,21 +40,26 @@ def buy_product(product_id: int, db: Session = Depends(get_db), current_user: Us
     if current_user.total_point < product.price:
         raise HTTPException(status_code=400, detail="포인트가 부족합니다.")
         
-    # 포인트 차감
     current_user.total_point -= product.price
     
-    # 포인트 사용 내역 기록
     ph = PointHistory(user_id=current_user.id, amount=-product.price, description=f"상품 교환: {product.name}")
     db.add(ph)
     
-    # 구매 내역(쿠폰) 기록
-    purchase = Purchase(user_id=current_user.id, product_id=product.id)
+    # 🌟 수정된 부분: 10만 원 고정이 아닌, 실제 상품의 가격(product.price)을 쿠폰 금액으로 설정
+    initial_amount = product.price
+    
+    purchase = Purchase(
+        user_id=current_user.id, 
+        product_id=product.id,
+        total_amount=initial_amount,      # 👈 구입한 가격이 총액이 됨
+        remaining_balance=initial_amount  # 👈 구입한 가격이 초기 잔액이 됨
+    )
     db.add(purchase)
     
     db.commit()
     return {"message": "성공적으로 교환되었습니다."}
 
-# 4. 내 쿠폰함 조회
+# 4. 내 쿠폰함 조회 - 🌟 반환 필드에 잔액 및 user_id 추가
 @router.get("/my-coupons")
 def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     purchases = db.query(Purchase).filter(Purchase.user_id == current_user.id).order_by(Purchase.created_at.desc()).all()
@@ -61,18 +68,21 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
         prod = db.query(Product).filter(Product.id == p.product_id).first()
         result.append({
             "id": p.id,
-            "name": prod.name,
-            "description": prod.description,
-            "price": prod.price,
+            "user_id": p.user_id,
+            "name": prod.name if prod else "삭제된 상품",
+            "description": prod.description if prod else "",
+            "price": prod.price if prod else 0,
             "created_at": p.created_at,
-            "is_used": p.is_used
+            "is_used": p.is_used,
+            "total_amount": p.total_amount,
+            "remaining_balance": p.remaining_balance
         })
     return result
 
 # 5. 상품 수정 (관리자 전용)
 @router.put("/products/{product_id}", response_model=ProductResponse)
 def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.") # 🌟 수정됨
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.") 
     db_product = db.query(Product).filter(Product.id == product_id).first()
     if not db_product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     db_product.name = product.name; db_product.description = product.description; db_product.price = product.price; db_product.image_url = product.image_url; db_product.category = product.category
@@ -82,7 +92,6 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
 
 # --- [내부 로직] 동기화 함수들 ---
 def sync_coupons_logic(db: Session):
-    # 0부터 80 사이의 무작위 숫자를 뽑아서 그만큼 건너뛰고(skip) 15개를 가져옴
     skip_amount = random.randint(0, 80)
     res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
     res.raise_for_status()
@@ -110,7 +119,6 @@ def sync_coupons_logic(db: Session):
     return added
 
 def sync_locals_logic(db: Session):
-    # 특산물은 쿠폰과 안 겹치게 81~160 사이에서 무작위 건너뛰기
     skip_amount = random.randint(81, 160)
     res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
     res.raise_for_status()
@@ -137,17 +145,16 @@ def sync_locals_logic(db: Session):
     db.commit()
     return added
 
-
 # API 엔드포인트 관리자 수동 연동
 @router.post("/products/sync/coupons")
 def sync_coupons_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") # 🌟 수정됨
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") 
     added = sync_coupons_logic(db)
     return {"message": f"쿠폰 연동 완료! {added}개 추가됨"}
 
 @router.post("/products/sync/locals")
 def sync_locals_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") # 🌟 수정됨
+    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") 
     added = sync_locals_logic(db)
     return {"message": f"특산물 연동 완료! {added}개 추가됨"}
     
@@ -157,13 +164,9 @@ def get_my_activity(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
 ):
-    # 내가 쓴 모든 글 가져오기
     my_posts = db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
-    
-    # 내가 쓴 모든 댓글 가져오기
     my_comments = db.query(Comment).filter(Comment.user_id == current_user.id).order_by(Comment.created_at.desc()).all()
 
-    # 프론트엔드에서 편하게 쓰도록 카테고리별로 분리해서 보내줍니다
     general_posts = [post for post in my_posts if post.post_type == "GENERAL"]
     issue_posts = [post for post in my_posts if post.post_type == "ISSUE"]
 
@@ -176,4 +179,50 @@ def get_my_activity(
         "general_posts": general_posts,
         "issue_posts": issue_posts,
         "comments": my_comments
+    }
+
+# 🌟 [새로 추가] 앱 화면용 단건 쿠폰 실시간 조회 API (폴링용)
+@router.get("/my-coupons/{coupon_id}")
+def get_single_my_coupon(coupon_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    p = db.query(Purchase).filter(Purchase.id == coupon_id, Purchase.user_id == current_user.id).first()
+    if not p:
+        raise HTTPException(status_code=404, detail="쿠폰 내역이 없습니다.")
+    prod = db.query(Product).filter(Product.id == p.product_id).first()
+    return {
+        "id": p.id,
+        "user_id": p.user_id,
+        "name": prod.name if prod else "알 수 없음",
+        "description": prod.description if prod else "",
+        "total_amount": p.total_amount,
+        "remaining_balance": p.remaining_balance,
+        "is_used": p.is_used
+    }
+
+# 🌟 [새로 추가] 오프라인 매장 POS기용 잔액 차감 API
+@router.patch("/coupons/barcode/{barcode_value}/deduct")
+def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = Depends(get_db)):
+    try:
+        coupon_id = int(barcode_value.split("-")[2])
+    except:
+        raise HTTPException(status_code=400, detail="유효하지 않은 바코드 형식입니다.")
+        
+    coupon = db.query(Purchase).filter(Purchase.id == coupon_id).first()
+    if not coupon:
+        raise HTTPException(status_code=404, detail="존재하지 않는 쿠폰입니다.")
+        
+    if coupon.is_used:
+        raise HTTPException(status_code=400, detail="이미 전액 사용 완료된 쿠폰입니다.")
+        
+    if coupon.remaining_balance < req.deduct_amount:
+        raise HTTPException(status_code=400, detail=f"잔액이 부족합니다. (현재 잔액: {coupon.remaining_balance}원)")
+
+    coupon.remaining_balance -= req.deduct_amount
+    if coupon.remaining_balance <= 0:
+        coupon.is_used = True
+        
+    db.commit()
+    return {
+        "message": f"{req.deduct_amount}원이 결제되었습니다.",
+        "remaining_balance": coupon.remaining_balance,
+        "is_used": coupon.is_used
     }
