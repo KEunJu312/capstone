@@ -129,27 +129,23 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
 
 @app.get("/news")
 def get_local_news(query: str = "용인시"):
-    NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
-    NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
+    # 🌟 기존 NAVER_CLIENT_ID에서 NAVER_NEWS_CLIENT_ID로 변경!
+    NAVER_NEWS_CLIENT_ID = os.getenv("NAVER_NEWS_CLIENT_ID")
+    NAVER_NEWS_CLIENT_SECRET = os.getenv("NAVER_NEWS_CLIENT_SECRET")
 
-    # 🌟 수정 포인트 1: API 키가 누락되었을 때 서버가 뻗지 않도록 안전장치 추가
-    if not NAVER_CLIENT_ID or not NAVER_CLIENT_SECRET:
-        print("❌ 네이버 API 키가 설정되지 않았습니다.")
+    if not NAVER_NEWS_CLIENT_ID or not NAVER_NEWS_CLIENT_SECRET:
+        print("❌ 네이버 뉴스 API 키가 설정되지 않았습니다.")
         return []
     
-    # 네이버 뉴스 검색 API 주소
     url = "https://openapi.naver.com/v1/search/news.json"
-    
-    # 🌟 수정 포인트 2: f-string 대신 params를 써야 "용인시 뉴스"의 띄어쓰기가 안전하게 변환됩니다.
     params = {
         "query": query,
         "display": 3,
         "sort": "sim"
     }
-    
     headers = {
-        "X-Naver-Client-Id": NAVER_CLIENT_ID,
-        "X-Naver-Client-Secret": NAVER_CLIENT_SECRET
+        "X-Naver-Client-Id": NAVER_NEWS_CLIENT_ID,  # 여기도 변경된 변수명 적용
+        "X-Naver-Client-Secret": NAVER_NEWS_CLIENT_SECRET
     }
     
     try:
