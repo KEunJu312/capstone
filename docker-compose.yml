@@ -8,9 +8,11 @@ services:
       POSTGRES_PASSWORD: password1234
       POSTGRES_DB: ourtown
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - ./backend/.env
 
 volumes:
   postgres_data:
