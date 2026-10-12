@@ -65,13 +65,13 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
 # 🌟 소셜 로그인 (카카오/네이버) API 영역
 # ==========================================
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://32.237.53.49:3000")
 
 # --- 1. 카카오 로그인 API ---
 # .env 파일에서 KAKAO_CLIENT_ID 값을 자동으로 불러옵니다.
 KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID")
 KAKAO_CLIENT_SECRET = os.getenv("KAKAO_CLIENT_SECRET")
-KAKAO_REDIRECT_URI = "http://localhost:8000/auth/kakao/callback"
+KAKAO_REDIRECT_URI = "http://32.237.53.49:8000/auth/kakao/callback"
 
 @router.get("/kakao/login")
 def kakao_login():
@@ -129,7 +129,7 @@ def kakao_callback(code: str, db: Session = Depends(get_db)):
 # .env 파일에서 네이버 키 값들을 자동으로 불러옵니다.
 NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
 NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
-NAVER_REDIRECT_URI = "http://localhost:8000/auth/naver/callback"
+NAVER_REDIRECT_URI = "http://32.237.53.49:8000/auth/naver/callback"
 
 @router.get("/naver/login")
 def naver_login():
