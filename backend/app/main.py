@@ -127,8 +127,12 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
 
 @app.get("/news")
 def get_local_news(query: str = "용인시"):
-    NAVER_CLIENT_ID = "nWzEp7Fg0lbXNXlzEilO"
-    NAVER_CLIENT_SECRET = "MDne_wZaLo"
+    NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
+    NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
+
+    # 🌟 원인 파악을 위한 디버깅 출력 (터미널 창을 확인하세요!)
+    print(f"▶️ 불러온 ID: {NAVER_CLIENT_ID}")
+    print(f"▶️ 불러온 Secret: {NAVER_CLIENT_SECRET}")
     
     # 네이버 뉴스 검색 API 주소 (정확도순 정렬, 3개만 가져오기)
     url = f"https://openapi.naver.com/v1/search/news.json?query={query}&display=3&sort=sim"
