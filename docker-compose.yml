@@ -1,35 +1,44 @@
+version: '3.8'
+
 services:
+  # 1. 데이터베이스(PostgreSQL) 컨테이너
   db:
     image: postgres:16-alpine
-    container_name: ourtown_db
+    container_name: db
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password1234
       POSTGRES_DB: ourtown
-    ports:
-      - "127.0.0.1:5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    env_file:
-      - ./backend/.env
+    ports:
+      - "5432:5432"
 
+  # 2. 백엔드(FastAPI) 컨테이너
   backend:
     build: ./backend
-    container_name: ourtown_backend
+    container_name: backend
     restart: always
     ports:
       - "8000:8000"
     depends_on:
       - db
+    env_file:
+      - ./backend/.env  # 백엔드 환경변수 파일 위치
 
+  # 3. 프론트엔드(Next.js) 컨테이너
   frontend:
     build: ./frontend
-    container_name: ourtown_frontend
+    container_name: frontend
     restart: always
     ports:
       - "3000:3000"
-      - "5173:5173"
     depends_on:
       - backend
+    env_file:
+      - ./frontend/.env # 프론트엔드 환경변수 파일 위치 (이전에 이름을 바꾼 파일)
+
+# 백엔드가 쓸 데이터베이스 저장소 정의 (에러가 났던 바로 그 부분!)
+volumes:
+  postgres_data:
