@@ -56,6 +56,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://32.237.53.49:3000",
+        "http://32.237.53.49",
         "http://localhost",       # 🌟 [추가] 안드로이드 앱(Capacitor) 기본 출처
         "capacitor://localhost",  # 🌟 [추가] 혹시 모를 iOS 앱 대비용
         "http://10.0.2.2",        # 🌟 [추가] 에뮬레이터 내부 IP 출처
@@ -130,12 +132,20 @@ def get_local_news(query: str = "용인시"):
     NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
     NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
 
-    # 🌟 원인 파악을 위한 디버깅 출력 (터미널 창을 확인하세요!)
-    print(f"▶️ 불러온 ID: {NAVER_CLIENT_ID}")
-    print(f"▶️ 불러온 Secret: {NAVER_CLIENT_SECRET}")
+    # 🌟 수정 포인트 1: API 키가 누락되었을 때 서버가 뻗지 않도록 안전장치 추가
+    if not NAVER_CLIENT_ID or not NAVER_CLIENT_SECRET:
+        print("❌ 네이버 API 키가 설정되지 않았습니다.")
+        return []
     
-    # 네이버 뉴스 검색 API 주소 (정확도순 정렬, 3개만 가져오기)
-    url = f"https://openapi.naver.com/v1/search/news.json?query={query}&display=3&sort=sim"
+    # 네이버 뉴스 검색 API 주소
+    url = "https://openapi.naver.com/v1/search/news.json"
+    
+    # 🌟 수정 포인트 2: f-string 대신 params를 써야 "용인시 뉴스"의 띄어쓰기가 안전하게 변환됩니다.
+    params = {
+        "query": query,
+        "display": 3,
+        "sort": "sim"
+    }
     
     headers = {
         "X-Naver-Client-Id": NAVER_CLIENT_ID,
@@ -143,20 +153,19 @@ def get_local_news(query: str = "용인시"):
     }
     
     try:
-        res = requests.get(url, headers=headers)
+        res = requests.get(url, headers=headers, params=params)
         res.raise_for_status()
         data = res.json()
         
         news_list = []
         for i, item in enumerate(data.get("items", [])):
-            # 네이버 API는 검색어에 <b> 태그를 달아서 주므로 깔끔하게 제거
             clean_title = item["title"].replace("<b>", "").replace("</b>", "").replace("&quot;", "'")
             
             news_list.append({
                 "id": i + 1,
                 "title": clean_title,
-                "link": item["link"], # 뉴스 클릭 시 이동할 원본 링크
-                "date": item["pubDate"][5:16] # 날짜 포맷 자르기 (예: 12 Sep 10:30)
+                "link": item["link"],
+                "date": item["pubDate"][5:16]
             })
         return news_list
     except Exception as e:
