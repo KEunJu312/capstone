@@ -9,10 +9,27 @@ services:
       POSTGRES_DB: ourtown
     ports:
       - "127.0.0.1:5432:5432"
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
     env_file:
       - ./backend/.env
 
-volumes:
-  postgres_data:
+  backend:
+    build: ./backend
+    container_name: ourtown_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: ourtown_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+      - "5173:5173"
+    depends_on:
+      - backend
