@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">우리동네 ON</string>
-    <string name="title_activity_main">우리동네 ON</string>
+    <string name="app_name">모여용</string>
+    <string name="title_activity_main">모여용</string>
     <string name="package_name">com.ourtown.app</string>
     <string name="custom_url_scheme">com.ourtown.app</string>
 </resources>

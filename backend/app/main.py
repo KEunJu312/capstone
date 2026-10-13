@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
 # DB 테이블 생성
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="우리동네 ON API", lifespan=lifespan)
+app = FastAPI(title="모여용 API", lifespan=lifespan)
 
 # 🌟 2. uploads 폴더를 외부에서 읽을 수 있도록 개방
 # 프론트엔드에서 /static/uploads/... 로 요청하면, 백엔드의 uploads/... 폴더를 보여주도록 연결합니다.
@@ -96,7 +96,7 @@ app.include_router(missions.router)
 
 @app.get("/")
 def read_root():
-    return {"message": "우리동네 ON 백엔드 서버가 정상 동작 중입니다!"}
+    return {"message": "모여용 백엔드 서버가 정상 동작 중입니다!"}
 
 # 지역 목록 조회 API (수정된 부분)
 @app.get("/regions")
