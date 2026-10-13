@@ -126,7 +126,7 @@ export default function AdminDashboardPage() {
               <span className="text-4xl">👑</span>
               <h1 className="text-3xl font-black tracking-tight">관리자 통합 대시보드</h1>
             </div>
-            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">우리동네 ON 서비스 현황 및 주민 신고 내용을 관리합니다.</p>
+            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">모여용 서비스 현황 및 주민 신고 내용을 관리합니다.</p>
           </div>
           <div className="z-10 bg-white/20 backdrop-blur-md border border-white/30 px-5 py-2.5 rounded-xl shadow-sm">
             <span className="text-sm font-bold text-white flex items-center gap-2.5">

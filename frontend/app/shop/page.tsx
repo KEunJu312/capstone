@@ -203,7 +203,7 @@ export default function ShopPage() {
           <div className="z-10">
             <div className="inline-flex items-center gap-2 mb-3 bg-white/20 backdrop-blur-md border border-white/30 px-3.5 py-1 rounded-full text-xs font-bold shadow-sm">
               <span>🎁</span>
-              <span>우리동네 포인트 리워드</span>
+              <span>모여용 포인트 리워드</span>
             </div>
             <p className="text-blue-100 text-sm font-medium">사용 가능한 보유 포인트</p>
             <div className="text-4xl sm:text-5xl font-black tracking-tight mt-1">
