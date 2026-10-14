@@ -56,6 +56,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://127.0.0.1:3101",
         "http://32.237.53.49:3000",
         "http://32.237.53.49",
         "http://localhost",       # 🌟 [추가] 안드로이드 앱(Capacitor) 기본 출처

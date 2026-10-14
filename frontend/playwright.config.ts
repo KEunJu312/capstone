@@ -1,28 +1,23 @@
 import { defineConfig } from "@playwright/test";
 
+const outputDir = process.env.E2E_OUTPUT_DIR || "./.playwright-test-results";
+const recordVideo = process.env.E2E_RECORD_VIDEO === "1";
+
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./e2e/tests",
+  outputDir,
   fullyParallel: false,
-  reporter: [
-    ["list"],
-    [
-      "html",
-      {
-        outputFolder: "../docs/testing/results/playwright-report",
-        open: "never",
-      },
-    ],
-    [
-      "json",
-      {
-        outputFile: "../docs/testing/results/playwright-results.json",
-      },
-    ],
-  ],
+  workers: 1,
+  retries: 0,
+  timeout: 60_000,
+  reporter: [["list"], ["json", { outputFile: `${outputDir}/results.json` }]],
   use: {
-    baseURL: process.env.BASE_URL ?? "http://32.237.53.49:3000",
+    baseURL: process.env.E2E_BASE_URL || "http://127.0.0.1:3101",
+    browserName: "chromium",
+    channel: "chrome",
+    headless: true,
+    video: recordVideo ? { mode: "on", size: { width: 1280, height: 720 } } : "off",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
-    video: "retain-on-failure",
   },
 });

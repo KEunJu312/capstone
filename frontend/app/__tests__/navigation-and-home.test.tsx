@@ -1,0 +1,129 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import HomePage from "../page";
+import Navbar from "../components/Navbar";
+import NotificationsPage from "../notifications/page";
+import {
+  configureNavigation,
+  emptyHomeResponses,
+  jsonResponse,
+  renderWithToast,
+  setUserToken,
+} from "../testUtils";
+
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(),
+  usePathname: jest.fn(),
+  useSearchParams: jest.fn(),
+}));
+
+describe("홈, 알림, 내비게이션", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    jest.clearAllMocks();
+    configureNavigation();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("홈에서 주요 기능으로 가는 빠른 이동 메뉴를 제공한다", async () => {
+    jest.spyOn(globalThis, "fetch").mockImplementation((input) =>
+      Promise.resolve(
+        String(input).includes("/community/dragon-status")
+          ? jsonResponse({ current_dragon_point: 1200 })
+          : emptyHomeResponses(input),
+      ),
+    );
+    renderWithToast(<HomePage />);
+
+    expect(await screen.findByText("지금 뜨는 핫 이슈")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /미션 인증/ })).toHaveAttribute(
+      "href",
+      "/missions",
+    );
+    expect(screen.getByRole("link", { name: /의견 제안/ })).toHaveAttribute(
+      "href",
+      "/posts",
+    );
+    expect(screen.getByRole("link", { name: /참여 활동/ })).toHaveAttribute(
+      "href",
+      "/volunteers",
+    );
+    expect(screen.getByRole("link", { name: /포인트 상점/ })).toHaveAttribute(
+      "href",
+      "/shop",
+    );
+  });
+
+  it("비로그인 내비게이션은 주요 페이지와 회원가입 링크를 제공한다", () => {
+    renderWithToast(<Navbar />);
+
+    expect(screen.getByRole("link", { name: "동네 소식" })).toHaveAttribute("href", "/posts");
+    expect(screen.getByRole("link", { name: "지역 참여" })).toHaveAttribute("href", "/volunteers");
+    expect(screen.getByRole("link", { name: "데일리 미션" })).toHaveAttribute("href", "/missions");
+    expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("href", "/login");
+  });
+
+  it("로그인 사용자는 관리자 메뉴와 읽지 않은 알림 수를 확인하고 로그아웃할 수 있다", async () => {
+    setUserToken();
+    const router = configureNavigation();
+    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
+    jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      if (String(input).endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({ is_admin: true }));
+      }
+      return Promise.resolve(jsonResponse([
+        { id: 1, message: "새 댓글이 등록되었습니다.", link: "/posts/1", is_read: false },
+        { id: 2, message: "알림을 확인했습니다.", link: "/posts/2", is_read: true },
+      ]));
+    });
+    renderWithToast(<Navbar />);
+
+    expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", "/admin");
+    expect(screen.getByText("1")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "로그아웃" }));
+
+    await waitFor(() => expect(localStorage.getItem("token")).toBeNull());
+    expect(router.push).toHaveBeenCalledWith("/");
+  });
+
+  it("읽지 않은 알림을 누르면 읽음 처리 후 게시글 주소를 보정해 이동한다", async () => {
+    setUserToken();
+    const router = configureNavigation();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/posts/my/notifications/21/read") && init?.method === "PATCH") {
+        return Promise.resolve(jsonResponse({}));
+      }
+      return Promise.resolve(jsonResponse([
+        {
+          id: 21,
+          message: "내 게시글에 새로운 댓글이 달렸습니다.",
+          link: "/posts/21",
+          is_read: false,
+          created_at: "2026-10-13T00:00:00",
+        },
+      ]));
+    });
+    renderWithToast(<NotificationsPage />);
+
+    fireEvent.click(await screen.findByText("내 게시글에 새로운 댓글이 달렸습니다."));
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/notifications\/21\/read$/),
+        expect.objectContaining({ method: "PATCH" }),
+      ),
+    );
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/posts/detail?id=21"));
+  });
+
+  it("로그인하지 않은 상태에서 알림 페이지에 접근하면 로그인 화면으로 보낸다", async () => {
+    const router = configureNavigation();
+    renderWithToast(<NotificationsPage />);
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login"));
+    expect(await screen.findByText("로그인이 필요합니다.")).toBeInTheDocument();
+  });
+});
