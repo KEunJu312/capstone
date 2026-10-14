@@ -1,0 +1,53 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.9, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\장수희\capstone\backend\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\장수희\capstone\backend
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+backend\tests\unit\test_security.py::test_password_hash_verifies_original_password PASSED [ 12%]
+backend\tests\unit\test_security.py::test_password_hash_uses_a_unique_salt PASSED [ 25%]
+backend\tests\unit\test_security.py::test_password_verification_rejects_a_different_password PASSED [ 37%]
+backend\tests\unit\test_security.py::test_access_token_preserves_claims_and_adds_one_day_expiry PASSED [ 50%]
+backend\tests\unit\test_security.py::test_admin_dependency_accepts_configured_administrators[user0-True] PASSED [ 62%]
+backend\tests\unit\test_security.py::test_admin_dependency_accepts_configured_administrators[user1-True] PASSED [ 75%]
+backend\tests\unit\test_security.py::test_admin_dependency_rejects_regular_member PASSED [ 87%]
+backend\tests\unit\test_security.py::test_community_post_schema_has_safe_defaults PASSED [100%]
+
+============================== warnings summary ===============================
+backend\app\schemas.py:18
+  C:\Users\장수희\capstone\backend\app\schemas.py:18: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class UserResponse(BaseModel):
+
+backend\app\schemas.py:48
+  C:\Users\장수희\capstone\backend\app\schemas.py:48: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class PostResponse(BaseModel):
+
+backend\app\schemas.py:75
+  C:\Users\장수희\capstone\backend\app\schemas.py:75: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CommentResponse(BaseModel):
+
+backend\app\schemas.py:105
+  C:\Users\장수희\capstone\backend\app\schemas.py:105: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerResponse(BaseModel):
+
+backend\app\schemas.py:125
+  C:\Users\장수희\capstone\backend\app\schemas.py:125: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerApplicationResponse(BaseModel):
+
+backend\app\schemas.py:140
+  C:\Users\장수희\capstone\backend\app\schemas.py:140: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerCertificationResponse(BaseModel):
+
+backend\app\schemas.py:165
+  C:\Users\장수희\capstone\backend\app\schemas.py:165: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class ProductResponse(BaseModel):
+
+tests/unit/test_security.py::test_access_token_preserves_claims_and_adds_one_day_expiry
+  C:\Users\장수희\capstone\backend\app\security.py:30: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\장수희\capstone\docs\testing\.test-results\backend-unit.xml -
+======================== 8 passed, 8 warnings in 3.79s ========================

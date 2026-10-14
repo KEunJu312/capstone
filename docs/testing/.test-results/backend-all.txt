@@ -1,0 +1,99 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.9, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\장수희\capstone\backend\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\장수희\capstone\backend
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 16 items
+
+backend\tests\integration\test_api_database.py::test_signup_login_and_current_user_read_persist_password_hash PASSED [  6%]
+backend\tests\integration\test_api_database.py::test_signup_rejects_duplicate_email_and_unknown_region PASSED [ 12%]
+backend\tests\integration\test_api_database.py::test_issue_post_is_saved_searchable_and_notice_is_admin_only PASSED [ 18%]
+backend\tests\integration\test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules PASSED [ 25%]
+backend\tests\integration\test_api_database.py::test_mission_approval_awards_points_and_records_side_effects PASSED [ 31%]
+backend\tests\integration\test_api_database.py::test_product_redemption_updates_points_purchase_and_coupon PASSED [ 37%]
+backend\tests\integration\test_api_database.py::test_protected_endpoint_rejects_missing_and_invalid_tokens PASSED [ 43%]
+backend\tests\system\test_service_workflows.py::test_resident_and_administrator_complete_rewards_and_redemption_workflow PASSED [ 50%]
+backend\tests\unit\test_security.py::test_password_hash_verifies_original_password PASSED [ 56%]
+backend\tests\unit\test_security.py::test_password_hash_uses_a_unique_salt PASSED [ 62%]
+backend\tests\unit\test_security.py::test_password_verification_rejects_a_different_password PASSED [ 68%]
+backend\tests\unit\test_security.py::test_access_token_preserves_claims_and_adds_one_day_expiry PASSED [ 75%]
+backend\tests\unit\test_security.py::test_admin_dependency_accepts_configured_administrators[user0-True] PASSED [ 81%]
+backend\tests\unit\test_security.py::test_admin_dependency_accepts_configured_administrators[user1-True] PASSED [ 87%]
+backend\tests\unit\test_security.py::test_admin_dependency_rejects_regular_member PASSED [ 93%]
+backend\tests\unit\test_security.py::test_community_post_schema_has_safe_defaults PASSED [100%]
+
+============================== warnings summary ===============================
+backend\app\schemas.py:18
+  C:\Users\장수희\capstone\backend\app\schemas.py:18: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class UserResponse(BaseModel):
+
+backend\app\schemas.py:48
+  C:\Users\장수희\capstone\backend\app\schemas.py:48: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class PostResponse(BaseModel):
+
+backend\app\schemas.py:75
+  C:\Users\장수희\capstone\backend\app\schemas.py:75: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CommentResponse(BaseModel):
+
+backend\app\schemas.py:105
+  C:\Users\장수희\capstone\backend\app\schemas.py:105: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerResponse(BaseModel):
+
+backend\app\schemas.py:125
+  C:\Users\장수희\capstone\backend\app\schemas.py:125: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerApplicationResponse(BaseModel):
+
+backend\app\schemas.py:140
+  C:\Users\장수희\capstone\backend\app\schemas.py:140: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class VolunteerCertificationResponse(BaseModel):
+
+backend\app\schemas.py:165
+  C:\Users\장수희\capstone\backend\app\schemas.py:165: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class ProductResponse(BaseModel):
+
+tests/integration/test_api_database.py::test_signup_login_and_current_user_read_persist_password_hash
+  C:\Users\장수희\capstone\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_api_database.py::test_signup_login_and_current_user_read_persist_password_hash
+  C:\Users\장수희\capstone\backend\venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/integration/test_api_database.py: 20 warnings
+tests/system/test_service_workflows.py: 14 warnings
+  C:\Users\장수희\capstone\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3627: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+
+tests/integration/test_api_database.py: 9 warnings
+tests/system/test_service_workflows.py: 2 warnings
+tests/unit/test_security.py: 1 warning
+  C:\Users\장수희\capstone\backend\app\security.py:30: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+tests/integration/test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules
+  C:\Users\장수희\capstone\backend\tests\integration\test_api_database.py:107: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    start_date=datetime.utcnow() - timedelta(days=1),
+
+tests/integration/test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules
+  C:\Users\장수희\capstone\backend\tests\integration\test_api_database.py:108: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    end_date=datetime.utcnow() + timedelta(days=1),
+
+tests/integration/test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules
+tests/integration/test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules
+tests/integration/test_api_database.py::test_volunteer_application_enforces_capacity_and_duplicate_rules
+tests/system/test_service_workflows.py::test_resident_and_administrator_complete_rewards_and_redemption_workflow
+  C:\Users\장수희\capstone\backend\app\routers\volunteers.py:122: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow() # 👈 현재 시간 확인
+
+tests/system/test_service_workflows.py::test_resident_and_administrator_complete_rewards_and_redemption_workflow
+  C:\Users\장수희\capstone\backend\tests\system\test_service_workflows.py:63: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    start_date=datetime.utcnow() - timedelta(days=1),
+
+tests/system/test_service_workflows.py::test_resident_and_administrator_complete_rewards_and_redemption_workflow
+  C:\Users\장수희\capstone\backend\tests\system\test_service_workflows.py:64: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    end_date=datetime.utcnow() + timedelta(days=1),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\장수희\capstone\backend\docs\testing\.test-results\backend-all.xml -
+====================== 16 passed, 63 warnings in 16.69s =======================

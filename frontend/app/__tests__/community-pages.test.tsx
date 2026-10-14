@@ -1,0 +1,192 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import PostsPage from "../posts/page";
+import PostDetailPage from "../posts/[id]/ClientPage";
+import {
+  configureNavigation,
+  jsonResponse,
+  renderWithToast,
+  setUserToken,
+} from "../testUtils";
+
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(),
+  usePathname: jest.fn(),
+  useSearchParams: jest.fn(),
+}));
+
+describe("동네 소식 및 게시글", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    jest.clearAllMocks();
+    configureNavigation();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("게시글 목록에서 유형 탭과 검색 조건으로 목록을 다시 요청한다", async () => {
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      if (String(input).endsWith("/regions")) {
+        return Promise.resolve(jsonResponse([{ id: 1, name: "기흥구" }]));
+      }
+      return Promise.resolve(
+        jsonResponse({
+          items: [{
+            id: 5,
+            title: "우리 동네 산책 소식",
+            content: "공원에서 만나요",
+            user_id: 2,
+            region_id: 1,
+            post_type: "GENERAL",
+            issue_status: null,
+            created_at: "2026-10-13T00:00:00",
+            is_notice: false,
+            author_nickname: "이웃",
+          }],
+          total_pages: 1,
+          current_page: 1,
+        }),
+      );
+    });
+    renderWithToast(<PostsPage />);
+
+    expect(await screen.findByText("우리 동네 산책 소식")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /생활 의견/ }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("post_type=ISSUE"),
+      ),
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("궁금한 소식이나 내용을 검색해 보세요!"), {
+      target: { value: "공원" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "검색" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("search=%EA%B3%B5%EC%9B%90"),
+      ),
+    );
+  });
+
+  it("로그인 사용자가 게시글을 작성하면 게시글 API에 분류와 본문을 전송한다", async () => {
+    setUserToken();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/regions")) {
+        return Promise.resolve(jsonResponse([{ id: 1, name: "기흥구" }]));
+      }
+      if (url.endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({ is_admin: false }));
+      }
+      if (url.endsWith("/posts") && init?.method === "POST") {
+        return Promise.resolve(jsonResponse({ id: 11 }));
+      }
+      return Promise.resolve(
+        jsonResponse({ items: [], total_pages: 1, current_page: 1 }),
+      );
+    });
+    renderWithToast(<PostsPage />);
+
+    fireEvent.click(
+      await screen.findByText("이웃들과 나누고 싶은 소식이나 의견을 작성해 보세요!"),
+    );
+    fireEvent.change(screen.getByPlaceholderText("게시글의 제목을 입력해 주세요."), {
+      target: { value: "주말 플리마켓" },
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText("동네 이웃에게 전할 따뜻한 소식이나 질문을 적어주세요."),
+      { target: { value: "이번 주말에 만나요." } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "게시글 등록하기" }));
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/posts$/),
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    const [, options] = fetchMock.mock.calls.find(
+      ([url, init]) => String(url).endsWith("/posts") && init?.method === "POST",
+    )!;
+    expect(JSON.parse(String(options?.body))).toMatchObject({
+      title: "주말 플리마켓",
+      content: "이번 주말에 만나요.",
+      post_type: "GENERAL",
+      is_notice: false,
+    });
+  });
+
+  it("비로그인 사용자는 게시글 상세 진입 시 로그인 화면으로 이동한다", () => {
+    const router = configureNavigation("/", "id=12");
+    renderWithToast(<PostDetailPage />);
+
+    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(screen.getByText("상세 내용을 보려면 로그인이 필요합니다.")).toBeInTheDocument();
+  });
+
+  it("로그인 사용자는 게시글 상세와 댓글을 불러오고 공감을 토글한다", async () => {
+    setUserToken();
+    configureNavigation("/", "id=12");
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({ is_admin: false }));
+      }
+      if (url.endsWith("/posts/12")) {
+        return Promise.resolve(jsonResponse({
+          id: 12, title: "생활 소음 개선 제안", content: "저녁 시간 소음을 줄여주세요.",
+          user_id: 8, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW",
+          admin_memo: null, created_at: "2026-10-13T00:00:00", updated_at: null,
+          is_notice: false, author_nickname: "주민",
+        }));
+      }
+      if (url.endsWith("/comments")) {
+        return Promise.resolve(jsonResponse([
+          { id: 4, content: "함께 의견을 모아요.", user_id: 3, created_at: "2026-10-13T00:00:00" },
+        ]));
+      }
+      if (url.endsWith("/like/status?user_id=7")) {
+        return Promise.resolve(jsonResponse({ like_count: 2, liked: false }));
+      }
+      if (url.endsWith("/follow/status?user_id=7")) {
+        return Promise.resolve(jsonResponse({ following: false }));
+      }
+      if (url.endsWith("/like") && init?.method === "POST") {
+        return Promise.resolve(jsonResponse({ like_count: 3, liked: true }));
+      }
+      if (url.endsWith("/posts/12/comments") && init?.method === "POST") {
+        return Promise.resolve(jsonResponse({
+          id: 15,
+          content: "저도 함께 참여할게요.",
+          user_id: 7,
+          created_at: "2026-10-13T00:00:00",
+        }));
+      }
+      return Promise.resolve(jsonResponse([]));
+    });
+    renderWithToast(<PostDetailPage />);
+
+    expect(await screen.findByRole("heading", { name: "생활 소음 개선 제안" })).toBeInTheDocument();
+    expect(screen.getByText("함께 의견을 모아요.")).toBeInTheDocument();
+    const likeButton = screen.getByRole("button", { name: /공감/ });
+    fireEvent.click(likeButton);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/posts\/12\/like$/),
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    fireEvent.change(screen.getByPlaceholderText("따뜻한 댓글을 남겨주세요."), {
+      target: { value: "저도 함께 참여할게요." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "등록" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/posts\/12\/comments$/),
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+  });
+});

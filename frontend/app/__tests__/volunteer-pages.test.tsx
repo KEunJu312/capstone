@@ -1,0 +1,163 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import VolunteerPage from "../volunteers/page";
+import VolunteerDetailPage from "../volunteers/[id]/ClientPage";
+import {
+  configureNavigation,
+  jsonResponse,
+  renderWithToast,
+  setUserToken,
+} from "../testUtils";
+
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(),
+  usePathname: jest.fn(),
+  useSearchParams: jest.fn(),
+}));
+
+describe("지역 참여", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    jest.clearAllMocks();
+    configureNavigation();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("활동 목록의 공식 활동 필터로 조건을 바꿔 조회한다", async () => {
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
+      if (url.startsWith("http") && url.endsWith("/posts")) {
+        return Promise.resolve(jsonResponse({ items: [] }));
+      }
+      return Promise.resolve(jsonResponse({
+        items: [{
+          id: 13, title: "공원 정화 활동", location: "기흥 호수공원",
+          capacity: 5, activity_type: "OFFICIAL", reward_point: 30,
+          status: "OPEN", start_date: "2026-10-20", end_date: "2026-10-20",
+          created_at: "2026-10-13", app_count: 1,
+        }],
+        total_pages: 1,
+      }));
+    });
+    renderWithToast(<VolunteerPage />);
+
+    expect(await screen.findByText("공원 정화 활동")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /공식 활동/ }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("activity_type=OFFICIAL"),
+      ),
+    );
+  });
+
+  it("주민은 모집 일정과 내용을 입력해 활동을 등록한다", async () => {
+    setUserToken();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
+      if (url.endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({ is_admin: false }));
+      }
+      if (url.endsWith("/posts")) return Promise.resolve(jsonResponse({ items: [] }));
+      if (url.endsWith("/volunteers") && init?.method === "POST") {
+        return Promise.resolve(jsonResponse({ id: 20 }));
+      }
+      return Promise.resolve(jsonResponse({ items: [], total_pages: 1 }));
+    });
+    const { container } = renderWithToast(<VolunteerPage />);
+
+    fireEvent.click(
+      await screen.findByText("새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!"),
+    );
+    fireEvent.change(screen.getByPlaceholderText("같이 할 활동의 제목을 적어주세요."), {
+      target: { value: "공원 정화 모임" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("예: 기흥 호수공원"), {
+      target: { value: "기흥 호수공원" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("예: 5"), {
+      target: { value: "6" },
+    });
+    fireEvent.change(container.querySelectorAll('input[type="date"]')[0], {
+      target: { value: "2026-10-20" },
+    });
+    fireEvent.change(container.querySelectorAll('input[type="date"]')[1], {
+      target: { value: "2026-10-21" },
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText("활동 일시, 준비물 등 상세 내용을 적어주세요."),
+      { target: { value: "이웃과 함께 공원을 정리합니다." } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "주민 활동 등록" }));
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/volunteers$/),
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    const createCall = fetchMock.mock.calls.find(
+      ([url, init]) => String(url).endsWith("/volunteers") && init?.method === "POST",
+    );
+    expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({
+      title: "공원 정화 모임",
+      activity_type: "COMMUNITY",
+      reward_point: 0,
+    });
+  });
+
+  it("비로그인 사용자는 활동 상세에서 로그인 화면으로 이동한다", () => {
+    const router = configureNavigation("/", "id=13");
+    renderWithToast(<VolunteerDetailPage />);
+
+    expect(router.push).toHaveBeenCalledWith("/login");
+  });
+
+  it("로그인한 사용자는 활동을 확인하고 참여 신청을 전송한다", async () => {
+    setUserToken();
+    const router = configureNavigation("/", "id=13");
+    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({ is_admin: false }));
+      }
+      if (url.endsWith("/volunteers/13/status?user_id=7")) {
+        return Promise.resolve(jsonResponse({ app_count: 2, is_applied: false }));
+      }
+      if (url.endsWith("/volunteers/13") && init?.method !== "POST") {
+        return Promise.resolve(jsonResponse({
+          id: 13,
+          title: "공원 정화 활동",
+          content: "이웃과 함께 공원을 정리해요.",
+          location: "기흥 호수공원",
+          capacity: 5,
+          activity_type: "COMMUNITY",
+          reward_point: 0,
+          status: "OPEN",
+          start_date: "2026-10-12T00:00:00",
+          end_date: "2026-10-20T23:59:59",
+          user_id: 9,
+          created_at: "2026-10-13T00:00:00",
+        }));
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    renderWithToast(<VolunteerDetailPage />);
+
+    expect(await screen.findByRole("heading", { name: "공원 정화 활동" })).toBeInTheDocument();
+    expect(screen.getByText("기흥 호수공원")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /참여 신청하기/ }));
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/volunteers\/13\/apply$/),
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    expect(router.push).not.toHaveBeenCalled();
+  });
+});
