@@ -1,0 +1,219 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 7,
+    "passes": 7,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-10-13T07:19:34.986Z",
+    "end": "2026-10-13T07:19:49.975Z",
+    "duration": 14989,
+    "testsRegistered": 7,
+    "passPercent": 100,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "783c514a-18f1-4151-bc03-f63f5a61f6fe",
+      "title": "",
+      "fullFile": "cypress\\e2e\\issue-regressions.cy.js",
+      "file": "cypress\\e2e\\issue-regressions.cy.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+          "title": "AWS issue regression checks",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "#85 backend service health and #87 seeded regions are available",
+              "fullTitle": "AWS issue regression checks #85 backend service health and #87 seeded regions are available",
+              "timedOut": null,
+              "duration": 725,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.request(`${apiUrl}/`).then(({\n  status,\n  body\n}) => {\n  expect(status).to.equal(200);\n  expect(body.message).to.contain(\"정상 동작\");\n});\ncy.request(`${apiUrl}/regions`).then(({\n  status,\n  body\n}) => {\n  expect(status).to.equal(200);\n  expect(Array.isArray(body) && body.length > 0).to.equal(true);\n  expect(body).to.deep.include({\n    id: 1,\n    name: \"경기도 용인시 기흥구\"\n  });\n});",
+              "err": {},
+              "uuid": "6aadeecf-b137-4bf0-98f4-06acd1f9d803",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#87 signup renders the region returned by the live API",
+              "fullTitle": "AWS issue regression checks #87 signup renders the region returned by the live API",
+              "timedOut": null,
+              "duration": 2828,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.intercept(\"GET\", `${apiUrl}/regions`).as(\"regions\");\ncy.visit(\"/signup?provider=KAKAO&social_id=cypress-read-only&nickname=cy-test\");\ncy.wait(\"@regions\").its(\"response.statusCode\").should(\"equal\", 200);\ncy.get(\"select\").should(\"contain\", \"경기도 용인시 기흥구\");",
+              "err": {},
+              "uuid": "2bbf29e5-351d-43e2-9fa5-8de3d6c753ea",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#88 home mascot displays the energy reported by the live API",
+              "fullTitle": "AWS issue regression checks #88 home mascot displays the energy reported by the live API",
+              "timedOut": null,
+              "duration": 2374,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.request(`${apiUrl}/community/dragon-status`).then(({\n  status,\n  body\n}) => {\n  expect(status).to.equal(200);\n  expect(body.current_dragon_point).to.be.a(\"number\");\n  cy.visit(\"/\");\n  cy.contains(`현재 에너지 ${body.current_dragon_point.toLocaleString()} P`, {\n    timeout: 15000\n  }).should(\"be.visible\");\n});",
+              "err": {},
+              "uuid": "a48364d7-81c3-4729-b21c-09794a1a52ee",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#84 volunteer detail loads its live activity and Kakao map without applying",
+              "fullTitle": "AWS issue regression checks #84 volunteer detail loads its live activity and Kakao map without applying",
+              "timedOut": null,
+              "duration": 3405,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.intercept(\"GET\", `${apiUrl}/volunteers/1`).as(\"volunteer\");\ncy.visit(\"/volunteers/1?id=1\", {\n  onBeforeLoad(window) {\n    window.localStorage.setItem(\"token\", makeToken(999999));\n  }\n});\ncy.wait(\"@volunteer\").its(\"response.statusCode\").should(\"equal\", 200);\ncy.get(\"#kakao-map\", {\n  timeout: 30000\n}).should(\"be.visible\");\ncy.window({\n  timeout: 30000\n}).should(window => {\n  expect(window).to.have.nested.property(\"kakao.maps\");\n});\ncy.get(\"#kakao-map\").should($map => {\n  expect($map.children().length).to.be.greaterThan(0);\n  expect($map.text()).not.to.contain(\"지도를 불러오지 못했습니다\");\n});",
+              "err": {},
+              "uuid": "a9cbd863-7eff-4959-aa96-d0565c53e462",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#89 successful shop purchase charges the exact price and refreshes the balance",
+              "fullTitle": "AWS issue regression checks #89 successful shop purchase charges the exact price and refreshes the balance",
+              "timedOut": null,
+              "duration": 1807,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const product = {\n  id: 9001,\n  name: \"Cypress 테스트 쿠폰\",\n  description: \"회귀 테스트용 화면 데이터\",\n  price: 3000,\n  category: \"COUPON\"\n};\nlet currentBalance = 5000;\ncy.intercept(\"GET\", `${apiUrl}/shop/products`, [product]);\ncy.intercept(\"GET\", `${apiUrl}/users/me`, request => {\n  request.reply({\n    id: 999999,\n    total_point: currentBalance,\n    is_admin: false\n  });\n});\ncy.intercept(\"POST\", `${apiUrl}/shop/products/9001/buy`, request => {\n  expect(request.headers.authorization).to.contain(\"Bearer\");\n  currentBalance -= product.price;\n  request.reply({\n    statusCode: 200,\n    body: {\n      message: \"성공적으로 교환되었습니다.\"\n    }\n  });\n}).as(\"purchase\");\ncy.visit(\"/shop\", {\n  onBeforeLoad(window) {\n    window.localStorage.setItem(\"token\", makeToken(999999));\n  }\n});\ncy.contains(\"5,000\").should(\"be.visible\");\ncy.contains(\"Cypress 테스트 쿠폰\").should(\"be.visible\");\ncy.contains(\"-2,000\").should(\"not.exist\");\ncy.on(\"window:confirm\", message => {\n  expect(message).to.contain(\"차감 포인트: 3000P\");\n  return true;\n});\ncy.contains(\"button\", \"교환\").click();\ncy.wait(\"@purchase\").its(\"response.statusCode\").should(\"equal\", 200);\ncy.contains(\"교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.\").should(\"be.visible\");\ncy.contains(\"2,000\").should(\"be.visible\");\ncy.contains(\"-2,000\").should(\"not.exist\");",
+              "err": {},
+              "uuid": "570190e2-e04e-4320-b550-33c3da4093cb",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#89 insufficient points show the API error without recording a purchase",
+              "fullTitle": "AWS issue regression checks #89 insufficient points show the API error without recording a purchase",
+              "timedOut": null,
+              "duration": 1659,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const product = {\n  id: 9001,\n  name: \"Cypress 테스트 쿠폰\",\n  description: \"회귀 테스트용 화면 데이터\",\n  price: 3000,\n  category: \"COUPON\"\n};\ncy.intercept(\"GET\", `${apiUrl}/shop/products`, [product]);\ncy.intercept(\"GET\", `${apiUrl}/users/me`, {\n  id: 999999,\n  total_point: 2000,\n  is_admin: false\n});\ncy.intercept(\"POST\", `${apiUrl}/shop/products/9001/buy`, {\n  statusCode: 400,\n  body: {\n    detail: \"포인트가 부족합니다.\"\n  }\n}).as(\"purchase\");\ncy.visit(\"/shop\", {\n  onBeforeLoad(window) {\n    window.localStorage.setItem(\"token\", makeToken(999999));\n  }\n});\ncy.contains(\"2,000\").should(\"be.visible\");\ncy.contains(\"Cypress 테스트 쿠폰\").should(\"be.visible\");\ncy.contains(\"-2,000\").should(\"not.exist\");\ncy.on(\"window:confirm\", message => {\n  expect(message).to.contain(\"차감 포인트: 3000P\");\n  return true;\n});\ncy.contains(\"button\", \"교환\").click();\ncy.wait(\"@purchase\").its(\"response.statusCode\").should(\"equal\", 400);\ncy.contains(\"포인트가 부족합니다.\").should(\"be.visible\");\ncy.contains(\"2,000\").should(\"be.visible\");",
+              "err": {},
+              "uuid": "efd01032-d05a-49ac-927f-c017d408b339",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "#83 coupon barcode renders in my page",
+              "fullTitle": "AWS issue regression checks #83 coupon barcode renders in my page",
+              "timedOut": null,
+              "duration": 1855,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const coupon = {\n  id: 77,\n  user_id: 999999,\n  name: \"Cypress 테스트 쿠폰\",\n  description: \"회귀 테스트용 화면 데이터\",\n  price: 3000,\n  created_at: \"2026-10-13T00:00:00\",\n  is_used: false,\n  total_amount: 3000,\n  remaining_balance: 3000\n};\ncy.intercept(\"GET\", `${apiUrl}/users/me`, {\n  id: 999999,\n  nickname: \"회귀테스트\",\n  total_point: 5000,\n  is_admin: false\n});\ncy.intercept(\"GET\", `${apiUrl}/users/me/**`, []);\ncy.intercept(\"GET\", `${apiUrl}/shop/my-coupons`, [coupon]);\ncy.visit(\"/mypage\", {\n  onBeforeLoad(window) {\n    window.localStorage.setItem(\"token\", makeToken(999999));\n  }\n});\ncy.contains(\"내 쿠폰함\").click();\ncy.contains(\"button\", \"바코드 열기\").click();\ncy.get(\"svg\").should(\"exist\").and(\"contain.text\", \"CPN-999999-77\");\ncy.contains(\"현재 남은 잔액\").parent().should(\"contain\", \"3,000원\");",
+              "err": {},
+              "uuid": "cb6fc2d5-c126-4aa5-82a5-dd0c6908db0c",
+              "parentUUID": "2758b347-08d7-4bc8-ab5e-8f9b120f932f",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "6aadeecf-b137-4bf0-98f4-06acd1f9d803",
+            "2bbf29e5-351d-43e2-9fa5-8de3d6c753ea",
+            "a48364d7-81c3-4729-b21c-09794a1a52ee",
+            "a9cbd863-7eff-4959-aa96-d0565c53e462",
+            "570190e2-e04e-4320-b550-33c3da4093cb",
+            "efd01032-d05a-49ac-927f-c017d408b339",
+            "cb6fc2d5-c126-4aa5-82a5-dd0c6908db0c"
+          ],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 14653,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": {
+        "reportDir": "../docs/testing/results/cypress-report",
+        "overwrite": false,
+        "html": true,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}
