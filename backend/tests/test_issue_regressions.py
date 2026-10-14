@@ -56,7 +56,7 @@ def add_user(db_session, *, total_point=0, is_admin=False):
     return user
 
 
-def test_mission_approval_awards_points_and_records_dragon_log(db_session):
+def create_pending_mission_verification(db_session):
     resident = add_user(db_session, total_point=5000)
     admin = add_user(db_session, is_admin=True)
     mission = DailyMission(
@@ -77,7 +77,11 @@ def test_mission_approval_awards_points_and_records_dragon_log(db_session):
     )
     db_session.add(verification)
     db_session.commit()
+    return resident, admin, verification
 
+
+def test_mission_approval_awards_points_and_records_dragon_log(db_session):
+    resident, admin, verification = create_pending_mission_verification(db_session)
     result = missions.approve_mission(verification.id, db_session, admin)
 
     db_session.refresh(resident)
@@ -87,13 +91,21 @@ def test_mission_approval_awards_points_and_records_dragon_log(db_session):
     assert db_session.query(PointLog).filter_by(user_id=resident.id).one().amount == 300
     assert db_session.query(Notification).filter_by(user_id=resident.id).count() == 1
 
+
+def test_mission_duplicate_approval_is_rejected_without_extra_points(db_session):
+    resident, admin, verification = create_pending_mission_verification(db_session)
+    first_result = missions.approve_mission(verification.id, db_session, admin)
+    assert first_result["status"] == "success"
+
     with pytest.raises(HTTPException) as error:
         missions.approve_mission(verification.id, db_session, admin)
 
     assert error.value.status_code == 400
     db_session.refresh(resident)
     assert resident.total_point == 5300
+    assert db_session.query(PointHistory).filter_by(user_id=resident.id).count() == 1
     assert db_session.query(PointLog).filter_by(user_id=resident.id).count() == 1
+    assert db_session.query(Notification).filter_by(user_id=resident.id).count() == 1
 
 
 @pytest.mark.parametrize(
