@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "jest --runInBand",
     "test:coverage": "jest --coverage --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "test:e2e": "cypress run"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
@@ -32,10 +33,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cypress": "^16.1.1",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "mochawesome": "^8.1.1",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "typescript": "^5"
