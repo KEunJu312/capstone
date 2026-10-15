@@ -8,14 +8,12 @@ import CommunityDragon from "./components/CommunityDragon";
 interface Post {
   id: number;
   title: string;
-  content: string; 
-  user_id: number; 
+  content: string;
   created_at: string;
   post_type: string;
   issue_status: string | null;
-  is_notice: boolean;
-  author_is_admin: boolean; 
-  author_nickname?: string;
+  is_notice?: boolean;
+  author_is_admin?: boolean;
 }
 
 interface Volunteer {
@@ -25,8 +23,48 @@ interface Volunteer {
   reward_point: number;
 }
 
+interface NewsItem {
+  id: number;
+  title: string;
+  link: string;
+  date: string;
+}
+
+interface Region {
+  id: number;
+  name: string;
+}
+
+function getRegionIdFromToken(token: string): number | null {
+  try {
+    const payloadPart = token.split(".")[1];
+    if (!payloadPart) return null;
+
+    const base64Payload = payloadPart
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(Math.ceil(payloadPart.length / 4) * 4, "=");
+    const payload = JSON.parse(atob(base64Payload)) as { region_id?: unknown };
+
+    return typeof payload.region_id === "number" && Number.isInteger(payload.region_id)
+      ? payload.region_id
+      : null;
+  } catch (error) {
+    console.error("토큰 파싱 실패:", error);
+    return null;
+  }
+}
+
+function getItems<T>(response: unknown): T[] {
+  if (typeof response !== "object" || response === null || !("items" in response)) {
+    return [];
+  }
+
+  return Array.isArray(response.items) ? response.items as T[] : [];
+}
+
 export default function HomePage() {
-  const [recentNews, setRecentNews] = useState<any[]>([]);
+  const [recentNews, setRecentNews] = useState<NewsItem[]>([]);
   const [hotIssues, setHotIssues] = useState<Post[]>([]);
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
@@ -34,45 +72,75 @@ export default function HomePage() {
   const [recentVolunteers, setRecentVolunteers] = useState<Volunteer[]>([]);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    let regionIdParam = "";
+    let isActive = true;
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/news?query=${regionName} 뉴스`)
-      .then((res) => res.json())
-      .then((data) => setRecentNews(data))
-      .catch((err) => console.error("뉴스 불러오기 실패:", err));
-
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/hot`)
-      .then((res) => res.json())
-      .then((data) => setHotIssues(data))
-      .catch((err) => console.error("핫 이슈 불러오기 실패:", err));
-
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        regionIdParam = `?region_id=${payload.region_id}`;
-        setRegionName("기흥구");
-      } catch (e) {
-        console.error("토큰 파싱 실패:", e);
+    const fetchJson = async <T,>(url: string): Promise<T> => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`요청 실패 (${response.status}): ${url}`);
       }
-    }
+      return response.json() as Promise<T>;
+    };
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts${regionIdParam}`)
-      .then((res) => res.json())
-      .then((data: any) => { 
-        const posts = data.items || []; 
-        const generalPosts = posts.filter((p: any) => p.post_type !== 'ISSUE').slice(0, 4);
-        const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE').slice(0, 4);
-        setRecentPosts(generalPosts);
-        setRecentIssues(issuePosts);
-      })
-      .catch((err) => console.error("게시글 불러오기 실패:", err));
+    const loadHomeData = async () => {
+      const token = localStorage.getItem("token");
+      const regionId = token ? getRegionIdFromToken(token) : null;
+      let selectedRegionName = "용인시";
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers${regionIdParam}`)
-      .then((res) => res.json())
-      .then((data) => setRecentVolunteers(data.items ? data.items.slice(0, 4) : []))
-      .catch((err) => console.error("참여활동 불러오기 실패:", err));
-  }, [regionName]);
+      if (regionId !== null) {
+        try {
+          const regions = await fetchJson<Region[]>(
+            `${process.env.NEXT_PUBLIC_API_URL}/regions`,
+          );
+          const selectedRegion = Array.isArray(regions)
+            ? regions.find((region) => region.id === regionId)
+            : undefined;
+          if (selectedRegion) selectedRegionName = selectedRegion.name;
+        } catch (error) {
+          console.error("지역 정보 불러오기 실패:", error);
+        }
+      }
+
+      if (!isActive) return;
+      setRegionName(selectedRegionName);
+
+      const regionQuery = regionId === null ? "" : `?region_id=${regionId}`;
+      const requests = [
+        fetchJson<unknown>(
+          `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent(`${selectedRegionName} 뉴스`)}`,
+        )
+          .then((data) => {
+            if (isActive) setRecentNews(Array.isArray(data) ? data as NewsItem[] : []);
+          })
+          .catch((error: unknown) => console.error("뉴스 불러오기 실패:", error)),
+        fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts/hot`)
+          .then((data) => {
+            if (isActive) setHotIssues(Array.isArray(data) ? data as Post[] : []);
+          })
+          .catch((error: unknown) => console.error("핫 이슈 불러오기 실패:", error)),
+        fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts${regionQuery}`)
+          .then((data) => {
+            if (!isActive) return;
+            const posts = getItems<Post>(data);
+            setRecentPosts(posts.filter((post) => post.post_type !== "ISSUE").slice(0, 4));
+            setRecentIssues(posts.filter((post) => post.post_type === "ISSUE").slice(0, 4));
+          })
+          .catch((error: unknown) => console.error("게시글 불러오기 실패:", error)),
+        fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/volunteers${regionQuery}`)
+          .then((data) => {
+            if (isActive) setRecentVolunteers(getItems<Volunteer>(data).slice(0, 4));
+          })
+          .catch((error: unknown) => console.error("참여활동 불러오기 실패:", error)),
+      ];
+
+      await Promise.all(requests);
+    };
+
+    void loadHomeData();
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
