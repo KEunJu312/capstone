@@ -205,7 +205,7 @@ export default function MyPage() {
 
     if (now < nextAvailableDate) {
       const diffMs = nextAvailableDate.getTime() - now.getTime();
-      const remainingDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const remainingDays = Math.min(30, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
       return {
         canChange: false,
         remainingDays,
