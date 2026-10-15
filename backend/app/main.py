@@ -1,25 +1,38 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from fastapi.staticfiles import StaticFiles # 👈 추가
-import os # 👈 추가
+from fastapi.staticfiles import StaticFiles
+import os
 import requests
 import asyncio
 
 from app.database import Base, engine, get_db, SessionLocal
-from app.models import Region  # Region을 직접 import
+from app import models
+from app.models import Region, User, PointLog
 from app.routers import auth, posts, volunteers, users, shop, missions
+from app.routers.auth import get_current_user
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
 
-# main.py 상단에 임포트 추가
 from contextlib import asynccontextmanager
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.scheduler import process_expired_volunteers
 
-from app.models import User, PointLog  
-from sqlalchemy import func
-from datetime import datetime
+from sqlalchemy import func, text
+from datetime import datetime, timedelta
+from pydantic import BaseModel
+
+# 1. DB 테이블 생성
+Base.metadata.create_all(bind=engine)
+
+# 2. 서버 시작 시 DB에 nickname_updated_at 컬럼 자동 확인 및 추가 (500 에러 방지)
+with engine.connect() as conn:
+    try:
+        conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS nickname_updated_at TIMESTAMP NULL;"))
+        conn.commit()
+    except Exception as e:
+        print("DB 컬럼 자동 확인:", e)
+
 
 # 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
 @asynccontextmanager
@@ -36,17 +49,11 @@ async def lifespan(app: FastAPI):
 
     sync_task.cancel()
     scheduler.shutdown()
-    
-    # 서버 종료 시 스케줄러도 함께 종료
-    scheduler.shutdown()
 
-# DB 테이블 생성
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="모여용 API", lifespan=lifespan)
 
-# 🌟 2. uploads 폴더를 외부에서 읽을 수 있도록 개방
-# 프론트엔드에서 /static/uploads/... 로 요청하면, 백엔드의 uploads/... 폴더를 보여주도록 연결합니다.
+# uploads 폴더를 외부에서 읽을 수 있도록 개방
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
@@ -59,9 +66,9 @@ app.add_middleware(
         "http://127.0.0.1:3101",
         "http://32.237.53.49:3000",
         "http://32.237.53.49",
-        "http://localhost",       # 🌟 [추가] 안드로이드 앱(Capacitor) 기본 출처
-        "capacitor://localhost",  # 🌟 [추가] 혹시 모를 iOS 앱 대비용
-        "http://10.0.2.2",        # 🌟 [추가] 에뮬레이터 내부 IP 출처
+        "http://localhost",
+        "capacitor://localhost",
+        "http://10.0.2.2",
         "http://10.0.2.2:3000",
     ],
     allow_credentials=True,
@@ -69,10 +76,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 👇 백그라운드 자동 동기화 작업 (무한 루프)
+
+# 백그라운드 자동 동기화 작업 (무한 루프)
 async def periodic_sync_task():
     while True:
-        # 서버가 켜질 때 즉시 1번 실행하고, 이후 1시간(3600초)마다 실행 (원하면 시간 수정 가능)
         db = SessionLocal()
         try:
             print("🔄 [System] 외부 API 자동 동기화를 시작합니다...")
@@ -84,7 +91,7 @@ async def periodic_sync_task():
         finally:
             db.close()
             
-        await asyncio.sleep(3600)  # 3600초(1시간) 동안 대기
+        await asyncio.sleep(3600)
 
 
 # 라우터 연결
@@ -95,11 +102,12 @@ app.include_router(users.router)
 app.include_router(shop.router)
 app.include_router(missions.router)
 
+
 @app.get("/")
 def read_root():
     return {"message": "모여용 백엔드 서버가 정상 동작 중입니다!"}
 
-# 지역 목록 조회 API (수정된 부분)
+
 @app.get("/regions")
 def get_regions(db: Session = Depends(get_db)):
     regions = db.query(Region).all()
@@ -108,14 +116,11 @@ def get_regions(db: Session = Depends(get_db)):
 
 @app.get("/community/dragon-status")
 def get_community_dragon_status(db: Session = Depends(get_db)):
-    # 테스트를 위해 시작일을 오늘(2026-10-07)로 설정해서 패널티 최소화
     PROJECT_START_DATE = datetime(2026, 10, 7) 
-    DAILY_DECAY_RATE = 200 # 하루 감소 패널티
+    DAILY_DECAY_RATE = 200
 
-    # 🌟 [수정 완료] PointLog에서 '획득한 포인트(amount가 0보다 큰 값)'만 합산하도록 변경
     total_earned = db.query(func.sum(PointLog.amount)).filter(PointLog.amount > 0).scalar() or 0
 
-    # 경과일 수 계산 및 감쇠량 처리
     days_passed = max(0, (datetime.utcnow() - PROJECT_START_DATE).days)
     total_decay = days_passed * DAILY_DECAY_RATE
     
@@ -130,7 +135,6 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
 
 @app.get("/news")
 def get_local_news(query: str = "용인시"):
-    # 🌟 기존 NAVER_CLIENT_ID에서 NAVER_NEWS_CLIENT_ID로 변경!
     NAVER_NEWS_CLIENT_ID = os.getenv("NAVER_NEWS_CLIENT_ID")
     NAVER_NEWS_CLIENT_SECRET = os.getenv("NAVER_NEWS_CLIENT_SECRET")
 
@@ -145,7 +149,7 @@ def get_local_news(query: str = "용인시"):
         "sort": "sim"
     }
     headers = {
-        "X-Naver-Client-Id": NAVER_NEWS_CLIENT_ID,  # 여기도 변경된 변수명 적용
+        "X-Naver-Client-Id": NAVER_NEWS_CLIENT_ID,
         "X-Naver-Client-Secret": NAVER_NEWS_CLIENT_SECRET
     }
     
@@ -168,3 +172,79 @@ def get_local_news(query: str = "용인시"):
     except Exception as e:
         print("뉴스 로딩 실패:", e)
         return []
+
+
+class NicknameUpdateRequest(BaseModel):
+    nickname: str
+
+
+@app.patch("/users/me/nickname")
+def update_my_nickname(
+    payload: NicknameUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    new_nickname = payload.nickname.strip()
+    if len(new_nickname) < 2 or len(new_nickname) > 15:
+        raise HTTPException(status_code=400, detail="닉네임은 2자 이상 15자 이하로 입력해 주세요.")
+
+    if new_nickname == current_user.nickname:
+        raise HTTPException(status_code=400, detail="현재 사용 중인 닉네임과 동일합니다.")
+
+    existing = db.query(models.User).filter(
+        models.User.nickname == new_nickname,
+        models.User.id != current_user.id
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="이미 사용 중인 닉네임입니다.")
+
+    now = datetime.utcnow()
+    if current_user.nickname_updated_at:
+        next_available_date = current_user.nickname_updated_at + timedelta(days=30)
+        if now < next_available_date:
+            remaining = next_available_date - now
+            remaining_days = remaining.days + (1 if remaining.seconds > 0 else 0)
+            raise HTTPException(
+                status_code=400,
+                detail=f"닉네임은 30일마다 변경할 수 있습니다. (다음 변경까지 {remaining_days}일 남음)"
+            )
+
+    current_user.nickname = new_nickname
+    current_user.nickname_updated_at = now
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "닉네임이 성공적으로 변경되었습니다!",
+        "nickname": current_user.nickname,
+        "nickname_updated_at": current_user.nickname_updated_at
+    }
+
+
+@app.delete("/users/me")
+def withdraw_my_account(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    user_id = current_user.id
+
+    # 외래키(ForeignKey) 에러 방지를 위해 연관 데이터 먼저 정리
+    db.query(models.MissionVerification).filter(
+        models.MissionVerification.reviewed_by == user_id
+    ).update({"reviewed_by": None}, synchronize_session=False)
+
+    db.query(models.MissionVerification).filter(models.MissionVerification.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Purchase).filter(models.Purchase.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Notification).filter(models.Notification.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Report).filter(models.Report.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.IssueFollow).filter(models.IssueFollow.user_id == user_id).delete(synchronize_session=False)
+
+    # 마스코트 포인트 로그는 마을 에너지를 유지하기 위해 user_id만 NULL 처리
+    db.query(models.PointLog).filter(models.PointLog.user_id == user_id).update(
+        {"user_id": None}, synchronize_session=False
+    )
+
+    db.delete(current_user)
+    db.commit()
+
+    return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}
