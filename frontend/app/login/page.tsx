@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react"; 
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
 
@@ -31,11 +30,16 @@ export default function LoginPage() {
         showToast("로그인되었습니다.", "success");
         window.location.href = "/";
       } else {
-        const errorData = await res.json();
-        showToast(errorData.detail || "이메일 또는 비밀번호를 확인해주세요.", "error");
+        // 🌟 500 에러 등으로 JSON 파싱이 실패해도 앱이 뻗지 않도록 방어
+        const errorData = await res.json().catch(() => null);
+        if (res.status >= 500) {
+          showToast("서버 내부 오류가 발생했습니다. (DB/백엔드 상태를 확인해주세요)", "error");
+        } else {
+          showToast(errorData?.detail || "이메일 또는 비밀번호를 확인해주세요.", "error");
+        }
       }
     } catch (error) {
-      showToast("서버와 연결할 수 없습니다.", "error");
+      showToast("백엔드 서버(8000번 포트)가 꺼져 있거나 연결할 수 없습니다.", "error");
     } finally {
       setLoading(false);
     }
@@ -56,7 +60,7 @@ export default function LoginPage() {
         window.location.href = "/";
       }
     }
-  }, []);
+  }, [showToast]);
 
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex items-center justify-center font-sans">
@@ -65,8 +69,6 @@ export default function LoginPage() {
         {/* 🟦 PC 화면 전용: 좌측 서비스 소개 영역 */}
         <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-green-500 to-blue-600 text-white p-12 flex-col justify-between">
           <div>
-            {/* 🌟 로고 적용 및 이름 변경 부분 (PC) */}
-            {/* 🌟 수정된 로그인 페이지 PC 영역 (좌측 배너) */}
             <div className="flex items-center gap-3 mb-6">
               <img src="/MoyeoYong.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
               <h1 className="text-3xl font-black">모여용</h1>
@@ -86,7 +88,6 @@ export default function LoginPage() {
             </ul>
           </div>
           <div className="text-sm opacity-70">
-            {/* 🌟 카피라이트 변경 */}
             © 2026 모여용. All rights reserved.
           </div>
         </div>
@@ -94,8 +95,6 @@ export default function LoginPage() {
         {/* ⬜ 우측/모바일: 인증 화면 영역 */}
         <div className="w-full md:w-1/2 p-6 sm:p-10 lg:p-12 flex flex-col overflow-y-auto">
           
-          {/* 모바일에서만 보이는 헤더 타이틀 */}
-          {/* 🌟 수정된 로그인 페이지 모바일 영역 (우측 폼 상단) */}
           <div className="md:hidden text-center mb-8 mt-4">
             <div className="flex justify-center items-center gap-2 mb-2">
               <img src="/MoyeoYong.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
@@ -160,7 +159,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gray-900 text-white py-3.5 rounded-xl text-sm font-bold hover:bg-gray-800 transition-colors mt-2 shadow-sm"
+                className="w-full bg-gray-900 text-white py-3.5 rounded-xl text-sm font-bold hover:bg-gray-800 transition-colors mt-2 shadow-sm disabled:opacity-50"
               >
                 {loading ? "로그인 중..." : "로그인"}
               </button>
@@ -169,18 +168,23 @@ export default function LoginPage() {
             {/* 하단 링크 */}
             <div className="mt-6 text-center space-y-4">
               <div className="text-xs text-gray-500 font-medium flex justify-center gap-3">
-                <button className="hover:text-gray-800">이메일 찾기</button>
+                <button type="button" className="hover:text-gray-800">이메일 찾기</button>
                 <span className="text-gray-300">|</span>
-                <button className="hover:text-gray-800">비밀번호 찾기</button>
+                <button type="button" className="hover:text-gray-800">비밀번호 찾기</button>
               </div>
               
-              <div className="pt-4 border-t border-gray-100">
+              <div className="pt-4 border-t border-gray-100 space-y-3">
                 <p className="text-sm text-gray-600 font-medium">
                   아직 회원이 아니신가요?{" "}
                   <Link href="/signup" className="text-green-600 font-bold hover:underline">
                     회원가입
                   </Link>
                 </p>
+                <div>
+                  <Link href="/" className="inline-block text-xs font-bold text-gray-400 hover:text-gray-700 transition">
+                    로그인 없이 동네 구경하기 →
+                  </Link>
+                </div>
               </div>
             </div>
 

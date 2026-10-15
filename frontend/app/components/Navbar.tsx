@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useToast } from '@/app/components/ToastContext';
 
 export default function Navbar() {
@@ -19,38 +19,68 @@ export default function Navbar() {
 
   const { showToast } = useToast();
 
-  const fetchNotifications = async (token: string) => {
+  const clearAuthState = useCallback(() => {
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
+    setIsAdmin(false);
+    setNotifications([]);
+    setShowNoti(false);
+  }, []);
+
+  const fetchNotifications = useCallback(async (token: string) => {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (res.status === 401) {
+        clearAuthState();
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
-        setNotifications(data);
+        setNotifications(Array.isArray(data) ? data : []);
       }
-    } catch (e) { console.error(e); }
-  };
+    } catch (e) {
+      // 서버 재시작 중이거나 일시적 네트워크 오류일 때는 콘솔 에러 도배 방지
+    }
+  }, [clearAuthState]);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      setIsLoggedIn(true);
-      
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data) setIsAdmin(data.is_admin === true);
-      })
-      .catch(e => console.error("권한 확인 에러:", e));
+    const verifyAuth = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setIsLoggedIn(false);
+        setIsAdmin(false);
+        setNotifications([]);
+        return;
+      }
 
-      fetchNotifications(token);
-    } else {
-      setIsLoggedIn(false);
-      setIsAdmin(false);
-    }
-  }, [pathname]);
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        // 🌟 만료되거나 잘못된 토큰(401)인 경우: 즉시 토큰 삭제 후 비회원 상태로 전환 (홈 화면 유지)
+        if (res.status === 401) {
+          clearAuthState();
+          return;
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          setIsLoggedIn(true);
+          setIsAdmin(data?.is_admin === true);
+          await fetchNotifications(token);
+        }
+      } catch (e) {
+        // 백엔드 서버가 꺼져 있을 때 콘솔 빨간줄 에러 방지
+        setIsLoggedIn(false);
+        setIsAdmin(false);
+      }
+    };
+
+    verifyAuth();
+  }, [pathname, clearAuthState, fetchNotifications]);
 
   useEffect(() => {
     const updatePosition = () => {
@@ -79,21 +109,26 @@ export default function Navbar() {
     return { icon: "🔔", bg: "bg-gray-100 text-gray-700" };
   };
 
-  // 🌟 클릭 시 즉시 이동 및 무한 로딩 주소 버그 보정
   const handleNotificationClick = async (noti: any) => {
     const token = localStorage.getItem("token");
     if (!token) return;
     
     if (!noti.is_read) {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
-        method: "PATCH", headers: { Authorization: `Bearer ${token}` }
-      });
-      fetchNotifications(token); 
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
+          method: "PATCH", headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.status === 401) {
+          clearAuthState();
+          router.push("/login");
+          return;
+        }
+        fetchNotifications(token);
+      } catch (e) {}
     }
     
     setShowNoti(false);
     
-    // 백엔드에서 잘못 생성된 주소(/posts/123)를 올바른 프론트 주소(/posts/detail?id=123)로 보정
     let targetLink = noti.link;
     if (targetLink && targetLink.match(/^\/posts\/\d+$/)) {
       const id = targetLink.split("/").pop();
@@ -109,9 +144,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     if (confirm("로그아웃 하시겠습니까?")) {
-      localStorage.removeItem("token");
-      setIsLoggedIn(false);
-      setIsAdmin(false);
+      clearAuthState();
       showToast("로그아웃되었습니다.", "info");
       router.push("/");
     }

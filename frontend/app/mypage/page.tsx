@@ -4,11 +4,9 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
-import Barcode from "react-barcode"; // 🌟 바코드 생성을 위해 추가
-// 👇 아래 한 줄을 새로 추가해 주세요! (타입 검사 우회)
+import Barcode from "react-barcode";
 const BarcodeComponent = Barcode as any;
 
-// 🌟 nickname_updated_at 필드 추가 (30일 쿨타임 표시용)
 interface MyInfo { 
   id: number; 
   email: string | null; 
@@ -22,7 +20,6 @@ interface MyApp { application_id: number; volunteer_id: number; title: string; s
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
-// 🌟 쿠폰 인터페이스에 user_id, total_amount, remaining_balance 추가
 interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; image_url?: string | null; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
 interface MyHostedVol { 
@@ -34,12 +31,10 @@ interface MyHostedVol {
   cert_reject_reason?: string | null; 
 }
 
-// 🌟 바코드 및 실시간 폴링 모달 컴포넌트 추가
 function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupon: MyCoupon, onClose: () => void, onUpdate: () => void }) {
   const [coupon, setCoupon] = useState(initialCoupon);
   const [isFullyUsed, setIsFullyUsed] = useState(initialCoupon.is_used);
 
-  // 3초 단위 백그라운드 폴링 (잔액 차감 감지)
   useEffect(() => {
     if (isFullyUsed) return;
     const interval = setInterval(async () => {
@@ -53,7 +48,7 @@ function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupo
           const data = await res.json();
           if (data.remaining_balance !== coupon.remaining_balance) {
             setCoupon(data);
-            onUpdate(); // 뒤의 목록도 업데이트
+            onUpdate();
           }
           if (data.is_used) {
             setIsFullyUsed(true);
@@ -112,6 +107,7 @@ export default function MyPage() {
   const { showToast } = useToast();
 
   const [myInfo, setMyInfo] = useState<MyInfo | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [myPoints, setMyPoints] = useState<PointHistory[]>([]);
   const [myApps, setMyApps] = useState<MyApp[]>([]);
   const [adminCertTab, setAdminCertTab] = useState<"REPORTS" | "CERTS">("REPORTS");
@@ -122,7 +118,6 @@ export default function MyPage() {
   const [myFollowedIssues, setMyFollowedIssues] = useState<FollowedIssue[]>([]);
   const [myHostedVols, setMyHostedVols] = useState<MyHostedVol[]>([]);
   
-  // 🌟 SETTINGS 탭 추가
   const [activeTab, setActiveTab] = useState<"POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES" | "SETTINGS">("POINTS");
   const [postSubTab, setPostSubTab] = useState<"POSTS" | "COMMENTS">("POSTS");
 
@@ -131,52 +126,72 @@ export default function MyPage() {
   const [certFile, setCertFile] = useState<File | null>(null);
   const [previewImg, setPreviewImg] = useState<string | null>(null);
 
-  // 🌟 선택된 바코드 쿠폰 상태 추가
   const [selectedCoupon, setSelectedCoupon] = useState<MyCoupon | null>(null);
 
-  // 🌟 닉네임 변경 및 회원 탈퇴용 상태 추가
   const [newNickname, setNewNickname] = useState("");
   const [isUpdatingNickname, setIsUpdatingNickname] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
 
   const fetchMyData = useCallback(async () => {
     const token = localStorage.getItem("token");
-    if (!token) { showToast("로그인이 필요합니다.", "info"); return router.push("/login"); }
+    if (!token) {
+      showToast("로그인이 필요합니다.", "info");
+      router.push("/login");
+      return;
+    }
     const headers = { Authorization: `Bearer ${token}` };
 
     try {
+      setLoadError(null);
       const infoRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers });
-      if (infoRes.ok) {
-        const info = await infoRes.json();
-        setMyInfo(info);
-        setNewNickname(info.nickname || "");
-        
-        const isAdminUser = info.is_admin === true; 
 
-        setActiveTab(prev => {
-          if (prev !== "POINTS") return prev;
-          return isAdminUser ? "ADMIN_CERTS" : "POINTS";
-        });
-
-        if (isAdminUser) {
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/certifications`, { headers }).then(res => res.json()).then(setAdminCerts);
-        }
-
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.json()).then(setMyPoints);
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/applications`, { headers }).then(res => res.json()).then(setMyApps);
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/hosted-volunteers`, { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
-
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/posts`, { headers }).then(res => res.ok ? res.json() : []).then(setMyPosts).catch(() => {});
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/comments`, { headers }).then(res => res.ok ? res.json() : []).then(setMyComments).catch(() => {});
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/followed-issues`, { headers }).then(res => res.ok ? res.json() : []).then(setMyFollowedIssues).catch(() => {});
+      // 🌟 1. 만료되거나 유효하지 않은 토큰(401) 처리 -> 토큰 삭제 후 로그인 이동
+      if (infoRes.status === 401) {
+        localStorage.removeItem("token");
+        showToast("로그인 정보가 만료되었어요. 다시 로그인해 주세요.", "info");
+        router.push("/login");
+        return;
       }
-    } catch (err) { console.error(err); }
+
+      if (!infoRes.ok) {
+        setLoadError("회원 정보를 불러오지 못했습니다. (서버 상태 코드: " + infoRes.status + ")");
+        return;
+      }
+
+      const info = await infoRes.json();
+      setMyInfo(info);
+      setNewNickname(info.nickname || "");
+      
+      const isAdminUser = info.is_admin === true; 
+
+      setActiveTab(prev => {
+        if (prev !== "POINTS") return prev;
+        return isAdminUser ? "ADMIN_CERTS" : "POINTS";
+      });
+
+      if (isAdminUser) {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/certifications`, { headers })
+          .then(res => res.ok ? res.json() : [])
+          .then(setAdminCerts)
+          .catch(() => {});
+      }
+
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.ok ? res.json() : []).then(setMyPoints).catch(() => {});
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/applications`, { headers }).then(res => res.ok ? res.json() : []).then(setMyApps).catch(() => {});
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers }).then(res => res.ok ? res.json() : []).then(setMyCoupons).catch(() => {});
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/hosted-volunteers`, { headers }).then(res => res.ok ? res.json() : []).then(setMyHostedVols).catch(() => {});
+
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/posts`, { headers }).then(res => res.ok ? res.json() : []).then(setMyPosts).catch(() => {});
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/comments`, { headers }).then(res => res.ok ? res.json() : []).then(setMyComments).catch(() => {});
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/followed-issues`, { headers }).then(res => res.ok ? res.json() : []).then(setMyFollowedIssues).catch(() => {});
+    } catch (err) {
+      console.error(err);
+      setLoadError("백엔드 서버(8000번 포트)에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.");
+    }
   }, [router, showToast]);
 
   useEffect(() => { fetchMyData(); }, [fetchMyData]);
 
-  // 🌟 닉네임 30일 제한 계산 헬퍼 함수
   const getNicknameCooldownInfo = () => {
     if (!myInfo?.nickname_updated_at) {
       return { canChange: true, remainingDays: 0, nextAvailableDateStr: null };
@@ -200,7 +215,6 @@ export default function MyPage() {
     return { canChange: true, remainingDays: 0, nextAvailableDateStr: null };
   };
 
-  // 🌟 닉네임 변경 핸들러
   const handleUpdateNickname = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newNickname.trim();
@@ -227,7 +241,14 @@ export default function MyPage() {
         body: JSON.stringify({ nickname: trimmed }),
       });
 
-      const data = await res.json();
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        showToast("로그인 정보가 만료되었어요. 다시 로그인해 주세요.", "info");
+        router.push("/login");
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         showToast(data.message || "닉네임이 성공적으로 변경되었습니다!", "success");
         setMyInfo(prev => prev ? {
@@ -245,7 +266,6 @@ export default function MyPage() {
     }
   };
 
-  // 🌟 회원 탈퇴 핸들러
   const handleWithdrawAccount = async () => {
     const confirmed = window.confirm(
       "정말로 회원 탈퇴를 진행하시겠습니까?\n\n탈퇴 시 보유하신 포인트, 교환한 쿠폰, 작성한 게시글 및 활동 내역이 모두 삭제되며 복구할 수 없습니다."
@@ -262,11 +282,17 @@ export default function MyPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        router.push("/login");
+        return;
+      }
+
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         localStorage.removeItem("token");
         showToast(data.message || "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.", "info");
-        router.push("/");
+        window.location.href = "/";
       } else {
         showToast(data.detail || "회원 탈퇴 처리에 실패했습니다.", "error");
       }
@@ -346,6 +372,17 @@ export default function MyPage() {
     }
   };
 
+  if (loadError) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8] p-4 text-center">
+      <p className="text-red-600 font-extrabold text-lg mb-2">⚠️ 연결 오류</p>
+      <p className="text-gray-600 font-medium text-sm mb-6">{loadError}</p>
+      <div className="flex gap-3">
+        <button onClick={fetchMyData} className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition">다시 시도</button>
+        <Link href="/" className="bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-300 transition">홈으로 이동</Link>
+      </div>
+    </div>
+  );
+
   if (!myInfo) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
@@ -359,7 +396,6 @@ export default function MyPage() {
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 relative">
       
-      {/* 🌟 선택한 바코드 모달 렌더링 */}
       {selectedCoupon && (
         <CouponBarcodeModal 
           initialCoupon={selectedCoupon} 
@@ -655,7 +691,7 @@ export default function MyPage() {
             </div>
           )}
 
-          {/* 🌟 내 쿠폰함 (바코드 및 잔액 모달 연결) */}
+          {/* 내 쿠폰함 */}
           {activeTab === "COUPONS" && (
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
@@ -666,7 +702,6 @@ export default function MyPage() {
                 {myCoupons.map(coupon => (
                   <div key={coupon.id} className={`p-6 rounded-3xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
                     <div className="flex gap-4 items-start">
-                      {/* 🌟 이미지가 있으면 상품 이미지 출력, 없으면 기본 상자 이모티콘 출력 */}
                       {coupon.image_url ? (
                         <img 
                           src={coupon.image_url.startsWith('http') ? coupon.image_url : `${process.env.NEXT_PUBLIC_API_URL}${coupon.image_url}`} 
@@ -681,7 +716,6 @@ export default function MyPage() {
                           <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2" title={coupon.name}>{coupon.name}</h3>
                           {coupon.is_used ? <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold whitespace-nowrap shrink-0">사용완료</span> : <span className="text-[10px] bg-pink-100 text-pink-600 px-2 py-1 rounded-md font-black whitespace-nowrap shrink-0">미사용</span>}
                         </div>
-                        {/* 남은 잔액 표시 */}
                         {!coupon.is_used && (
                           <p className="text-sm font-extrabold text-pink-500 mb-1">
                             잔액: {coupon.remaining_balance?.toLocaleString()}원
@@ -777,7 +811,7 @@ export default function MyPage() {
             </div>
           )}
 
-          {/* 🌟 계정 설정 (30일 주기 닉네임 변경 & 회원 탈퇴) */}
+          {/* 계정 설정 (30일 주기 닉네임 변경 & 회원 탈퇴) */}
           {activeTab === "SETTINGS" && (
             <div className="space-y-6">
               {/* 1. 닉네임 변경 카드 */}
