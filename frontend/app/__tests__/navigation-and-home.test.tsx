@@ -56,6 +56,29 @@ describe("홈, 알림, 내비게이션", () => {
     );
   });
 
+  it("로그인한 홈은 회원 지역 데이터만 한 번 불러온다", async () => {
+    setUserToken();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("/regions")) {
+        return Promise.resolve(jsonResponse([{ id: 1, name: "기흥구" }]));
+      }
+      if (url.includes("/community/dragon-status")) {
+        return Promise.resolve(jsonResponse({ current_dragon_point: 1200 }));
+      }
+      return Promise.resolve(emptyHomeResponses(input));
+    });
+
+    renderWithToast(<HomePage />);
+
+    expect(await screen.findByText("현재 기흥구 접속 중")).toBeInTheDocument();
+    await waitFor(() => {
+      const requestedUrls = fetchMock.mock.calls.map(([input]) => String(input));
+      expect(requestedUrls.filter((url) => url.includes("/posts?region_id=1"))).toHaveLength(1);
+      expect(requestedUrls.filter((url) => url.includes("/volunteers?region_id=1"))).toHaveLength(1);
+    });
+  });
+
   it("비로그인 내비게이션은 주요 페이지와 회원가입 링크를 제공한다", () => {
     renderWithToast(<Navbar />);
 
