@@ -23,7 +23,8 @@ from app.models import (
     Region,
     User,
 )
-from app.routers import missions, shop
+from app.routers import missions, shop, users
+from app.schemas import NicknameUpdateRequest
 
 
 @pytest.fixture
@@ -189,3 +190,54 @@ def test_product_purchase_rejects_insufficient_points_without_side_effects(db_se
     assert user.total_point == 2999
     assert db_session.query(Purchase).count() == 0
     assert db_session.query(PointHistory).count() == 0
+
+
+def test_user_can_change_nickname_and_timestamp_is_saved(db_session):
+    user = add_user(db_session)
+
+    result = users.update_my_nickname(
+        NicknameUpdateRequest(nickname="새로운 주민"),
+        db_session,
+        user,
+    )
+
+    db_session.refresh(user)
+    assert result["nickname"] == "새로운 주민"
+    assert user.nickname == "새로운 주민"
+    assert user.nickname_updated_at is not None
+
+
+def test_user_cannot_change_nickname_within_30_days(db_session):
+    user = add_user(db_session)
+    user.nickname_updated_at = datetime.utcnow()
+    db_session.commit()
+
+    with pytest.raises(HTTPException) as error:
+        users.update_my_nickname(
+            NicknameUpdateRequest(nickname="새로운 주민"),
+            db_session,
+            user,
+        )
+
+    assert error.value.status_code == 400
+    assert "30일마다" in error.value.detail
+
+
+def test_withdrawing_user_deletes_account_and_unlinks_point_log(db_session):
+    user = add_user(db_session)
+    point_log = PointLog(
+        user_id=user.id,
+        amount=100,
+        description="미션 보상",
+    )
+    notification = Notification(user_id=user.id, message="알림")
+    db_session.add_all([point_log, notification])
+    db_session.commit()
+
+    result = users.withdraw_my_account(db_session, user)
+
+    assert result["message"].startswith("회원 탈퇴가 완료되었습니다.")
+    assert db_session.query(User).filter_by(id=user.id).first() is None
+    db_session.refresh(point_log)
+    assert point_log.user_id is None
+    assert db_session.query(Notification).filter_by(user_id=user.id).count() == 0

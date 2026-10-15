@@ -479,7 +479,8 @@ CREATE TABLE public.users (
     is_admin boolean DEFAULT false NOT NULL,
     login_provider character varying DEFAULT 'LOCAL'::character varying NOT NULL,
     social_id character varying,
-    nickname character varying
+    nickname character varying,
+    nickname_updated_at timestamp without time zone
 );
 
 
