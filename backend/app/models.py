@@ -5,28 +5,27 @@ from app.database import Base
 import pytz
 
 
+# app/models.py 내 User 클래스 수정
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
-    # 🌟 1. 이메일과 비밀번호를 필수가 아니게 해제 (nullable=True 로 변경)
     email = Column(String, unique=True, index=True, nullable=True)
     password = Column(String, nullable=True)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     total_point = Column(Integer, default=0) 
     nickname = Column(String, nullable=True)
+    
+    # 🌟 [추가] 마지막 닉네임 변경 일시 (30일 제한 계산용)
+    nickname_updated_at = Column(DateTime, nullable=True)
 
-    # 🌟 2. 소셜 로그인을 위한 식별 컬럼 추가
-    login_provider = Column(String, default="LOCAL", nullable=False) # "LOCAL", "KAKAO", "NAVER"
-    social_id = Column(String, unique=True, index=True, nullable=True) # 카카오/네이버에서 주는 고유 회원번호
-
-    # 🌟 관리자 여부를 판별하는 컬럼 추가
+    login_provider = Column(String, default="LOCAL", nullable=False)
+    social_id = Column(String, unique=True, index=True, nullable=True)
     is_admin = Column(Boolean, default=False, nullable=False)
 
     region = relationship("Region", back_populates="users")
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
-
-
+    
 class Region(Base):
     __tablename__ = "regions"
 

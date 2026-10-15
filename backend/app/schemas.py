@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List
 
 # 회원가입 요청 데이터
@@ -22,6 +22,7 @@ class UserResponse(BaseModel):
     total_point: int
     is_admin: bool # 🌟 이 줄이 없으면 프론트에서 절대 버튼이 안 뜹니다!
     nickname: Optional[str] = None
+    nickname_updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -181,3 +182,7 @@ class PostListResponse(BaseModel):
     current_page: int
     page_size: int
     items: List[PostResponse]
+
+# 닉네임 변경
+class NicknameUpdateRequest(BaseModel):
+    nickname: str = Field(..., min_length=2, max_length=15, description="변경할 닉네임 (2~15자)")
