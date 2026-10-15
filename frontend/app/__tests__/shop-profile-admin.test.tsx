@@ -155,6 +155,31 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     expect(await screen.findByText("미션 보상")).toBeInTheDocument();
   });
 
+  it("닉네임 변경 직후 남은 기간을 31일이 아닌 최대 30일로 표시한다", async () => {
+    setUserToken();
+    const serverTimestampAhead = new Date(Date.now() + 5_000).toISOString();
+    jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) {
+        return Promise.resolve(jsonResponse({
+          id: 7,
+          email: "resident@example.com",
+          nickname: "동네 이웃",
+          nickname_updated_at: serverTimestampAhead,
+          total_point: 85,
+          is_admin: false,
+        }));
+      }
+      return Promise.resolve(jsonResponse([]));
+    });
+    renderWithToast(<MyPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /계정 설정/ }));
+
+    expect(await screen.findByText(/남은 기간: 약 30일/)).toBeInTheDocument();
+    expect(screen.queryByText(/남은 기간: 약 31일/)).not.toBeInTheDocument();
+  });
+
   it("관리자 대시보드는 통계와 신고 자료를 불러온다", async () => {
     setUserToken();
     const router = configureNavigation();
