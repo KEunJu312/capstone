@@ -172,3 +172,83 @@ def get_my_followed_issues(
             result.append(post)
             
     return result
+
+# 닉네임 변경 API (30일 제한)
+@router.patch("/me/nickname")
+def update_my_nickname(
+    payload: schemas.NicknameUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    new_nickname = payload.nickname.strip()
+    if not new_nickname:
+        raise HTTPException(status_code=400, detail="닉네임을 입력해 주세요.")
+
+    if new_nickname == current_user.nickname:
+        raise HTTPException(status_code=400, detail="현재 사용 중인 닉네임과 동일합니다.")
+
+    # 닉네임 중복 검사 (선택 사항이지만 커뮤니티 특성상 권장)
+    existing = db.query(models.User).filter(
+        models.User.nickname == new_nickname,
+        models.User.id != current_user.id
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="이미 사용 중인 닉네임입니다.")
+
+    # 🌟 30일 경과 여부 체크 (created_at 등과 동일하게 UTC 기준 비교)
+    now = datetime.utcnow()
+    if current_user.nickname_updated_at:
+        next_available_date = current_user.nickname_updated_at + timedelta(days=30)
+        if now < next_available_date:
+            remaining = next_available_date - now
+            # 남은 일수 올림 처리 (예: 29일 12시간 남았으면 30일로 안내)
+            remaining_days = remaining.days + (1 if remaining.seconds > 0 else 0)
+            raise HTTPException(
+                status_code=400,
+                detail=f"닉네임은 30일마다 변경할 수 있습니다. (다음 변경까지 {remaining_days}일 남음)"
+            )
+
+    # 닉네임 및 변경 시각 업데이트
+    current_user.nickname = new_nickname
+    current_user.nickname_updated_at = now
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "닉네임이 성공적으로 변경되었습니다.",
+        "nickname": current_user.nickname,
+        "nickname_updated_at": current_user.nickname_updated_at
+    }
+
+
+# 회원 탈퇴 API
+@router.delete("/me")
+def withdraw_my_account(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    user_id = current_user.id
+
+    # 🌟 CASCADE가 설정되지 않은 연관 테이블 데이터 정리 (외래키 에러 방지)
+    # 1) 관리자로서 심사했던 기록이 있다면 reviewed_by를 NULL 처리
+    db.query(models.MissionVerification).filter(
+        models.MissionVerification.reviewed_by == user_id
+    ).update({"reviewed_by": None}, synchronize_session=False)
+
+    # 2) 미션 인증, 상점 쿠폰 구매 내역, 알림, 신고, 이슈 팔로우 삭제
+    db.query(models.MissionVerification).filter(models.MissionVerification.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Purchase).filter(models.Purchase.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Notification).filter(models.Notification.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.Report).filter(models.Report.user_id == user_id).delete(synchronize_session=False)
+    db.query(models.IssueFollow).filter(models.IssueFollow.user_id == user_id).delete(synchronize_session=False)
+
+    # 3) 마스코트 포인트 로그(PointLog)는 마을 전체 에너지를 유지하기 위해 user_id만 NULL로 연결 해제
+    db.query(models.PointLog).filter(models.PointLog.user_id == user_id).update(
+        {"user_id": None}, synchronize_session=False
+    )
+
+    # 4) 유저 본체 삭제 (Post, Comment, PostLike, Volunteer, PointHistory 등은 CASCADE로 자동 삭제됨)
+    db.delete(current_user)
+    db.commit()
+
+    return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}

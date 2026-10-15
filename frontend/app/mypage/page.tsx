@@ -8,7 +8,15 @@ import Barcode from "react-barcode"; // 🌟 바코드 생성을 위해 추가
 // 👇 아래 한 줄을 새로 추가해 주세요! (타입 검사 우회)
 const BarcodeComponent = Barcode as any;
 
-interface MyInfo { id: number; email: string | null; nickname: string | null; total_point: number; is_admin: boolean; }
+// 🌟 nickname_updated_at 필드 추가 (30일 쿨타임 표시용)
+interface MyInfo { 
+  id: number; 
+  email: string | null; 
+  nickname: string | null; 
+  total_point: number; 
+  is_admin: boolean; 
+  nickname_updated_at?: string | null; 
+}
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
 interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
 interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
@@ -114,7 +122,8 @@ export default function MyPage() {
   const [myFollowedIssues, setMyFollowedIssues] = useState<FollowedIssue[]>([]);
   const [myHostedVols, setMyHostedVols] = useState<MyHostedVol[]>([]);
   
-  const [activeTab, setActiveTab] = useState<"POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES">("POINTS");
+  // 🌟 SETTINGS 탭 추가
+  const [activeTab, setActiveTab] = useState<"POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES" | "SETTINGS">("POINTS");
   const [postSubTab, setPostSubTab] = useState<"POSTS" | "COMMENTS">("POSTS");
 
   const [certifyingVolId, setCertifyingVolId] = useState<number | null>(null);
@@ -124,6 +133,11 @@ export default function MyPage() {
 
   // 🌟 선택된 바코드 쿠폰 상태 추가
   const [selectedCoupon, setSelectedCoupon] = useState<MyCoupon | null>(null);
+
+  // 🌟 닉네임 변경 및 회원 탈퇴용 상태 추가
+  const [newNickname, setNewNickname] = useState("");
+  const [isUpdatingNickname, setIsUpdatingNickname] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
 
   const fetchMyData = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -135,14 +149,17 @@ export default function MyPage() {
       if (infoRes.ok) {
         const info = await infoRes.json();
         setMyInfo(info);
+        setNewNickname(info.nickname || "");
         
         const isAdminUser = info.is_admin === true; 
 
+        setActiveTab(prev => {
+          if (prev !== "POINTS") return prev;
+          return isAdminUser ? "ADMIN_CERTS" : "POINTS";
+        });
+
         if (isAdminUser) {
-          setActiveTab("ADMIN_CERTS");
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/certifications`, { headers }).then(res => res.json()).then(setAdminCerts);
-        } else {
-          setActiveTab("POINTS");
         }
 
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/points`, { headers }).then(res => res.json()).then(setMyPoints);
@@ -158,6 +175,107 @@ export default function MyPage() {
   }, [router, showToast]);
 
   useEffect(() => { fetchMyData(); }, [fetchMyData]);
+
+  // 🌟 닉네임 30일 제한 계산 헬퍼 함수
+  const getNicknameCooldownInfo = () => {
+    if (!myInfo?.nickname_updated_at) {
+      return { canChange: true, remainingDays: 0, nextAvailableDateStr: null };
+    }
+    const rawDate = myInfo.nickname_updated_at.endsWith("Z")
+      ? myInfo.nickname_updated_at
+      : `${myInfo.nickname_updated_at}Z`;
+    const updatedDate = new Date(rawDate);
+    const nextAvailableDate = new Date(updatedDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const now = new Date();
+
+    if (now < nextAvailableDate) {
+      const diffMs = nextAvailableDate.getTime() - now.getTime();
+      const remainingDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      return {
+        canChange: false,
+        remainingDays,
+        nextAvailableDateStr: nextAvailableDate.toLocaleDateString("ko-KR"),
+      };
+    }
+    return { canChange: true, remainingDays: 0, nextAvailableDateStr: null };
+  };
+
+  // 🌟 닉네임 변경 핸들러
+  const handleUpdateNickname = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newNickname.trim();
+    if (trimmed.length < 2 || trimmed.length > 15) {
+      showToast("닉네임은 2자 이상 15자 이하로 입력해 주세요.", "error");
+      return;
+    }
+    if (trimmed === myInfo?.nickname) {
+      showToast("현재 사용 중인 닉네임과 동일합니다.", "info");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) return router.push("/login");
+
+    setIsUpdatingNickname(true);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/nickname`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ nickname: trimmed }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message || "닉네임이 성공적으로 변경되었습니다!", "success");
+        setMyInfo(prev => prev ? {
+          ...prev,
+          nickname: data.nickname ?? trimmed,
+          nickname_updated_at: data.nickname_updated_at ?? new Date().toISOString()
+        } : prev);
+      } else {
+        showToast(data.detail || "닉네임 변경에 실패했습니다.", "error");
+      }
+    } catch (err) {
+      showToast("서버와 통신 중 오류가 발생했습니다.", "error");
+    } finally {
+      setIsUpdatingNickname(false);
+    }
+  };
+
+  // 🌟 회원 탈퇴 핸들러
+  const handleWithdrawAccount = async () => {
+    const confirmed = window.confirm(
+      "정말로 회원 탈퇴를 진행하시겠습니까?\n\n탈퇴 시 보유하신 포인트, 교환한 쿠폰, 작성한 게시글 및 활동 내역이 모두 삭제되며 복구할 수 없습니다."
+    );
+    if (!confirmed) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return router.push("/login");
+
+    setIsWithdrawing(true);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        localStorage.removeItem("token");
+        showToast(data.message || "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.", "info");
+        router.push("/");
+      } else {
+        showToast(data.detail || "회원 탈퇴 처리에 실패했습니다.", "error");
+      }
+    } catch (err) {
+      showToast("서버와 통신 중 오류가 발생했습니다.", "error");
+    } finally {
+      setIsWithdrawing(false);
+    }
+  };
 
   const handleSubmitCert = async (e: React.FormEvent, volunteerId: number) => {
     e.preventDefault();
@@ -236,6 +354,7 @@ export default function MyPage() {
   );
 
   const isAdminUser = myInfo.is_admin === true;
+  const cooldownInfo = getNicknameCooldownInfo();
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 relative">
@@ -264,11 +383,18 @@ export default function MyPage() {
         {/* 프로필 배너 */}
         <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
-            <div className="flex items-center gap-3 mb-1.5">
+            <div className="flex flex-wrap items-center gap-3 mb-2">
               <h2 className="text-3xl font-black">
                 {myInfo.nickname || (myInfo.email ? myInfo.email.split('@')[0] : '동네 이웃')} 님
               </h2>
               {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm">👑 관리자</span>}
+              <button
+                type="button"
+                onClick={() => setActiveTab("SETTINGS")}
+                className="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl backdrop-blur-sm border border-white/20 transition flex items-center gap-1"
+              >
+                ✏️ 닉네임 변경
+              </button>
             </div>
             
             {myInfo.email ? (
@@ -302,6 +428,7 @@ export default function MyPage() {
           <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
           <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⭐ 관심 이슈</button>
           <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>📝 내가 쓴 글/댓글</button>
+          <button onClick={() => setActiveTab("SETTINGS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "SETTINGS" ? "bg-gray-800 text-white shadow-[0_-4px_10px_rgba(31,41,55,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⚙️ 계정 설정</button>
         </div>
 
         {/* 메인 콘텐츠 영역 */}
@@ -647,6 +774,83 @@ export default function MyPage() {
                   ))}
                 </ul>
               )}
+            </div>
+          )}
+
+          {/* 🌟 계정 설정 (30일 주기 닉네임 변경 & 회원 탈퇴) */}
+          {activeTab === "SETTINGS" && (
+            <div className="space-y-6">
+              {/* 1. 닉네임 변경 카드 */}
+              <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-2">
+                  <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">✏️</span> 닉네임 변경
+                </h3>
+                <p className="text-sm text-gray-500 font-medium mb-6">
+                  커뮤니티에서 활동할 닉네임을 설정할 수 있습니다. 무분별한 변경 방지를 위해 <strong className="text-gray-800 font-extrabold">변경 후 30일 동안은 재변경이 제한</strong>됩니다.
+                </p>
+
+                {!cooldownInfo.canChange && (
+                  <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
+                    <span className="text-xl">⏳</span>
+                    <div>
+                      <p className="text-sm font-extrabold text-amber-800">
+                        현재 닉네임 변경 제한 기간입니다. (남은 기간: 약 {cooldownInfo.remainingDays}일)
+                      </p>
+                      <p className="text-xs font-medium text-amber-700 mt-1">
+                        다음 변경 가능일: {cooldownInfo.nextAvailableDateStr} 이후
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleUpdateNickname} className="space-y-4 max-w-lg">
+                  <div>
+                    <label className="block text-xs font-extrabold text-gray-500 mb-2">
+                      새 닉네임 (2~15자)
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <input
+                        type="text"
+                        value={newNickname}
+                        onChange={(e) => setNewNickname(e.target.value)}
+                        placeholder="변경할 닉네임을 입력하세요"
+                        maxLength={15}
+                        disabled={!cooldownInfo.canChange || isUpdatingNickname}
+                        className="flex-1 bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl text-sm font-bold text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60 disabled:cursor-not-allowed transition"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!cooldownInfo.canChange || isUpdatingNickname}
+                        className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold px-6 py-3 rounded-xl shadow-sm transition disabled:bg-gray-300 disabled:cursor-not-allowed shrink-0"
+                      >
+                        {isUpdatingNickname ? "변경 중..." : "닉네임 변경"}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              {/* 2. 회원 탈퇴 카드 */}
+              <div className="bg-white rounded-3xl shadow-sm border border-red-100 p-6 sm:p-8">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <h3 className="text-lg font-black text-red-600 flex items-center gap-2 mb-1">
+                      <span className="bg-red-50 text-red-600 p-2 rounded-xl text-base">⚠️</span> 회원 탈퇴
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed">
+                      탈퇴 시 보유하신 <strong className="text-gray-700 font-bold">포인트({(myInfo.total_point ?? 0).toLocaleString()} P)</strong>와 미사용 쿠폰, 작성 게시글 등 모든 개인 활동 정보가 즉시 삭제되며 복구할 수 없습니다.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleWithdrawAccount}
+                    disabled={isWithdrawing}
+                    className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-sm font-extrabold px-5 py-3 rounded-xl transition shrink-0 disabled:opacity-50"
+                  >
+                    {isWithdrawing ? "탈퇴 처리 중..." : "회원 탈퇴하기"}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </section>
