@@ -10,7 +10,7 @@ from app.database import Base, engine, get_db, SessionLocal
 from app import models
 from app.models import Region, User, PointLog
 from app.routers import auth, posts, volunteers, users, shop, missions
-from app.routers.auth import get_current_user
+from app.security import get_current_user
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
 
