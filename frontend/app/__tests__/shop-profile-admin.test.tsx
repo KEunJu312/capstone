@@ -180,6 +180,23 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     expect(screen.queryByText(/남은 기간: 약 31일/)).not.toBeInTheDocument();
   });
 
+  it("마이페이지에서 로그아웃하면 토큰을 지우고 홈으로 이동한다", async () => {
+    setUserToken();
+    const router = configureNavigation("/mypage");
+    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
+    jest.spyOn(globalThis, "fetch").mockImplementation(async input => jsonResponse(
+      String(input).endsWith("/users/me")
+        ? { id: 7, nickname: "동네 이웃", total_point: 0, is_admin: false }
+        : [],
+    ));
+    renderWithToast(<MyPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "로그아웃" }));
+
+    expect(localStorage.getItem("token")).toBeNull();
+    expect(router.push).toHaveBeenCalledWith("/");
+  });
+
   it("관리자 대시보드는 통계와 신고 자료를 불러온다", async () => {
     setUserToken();
     const router = configureNavigation();

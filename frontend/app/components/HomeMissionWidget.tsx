@@ -37,6 +37,16 @@ export default function HomeMissionWidget() {
         setMission(res.data.mission);
         setVerification(res.data.verification);
       } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          if (localStorage.getItem('token') === token) {
+            localStorage.removeItem('token');
+            window.dispatchEvent(new Event('auth-changed'));
+          }
+          setIsLoggedIn(false);
+          setMission(null);
+          setVerification(null);
+          return;
+        }
         console.error("미션 정보를 불러오지 못했습니다.", error);
       } finally {
         setIsLoading(false);
@@ -53,12 +63,12 @@ export default function HomeMissionWidget() {
   // 비로그인 상태일 때
   if (!isLoggedIn) {
     return (
-      <div className="bg-blue-50 border border-blue-100 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+      <div className="home-card home-mission">
         <div>
           <h2 className="text-lg font-bold text-blue-900 mb-1">🎯 오늘의 미션</h2>
           <p className="text-sm text-blue-700">로그인하고 동네 미션에 참여해 포인트를 받아보세요!</p>
         </div>
-        <Link href="/login" className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition w-full sm:w-auto text-center">
+        <Link href="/login" className="home-button">
           로그인하기
         </Link>
       </div>
@@ -92,7 +102,7 @@ export default function HomeMissionWidget() {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-5 mb-6 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="home-card home-mission">
       <div>
         <div className="flex items-center mb-1">
           <h2 className="text-lg font-extrabold text-gray-900">🎯 오늘의 미션</h2>

@@ -34,6 +34,9 @@ export default function ShopPage() {
   const [isSyncingCoupon, setIsSyncingCoupon] = useState(false);
   const [isSyncingLocal, setIsSyncingLocal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {
+    setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
+  }, []);
 
   const [displayCoupons, setDisplayCoupons] = useState<Product[]>([]);
   const [displayLocals, setDisplayLocals] = useState<Product[]>([]);

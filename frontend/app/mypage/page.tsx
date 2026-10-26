@@ -417,6 +417,15 @@ export default function MyPage() {
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 프로필 배너 */}
+        <div className="flex justify-end">
+          <button type="button" className="nav-auth" onClick={() => {
+            if (!confirm("로그아웃 하시겠습니까?")) return;
+            localStorage.removeItem("token");
+            window.dispatchEvent(new Event("auth-changed"));
+            showToast("로그아웃되었습니다.", "info");
+            router.push("/");
+          }}>로그아웃</button>
+        </div>
         <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="flex flex-wrap items-center gap-3 mb-2">

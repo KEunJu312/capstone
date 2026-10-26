@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import HomePage from "../page";
 import Navbar from "../components/Navbar";
 import NotificationsPage from "../notifications/page";
+import axios from "axios";
 import {
   configureNavigation,
   emptyHomeResponses,
@@ -21,6 +22,7 @@ describe("홈, 알림, 내비게이션", () => {
     localStorage.clear();
     jest.clearAllMocks();
     configureNavigation();
+    jest.spyOn(axios, "get").mockResolvedValue({ data: { mission: null, verification: null } });
   });
 
   afterEach(() => {
@@ -37,16 +39,16 @@ describe("홈, 알림, 내비게이션", () => {
     );
     renderWithToast(<HomePage />);
 
-    expect(await screen.findByText("지금 뜨는 핫 이슈")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /미션 인증/ })).toHaveAttribute(
+    expect(await screen.findByText("지금 관심받는 이야기")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "오늘의 미션" })).toHaveAttribute(
       "href",
       "/missions",
     );
-    expect(screen.getByRole("link", { name: /의견 제안/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /동네 이야기/ })).toHaveAttribute(
       "href",
       "/posts",
     );
-    expect(screen.getByRole("link", { name: /참여 활동/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /함께하는 활동/ })).toHaveAttribute(
       "href",
       "/volunteers",
     );
@@ -71,7 +73,7 @@ describe("홈, 알림, 내비게이션", () => {
 
     renderWithToast(<HomePage />);
 
-    expect(await screen.findByText("현재 기흥구 접속 중")).toBeInTheDocument();
+    expect(await screen.findByText("기흥구")).toBeInTheDocument();
     await waitFor(() => {
       const requestedUrls = fetchMock.mock.calls.map(([input]) => String(input));
       expect(requestedUrls.filter((url) => url.includes("/posts?region_id=1"))).toHaveLength(1);
@@ -80,6 +82,7 @@ describe("홈, 알림, 내비게이션", () => {
   });
 
   it("비로그인 내비게이션은 주요 페이지와 회원가입 링크를 제공한다", () => {
+    configureNavigation("/posts");
     renderWithToast(<Navbar />);
 
     expect(screen.getByRole("link", { name: "동네 소식" })).toHaveAttribute("href", "/posts");
@@ -88,9 +91,9 @@ describe("홈, 알림, 내비게이션", () => {
     expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("href", "/login");
   });
 
-  it("로그인 사용자는 관리자 메뉴와 읽지 않은 알림 수를 확인하고 로그아웃할 수 있다", async () => {
+  it("로그인 사용자는 중앙 관리자 메뉴와 알림·계정 아이콘을 확인한다", async () => {
     setUserToken();
-    const router = configureNavigation();
+    configureNavigation("/posts");
     jest.spyOn(globalThis, "confirm").mockReturnValue(true);
     jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       if (String(input).endsWith("/users/me")) {
@@ -105,10 +108,17 @@ describe("홈, 알림, 내비게이션", () => {
 
     expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", "/admin");
     expect(screen.getByText("1")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "로그아웃" }));
+    expect(screen.getByRole("link", { name: "내 계정" })).toHaveAttribute("href", "/mypage");
+    expect(screen.getByRole("button", { name: "알림" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "로그아웃" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "마이페이지" })).not.toBeInTheDocument();
+  });
 
-    await waitFor(() => expect(localStorage.getItem("token")).toBeNull());
-    expect(router.push).toHaveBeenCalledWith("/");
+  it("홈에서는 메뉴 대신 통합 검색창을 제공한다", () => {
+    renderWithToast(<Navbar />);
+    expect(screen.queryByRole("navigation", { name: "주요 메뉴" })).not.toBeInTheDocument();
+    expect(screen.getByRole("search")).toHaveAttribute("action", "/search");
+    expect(screen.getByRole("searchbox", { name: "통합 검색" })).toHaveAttribute("name", "q");
   });
 
   it("읽지 않은 알림을 누르면 읽음 처리 후 게시글 주소를 보정해 이동한다", async () => {
