@@ -111,7 +111,7 @@ export default function VolunteerPage() {
           });
           if (userRes.ok) {
             const userData = await userRes.json();
-            // 🌟 하드코딩 이메일 검사 제거
+            //  하드코딩 이메일 검사 제거
             setIsAdmin(userData.is_admin === true); 
           }
         } catch (e) { console.error(e); }
@@ -183,7 +183,7 @@ const executePromote = async () => {
         setPromoteModal({ isOpen: false, volunteerId: 0, title: "" });
         fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
       } else {
-        // 🌟 백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
+        //  백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
         const errorData = await res.json();
         showToast(errorData.detail || "전환 처리에 실패했습니다.", 'error');
       }
@@ -206,9 +206,9 @@ const executePromote = async () => {
       
       {promoteModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full p-8 transform transition-all">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-8 transform transition-all">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">⚙️</span>
+
               <h3 className="text-xl font-extrabold text-gray-900">공식 활동 전환</h3>
             </div>
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
@@ -235,10 +235,10 @@ const executePromote = async () => {
 
       <main className="max-w-[900px] mx-auto p-4 space-y-8 mt-6">
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
           <div>
             <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-              <span className="text-3xl">🙋‍♀️</span> 참여 활동
+               지역 참여
             </h2>
             <p className="text-sm text-gray-500 mt-1">이웃들과 함께 지역 사회를 위한 따뜻한 활동을 만들어가요!</p>
           </div>
@@ -247,21 +247,21 @@ const executePromote = async () => {
             onChange={(e) => { const val = e.target.value === "all" ? "all" : Number(e.target.value); setSelectedRegion(val); setCurrentPage(1); fetchVolunteers(val, filterType, 1, searchQuery); }} 
             className="border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:ring-2 focus:ring-green-500 py-2.5 pl-4 pr-10 shadow-sm bg-gray-50 hover:bg-white transition-colors"
           >
-            <option value="all">📍 전체 지역 보기</option>
-            {regions.map(r => <option key={r.id} value={r.id}>📍 {r.name}</option>)}
+            <option value="all"> 전체 지역 보기</option>
+            {regions.map(r => <option key={r.id} value={r.id}> {r.name}</option>)}
           </select>
         </div>
 
         <form onSubmit={handleSearch} className="flex gap-2">
           <div className="relative flex-1">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">🔍</span>
-            <input type="text" placeholder="참여하고 싶은 활동 제목을 검색해 보세요!" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full border border-gray-200 rounded-2xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm bg-white" />
+
+            <input type="text" placeholder="참여하고 싶은 활동 제목을 검색해 보세요!" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full border border-gray-200 rounded-2xl pl-4 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm bg-white" />
           </div>
           <button type="submit" className="bg-gray-900 text-white px-8 py-3.5 rounded-2xl text-sm font-bold hover:bg-green-600 transition-colors shadow-sm whitespace-nowrap">검색</button>
         </form>
 
         <div className="flex gap-2 border-b border-gray-200 pb-0">
-          {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: "🌱 주민 제안" }, { id: "OFFICIAL", label: "🎁 공식 활동" }].map(tab => (
+          {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 제안" }, { id: "OFFICIAL", label: " 공식 활동" }].map(tab => (
             <button key={tab.id} onClick={() => { setFilterType(tab.id as any); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
             className={`px-6 py-3 text-sm font-bold rounded-t-2xl transition-all ${filterType === tab.id ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>
               {tab.label}
@@ -273,22 +273,22 @@ const executePromote = async () => {
           !isFormOpen ? (
             <button
               onClick={() => setIsFormOpen(true)}
-              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-3xl py-7 text-gray-500 font-bold hover:border-green-400 hover:text-green-600 hover:bg-green-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
+              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl py-7 text-gray-500 font-bold hover:border-green-400 hover:text-green-600 hover:bg-green-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
             >
-              <span className="text-2xl group-hover:scale-110 transition-transform">🤝</span> 
-              <span>{isAdmin ? "새로운 공식 활동을 등록해 보세요!" : "새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!"}</span>
+
+              <span>{isAdmin ? "새로운 공식 활동을 등록해 보세요!" : "새로운 지역 참여을 기획하고 이웃들을 모집해 보세요!"}</span>
             </button>
           ) : (
-            <form onSubmit={handleCreate} className={`bg-white p-8 rounded-3xl shadow-lg border space-y-6 ${isAdmin ? 'border-yellow-200 bg-yellow-50/10' : 'border-green-100'}`}>
+            <form onSubmit={handleCreate} className={`bg-white p-8 rounded-2xl shadow-lg border space-y-6 ${isAdmin ? 'border-yellow-200 bg-yellow-50/10' : 'border-green-100'}`}>
               <div className="flex justify-between items-start border-b border-gray-100 pb-4">
                 <div>
                   <h3 className={`text-lg font-extrabold flex items-center gap-2 ${isAdmin ? 'text-yellow-800' : 'text-green-800'}`}>
-                    {isAdmin ? "👑 공식 활동 등록" : "🤝 주민 활동 모집하기"}
+                    {isAdmin ? " 공식 활동 등록" : " 주민 활동 모집하기"}
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">이웃들과 함께할 의미 있는 활동을 제안해 주세요.</p>
                 </div>
                 <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-                  ✕
+                  ×
                 </button>
               </div>
 
@@ -299,7 +299,7 @@ const executePromote = async () => {
 
               {!isAdmin && (
                 <div className="flex flex-col gap-2 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <label className="text-sm font-extrabold text-gray-700">🔗 관련 생활 의견 연결 (선택사항)</label>
+                  <label className="text-sm font-extrabold text-gray-700"> 관련 생활 의견 연결 (선택사항)</label>
                   <p className="text-[11px] text-gray-500 mb-1">우리 동네의 특정 문제를 해결하기 위한 활동이라면 의견을 연결해 보세요!</p>
                   <select
                     value={selectedIssueId}
@@ -366,24 +366,24 @@ const executePromote = async () => {
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {isFetching ? (
-            <div className="col-span-full py-20 text-center bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+            <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600 mb-4"></div>
               <p className="text-gray-500 font-bold">참여활동을 불러오는 중입니다...</p>
             </div>
           ) : error ? (
-            <div className="col-span-full py-20 text-center bg-red-50 rounded-3xl border border-red-100 flex flex-col items-center justify-center">
-              <span className="text-4xl mb-4">⚠️</span>
+            <div className="col-span-full py-20 text-center bg-red-50 rounded-2xl border border-red-100 flex flex-col items-center justify-center">
+
               <p className="text-red-700 font-bold mb-5">{error}</p>
               <button 
                 onClick={() => fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery)}
                 className="bg-white border border-red-200 text-red-600 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 shadow-sm transition-all"
               >
-                다시 시도하기 🔄
+                다시 시도하기
               </button>
             </div>
           ) : volunteers.length === 0 ? (
-            <div className="col-span-full py-24 text-center bg-white rounded-3xl border border-gray-100 shadow-sm">
-              <span className="text-5xl mb-4 opacity-30 block">🌱</span>
+            <div className="col-span-full py-24 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
+
               <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 활동이 없습니다.</p>
               <p className="text-gray-400 text-sm">가장 먼저 주민 활동을 직접 모집해 보세요!</p>
             </div>
@@ -391,29 +391,29 @@ const executePromote = async () => {
             volunteers.map(vol => {
               const badge = getStatusBadge(vol);
               return (
-                <div key={vol.id} className={`p-6 rounded-3xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 flex flex-col justify-between min-h-[180px] relative overflow-hidden ${vol.activity_type === "OFFICIAL" ? 'bg-gradient-to-br from-yellow-50 to-white border-yellow-200' : 'bg-white hover:border-green-300'}`}>
+                <div key={vol.id} className={`p-6 rounded-2xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 flex flex-col justify-between min-h-[180px] relative overflow-hidden ${vol.activity_type === "OFFICIAL" ? 'bg-gradient-to-br from-yellow-50 to-white border-yellow-200' : 'bg-white hover:border-green-300'}`}>
                   {vol.activity_type === "OFFICIAL" && <div className="absolute top-0 left-0 w-full h-1 bg-yellow-400"></div>}
                   
                   <div>
                     <div className="flex justify-between items-start mb-4">
                       <div className="flex gap-1.5 flex-wrap">
                         {vol.activity_type === "OFFICIAL" ? (
-                          <span className="bg-yellow-400 text-yellow-900 text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow-sm">👑 공식 활동</span>
+                          <span className="bg-yellow-400 text-yellow-900 text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow-sm"> 공식 활동</span>
                         ) : (
-                          <span className="bg-gray-100 text-gray-700 text-[11px] font-extrabold px-2.5 py-1 rounded-md">🌱 주민 제안</span>
+                          <span className="bg-gray-100 text-gray-700 text-[11px] font-extrabold px-2.5 py-1 rounded-md"> 주민 제안</span>
                         )}
                         <span className={`text-[11px] font-bold px-2.5 py-1 rounded-md ${badge.color}`}>{badge.text}</span>
                       </div>
                     </div>
                     <h3 className="font-extrabold text-gray-900 text-lg mb-3 line-clamp-1 group-hover:text-green-600 transition-colors">{vol.title}</h3>
                     <div className="space-y-1.5 text-sm text-gray-500 font-medium">
-                      <p>📍 {vol.location} <span className="mx-1 text-gray-300">|</span> 👥 {vol.app_count || 0}/{vol.capacity}명 {vol.app_count !== undefined && vol.app_count >= vol.capacity && <span className="text-red-500 text-[11px] font-bold ml-1">(마감)</span>}</p>
-                      <p className="text-xs text-gray-400">📅 {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
+                      <p> {vol.location} <span className="mx-1 text-gray-300">|</span>  {vol.app_count || 0}/{vol.capacity}명 {vol.app_count !== undefined && vol.app_count >= vol.capacity && <span className="text-red-500 text-[11px] font-bold ml-1">(마감)</span>}</p>
+                      <p className="text-xs text-gray-400"> {new Date(vol.start_date + 'Z').toLocaleDateString()} ~ {new Date(vol.end_date + 'Z').toLocaleDateString()}</p>
                     </div>
                   </div>
                   <div className="mt-5 pt-4 border-t border-gray-100 flex justify-between items-center">
                     {vol.activity_type === "OFFICIAL" ? (
-                      <span className="font-black text-yellow-600 bg-yellow-100 px-3 py-1.5 rounded-lg text-xs">🎁 {vol.reward_point}P 지급</span>
+                      <span className="font-black text-yellow-600 bg-yellow-100 px-3 py-1.5 rounded-lg text-xs"> {vol.reward_point}P 지급</span>
                     ) : (
                       <div className="flex gap-2 items-center">
                         <span className="text-xs text-gray-400 font-bold bg-gray-50 px-3 py-1.5 rounded-lg">자율 참여</span>

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SeedIcon from "./components/SeedIcon";
+import { shortRegion } from "./lib/region";
 import HomeMissionWidget from './components/HomeMissionWidget'; 
 import CommunityDragon from "./components/CommunityDragon";
 
@@ -12,6 +14,8 @@ interface Post {
   created_at: string;
   post_type: string;
   issue_status: string | null;
+  region_name?: string;
+  region_id: number;
   is_notice?: boolean;
   author_is_admin?: boolean;
 }
@@ -66,6 +70,7 @@ function getItems<T>(response: unknown): T[] {
 export default function HomePage() {
   const [recentNews, setRecentNews] = useState<NewsItem[]>([]);
   const [hotIssues, setHotIssues] = useState<Post[]>([]);
+  const [regionNames, setRegionNames] = useState<Record<number, string>>({});
   const [regionName, setRegionName] = useState("용인시");
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [recentIssues, setRecentIssues] = useState<Post[]>([]); 
@@ -87,11 +92,12 @@ export default function HomePage() {
       const regionId = token ? getRegionIdFromToken(token) : null;
       let selectedRegionName = "용인시";
 
-      if (regionId !== null) {
+      {
         try {
           const regions = await fetchJson<Region[]>(
             `${process.env.NEXT_PUBLIC_API_URL}/regions`,
           );
+          if (isActive && Array.isArray(regions)) setRegionNames(Object.fromEntries(regions.map(region => [region.id, region.name])));
           const selectedRegion = Array.isArray(regions)
             ? regions.find((region) => region.id === regionId)
             : undefined;
@@ -126,7 +132,7 @@ export default function HomePage() {
             setRecentPosts(posts.filter((post) => post.post_type !== "ISSUE").slice(0, 4));
             setRecentIssues(posts.filter((post) => post.post_type === "ISSUE").slice(0, 4));
           })
-          .catch((error: unknown) => console.error("게시글 불러오기 실패:", error)),
+          .catch((error: unknown) => console.error("게시물 불러오기 실패:", error)),
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/volunteers${regionQuery}`)
           .then((data) => {
             if (isActive) setRecentVolunteers(getItems<Volunteer>(data).slice(0, 4));
@@ -153,15 +159,14 @@ export default function HomePage() {
 
       <nav className="home-shortcuts" aria-label="주요 서비스">
         {[
-          { href: "/posts", icon: "💬", title: "동네 이야기" },
-          { href: "/volunteers", icon: "🙌", title: "함께하는 활동" },
-          { href: "/missions", icon: "🎯", title: "오늘의 미션" },
-          { href: "/shop", icon: "🎁", title: "포인트 상점" },
+          { href: "/posts", icon: "article" as const, title: "동네 소식" },
+          { href: "/volunteers", icon: "user_group" as const, title: "지역 참여" },
+          { href: "/missions", icon: "list_check" as const, title: "데일리 미션" },
+          { href: "/shop", icon: "market_check" as const, title: "포인트 상점" },
         ].map(({ href, icon, title }) => (
           <Link href={href} key={href}>
-            <span aria-hidden="true">{icon}</span>
+            <span className="home-service-icon"><SeedIcon name={icon} /></span>
             <strong>{title}</strong>
-            <span aria-hidden="true">↗</span>
           </Link>
         ))}
       </nav>
@@ -196,13 +201,14 @@ export default function HomePage() {
                           </div>
                           <h3>{post.title}</h3>
                           <p className="home-excerpt">{post.content}</p>
+                          <p className="home-post-meta">{shortRegion(post.region_name || regionNames[post.region_id])}</p>
                         </div>
                         <span aria-hidden="true">→</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="home-empty">아직 등록된 이야기가 없어요.</p>}
+              ) : <p className="home-empty">등록된 게시물이 없습니다.</p>}
             </section>
           ))}
 
@@ -213,12 +219,11 @@ export default function HomePage() {
                 <li key={news.id}>
                   <a className="home-row" href={news.link} target="_blank" rel="noopener noreferrer">
                     <span className="home-item">{news.title}</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
+                          </a>
                 </li>
               ))}
             </ul>
-            {!recentNews.length && <p className="home-empty">표시할 뉴스가 없어요.</p>}
+            {!recentNews.length && <p className="home-empty">등록된 뉴스가 없습니다.</p>}
           </section>
         </div>
 
@@ -226,7 +231,7 @@ export default function HomePage() {
           <HomeMissionWidget />
           <section className="home-card">
             <header>
-              <h2>이웃과 함께해요</h2>
+              <h2>지역 참여</h2>
               <Link href="/volunteers">전체 보기 →</Link>
             </header>
             <ul>
@@ -242,7 +247,7 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            {!recentVolunteers.length && <p className="home-empty">모집 중인 활동이 없어요.</p>}
+            {!recentVolunteers.length && <p className="home-empty">모집 중인 활동이 없습니다.</p>}
           </section>
           <CommunityDragon />
         </aside>

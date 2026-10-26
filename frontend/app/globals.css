@@ -3,6 +3,10 @@
 :root {
   --background: #F2F8FF;
   --foreground: #1C2D42;
+  --primary: #1d52c9;
+  --active: #5299eb;
+  --surface: #e8f3ff;
+  --muted: #52657a;
 }
 
 @theme inline {
@@ -69,10 +73,6 @@ body:has(.site-header-page) { background: #f4f6f8; }
   .nav-links a { padding: 10px; font-size: 13px; }
 }
 .home-blue {
-  --primary: #1d52c9;
-  --active: #5299eb;
-  --surface: #e8f3ff;
-  --muted: #52657a;
   min-height: 100vh;
   padding: 32px 20px 80px;
   background: #f2f8ff;
@@ -80,12 +80,33 @@ body:has(.site-header-page) { background: #f4f6f8; }
   line-height: 1.6;
 }
 .home-shell { max-width: 1120px; margin: auto; }
+.seed-icon { display: inline-block; width: 24px; height: 24px; flex-shrink: 0; background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.home-service-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #e8f3ff; color: #1d52c9; }
+.home-post-meta { color: #52657a; font-size: 12px; }
+.board-heading, .region-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.board-heading { gap: 16px; padding: 8px 0; }
+.board-heading h1 { font-size: clamp(22px, 3vw, 28px); font-weight: 750; letter-spacing: -.04em; }
+.region-picker { flex: 1; }
+.region-error { flex-basis: 100%; color: #b3261e; font-size: 13px; }
+.region-dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; margin: auto; padding: 24px; border: 0; border-radius: 16px; color: #1c2d42; background: white; box-shadow: 0 16px 64px rgb(28 45 66 / 15%); }
+.region-dialog::backdrop { background: rgb(28 45 66 / 35%); }
+.region-dialog form { display: flex; flex-direction: column; gap: 20px; }
+.region-dialog header { display: flex; align-items: center; justify-content: space-between; }
+.region-dialog header button { width: 40px; height: 40px; border-radius: 12px; cursor: pointer; }
+.region-dialog h2 { font-size: 20px; font-weight: 700; }
+.region-dialog p { font-size: 13px; color: #52657a; }
+.region-dialog label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; }
+.region-field { display: flex; flex-direction: column; gap: 8px; }
+.region-dialog :is(select, input), .board-input, .board-category { width: 100%; padding: 12px 16px; border: 1px solid #d8e3ef; border-radius: 12px; background: #f2f8ff; font-size: 14px; }
+.region-dialog :is(input, select, button):focus-visible { outline: 3px solid #5299eb; outline-offset: 3px; }
+.region-fixed { display: flex; gap: 12px; color: #52657a; }
+.region-fixed span { flex: 1; padding: 12px 16px; border-radius: 12px; background: #f4f6f8; }
+.board-heading [aria-pressed="true"] { color: #1d52c9; border-color: #5299eb; background: #e8f3ff; }
 .home-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; background: var(--surface); color: var(--primary); font-size: 12px; font-weight: 600; }
 .home-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; border-radius: 12px; background: var(--primary); color: white; font-weight: 650; }
 .home-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 24px 0 32px; }
-.home-shortcuts a { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 20px; border-radius: 16px; background: white; }
+.home-shortcuts a { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; min-height: 112px; padding: 20px; border-radius: 16px; background: white; }
 .home-shortcuts a > :first-child { font-size: 24px; }
-.home-shortcuts a > :last-child { margin-left: auto; color: var(--active); }
 .home-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .home-stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .home-card { padding: 24px; border-radius: 16px; background: white; box-shadow: 0 4px 24px rgb(28 45 66 / 3%); }
@@ -127,5 +148,5 @@ body:has(.site-header-page) { background: #f4f6f8; }
   .home-shortcuts { gap: 12px; }
   .home-shortcuts a { padding: 16px; gap: 8px; font-size: 14px; }
   .home-shortcuts strong { white-space: nowrap; font-size: 13px; }
-  .home-shortcuts a > :last-child { display: none; }
+  .board-heading h1 { flex-basis: 100%; }
 }

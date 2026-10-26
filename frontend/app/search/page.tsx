@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { shortRegion } from "../lib/region";
 
-interface Entry { id: number; title: string; content?: string; location?: string; }
+interface Entry { id: number; title: string; content?: string; location?: string; region_id: number; region_name?: string; }
 interface Listing { items: Entry[]; total_count: number; total_pages: number; }
 interface Product { id: number; name: string; description: string | null; price: number; }
-interface Result { id: number; title: string; description: string; href: string; }
+interface Result { id: number; title: string; description: string; href: string; region?: string; }
 interface Group { items: Result[]; total: number; pages: number; }
 
 async function get<T>(path: string): Promise<T> {
@@ -20,13 +21,15 @@ export default async function SearchPage({ searchParams }: {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const page = typeof params.page === "string" && /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
-  const search = new URLSearchParams({ search: query, page: String(page) });
+  const search = new URLSearchParams({ search: query, page: String(page), city: "용인시" });
+  const regions = query ? await get<{ id: number; name: string }[]>("/regions").catch(() => []) : [];
   const categories = ["동네 소식", "지역 참여", "포인트 상점"];
   const results = query ? await Promise.allSettled<Group>([
     get<Listing>(`/posts?${search}&page_size=10`).then(data => ({
       total: data.total_count, pages: data.total_pages,
       items: data.items.map(item => ({ id: item.id, title: item.title,
-        description: item.content || "", href: `/posts/${item.id}` })),
+        description: item.content || "", href: `/posts/${item.id}`,
+        region: shortRegion(item.region_name || regions.find(region => region.id === item.region_id)?.name) })),
     })),
     get<Listing>(`/volunteers?${search}&limit=10`).then(data => ({
       total: data.total_count, pages: data.total_pages,
@@ -59,12 +62,12 @@ export default async function SearchPage({ searchParams }: {
           {results.map((result, index) => (
             <section className="home-card" key={categories[index]}>
               <header><h2>{categories[index]}</h2>{result.status === "fulfilled" && <span className="home-badge">{result.value.total}건</span>}</header>
-              {result.status === "rejected" ? <p role="status">검색 결과를 불러오지 못했어요. 잠시 후 다시 검색해 주세요.</p>
+              {result.status === "rejected" ? <p role="status">검색 결과를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.</p>
                 : result.value.items.length ? <ul>{result.value.items.map(item => (
                   <li key={item.id}><Link className="home-row" href={item.href}>
-                    <div className="home-item"><h3>{item.title}</h3><p className="home-excerpt">{item.description}</p></div><span aria-hidden="true">→</span>
+                    <div className="home-item"><h3>{item.title}</h3><p className="home-excerpt">{item.description}</p>{item.region && <p className="home-post-meta">{item.region}</p>}</div><span aria-hidden="true">→</span>
                   </Link></li>
-                ))}</ul> : <p className="home-empty">이 페이지에 검색 결과가 없어요.</p>}
+                ))}</ul> : <p className="home-empty">검색 결과가 없습니다.</p>}
             </section>
           ))}
         </div>

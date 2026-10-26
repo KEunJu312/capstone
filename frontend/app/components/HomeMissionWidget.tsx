@@ -65,7 +65,7 @@ export default function HomeMissionWidget() {
     return (
       <div className="home-card home-mission">
         <div>
-          <h2 className="text-lg font-bold text-blue-900 mb-1">🎯 오늘의 미션</h2>
+          <h2 className="text-lg font-bold text-blue-900 mb-1"> 데일리 미션</h2>
           <p className="text-sm text-blue-700">로그인하고 동네 미션에 참여해 포인트를 받아보세요!</p>
         </div>
         <Link href="/login" className="home-button">
@@ -105,7 +105,7 @@ export default function HomeMissionWidget() {
     <div className="home-card home-mission">
       <div>
         <div className="flex items-center mb-1">
-          <h2 className="text-lg font-extrabold text-gray-900">🎯 오늘의 미션</h2>
+          <h2 className="text-lg font-extrabold text-gray-900"> 데일리 미션</h2>
           {badge}
         </div>
         <p className="text-gray-700 font-semibold">{mission.title}</p>

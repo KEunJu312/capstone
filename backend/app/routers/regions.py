@@ -1,0 +1,30 @@
+"""Resolve browser coordinates without exposing the Kakao REST key."""
+import os
+import requests
+from fastapi import APIRouter, HTTPException, Query
+
+router = APIRouter(prefix="/regions", tags=["Regions"])
+
+
+@router.get("/location")
+def locate_region(latitude: float = Query(ge=-90, le=90), longitude: float = Query(ge=-180, le=180)):
+    key = os.getenv("KAKAO_REST_API_KEY") or os.getenv("KAKAO_CLIENT_ID")
+    if not key:
+        raise HTTPException(503, "현재 위치 서비스가 설정되지 않았습니다. 지역을 직접 선택해 주세요.")
+    try:
+        response = requests.get("https://dapi.kakao.com/v2/local/geo/coord2regioncode.json",
+                                params={"x": longitude, "y": latitude},
+                                headers={"Authorization": f"KakaoAK {key}"}, timeout=(3, 5))
+        response.raise_for_status()
+        documents = response.json()["documents"]
+        if not isinstance(documents, list):
+            raise ValueError("Invalid location response")
+        address = next(item for item in documents if isinstance(item, dict) and item.get("region_type") == "H")
+        city, district = address["region_2depth_name"].split(maxsplit=1)
+        if city != "용인시" or district not in ("기흥구", "수지구", "처인구"):
+            raise HTTPException(400, "현재 용인시 지역만 지원합니다. 지역을 직접 선택해 주세요.")
+        return {"district": district}
+    except HTTPException:
+        raise
+    except (requests.RequestException, ValueError, KeyError, TypeError, StopIteration):
+        raise HTTPException(502, "현재 위치를 확인하지 못했습니다. 지역을 직접 선택해 주세요.") from None

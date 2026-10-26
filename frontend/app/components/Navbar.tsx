@@ -61,7 +61,7 @@ export default function Navbar() {
           headers: { Authorization: `Bearer ${token}` }
         });
 
-        // 🌟 만료되거나 잘못된 토큰(401)인 경우: 즉시 토큰 삭제 후 비회원 상태로 전환 (홈 화면 유지)
+        //  만료되거나 잘못된 토큰(401)인 경우: 즉시 토큰 삭제 후 비회원 상태로 전환 (홈 화면 유지)
         if (res.status === 401) {
           clearAuthState();
           return;
@@ -85,15 +85,7 @@ export default function Navbar() {
     return () => window.removeEventListener('auth-changed', verifyAuth);
   }, [pathname, clearAuthState, fetchNotifications]);
 
-  const getNotiStyle = (message: string) => {
-    if (message.includes("댓글")) return { icon: "💬", bg: "bg-blue-50 text-blue-700" };
-    if (message.includes("공감")) return { icon: "❤", bg: "bg-pink-50 text-pink-700" };
-    if (message.includes("삭제")) return { icon: "🗑", bg: "bg-red-50 text-red-700" };
-    if (message.includes("신고") || message.includes("반려")) return { icon: "🚨", bg: "bg-orange-50 text-orange-700" };
-    if (message.includes("상태가")) return { icon: "📢", bg: "bg-purple-50 text-purple-700" };
-    if (message.includes("포인트") || message.includes("지급")) return { icon: "🎁", bg: "bg-green-50 text-green-700" };
-    return { icon: "🔔", bg: "bg-gray-100 text-gray-700" };
-  };
+
 
   const handleNotificationClick = async (noti: Notification) => {
     const token = localStorage.getItem("token");
@@ -160,7 +152,7 @@ export default function Navbar() {
           <form action="/search" method="get" role="search" className="nav-search">
             <label htmlFor="global-search" className="sr-only">통합 검색</label>
             <input id="global-search" name="q" type="search" maxLength={100} required
-              placeholder="동네 소식, 참여 활동, 포인트 상품 검색" />
+              placeholder="동네 소식, 지역 참여, 포인트 상품 검색" />
             <button type="submit" aria-label="검색">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />
@@ -215,22 +207,19 @@ export default function Navbar() {
                     <div className="max-h-72 overflow-y-auto">
                       {notifications.length === 0 ? (
                         <div className="p-8 text-center flex flex-col items-center">
-                          <span className="text-3xl mb-2 opacity-50">📭</span>
+
                           <p className="text-xs font-bold text-gray-400">도착한 알림이 없습니다.</p>
                         </div>
                       ) : (
                         <div className="divide-y divide-gray-50">
                           {notifications.map(n => {
-                            const style = getNotiStyle(n.message);
                             return (
                               <button type="button"
                                 key={n.id} 
                                 onClick={() => handleNotificationClick(n)} 
                                 className={`w-full text-left p-4 text-sm cursor-pointer transition-colors flex gap-3 hover:bg-gray-50 ${n.is_read ? 'bg-white opacity-75' : 'bg-blue-50/30'}`}
                               >
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm ${style.bg}`}>
-                                  {style.icon}
-                                </div>
+
                                 <div className="flex-1 min-w-0">
                                   <p className={`line-clamp-2 leading-snug ${n.is_read ? 'text-gray-600 font-medium' : 'text-gray-900 font-bold'}`}>
                                     {n.message}
