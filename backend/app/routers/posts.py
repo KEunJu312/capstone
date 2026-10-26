@@ -3,7 +3,7 @@ from app.models import Report
 from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from app.models import Comment
@@ -65,8 +65,8 @@ def get_posts(
     region_id: Optional[int] = None,
     post_type: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = 1,
-    page_size: int = 10, # 테스트를 위해 한 페이지에 10개씩 보이도록 설정
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100), # 테스트를 위해 한 페이지에 10개씩 보이도록 설정
     db: Session = Depends(get_db)
 ):
     query = db.query(Post)
@@ -210,6 +210,8 @@ def create_comment(
     current_user: User = Depends(get_current_user)
     # ❌ 괄호 안에 있던 is_anonymous=comment_in.is_anonymous 삭제 완료!
 ):
+    if not db.query(Post).filter(Post.id == post_id).first():
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     new_comment = Comment(
         content=comment_in.content, 
         post_id=post_id, 
@@ -312,7 +314,7 @@ def update_issue_status(
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     
-    if current_user.id != 1:
+    if not current_user.is_admin:
         raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
 
     # 1. 게시글 자체의 현재 상태와 최신 메모 업데이트
@@ -528,7 +530,7 @@ def process_report(
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin) # 🌟 핵심: current_user 대신 get_current_admin 사용
 ):
-    # (과거에 있던 if current_user.id != 1: raise 403 부분 삭제됨)
+    # (과거에 있던 if not current_user.is_admin: raise 403 부분 삭제됨)
 
     report = db.query(Report).filter(Report.id == report_id).first()
     if not report:

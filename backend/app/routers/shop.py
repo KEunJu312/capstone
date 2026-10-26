@@ -9,12 +9,13 @@ from app.security import get_current_user
 from datetime import datetime
 import requests
 import random
-from pydantic import BaseModel # 🌟 바코드 차감 금액 요청 처리를 위해 추가
+from app.dependencies import get_current_admin
+from pydantic import Field, BaseModel # 🌟 바코드 차감 금액 요청 처리를 위해 추가
 
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
 class DeductRequest(BaseModel):
-    deduct_amount: int
+    deduct_amount: int = Field(gt=0, le=1000000000)
 
 # 1. 상품 목록 조회
 @router.get("/products", response_model=List[ProductResponse])
@@ -34,9 +35,12 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db), curren
 # 3. 상품 교환 (포인트 차감) - 🌟 쿠폰 초기 잔액 설정 추가
 @router.post("/products/{product_id}/buy")
 def buy_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    product = db.query(Product).filter(Product.id == product_id).first()
+    product = db.query(Product).filter(Product.id == product_id).populate_existing().with_for_update().first()
     if not product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     
+    if not product.is_active or product.price is None or product.price <= 0:
+        raise HTTPException(status_code=400, detail="교환할 수 없는 상품입니다.")
+    current_user = db.query(User).filter(User.id == current_user.id).populate_existing().with_for_update().one()
     if current_user.total_point < product.price:
         raise HTTPException(status_code=400, detail="포인트가 부족합니다.")
         
@@ -84,7 +88,7 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
 @router.put("/products/{product_id}", response_model=ProductResponse)
 def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.") 
-    db_product = db.query(Product).filter(Product.id == product_id).first()
+    db_product = db.query(Product).filter(Product.id == product_id).populate_existing().with_for_update().first()
     if not db_product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     db_product.name = product.name; db_product.description = product.description; db_product.price = product.price; db_product.image_url = product.image_url; db_product.category = product.category
     db.commit()
@@ -202,13 +206,13 @@ def get_single_my_coupon(coupon_id: int, db: Session = Depends(get_db), current_
 
 # 🌟 [새로 추가] 오프라인 매장 POS기용 잔액 차감 API
 @router.patch("/coupons/barcode/{barcode_value}/deduct")
-def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = Depends(get_db)):
+def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
     try:
         coupon_id = int(barcode_value.split("-")[2])
     except:
         raise HTTPException(status_code=400, detail="유효하지 않은 바코드 형식입니다.")
         
-    coupon = db.query(Purchase).filter(Purchase.id == coupon_id).first()
+    coupon = db.query(Purchase).filter(Purchase.id == coupon_id).populate_existing().with_for_update().first()
     if not coupon:
         raise HTTPException(status_code=404, detail="존재하지 않는 쿠폰입니다.")
         

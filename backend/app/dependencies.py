@@ -28,7 +28,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         # 토큰 해독
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
-        if user_id is None:
+        if not isinstance(user_id, str) or not user_id.isdecimal():
             raise credentials_exception
     except JWTError:
         raise credentials_exception
@@ -37,7 +37,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user = db.query(User).filter(User.id == int(user_id)).first()
     if user is None:
         raise credentials_exception
-    
+
     return user
 
 # 🌟 나중에 관리자 이메일을 바꿀 때는 아래 변수 값만 수정하시면 됩니다!
@@ -46,6 +46,6 @@ ADMIN_EMAIL = "admin@test.com"
 # 2. 현재 로그인한 유저가 '관리자'인지 확인하는 함수
 def get_current_admin(current_user: User = Depends(get_current_user)):
     # 🌟 하드코딩 제거: ADMIN_EMAIL 변수를 바라보도록 수정
-    if not current_user.is_admin and current_user.email != ADMIN_EMAIL: 
+    if not current_user.is_admin:
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     return current_user
