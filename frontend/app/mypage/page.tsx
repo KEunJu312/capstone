@@ -68,7 +68,7 @@ function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupo
       <div className="bg-white p-8 rounded-[2rem] text-center max-w-sm w-full shadow-2xl relative overflow-hidden">
         {isFullyUsed ? (
           <div className="py-10 flex flex-col items-center animate-bounce">
-            <span className="text-6xl mb-4">✅</span>
+
             <h3 className="text-2xl font-black text-gray-800 mb-2">사용 완료</h3>
             <p className="text-gray-500 font-bold">전액 결제가 완료되었습니다.</p>
           </div>
@@ -145,7 +145,7 @@ export default function MyPage() {
       setLoadError(null);
       const infoRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers });
 
-      // 🌟 1. 만료되거나 유효하지 않은 토큰(401) 처리 -> 토큰 삭제 후 로그인 이동
+      //  1. 만료되거나 유효하지 않은 토큰(401) 처리 -> 토큰 삭제 후 로그인 이동
       if (infoRes.status === 401) {
         localStorage.removeItem("token");
         showToast("로그인 정보가 만료되었어요. 다시 로그인해 주세요.", "info");
@@ -268,7 +268,7 @@ export default function MyPage() {
 
   const handleWithdrawAccount = async () => {
     const confirmed = window.confirm(
-      "정말로 회원 탈퇴를 진행하시겠습니까?\n\n탈퇴 시 보유하신 포인트, 교환한 쿠폰, 작성한 게시글 및 활동 내역이 모두 삭제되며 복구할 수 없습니다."
+      "정말로 회원 탈퇴를 진행하시겠습니까?\n\n탈퇴 시 보유하신 포인트, 교환한 쿠폰, 작성한 게시물 및 활동 내역이 모두 삭제되며 복구할 수 없습니다."
     );
     if (!confirmed) return;
 
@@ -374,7 +374,7 @@ export default function MyPage() {
 
   if (loadError) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8] p-4 text-center">
-      <p className="text-red-600 font-extrabold text-lg mb-2">⚠️ 연결 오류</p>
+      <p className="text-red-600 font-extrabold text-lg mb-2"> 연결 오류</p>
       <p className="text-gray-600 font-medium text-sm mb-6">{loadError}</p>
       <div className="flex gap-3">
         <button onClick={fetchMyData} className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition">다시 시도</button>
@@ -410,26 +410,35 @@ export default function MyPage() {
       {previewImg && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm" onClick={() => setPreviewImg(null)}>
           <img src={previewImg} alt="원본 사진" className="max-w-full max-h-full rounded-2xl shadow-2xl" />
-          <p className="absolute top-6 right-6 text-white font-bold cursor-pointer text-sm bg-gray-800/80 px-4 py-2 rounded-full hover:bg-gray-700 transition">✕ 닫기</p>
+          <p className="absolute top-6 right-6 text-white font-bold cursor-pointer text-sm bg-gray-800/80 px-4 py-2 rounded-full hover:bg-gray-700 transition">× 닫기</p>
         </div>
       )}
       
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 프로필 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <div className="flex justify-end">
+          <button type="button" className="nav-auth" onClick={() => {
+            if (!confirm("로그아웃 하시겠습니까?")) return;
+            localStorage.removeItem("token");
+            window.dispatchEvent(new Event("auth-changed"));
+            showToast("로그아웃되었습니다.", "info");
+            router.push("/");
+          }}>로그아웃</button>
+        </div>
+        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="flex flex-wrap items-center gap-3 mb-2">
               <h2 className="text-3xl font-black">
                 {myInfo.nickname || (myInfo.email ? myInfo.email.split('@')[0] : '동네 이웃')} 님
               </h2>
-              {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm">👑 관리자</span>}
+              {isAdminUser && <span className="bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm"> 관리자</span>}
               <button
                 type="button"
                 onClick={() => setActiveTab("SETTINGS")}
                 className="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl backdrop-blur-sm border border-white/20 transition flex items-center gap-1"
               >
-                ✏️ 닉네임 변경
+                 닉네임 변경
               </button>
             </div>
             
@@ -437,7 +446,7 @@ export default function MyPage() {
               <p className="text-sm font-medium text-blue-100">{myInfo.email}</p>
             ) : (
               <p className="text-xs font-bold text-blue-100 bg-white/10 px-3 py-1 rounded-md w-fit backdrop-blur-sm border border-white/20">
-                ✓ 소셜 연동 계정
+                 소셜 연동 계정
               </p>
             )}
           </div>
@@ -456,15 +465,15 @@ export default function MyPage() {
         {/* 네비게이션 탭 */}
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
           {isAdminUser && (
-            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "ADMIN_CERTS" ? "bg-red-600 text-white shadow-[0_-4px_10px_rgba(220,38,38,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>👑 전체 인증 승인 관리 <span className="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full ml-1.5">{adminCerts.length}</span></button>
+            <button onClick={() => setActiveTab("ADMIN_CERTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "ADMIN_CERTS" ? "bg-red-600 text-white shadow-[0_-4px_10px_rgba(220,38,38,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 전체 인증 승인 관리 <span className="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full ml-1.5">{adminCerts.length}</span></button>
           )}
           
           <button onClick={() => setActiveTab("POINTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POINTS" ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>포인트 내역</button>
-          <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🤝 나의 봉사 (신청/주최)</button>
-          <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>🎁 내 쿠폰함</button>
-          <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⭐ 관심 이슈</button>
-          <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>📝 내가 쓴 글/댓글</button>
-          <button onClick={() => setActiveTab("SETTINGS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "SETTINGS" ? "bg-gray-800 text-white shadow-[0_-4px_10px_rgba(31,41,55,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}>⚙️ 계정 설정</button>
+          <button onClick={() => setActiveTab("MY_VOLUNTEERS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "MY_VOLUNTEERS" ? "bg-green-600 text-white shadow-[0_-4px_10px_rgba(22,163,74,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 나의 봉사 (신청/주최)</button>
+          <button onClick={() => setActiveTab("COUPONS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "COUPONS" ? "bg-pink-600 text-white shadow-[0_-4px_10px_rgba(219,39,119,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 내 쿠폰함</button>
+          <button onClick={() => setActiveTab("FOLLOWED_ISSUES")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "FOLLOWED_ISSUES" ? "bg-yellow-500 text-white shadow-[0_-4px_10px_rgba(234,179,8,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 관심 이슈</button>
+          <button onClick={() => setActiveTab("POSTS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "POSTS" ? "bg-purple-600 text-white shadow-[0_-4px_10px_rgba(147,51,234,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 내가 쓴 글/댓글</button>
+          <button onClick={() => setActiveTab("SETTINGS")} className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "SETTINGS" ? "bg-gray-800 text-white shadow-[0_-4px_10px_rgba(31,41,55,0.2)]" : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"}`}> 계정 설정</button>
         </div>
 
         {/* 메인 콘텐츠 영역 */}
@@ -475,9 +484,9 @@ export default function MyPage() {
             <div className="space-y-8">
               
               {/* --- 1. 내가 신청한 봉사 --- */}
-              <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+              <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                  <span className="bg-green-100 text-green-600 p-2 rounded-xl text-lg">🙋</span> 내가 신청한 봉사
+                   내가 신청한 봉사
                 </h3>
                 {myApps.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">신청한 활동이 없습니다.</p> :
                   <div className="grid gap-5">
@@ -488,28 +497,28 @@ export default function MyPage() {
                           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
                             <h3 className="font-extrabold text-lg text-gray-900 line-clamp-1">{app.title}</h3>
                             <div className="flex shrink-0">
-                              {app.cert_status === 'APPROVED' ? <span className="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg">✅ 인증 승인 완료</span>
-                              : app.cert_status === 'PENDING' ? <span className="bg-yellow-100 text-yellow-700 text-xs font-black px-3 py-1.5 rounded-lg">⏳ 승인 대기중</span>
-                              : app.cert_status === 'REJECTED' ? <span className="bg-red-50 text-red-600 text-xs font-black px-3 py-1.5 rounded-lg border border-red-200">❌ 반려됨 (재인증 필요)</span>
+                              {app.cert_status === 'APPROVED' ? <span className="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg"> 인증 승인 완료</span>
+                              : app.cert_status === 'PENDING' ? <span className="bg-yellow-100 text-yellow-700 text-xs font-black px-3 py-1.5 rounded-lg"> 승인 대기중</span>
+                              : app.cert_status === 'REJECTED' ? <span className="bg-red-50 text-red-600 text-xs font-black px-3 py-1.5 rounded-lg border border-red-200"> 반려됨 (재인증 필요)</span>
                               : null}
                             </div>
                           </div>
                           
                           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mt-2">
-                            <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg">📅 {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
+                            <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg"> {new Date(app.start_date + 'Z').toLocaleDateString()} ~ {new Date(app.end_date + 'Z').toLocaleDateString()}</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type !== 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
-                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors">📷 활동 인증하기</button>
+                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors"> 활동 인증하기</button>
                                 </>
                               )}
                               
                               {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type === 'OFFICIAL' && (
                                 <>
                                   {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
-                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors">📷 참여자 인증하기</button>
+                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-green-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-green-700 shadow-sm transition-colors"> 참여자 인증하기</button>
                                 </>
                               )}
                             </div>
@@ -527,7 +536,7 @@ export default function MyPage() {
                               {app.cert_status === 'REJECTED' && (
                                 <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
                                   <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
-                                  {app.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100">💬 반려 사유: {app.cert_reject_reason}</p>}
+                                  {app.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100"> 반려 사유: {app.cert_reject_reason}</p>}
                                 </div>
                               )}
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">인증 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
@@ -543,9 +552,9 @@ export default function MyPage() {
               </div>
 
               {/* --- 2. 내가 주최한 봉사 --- */}
-              <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+              <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                  <span className="bg-orange-100 text-orange-600 p-2 rounded-xl text-lg">📢</span> 내가 주최한 봉사
+                   내가 주최한 봉사
                 </h3>
                 {myHostedVols.length === 0 ? <p className="text-gray-500 text-center py-10 bg-gray-50 rounded-2xl">주최 중인 활동이 없습니다.</p> :
                   <div className="grid gap-5">
@@ -555,9 +564,9 @@ export default function MyPage() {
                         <div key={vol.id} className="bg-white p-6 rounded-2xl shadow-sm border border-orange-200 hover:shadow-md transition-all">
                           <div className="flex justify-between items-center mb-3">
                             <span className={`text-[11px] font-black px-2.5 py-1 rounded-md ${isEnded ? 'bg-gray-100 text-gray-600' : 'bg-green-100 text-green-700'}`}>
-                              {isEnded ? '✅ 모집/활동 종료' : '🏃 진행 중'}
+                              {isEnded ? ' 모집/활동 종료' : ' 진행 중'}
                             </span>
-                            <Link href={`/volunteers/detail?id=${vol.id}`} className="text-xs text-orange-600 font-extrabold hover:underline">게시글 보기 →</Link>
+                            <Link href={`/volunteers/detail?id=${vol.id}`} className="text-xs text-orange-600 font-extrabold hover:underline">게시물 보기 →</Link>
                           </div>
                           
                           <h3 className="font-extrabold text-lg text-gray-900 truncate mb-4">{vol.title}</h3>
@@ -568,11 +577,11 @@ export default function MyPage() {
                             <div className="flex gap-2 w-full sm:w-auto">
                               {vol.cert_status && vol.cert_status !== 'REJECTED' ? (
                                 <button disabled className="flex-1 sm:flex-none bg-blue-100 text-blue-700 text-xs font-black px-4 py-2.5 rounded-xl cursor-not-allowed">
-                                  ✅ 보고서 제출 완료
+                                   보고서 제출 완료
                                 </button>
                               ) : (
                                 <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 transition shadow-sm">
-                                  📝 {vol.cert_status === 'REJECTED' ? '보고서 재작성' : '주최자 결과 인증'}
+                                   {vol.cert_status === 'REJECTED' ? '보고서 재작성' : '주최자 결과 인증'}
                                 </button>
                               )}
                               
@@ -601,7 +610,7 @@ export default function MyPage() {
                               {vol.cert_status === 'REJECTED' && (
                                 <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
                                   <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
-                                  {vol.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100">💬 반려 사유: {vol.cert_reject_reason}</p>}
+                                  {vol.cert_reject_reason && <p className="text-xs text-red-500 font-medium bg-white p-2.5 rounded-lg mt-2 shadow-sm border border-red-100"> 반려 사유: {vol.cert_reject_reason}</p>}
                                 </div>
                               )}
                               <div><label className="block text-sm font-extrabold text-gray-800 mb-2">결과 사진 업로드</label><input type="file" accept="image/*" onChange={e => setCertFile(e.target.files ? e.target.files[0] : null)} className="w-full text-sm bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer" /></div>
@@ -620,9 +629,9 @@ export default function MyPage() {
 
           {/* 전체 인증 승인 관리 (관리자) */}
           {activeTab === "ADMIN_CERTS" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-red-100 text-red-600 p-2 rounded-xl text-lg">👑</span> 전체 활동 인증 승인 대기열
+                 전체 활동 인증 승인 대기열
               </h3>
               
               <div className="flex gap-2 border-b border-gray-100 pb-0 mb-6">
@@ -648,7 +657,7 @@ export default function MyPage() {
                         }
                         <div className="flex-1 flex flex-col justify-between">
                           <div>
-                            <div className="bg-red-50 text-red-700 text-xs font-black px-3 py-1.5 rounded-lg w-fit mb-3 border border-red-100">📌 봉사명: {cert.volunteer_title}</div>
+                            <div className="bg-red-50 text-red-700 text-xs font-black px-3 py-1.5 rounded-lg w-fit mb-3 border border-red-100"> 봉사명: {cert.volunteer_title}</div>
                             <p className="text-[11px] text-gray-500 font-extrabold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
                               {adminCertTab === "REPORTS" ? "주최자" : "참여자"} [{cert.user_email || '동네 이웃'}] 님의 제출 내용
                             </p>
@@ -670,9 +679,9 @@ export default function MyPage() {
 
           {/* 포인트 내역 */}
           {activeTab === "POINTS" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">💰</span> 포인트 적립/사용 내역
+                 포인트 적립/사용 내역
               </h3>
               {myPoints.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">아직 적립/사용된 포인트가 없습니다.</p> :
               <div className="overflow-hidden border border-gray-100 rounded-2xl">
@@ -693,14 +702,14 @@ export default function MyPage() {
 
           {/* 내 쿠폰함 */}
           {activeTab === "COUPONS" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-pink-100 text-pink-600 p-2 rounded-xl text-lg">🎁</span> 내 쿠폰함
+                 내 쿠폰함
               </h3>
               {myCoupons.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">교환한 쿠폰이 없습니다. 상점에서 포인트로 쿠폰을 교환해보세요!</p> :
               <div className="grid gap-5 sm:grid-cols-2">
                 {myCoupons.map(coupon => (
-                  <div key={coupon.id} className={`p-6 rounded-3xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
+                  <div key={coupon.id} className={`p-6 rounded-2xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-pink-200 hover:shadow-md transition-shadow'}`}>
                     <div className="flex gap-4 items-start">
                       {coupon.image_url ? (
                         <img 
@@ -708,9 +717,7 @@ export default function MyPage() {
                           alt={coupon.name} 
                           className="w-16 h-16 rounded-2xl object-cover shadow-sm border border-gray-100 shrink-0 bg-white" 
                         />
-                      ) : (
-                        <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm border border-pink-100">🎁</div>
-                      )}
+                      ) : null}
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-start mb-2">
                           <h3 className="font-extrabold text-gray-900 line-clamp-1 truncate pr-2" title={coupon.name}>{coupon.name}</h3>
@@ -746,9 +753,9 @@ export default function MyPage() {
 
           {/* 관심 이슈 */}
           {activeTab === "FOLLOWED_ISSUES" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-yellow-100 text-yellow-600 p-2 rounded-xl text-lg">⭐</span> 팔로우 중인 관심 이슈
+                <span className="bg-yellow-100 text-yellow-600 p-2 rounded-xl text-lg"></span> 팔로우 중인 관심 이슈
               </h3>
               {myFollowedIssues.length === 0 ? <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-2xl">아직 팔로우한 관심 이슈가 없습니다.</p> :
               <div className="grid gap-5 sm:grid-cols-2">
@@ -756,8 +763,8 @@ export default function MyPage() {
                   <Link key={issue.id} href={`/posts/detail?id=${issue.id}`} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:border-yellow-400 hover:shadow-md transition-all block group relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-16 h-16 bg-yellow-50 rounded-bl-full -z-10 group-hover:scale-150 transition-transform"></div>
                     <div className="flex justify-between items-start mb-4">
-                      <span className="text-2xl group-hover:scale-110 transition-transform drop-shadow-sm">⭐</span>
-                      <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm flex-shrink-0 ${issue.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : issue.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}>{issue.issue_status === 'RESOLVED' ? '✅ 해결됨' : issue.issue_status === 'PARTICIPATING' ? '🏃 참여 중' : '👀 검토 중'}</span>
+                      <span className="text-2xl group-hover:scale-110 transition-transform drop-shadow-sm"></span>
+                      <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm flex-shrink-0 ${issue.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : issue.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}>{issue.issue_status === 'RESOLVED' ? ' 해결됨' : issue.issue_status === 'PARTICIPATING' ? ' 참여 중' : ' 검토 중'}</span>
                     </div>
                     <h3 className="font-extrabold text-gray-900 text-base truncate mb-2 group-hover:text-yellow-600 transition-colors">{issue.title}</h3>
                     <p className="text-[11px] font-bold text-gray-400">등록일: {new Date(issue.created_at + 'Z').toLocaleDateString()}</p>
@@ -769,9 +776,9 @@ export default function MyPage() {
 
           {/* 내가 쓴 글/댓글 */}
           {activeTab === "POSTS" && (
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-6">
-                <span className="bg-purple-100 text-purple-600 p-2 rounded-xl text-lg">📝</span> 내 활동 기록
+                 내 활동 기록
               </h3>
               
               <div className="flex gap-2 border-b border-gray-100 pb-0 mb-6">
@@ -815,9 +822,9 @@ export default function MyPage() {
           {activeTab === "SETTINGS" && (
             <div className="space-y-6">
               {/* 1. 닉네임 변경 카드 */}
-              <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2 mb-2">
-                  <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">✏️</span> 닉네임 변경
+                   닉네임 변경
                 </h3>
                 <p className="text-sm text-gray-500 font-medium mb-6">
                   커뮤니티에서 활동할 닉네임을 설정할 수 있습니다. 무분별한 변경 방지를 위해 <strong className="text-gray-800 font-extrabold">변경 후 30일 동안은 재변경이 제한</strong>됩니다.
@@ -825,7 +832,7 @@ export default function MyPage() {
 
                 {!cooldownInfo.canChange && (
                   <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
-                    <span className="text-xl">⏳</span>
+
                     <div>
                       <p className="text-sm font-extrabold text-amber-800">
                         현재 닉네임 변경 제한 기간입니다. (남은 기간: 약 {cooldownInfo.remainingDays}일)
@@ -865,14 +872,14 @@ export default function MyPage() {
               </div>
 
               {/* 2. 회원 탈퇴 카드 */}
-              <div className="bg-white rounded-3xl shadow-sm border border-red-100 p-6 sm:p-8">
+              <div className="bg-white rounded-2xl shadow-sm border border-red-100 p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
                     <h3 className="text-lg font-black text-red-600 flex items-center gap-2 mb-1">
-                      <span className="bg-red-50 text-red-600 p-2 rounded-xl text-base">⚠️</span> 회원 탈퇴
+                       회원 탈퇴
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed">
-                      탈퇴 시 보유하신 <strong className="text-gray-700 font-bold">포인트({(myInfo.total_point ?? 0).toLocaleString()} P)</strong>와 미사용 쿠폰, 작성 게시글 등 모든 개인 활동 정보가 즉시 삭제되며 복구할 수 없습니다.
+                      탈퇴 시 보유하신 <strong className="text-gray-700 font-bold">포인트({(myInfo.total_point ?? 0).toLocaleString()} P)</strong>와 미사용 쿠폰, 작성 게시물 등 모든 개인 활동 정보가 즉시 삭제되며 복구할 수 없습니다.
                     </p>
                   </div>
                   <button

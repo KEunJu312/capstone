@@ -34,9 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             toast.type === 'error' ? 'bg-red-600 text-white' :
             'bg-blue-600 text-white'
           }`}>
-            <span className="text-lg">
-              {toast.type === 'success' ? '✅' : toast.type === 'error' ? '🚨' : 'ℹ️'}
-            </span>
+
             {toast.message}
           </div>
         </div>

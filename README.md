@@ -47,6 +47,21 @@
 
 ## 💻 실행 방법
 
+### 로컬 UI 확인 (PowerShell)
+
+프로젝트 루트에서 실행합니다. `backend/.env`와 `frontend/.env`는 기존 개발 환경 설정을 사용합니다.
+
+```powershell
+docker compose up -d db backend
+Copy-Item frontend/.env.development.example frontend/.env.development.local
+cd frontend
+npm run dev:local
+```
+
+브라우저에서 `http://127.0.0.1:3000`에 접속합니다. 이미 로컬 설정 파일이 있으면 복사 단계를 생략합니다.
+Docker 백엔드 대신 Python으로 직접 실행하려면 8000 포트의 백엔드를 종료한 뒤, 루트의 별도 터미널에서 `backend/venv/Scripts/python.exe backend/run_local.py`를 실행합니다.
+소셜 로그인은 제공자 콘솔에 `http://localhost:8000/auth/kakao/callback`, `http://localhost:8000/auth/naver/callback` 등록이 필요합니다.
+
 개발환경 및 실행 방법은
 [개발환경 가이드](docs/개발환경가이드_모여용.pdf)를 참고
 

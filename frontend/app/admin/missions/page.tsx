@@ -138,7 +138,7 @@ export default function AdminMissionPage() {
     }
   };
 
-  // 🌟 [핵심 수정] DB에 /static/uploads 로 잘못 저장된 옛날 경로들을 자동으로 보정
+  //  [핵심 수정] DB에 /static/uploads 로 잘못 저장된 옛날 경로들을 자동으로 보정
   const getImageUrl = (path: string | undefined | null) => {
     if (!path) return 'https://via.placeholder.com/400x300?text=No+Image';
     if (path.startsWith('http')) return path; 
@@ -159,13 +159,13 @@ export default function AdminMissionPage() {
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 관리자 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-2xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">🎯</span>
+
               <h1 className="text-3xl font-black tracking-tight">데일리 미션 관리</h1>
             </div>
-            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">오늘의 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
+            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">데일리 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
           </div>
 
           <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -193,14 +193,14 @@ export default function AdminMissionPage() {
           
           {/* 심사 탭 */}
           {activeTab === 'VERIFY' && (
-            <div className="lg:col-span-3 bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <div className="lg:col-span-3 bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
               <h2 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
-                <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">📷</span> 유저 인증 심사
+                 유저 인증 심사
               </h2>
               
               {verifications.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl">
-                  <span className="text-4xl mb-3 block">✨</span>
+
                   <p className="text-sm font-bold text-gray-500">현재 대기 중인 인증 사진이 없습니다.</p>
                 </div>
               ) : (
@@ -256,10 +256,10 @@ export default function AdminMissionPage() {
             <>
               {/* 좌측: 새 미션 폼 */}
               <div className="lg:col-span-1">
-                <form onSubmit={handleCreateMission} className="bg-white p-7 rounded-3xl border border-green-100 shadow-sm space-y-5 sticky top-24">
+                <form onSubmit={handleCreateMission} className="bg-white p-7 rounded-2xl border border-green-100 shadow-sm space-y-5 sticky top-24">
                   <div className="border-b border-gray-100 pb-3 mb-2">
                     <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                      <span className="text-xl">📝</span> 새 미션 등록
+                       새 미션 등록
                     </h3>
                   </div>
                   
@@ -269,7 +269,7 @@ export default function AdminMissionPage() {
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-extrabold text-gray-700 ml-1">미션 제목</label>
-                    <input type="text" required placeholder="예: 텀블러 사용하기 🥤" value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
+                    <input type="text" required placeholder="예: 텀블러 사용하기 " value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-extrabold text-gray-700 ml-1">상세 설명</label>
@@ -286,9 +286,9 @@ export default function AdminMissionPage() {
               </div>
 
               {/* 우측: 미션 내역 리스트 */}
-              <div className="lg:col-span-2 bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm">
+              <div className="lg:col-span-2 bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
                 <h3 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
-                  <span className="bg-gray-100 p-2 rounded-xl text-lg">🗓️</span> 전체 미션 내역
+                   전체 미션 내역
                 </h3>
                 
                 {missions.length === 0 ? (

@@ -80,16 +80,16 @@ export default function AdminDashboardPage() {
   }, [fetchAdminData, router, showToast]);
 
   const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {
-    const actionText = action === "REJECT" ? "반려" : "게시글 삭제 및 승인";
+    const actionText = action === "REJECT" ? "반려" : "게시물 삭제 및 승인";
     if (!confirm(`이 신고 내역을 '${actionText}' 처리하시겠습니까?`)) return;
     
     let adminMemo = "";
     if (action === "REJECT") {
-      const memo = prompt("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시글로 확인됨");
+      const memo = prompt("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시물로 확인됨");
       if (memo === null) return;
       adminMemo = memo;
     } else {
-      const memo = prompt("게시글 삭제 사유를 간략히 입력해주세요 (선택):", "운영원칙 위반에 따른 강제 삭제");
+      const memo = prompt("게시물 삭제 사유를 간략히 입력해주세요 (선택):", "운영원칙 위반에 따른 강제 삭제");
       if (memo === null) return;
       adminMemo = memo;
     }
@@ -120,10 +120,10 @@ export default function AdminDashboardPage() {
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 1. 화려해진 관리자 전용 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-3xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-2xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">👑</span>
+
               <h1 className="text-3xl font-black tracking-tight">관리자 통합 대시보드</h1>
             </div>
             <p className="text-sm font-medium text-red-100 opacity-90 ml-1">모여용 서비스 현황 및 주민 신고 내용을 관리합니다.</p>
@@ -144,38 +144,38 @@ export default function AdminDashboardPage() {
 
         {/* 2. 관리자 퀵 메뉴 (입체적인 카드형 UI 적용) */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Link href="/admin/missions" className="bg-white p-7 rounded-3xl border border-green-100 shadow-sm hover:shadow-md hover:border-green-300 hover:-translate-y-1 transition-all group flex justify-between items-center relative overflow-hidden">
+          <Link href="/admin/missions" className="bg-white p-7 rounded-2xl border border-green-100 shadow-sm hover:shadow-md hover:border-green-300 hover:-translate-y-1 transition-all group flex justify-between items-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-20 h-20 bg-green-50 rounded-bl-full -z-10 group-hover:scale-150 transition-transform"></div>
             <div>
               <h2 className="text-lg font-black text-green-800 mb-1 flex items-center gap-2">
-                <span className="text-2xl drop-shadow-sm group-hover:scale-110 transition-transform">🎯</span> 데일리 미션 심사
+                 데일리 미션 심사
               </h2>
               <p className="text-sm font-medium text-gray-500 ml-1">유저 인증 사진 검토 및 포인트 지급</p>
             </div>
-            <span className="text-green-500 text-xl font-bold bg-green-50 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-green-500 group-hover:text-white transition-colors">➔</span>
+
           </Link>
           
-          <Link href="/shop" className="bg-white p-7 rounded-3xl border border-blue-100 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-1 transition-all group flex justify-between items-center relative overflow-hidden">
+          <Link href="/shop" className="bg-white p-7 rounded-2xl border border-blue-100 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-1 transition-all group flex justify-between items-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full -z-10 group-hover:scale-150 transition-transform"></div>
             <div>
               <h2 className="text-lg font-black text-blue-800 mb-1 flex items-center gap-2">
-                <span className="text-2xl drop-shadow-sm group-hover:scale-110 transition-transform">🎁</span> 상점 재고 관리
+                 상점 재고 관리
               </h2>
               <p className="text-sm font-medium text-gray-500 ml-1">등록 상품 확인 및 교환 내역 관리</p>
             </div>
-            <span className="text-blue-500 text-xl font-bold bg-blue-50 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-blue-500 group-hover:text-white transition-colors">➔</span>
+
           </Link>
         </section>
 
         {/* 3. 시스템 현황 통계 (둥글고 세련된 디자인) */}
-        <section className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm">
+        <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
           <h2 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
-            <span className="bg-gray-100 p-2 rounded-xl text-lg">📊</span> 지역 커뮤니티 현황
+             지역 커뮤니티 현황
           </h2>
           {stats && (
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col items-center justify-center shadow-sm">
-                <span className="text-xs font-bold text-gray-500 mb-2">총 게시글</span>
+                <span className="text-xs font-bold text-gray-500 mb-2">총 게시물</span>
                 <span className="text-3xl font-black text-gray-800">{stats.total_posts}</span>
               </div>
               <div className="bg-blue-50 p-5 rounded-2xl border border-blue-100 flex flex-col items-center justify-center shadow-sm relative overflow-hidden">
@@ -184,15 +184,15 @@ export default function AdminDashboardPage() {
                 <span className="text-3xl font-black text-blue-700">{stats.total_issues}</span>
               </div>
               <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col items-center justify-center shadow-sm">
-                <span className="text-xs font-bold text-gray-500 mb-2">👀 검토 중</span>
+                <span className="text-xs font-bold text-gray-500 mb-2"> 검토 중</span>
                 <span className="text-3xl font-black text-gray-700">{stats.review}</span>
               </div>
               <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 flex flex-col items-center justify-center shadow-sm">
-                <span className="text-xs font-bold text-blue-500 mb-2">🏃 참여 중</span>
+                <span className="text-xs font-bold text-blue-500 mb-2"> 참여 중</span>
                 <span className="text-3xl font-black text-blue-600">{stats.participating}</span>
               </div>
               <div className="bg-green-50 p-5 rounded-2xl border border-green-100 flex flex-col items-center justify-center shadow-sm">
-                <span className="text-xs font-bold text-green-600 mb-2">✅ 해결됨</span>
+                <span className="text-xs font-bold text-green-600 mb-2"> 해결됨</span>
                 <span className="text-3xl font-black text-green-500">{stats.resolved}</span>
               </div>
             </div>
@@ -203,10 +203,10 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
           {/* 최근 등록된 생활 의견 */}
-          <section className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col h-[450px]">
+          <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm flex flex-col h-[450px]">
             <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
               <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                <span className="bg-yellow-100 text-yellow-600 p-2 rounded-xl text-lg">💡</span> 최근 접수된 생활 의견
+                 최근 접수된 생활 의견
               </h2>
               <Link href="/posts" className="text-sm font-bold text-gray-400 hover:text-blue-600 transition-colors">전체 보기</Link>
             </div>
@@ -214,12 +214,12 @@ export default function AdminDashboardPage() {
             <div className="overflow-y-auto pr-2 space-y-3 flex-1 scrollbar-hide">
               {recentIssues.length === 0 ? (
                 <div className="text-center py-12 flex flex-col items-center opacity-60">
-                  <span className="text-4xl mb-2">📭</span>
+
                   <p className="text-sm font-bold text-gray-500">등록된 의견이 없습니다.</p>
                 </div>
               ) : (
                 recentIssues.map((issue) => (
-                  // 🌟 404 에러 방지 (?id= 라우팅 적용)
+                  //  404 에러 방지 (?id= 라우팅 적용)
                   <Link key={issue.id} href={`/posts/detail?id=${issue.id}`} target="_blank" className="flex flex-col p-4 rounded-2xl border border-gray-100 hover:border-blue-300 hover:shadow-md transition-all group bg-gray-50 hover:bg-white">
                     <div className="flex justify-between items-center mb-2">
                       <span className={`text-[10px] font-black px-2.5 py-1 rounded-md shadow-sm flex-shrink-0 ${
@@ -238,11 +238,11 @@ export default function AdminDashboardPage() {
           </section>
 
           {/* 신고 접수 내역 관리 */}
-          <section className="bg-white p-7 sm:p-8 rounded-3xl border border-red-100 shadow-sm flex flex-col h-[450px] relative overflow-hidden">
+          <section className="bg-white p-7 sm:p-8 rounded-2xl border border-red-100 shadow-sm flex flex-col h-[450px] relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-red-500"></div>
             <div className="flex justify-between items-center mb-6 border-b border-red-50 pb-4">
               <h2 className="text-xl font-black text-red-700 flex items-center gap-2">
-                <span className="bg-red-100 p-2 rounded-xl text-lg">🚨</span> 주민 신고 접수 내역
+                 주민 신고 접수 내역
               </h2>
               <span className="text-xs font-black bg-red-600 text-white px-3 py-1.5 rounded-lg shadow-sm">
                 {reports.length}건 대기 중
@@ -252,7 +252,7 @@ export default function AdminDashboardPage() {
             <div className="overflow-y-auto pr-2 space-y-4 flex-1 scrollbar-hide">
               {reports.length === 0 ? (
                 <div className="text-center py-16 flex flex-col items-center opacity-60">
-                  <span className="text-4xl mb-3">✨</span>
+
                   <p className="text-sm font-bold text-gray-500">현재 접수된 미처리 신고 내역이 없습니다.</p>
                 </div>
               ) : (
@@ -265,9 +265,9 @@ export default function AdminDashboardPage() {
                     
                     {r.post ? (
                       <div className="bg-white p-3 rounded-xl border border-red-50 mt-1">
-                        {/* 🌟 404 에러 방지 (?id= 라우팅 적용) */}
+                        {/*  404 에러 방지 (?id= 라우팅 적용) */}
                         <Link href={`/posts/detail?id=${r.post.id}`} target="_blank" className="font-extrabold text-gray-800 hover:text-blue-600 transition-colors text-sm truncate block mb-3 flex items-center gap-1.5">
-                          <span>📌</span> {r.post.title}
+                           {r.post.title}
                         </Link>
                         <div className="flex gap-2">
                           <button
@@ -280,13 +280,13 @@ export default function AdminDashboardPage() {
                             onClick={() => handleReportAction(r.report_id, "RESOLVE")}
                             className="flex-1 bg-red-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-red-700 transition shadow-sm"
                           >
-                            게시글 삭제 (승인)
+                            게시물 삭제 (승인)
                           </button>
                         </div>
                       </div>
                     ) : (
                       <div className="mt-1">
-                        <p className="text-xs font-medium text-gray-500 bg-gray-100 p-3 rounded-xl mb-2 text-center">이미 삭제 조치된 게시글입니다.</p>
+                        <p className="text-xs font-medium text-gray-500 bg-gray-100 p-3 rounded-xl mb-2 text-center">이미 삭제 조치된 게시물입니다.</p>
                         <button
                           onClick={() => handleReportAction(r.report_id, "RESOLVE")}
                           className="w-full bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-gray-900 transition shadow-sm"

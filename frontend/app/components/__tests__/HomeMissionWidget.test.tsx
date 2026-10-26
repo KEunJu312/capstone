@@ -130,4 +130,33 @@ describe("HomeMissionWidget", () => {
       screen.queryByRole("heading", { name: /오늘의 미션/ }),
     ).not.toBeInTheDocument();
   });
+
+  it("401이면 만료 토큰을 지우고 오류 대신 로그인 안내를 표시한다", async () => {
+    localStorage.setItem("token", "expired-token");
+    axiosGet.mockRejectedValue({ isAxiosError: true, response: { status: 401 } });
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const authChanged = jest.fn();
+    window.addEventListener("auth-changed", authChanged);
+
+    render(<HomeMissionWidget />);
+
+    expect(await screen.findByRole("link", { name: "로그인하기" })).toBeInTheDocument();
+    expect(localStorage.getItem("token")).toBeNull();
+    expect(authChanged).toHaveBeenCalledTimes(1);
+    expect(consoleError).not.toHaveBeenCalled();
+    window.removeEventListener("auth-changed", authChanged);
+  });
+
+  it("이전 요청의 401이 새 로그인 토큰을 삭제하지 않는다", async () => {
+    localStorage.setItem("token", "expired-token");
+    axiosGet.mockImplementation(async () => {
+      localStorage.setItem("token", "new-token");
+      throw { isAxiosError: true, response: { status: 401 } };
+    });
+
+    render(<HomeMissionWidget />);
+
+    await screen.findByRole("link", { name: "로그인하기" });
+    expect(localStorage.getItem("token")).toBe("new-token");
+  });
 });
