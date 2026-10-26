@@ -105,9 +105,10 @@ export default function HomePage() {
       setRegionName(selectedRegionName);
 
       const regionQuery = regionId === null ? "" : `?region_id=${regionId}`;
+      const newsQuery = selectedRegionName === "용인시" ? "용인시" : `${selectedRegionName} 뉴스`;
       const requests = [
         fetchJson<unknown>(
-          `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent(`${selectedRegionName} 뉴스`)}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent(newsQuery)}`,
         )
           .then((data) => {
             if (isActive) setRecentNews(Array.isArray(data) ? data as NewsItem[] : []);
