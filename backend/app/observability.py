@@ -1,0 +1,108 @@
+"""ASGI response contracts and bounded, per-process request metrics."""
+import json
+import logging
+import time
+import uuid
+from collections import Counter
+from threading import Lock
+from fastapi import Depends
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
+from starlette.responses import JSONResponse
+from app.dependencies import get_current_admin
+
+logger = logging.getLogger('app.requests')
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    logger.addHandler(logging.StreamHandler())
+logger.propagate = False
+
+
+class APIMiddleware:
+    def __init__(self, app, counts, lock):
+        self.app, self.counts, self.lock = app, counts, lock
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] != 'http':
+            return await self.app(scope, receive, send)
+        started, request_id = time.perf_counter(), uuid.uuid4().hex
+        scope.setdefault('state', {})['request_id'] = request_id
+        envelope = dict(scope.get('headers', [])).get(b'x-api-envelope') == b'1'
+        status = 500
+        pending = None
+        response_started = False
+        chunks = []
+        async def emit(message):
+            nonlocal status, pending, response_started
+            if message['type'] == 'http.response.start':
+                status = message['status']
+                headers = list(message.get('headers', [])) + [(b'x-request-id', request_id.encode()), (b'x-content-type-options', b'nosniff')]
+                message = {**message, 'headers': headers}
+                content_type = dict(headers).get(b'content-type', b'')
+                if envelope and status != 204 and b'application/json' in content_type:
+                    pending = message
+                    return
+            elif message['type'] == 'http.response.body' and pending:
+                chunks.append(message.get('body', b''))
+                if message.get('more_body', False):
+                    return
+                data = json.loads(b''.join(chunks))
+                body = {'success': status < 400, 'status': status, 'request_id': request_id}
+                if status < 400:
+                    body['data'] = data
+                else:
+                    body.update(data if isinstance(data, dict) else {'message': '요청 처리 실패'})
+                encoded = json.dumps(body, ensure_ascii=False).encode()
+                pending['headers'] = [(k,v) for k,v in pending['headers'] if k.lower() != b'content-length'] + [(b'content-length', str(len(encoded)).encode())]
+                response_started = True
+                await send(pending)
+                await send({'type':'http.response.body', 'body': encoded})
+                pending = None
+                return
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+        try:
+            await self.app(scope, receive, emit)
+        except Exception as exc:
+            logger.error(json.dumps({'event':'request_exception', 'request_id':request_id,
+                                     'error_type':type(exc).__name__}))
+            if response_started:
+                raise
+            await JSONResponse({'success':False,'status':500,'message':'서버 오류가 발생했습니다.',
+                                'request_id':request_id}, status_code=500)(scope, receive, emit)
+        finally:
+            route = getattr(scope.get('route'), 'path', 'unmatched')
+            with self.lock:
+                self.counts[(scope['method'], route, status)] += 1
+            logger.info(json.dumps({'event':'http_request','request_id':request_id,
+                'method':scope['method'],'route':route,'status':status,
+                'duration_ms':round((time.perf_counter()-started)*1000, 2)}, ensure_ascii=False))
+
+
+def install_observability(app):
+    counts, lock = Counter(), Lock()
+    app.add_middleware(APIMiddleware, counts=counts, lock=lock)
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        return JSONResponse({'success':False, 'status':exc.status_code,
+            'message':exc.detail if isinstance(exc.detail,str) else '요청 처리 실패',
+            'detail':exc.detail, 'request_id':request.state.request_id},
+            status_code=exc.status_code, headers=exc.headers)
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        # Do not echo input: credentials and PII can be present in validation errors.
+        return JSONResponse({'success':False,'status':422,'message':'입력값을 확인해 주세요.',
+            'detail':[{'loc':e['loc'],'type':e['type']} for e in exc.errors()],
+            'request_id':request.state.request_id}, status_code=422)
+    @app.get('/admin/api-metrics', dependencies=[Depends(get_current_admin)])
+    def metrics():
+        with lock:
+            rows = list(counts.items())
+        total = sum(count for _,count in rows)
+        success = sum(count for (_,_,status),count in rows if status < 400)
+        return {'total':total,'success':success,'failure':total-success,
+            'success_rate':success/total if total else 0,
+            'failure_rate':(total-success)/total if total else 0,
+            'scope':'current_process_since_start',
+            'requests':[{'method':m,'route':r,'status':s,'count':n} for (m,r,s),n in rows]}

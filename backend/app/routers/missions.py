@@ -14,8 +14,6 @@ from app.models import DailyMission, MissionVerification, User, PointHistory, No
 
 router = APIRouter(prefix="/missions", tags=["Missions"])
 
-ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
-MAX_FILE_SIZE = 5 * 1024 * 1024 # 5MB
 UPLOAD_DIR = "uploads/missions"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -88,14 +86,8 @@ def verify_mission(
     if existing and existing.status != "REJECTED":
         raise HTTPException(status_code=400, detail="오늘 이미 이 미션에 인증을 제출하셨습니다.")
 
-    # 3) 파일 검증 (확장자 및 용량)
-    ext = file.filename.split('.')[-1].lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="jpg, jpeg, png, webp 파일만 업로드 가능합니다.")
-    
-    file_bytes = file.file.read()
-    if len(file_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=400, detail="파일 크기는 5MB를 초과할 수 없습니다.")
+    from app.uploads import read_image, commit_submission
+    file_bytes, ext = read_image(file)
 
     # 4) 파일명 난수화 및 저장 (UUID)
     unique_filename = f"{uuid.uuid4().hex}.{ext}"
@@ -103,7 +95,7 @@ def verify_mission(
     
     with open(file_path, "wb") as f:
         f.write(file_bytes)
-    file_url = f"/static/uploads/missions/{unique_filename}"
+    file_url = f"/uploads/missions/{unique_filename}"
 
     # 🌟 5) DB 저장 (기존 반려 내역이 있으면 덮어쓰기, 없으면 새로 생성)
     if existing and existing.status == "REJECTED":
@@ -121,7 +113,7 @@ def verify_mission(
         )
         db.add(new_verification)
 
-    db.commit()
+    commit_submission(db, file_path)
 
     return {"status": "success", "message": "인증 제출이 완료되었습니다. 관리자 승인 대기 중입니다."}
     
@@ -134,7 +126,7 @@ def approve_mission(
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin)
 ):
-    verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).first()
+    verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).populate_existing().with_for_update().first()
     if not verification:
         raise HTTPException(status_code=404, detail="인증 내역을 찾을 수 없습니다.")
     
@@ -145,7 +137,7 @@ def approve_mission(
         raise HTTPException(status_code=400, detail="대기 중인 인증만 처리할 수 있습니다.")
 
     mission = db.query(DailyMission).filter(DailyMission.id == verification.mission_id).first()
-    user = db.query(User).filter(User.id == verification.user_id).first()
+    user = db.query(User).filter(User.id == verification.user_id).populate_existing().with_for_update().first()
 
     # 1) 상태 업데이트
     verification.status = "APPROVED"
@@ -189,7 +181,7 @@ def reject_mission(
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin)
 ):
-    verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).first()
+    verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).populate_existing().with_for_update().first()
     if not verification or verification.status != "PENDING":
         raise HTTPException(status_code=400, detail="유효하지 않거나 이미 처리된 인증입니다.")
 

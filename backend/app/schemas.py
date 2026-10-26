@@ -1,5 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from typing import Literal
 from typing import Optional, List
 
 # 회원가입 요청 데이터
@@ -32,16 +33,31 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
+class PlainTextInput(BaseModel):
+    @field_validator("title", "content", check_fields=False)
+    @classmethod
+    def plain_text(cls, value):
+        if value is None:
+            return value
+        value = value.strip()
+        if not value or len(value) > 20000:
+            raise ValueError("내용은 1~20000자로 입력해 주세요.")
+        from html import unescape
+        decoded = unescape(value)
+        if "<" in decoded or ">" in decoded:
+            raise ValueError("HTML 태그는 입력할 수 없습니다. 일반 텍스트를 사용해 주세요.")
+        return value
+
 # 게시글 작성 요청 데이터
-class PostCreate(BaseModel):
+class PostCreate(PlainTextInput):
     title: str
     content: str
-    post_type: str = "GENERAL" # ▼ 추가: 작성 시 타입 받기 (기본값 GENERAL 설정)
+    post_type: Literal["GENERAL", "ISSUE"] = "GENERAL" # ▼ 추가: 작성 시 타입 받기 (기본값 GENERAL 설정)
     is_notice: Optional[bool] = False # 👈 글 작성 시 공지 여부 추가
     is_anonymous: Optional[bool] = False
 
 # 게시글 수정 데이터 (기존 유지)
-class PostUpdate(BaseModel):
+class PostUpdate(PlainTextInput):
     title: Optional[str] = None
     content: Optional[str] = None
 
@@ -69,7 +85,7 @@ class PostResponse(BaseModel):
 
 # 기존 PostResponse 모델 아래에 추가하세요.
 
-class CommentCreate(BaseModel):
+class CommentCreate(PlainTextInput):
     content: str
     is_anonymous: Optional[bool] = False
 
@@ -88,9 +104,9 @@ class VolunteerCreate(BaseModel):
     title: str
     content: str
     location: str
-    capacity: int
+    capacity: int = Field(gt=0, le=100000)
     activity_type: str = "COMMUNITY" # 기본값은 주민 활동
-    reward_point: int = 0
+    reward_point: int = Field(default=0, ge=0, le=1000000000)
     start_date: datetime # 👈 추가
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
@@ -99,7 +115,7 @@ class VolunteerUpdate(BaseModel):
     title: Optional[str] = None
     content: Optional[str] = None
     location: Optional[str] = None
-    capacity: Optional[int] = None
+    capacity: Optional[int] = Field(default=None, gt=0, le=100000)
     start_date: Optional[datetime] = None # 👈 추가
     end_date: Optional[datetime] = None   # 👈 추가
 
@@ -108,7 +124,7 @@ class VolunteerResponse(BaseModel):
     title: str
     content: str
     location: str
-    capacity: int
+    capacity: int = Field(gt=0, le=100000)
     activity_type: str
     reward_point: int
     status: str
@@ -159,7 +175,7 @@ class VolunteerListResponse(BaseModel):
 class ProductCreate(BaseModel):
     name: str
     description: str
-    price: int
+    price: int = Field(gt=0, le=1000000000)
     image_url: Optional[str] = None
     category: str = "COUPON"
 
@@ -167,7 +183,7 @@ class ProductResponse(BaseModel):
     id: int
     name: str
     description: str
-    price: int
+    price: int = Field(gt=0, le=1000000000)
     image_url: Optional[str] = None
     category: str
     created_at: datetime

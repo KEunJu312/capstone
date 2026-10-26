@@ -280,3 +280,22 @@ class PointLog(Base):
     description = Column(String)                       # "쓰레기 줍기 보상", "상점 사용" 등
     created_at = Column(DateTime, default=datetime.utcnow)
 
+
+
+class NewsArticle(Base):
+    """Provider-neutral news cache, partitioned by configured region query."""
+    __tablename__ = "news_articles"
+    id = Column(Integer, primary_key=True)
+    query = Column(String(200), nullable=False, index=True)
+    link = Column(Text, nullable=False)
+    link_hash = Column(String(64), nullable=False)
+    title = Column(Text, nullable=False)
+    published_at = Column(DateTime(timezone=True), nullable=False)
+    fetched_at = Column(DateTime(timezone=True), nullable=False)
+    __table_args__ = (UniqueConstraint("query", "link_hash", name="uq_news_query_link"),)
+
+
+class NewsSyncRun(Base):
+    __tablename__ = 'news_sync_runs'
+    run_date = Column(String(10), primary_key=True)
+    completed_at = Column(DateTime(timezone=True), nullable=False)
