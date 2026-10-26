@@ -50,16 +50,17 @@ def test_access_token_preserves_claims_and_adds_one_day_expiry():
     ("user", "expected"),
     [
         (SimpleNamespace(is_admin=True, email="member@example.test"), True),
-        (SimpleNamespace(is_admin=False, email="admin@test.com"), True),
+        (SimpleNamespace(is_admin=True, email="admin@test.com"), True),
     ],
 )
 def test_admin_dependency_accepts_configured_administrators(user, expected):
     assert get_current_admin(user) is user
 
 
-def test_admin_dependency_rejects_regular_member():
+@pytest.mark.parametrize("email", ["member@example.test", "admin@test.com"])
+def test_admin_dependency_rejects_regular_member(email):
     with pytest.raises(HTTPException) as error:
-        get_current_admin(SimpleNamespace(is_admin=False, email="member@example.test"))
+        get_current_admin(SimpleNamespace(is_admin=False, email=email))
 
     assert getattr(error.value, "status_code", None) == 403
 

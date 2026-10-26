@@ -40,18 +40,29 @@ async def lifespan(app: FastAPI):
     scheduler = BackgroundScheduler(timezone=ZoneInfo("Asia/Seoul"))
     # 매일 밤 00시 00분에 process_expired_volunteers 함수 실행
     scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
+    from app.services.news import scheduled_collect_news
+    scheduler.add_job(scheduled_collect_news, 'cron', hour=8, minute=0,
+                      id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)
     scheduler.start()
-    print("⏰ 자정 포인트 일괄 지급 스케줄러 시작됨")
+    import logging
+    logging.getLogger("app.scheduler").info("scheduler_started timezone=Asia/Seoul news_hour=8")
 
-    sync_task = asyncio.create_task(periodic_sync_task())
+    sync_task = asyncio.create_task(periodic_sync_task()) if os.getenv("CATALOG_SYNC_ENABLED") == "1" else None
 
     yield
 
-    sync_task.cancel()
+    if sync_task:
+        sync_task.cancel()
+        try:
+            await sync_task
+        except asyncio.CancelledError:
+            pass
     scheduler.shutdown()
 
 
 app = FastAPI(title="모여용 API", lifespan=lifespan)
+from app.observability import install_observability
+install_observability(app)
 
 # uploads 폴더를 외부에서 읽을 수 있도록 개방
 os.makedirs("uploads", exist_ok=True)
@@ -71,6 +82,7 @@ app.add_middleware(
         "http://10.0.2.2",
         "http://10.0.2.2:3000",
     ],
+    expose_headers=["X-Request-ID"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -134,44 +146,9 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
 
 
 @app.get("/news")
-def get_local_news(query: str = "용인시"):
-    NAVER_NEWS_CLIENT_ID = os.getenv("NAVER_NEWS_CLIENT_ID")
-    NAVER_NEWS_CLIENT_SECRET = os.getenv("NAVER_NEWS_CLIENT_SECRET")
-
-    if not NAVER_NEWS_CLIENT_ID or not NAVER_NEWS_CLIENT_SECRET:
-        print("❌ 네이버 뉴스 API 키가 설정되지 않았습니다.")
-        return []
-    
-    url = "https://openapi.naver.com/v1/search/news.json"
-    params = {
-        "query": query,
-        "display": 3,
-        "sort": "sim"
-    }
-    headers = {
-        "X-Naver-Client-Id": NAVER_NEWS_CLIENT_ID,
-        "X-Naver-Client-Secret": NAVER_NEWS_CLIENT_SECRET
-    }
-    
-    try:
-        res = requests.get(url, headers=headers, params=params)
-        res.raise_for_status()
-        data = res.json()
-        
-        news_list = []
-        for i, item in enumerate(data.get("items", [])):
-            clean_title = item["title"].replace("<b>", "").replace("</b>", "").replace("&quot;", "'")
-            
-            news_list.append({
-                "id": i + 1,
-                "title": clean_title,
-                "link": item["link"],
-                "date": item["pubDate"][5:16]
-            })
-        return news_list
-    except Exception as e:
-        print("뉴스 로딩 실패:", e)
-        return []
+def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
+    from app.services.news import read_news
+    return read_news(db, query)
 
 
 class NicknameUpdateRequest(BaseModel):
