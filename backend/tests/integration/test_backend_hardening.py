@@ -80,6 +80,12 @@ def test_missing_news_keys_does_not_make_request(monkeypatch):
 
 
 def test_news_upsert_and_provider_failure_preserve_cache(db_session, monkeypatch):
+    # Isolate this test from successful real-world collection dates.
+    class TestDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2099, 1, 1, 0, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(news, 'datetime', TestDateTime)
     from sqlalchemy.orm import Session
     connection = db_session.connection()
     monkeypatch.setattr(news, 'SessionLocal', lambda: Session(bind=connection, join_transaction_mode='create_savepoint'))
@@ -177,3 +183,26 @@ def test_submission_commit_failure_removes_new_file(db_session, tmp_path, monkey
     assert not file.exists()
     assert unchanged.read_bytes()==b'existing-image'
     assert db_session.query(models.Region).filter_by(name='must-be-rolled-back').count()==0
+
+
+def test_swagger_single_bearer_and_envelope_controls(client, user_factory):
+    schema=client.get('/openapi.json').json()
+    schemes=schema['components']['securitySchemes']
+    assert set(schemes)=={'HTTPBearer'}
+    operation=schema['paths']['/admin/api-metrics']['get']
+    assert operation['security']==[{'HTTPBearer':[]}]
+    header=next(p for p in operation['parameters'] if p['name']=='X-API-Envelope')
+    assert header['schema']['default']=='1'
+    for status in ('401','403','404','422','500'):
+        assert operation['responses'][status]['content']['application/json']['example']['success'] is False
+    admin=user_factory(is_admin=True)
+    headers={**auth(admin),'X-API-Envelope':'1'}
+    result=client.get('/admin/api-metrics',headers=headers)
+    assert result.status_code==200
+    assert result.json()['success'] is True
+    assert 'success_rate' in result.json()['data']
+    denied=client.get('/admin/api-metrics',headers={'X-API-Envelope':'1'})
+    assert denied.status_code==401 and denied.json()['success'] is False
+    user=user_factory(email='swagger-member@example.test')
+    forbidden=client.get('/admin/api-metrics',headers={**auth(user),'X-API-Envelope':'1'})
+    assert forbidden.status_code==403 and forbidden.json()['success'] is False
