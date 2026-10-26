@@ -8,7 +8,7 @@
             "driver": "PostgreSQL",
             "database": "ourtown",
             "username": "postgres",
-            "name": "news"
+            "name": "DB"
         }
     ]
 }
