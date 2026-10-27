@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Script from "next/script"; // 🌟 Next.js 공식 Script 컴포넌트 추가
+import Script from "next/script"; //  Next.js 공식 Script 컴포넌트 추가
 import { useToast } from "@/app/components/ToastContext"; 
 
 interface Volunteer {
@@ -97,13 +97,13 @@ export default function VolunteerDetailPage() {
     fetchData(userId);
   }, [volunteerId, fetchData, router, showToast]);
 
-  // 🌟 [수정됨] 지도를 그리는 핵심 함수 분리
+  //  [수정됨] 지도를 그리는 핵심 함수 분리
   const initMap = useCallback(() => {
     if (!volunteer || !volunteer.location) return;
 
     const { kakao } = window as any;
     if (!kakao || !kakao.maps) {
-      setMapError("🚨 카카오 지도를 불러오지 못했습니다. 카카오 플랫폼 주소 등록을 확인해주세요.");
+      setMapError(" 카카오 지도를 불러오지 못했습니다. 카카오 플랫폼 주소 등록을 확인해주세요.");
       return;
     }
 
@@ -128,7 +128,7 @@ export default function VolunteerDetailPage() {
     });
   }, [volunteer]);
 
-  // 🌟 volunteer 데이터가 변경될 때마다 지도 렌더링 시도
+  //  volunteer 데이터가 변경될 때마다 지도 렌더링 시도
   useEffect(() => {
     if ((window as any).kakao && (window as any).kakao.maps) {
       initMap();
@@ -171,7 +171,7 @@ export default function VolunteerDetailPage() {
   if (!volunteer) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600 mb-4"></div>
-      <p className="text-gray-500 font-bold">참여 활동을 불러오는 중입니다...</p>
+      <p className="text-gray-500 font-bold">지역 참여을 불러오는 중입니다...</p>
     </div>
   );
 
@@ -193,21 +193,21 @@ export default function VolunteerDetailPage() {
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-28 relative font-sans">
       
-      {/* 🌟 Next.js 공식 카카오맵 스크립트 로드 */}
+      {/*  Next.js 공식 카카오맵 스크립트 로드 */}
       {process.env.NEXT_PUBLIC_KAKAO_MAP_KEY && (
         <Script
           src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}&libraries=services&autoload=false`}
           strategy="afterInteractive"
           onLoad={() => initMap()}
-          onError={() => setMapError("🚨 브라우저의 광고 차단 기능 때문에 지도를 불러올 수 없습니다.")}
+          onError={() => setMapError(" 브라우저의 광고 차단 기능 때문에 지도를 불러올 수 없습니다.")}
         />
       )}
 
       {isPromoteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full p-8 transform transition-all">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-8 transform transition-all">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">⚙️</span>
+
               <h3 className="text-xl font-black text-gray-900">공식 활동으로 전환</h3>
             </div>
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
@@ -239,13 +239,13 @@ export default function VolunteerDetailPage() {
           </Link>
         </div>
 
-        <article className={`bg-white p-8 sm:p-10 rounded-3xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-gray-100'}`}>
+        <article className={`bg-white p-8 sm:p-10 rounded-2xl shadow-sm border ${isOfficial ? 'border-yellow-200' : 'border-gray-100'}`}>
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 border-b border-gray-100 pb-6">
             <div className="flex gap-2 flex-wrap">
               {isOfficial ? (
-                <span className="bg-yellow-400 text-yellow-900 text-xs font-black px-3 py-1.5 rounded-lg shadow-sm">👑 공식 활동</span>
+                <span className="bg-yellow-400 text-yellow-900 text-xs font-black px-3 py-1.5 rounded-lg shadow-sm"> 공식 활동</span>
               ) : (
-                <span className="bg-gray-100 text-gray-700 text-xs font-black px-3 py-1.5 rounded-lg">🏘 주민 활동</span>
+                <span className="bg-gray-100 text-gray-700 text-xs font-black px-3 py-1.5 rounded-lg"> 주민 활동</span>
               )}
               <span className={`text-xs font-black px-3 py-1.5 rounded-lg ${statusClass}`}>
                 {statusText}
@@ -255,7 +255,7 @@ export default function VolunteerDetailPage() {
             {(isAuthor || isAdmin) && (
               <div className="flex gap-2 flex-shrink-0">
                 {isAdmin && !isOfficial && (
-                  <button onClick={() => setIsPromoteModalOpen(true)} className="text-xs bg-indigo-50 text-indigo-700 font-extrabold border border-indigo-200 px-3.5 py-2 rounded-xl hover:bg-indigo-100 transition shadow-sm">⚙️ 공식 전환</button>
+                  <button onClick={() => setIsPromoteModalOpen(true)} className="text-xs bg-indigo-50 text-indigo-700 font-extrabold border border-indigo-200 px-3.5 py-2 rounded-xl hover:bg-indigo-100 transition shadow-sm"> 공식 전환</button>
                 )}
                 
                 {isEditing ? (
@@ -281,7 +281,7 @@ export default function VolunteerDetailPage() {
           
           <div className="bg-gray-50 p-6 rounded-2xl mb-8 space-y-3 text-sm font-medium text-gray-700 border border-gray-100">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 gap-2">
-              <span className="text-gray-400 font-bold">📅 모집 기간</span> 
+              <span className="text-gray-400 font-bold"> 모집 기간</span>
               {isEditing ? (
                 <div className="flex gap-2 items-center">
                   <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-white font-bold" />
@@ -294,7 +294,7 @@ export default function VolunteerDetailPage() {
             </div>
             
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
-              <span className="text-gray-400 font-bold">📍 활동 장소</span> 
+              <span className="text-gray-400 font-bold"> 활동 장소</span>
               {isEditing ? (
                 <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-1/2 font-bold" />
               ) : (
@@ -302,7 +302,7 @@ export default function VolunteerDetailPage() {
               )}
             </div>
 
-            {/* 🌟 지도 영역 */}
+            {/*  지도 영역 */}
             {!isEditing && volunteer.location && (
               <div className="mt-4 mb-4 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
                 <div id="kakao-map" className="w-full h-64 bg-gray-100 flex items-center justify-center text-gray-400 font-bold p-4 text-center">
@@ -316,7 +316,7 @@ export default function VolunteerDetailPage() {
             )}
 
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
-              <span className="text-gray-400 font-bold">👥 모집 인원</span> 
+              <span className="text-gray-400 font-bold"> 모집 인원</span>
               {isEditing ? (
                 <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-28 font-bold" />
               ) : (
@@ -324,7 +324,7 @@ export default function VolunteerDetailPage() {
               )}
             </div>
             <div className="flex justify-between pt-1 items-center">
-              <span className="text-gray-400 font-bold">🎁 참여 혜택</span> 
+              <span className="text-gray-400 font-bold"> 참여 혜택</span>
               <span className={`font-black ${isOfficial ? 'text-yellow-700 bg-yellow-100/70 px-3 py-1 rounded-lg text-xs' : 'text-gray-400 text-xs'}`}>
                 {isOfficial ? `${volunteer.reward_point} P 지급` : '포인트 없음 (자율 참여)'}
               </span>
@@ -341,7 +341,7 @@ export default function VolunteerDetailPage() {
         </article>
 
         {!isAdmin && (
-          <div className="bg-white p-5 rounded-3xl shadow-lg border border-gray-100 flex justify-between items-center fixed bottom-6 left-4 right-4 max-w-[800px] mx-auto z-40 backdrop-blur-md bg-white/95">
+          <div className="bg-white p-5 rounded-2xl shadow-lg border border-gray-100 flex justify-between items-center fixed bottom-6 left-4 right-4 max-w-[800px] mx-auto z-40 backdrop-blur-md bg-white/95">
             <div>
               <p className="text-xs text-gray-400 font-bold">참여 현황</p>
               <p className="text-sm font-black text-gray-900">현재 <span className="text-green-600 font-black">{appCount}명</span> 참여 중</p>
@@ -361,12 +361,12 @@ export default function VolunteerDetailPage() {
                     }} className="bg-red-50 hover:bg-red-100 text-red-600 px-7 py-3 rounded-2xl font-black text-sm border border-red-200 transition"
                   >참여 취소하기</button>
                 ) : (
-                  <button disabled className="bg-green-50 text-green-700 px-7 py-3 rounded-2xl font-black text-sm border border-green-200">✓ 참여 완료</button>
+                  <button disabled className="bg-green-50 text-green-700 px-7 py-3 rounded-2xl font-black text-sm border border-green-200"> 참여 완료</button>
                 )
               ) : !canApply ? (
                 <button disabled className="bg-gray-100 text-gray-400 px-7 py-3 rounded-2xl font-bold text-sm cursor-not-allowed">{statusText}</button>
               ) : (
-                <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-9 py-3 rounded-2xl font-black text-sm shadow-md transition-all">참여 신청하기 ➔</button>
+                <button onClick={handleApply} className="bg-green-600 hover:bg-green-700 text-white px-9 py-3 rounded-2xl font-black text-sm shadow-md transition-all">참여 신청하기 </button>
               )}
             </div>
           </div>

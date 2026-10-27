@@ -30,7 +30,7 @@ export default function LoginPage() {
         showToast("로그인되었습니다.", "success");
         window.location.href = "/";
       } else {
-        // 🌟 500 에러 등으로 JSON 파싱이 실패해도 앱이 뻗지 않도록 방어
+        //  500 에러 등으로 JSON 파싱이 실패해도 앱이 뻗지 않도록 방어
         const errorData = await res.json().catch(() => null);
         if (res.status >= 500) {
           showToast("서버 내부 오류가 발생했습니다. (DB/백엔드 상태를 확인해주세요)", "error");
@@ -74,9 +74,9 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex items-center justify-center font-sans">
-      <main className="w-full max-w-5xl mx-auto flex overflow-hidden md:rounded-3xl md:shadow-xl md:h-[650px] bg-white">
+      <main className="w-full max-w-5xl mx-auto flex overflow-hidden md:rounded-2xl md:shadow-xl md:h-[650px] bg-white">
         
-        {/* 🟦 PC 화면 전용: 좌측 서비스 소개 영역 */}
+        {/*  PC 화면 전용: 좌측 서비스 소개 영역 */}
         <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-green-500 to-blue-600 text-white p-12 flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-6">
@@ -91,18 +91,18 @@ export default function LoginPage() {
               지역 소식과 생활 의견, 우리 동네 활동을 한 곳에서 만나보세요.
             </p>
             <ul className="space-y-4 font-medium opacity-95">
-              <li className="flex items-center gap-3"><span className="bg-white/20 p-2 rounded-lg">📰</span> 실시간 동네 소식</li>
-              <li className="flex items-center gap-3"><span className="bg-white/20 p-2 rounded-lg">💡</span> 주민 참여 생활 의견</li>
-              <li className="flex items-center gap-3"><span className="bg-white/20 p-2 rounded-lg">🤝</span> 의미 있는 지역 활동</li>
-              <li className="flex items-center gap-3"><span className="bg-white/20 p-2 rounded-lg">🎯</span> 데일리 미션과 보상</li>
+              <li className="flex items-center gap-3"> 실시간 동네 소식</li>
+              <li className="flex items-center gap-3"> 주민 참여 생활 의견</li>
+              <li className="flex items-center gap-3"> 의미 있는 지역 활동</li>
+              <li className="flex items-center gap-3"> 데일리 미션과 보상</li>
             </ul>
           </div>
           <div className="text-sm opacity-70">
-            © 2026 모여용. All rights reserved.
+             © 2026 모여용. All rights reserved.
           </div>
         </div>
 
-        {/* ⬜ 우측/모바일: 인증 화면 영역 */}
+        {/*  우측/모바일: 인증 화면 영역 */}
         <div className="w-full md:w-1/2 p-6 sm:p-10 lg:p-12 flex flex-col overflow-y-auto">
           
           <div className="md:hidden text-center mb-8 mt-4">

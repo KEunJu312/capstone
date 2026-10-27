@@ -68,6 +68,10 @@ class Post(Base):
     def author_is_admin(self) -> bool:
         return self.author.is_admin if self.author else False
 
+    @property
+    def region_name(self):
+        return self.region.name if self.region else None
+
 
 class Comment(Base):
     __tablename__ = "comments"

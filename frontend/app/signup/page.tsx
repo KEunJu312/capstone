@@ -113,7 +113,7 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-white md:bg-[#F4F6F8] flex flex-col font-sans">
-      {/* 🌟 수정된 회원가입 모바일 상단 헤더 영역 */}
+      {/*  수정된 회원가입 모바일 상단 헤더 영역 */}
       <header className="bg-white border-b border-gray-100 py-4 px-4 sticky top-0 z-10 md:hidden flex justify-center">
         <h1 className="text-lg font-black text-green-600 flex items-center justify-center gap-2">
           <img src="/MoyeoYong.png" alt="모여용 로고" className="h-10 w-auto object-contain" />
@@ -121,7 +121,7 @@ export default function SignupPage() {
         </h1>
       </header>
 
-      <main className="flex-1 w-full max-w-md mx-auto flex flex-col p-6 sm:p-10 md:my-10 md:bg-white md:rounded-3xl md:shadow-lg relative">
+      <main className="flex-1 w-full max-w-md mx-auto flex flex-col p-6 sm:p-10 md:my-10 md:bg-white md:rounded-2xl md:shadow-lg relative">
         
         {/* 진행률 표시기 */}
         <div className="mb-8">
@@ -140,7 +140,7 @@ export default function SignupPage() {
           <div className="flex-1 flex flex-col animate-fadeIn">
             <div className="mb-6">
               <span className="text-green-600 font-extrabold text-sm mb-1 block">STEP 1. 계정 정보</span>
-              {/* 🌟 텍스트 변경 */}
+              {/*  텍스트 변경 */}
               <h2 className="text-2xl font-black text-gray-900 mb-2">모여용 시작하기</h2>
             </div>
 
@@ -175,7 +175,7 @@ export default function SignupPage() {
 
             <div className="flex-1 space-y-6">
               <div>
-                {/* 🌟 텍스트 변경 */}
+                {/*  텍스트 변경 */}
                 <label className="block text-xs font-bold text-gray-700 mb-2 ml-1">모여용에서 사용할 닉네임</label>
                 <input 
                   type="text" 
@@ -232,15 +232,15 @@ export default function SignupPage() {
         {/* ================= STEP 3: 가입 완료 ================= */}
         {step === 3 && (
           <div className="flex-1 flex flex-col items-center justify-center text-center animate-fadeIn py-10">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-4xl mb-6">🎉</div>
+
             <h2 className="text-3xl font-black text-gray-900 mb-4">{nickname} 님, 환영합니다!</h2>
-            {/* 🌟 텍스트 변경 */}
+            {/*  텍스트 변경 */}
             <p className="text-gray-500 leading-relaxed mb-8">이제 모여용에서<br/>내 동네의 이야기를 만나보세요.</p>
             <div className="bg-gray-50 border border-gray-100 py-3 px-8 rounded-full mb-10 inline-flex items-center gap-2">
-              <span className="text-lg">📍</span>
+
               <span className="font-bold text-gray-800">{selectedRegionName} 주민</span>
             </div>
-            {/* 🌟 텍스트 변경 */}
+            {/*  텍스트 변경 */}
             <Link href={socialData || typeof window !== 'undefined' && localStorage.getItem('token') ? "/" : "/login"} className="w-full bg-green-600 text-white py-4 rounded-xl text-sm font-bold hover:bg-green-700 transition-colors shadow-sm">
               {socialData || (typeof window !== 'undefined' && localStorage.getItem('token')) ? "모여용 시작하기" : "로그인하고 시작하기"}
             </Link>

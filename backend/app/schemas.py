@@ -90,6 +90,7 @@ class PostResponse(BaseModel):
     content: str
     user_id: int
     region_id: int
+    region_name: Optional[str] = None
     post_type: str                      
     issue_status: Optional[str] = None  
     created_at: datetime

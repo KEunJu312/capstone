@@ -34,10 +34,13 @@ export default function ShopPage() {
   const [isSyncingCoupon, setIsSyncingCoupon] = useState(false);
   const [isSyncingLocal, setIsSyncingLocal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {
+    setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
+  }, []);
 
   const [displayCoupons, setDisplayCoupons] = useState<Product[]>([]);
   const [displayLocals, setDisplayLocals] = useState<Product[]>([]);
-  // 🌟 수동 등록 쿠폰 상태 추가
+  //  수동 등록 쿠폰 상태 추가
   const [displayManualCoupons, setDisplayManualCoupons] = useState<Product[]>([]);
 
   const [name, setName] = useState("");
@@ -53,7 +56,7 @@ export default function ShopPage() {
         const data = await res.json();
         setProducts(data);
         
-        // 🌟 수동 등록된 쿠폰 필터링 적용
+        //  수동 등록된 쿠폰 필터링 적용
         setDisplayManualCoupons(data.filter((p: Product) => p.category === "MANUAL_COUPON"));
         
         setDisplayCoupons(shuffleArray(data.filter((p: Product) => p.category === "COUPON")).slice(0, 4));
@@ -108,7 +111,7 @@ export default function ShopPage() {
       });
       if (res.ok) {
         const data = await res.json();
-        showToast(`✅ ${data.message}`, 'success');
+        showToast(` ${data.message}`, 'success');
         fetchData(); 
       } else {
         const err = await res.json(); 
@@ -198,7 +201,7 @@ export default function ShopPage() {
 
   const isSearching = searchQuery.trim().length > 0;
 
-  // 🌟 검색 시 수동 쿠폰도 필터링
+  //  검색 시 수동 쿠폰도 필터링
   const finalManualCoupons = isSearching 
     ? products.filter(p => p.category === "MANUAL_COUPON" && (p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase())))
     : displayManualCoupons;
@@ -216,10 +219,10 @@ export default function ShopPage() {
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 space-y-8 mt-6">
         
         {/* 1. 상단 포인트 요약 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 rounded-3xl p-8 sm:p-10 text-white shadow-[0_15px_35px_-10px_rgba(37,99,235,0.4)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 rounded-2xl p-8 sm:p-10 text-white shadow-[0_15px_35px_-10px_rgba(37,99,235,0.4)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="z-10">
             <div className="inline-flex items-center gap-2 mb-3 bg-white/20 backdrop-blur-md border border-white/30 px-3.5 py-1 rounded-full text-xs font-bold shadow-sm">
-              <span>🎁</span>
+
               <span>모여용 포인트 리워드</span>
             </div>
             <p className="text-blue-100 text-sm font-medium">사용 가능한 보유 포인트</p>
@@ -241,7 +244,7 @@ export default function ShopPage() {
               href="/mypage" 
               className="bg-white text-blue-600 text-sm font-black px-6 py-3.5 rounded-2xl hover:bg-blue-50 hover:shadow-lg transition-all shadow-sm"
             >
-              내 쿠폰함 바로가기 ➔
+              내 쿠폰함 바로가기
             </Link>
           </div>
 
@@ -251,7 +254,7 @@ export default function ShopPage() {
 
         {/* 2. 상품 검색창 */}
         <section className="relative">
-          <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-lg">🔍</span>
+
           <input 
             type="text" 
             placeholder="교환하고 싶은 상품권이나 지역 특산물을 검색해 보세요!" 
@@ -264,16 +267,16 @@ export default function ShopPage() {
               onClick={() => setSearchQuery("")} 
               className="absolute right-4 top-1/2 -translate-y-1/2 bg-gray-100 hover:bg-gray-200 text-gray-500 rounded-full w-7 h-7 flex items-center justify-center transition text-xs font-bold"
             >
-              ✕
+              ×
             </button>
           )}
         </section>
 
         {/* 3. 관리자 전용 동기화 & 수동 등록 패널 */}
         {isAdmin && (
-          <div className="bg-white p-6 rounded-3xl border border-blue-100 shadow-sm space-y-4">
+          <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-              <span className="text-xl">👑</span>
+
               <h4 className="font-extrabold text-gray-900 text-base">상점 관리자 컨트롤</h4>
             </div>
 
@@ -283,14 +286,14 @@ export default function ShopPage() {
                 disabled={isSyncingCoupon} 
                 className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300 text-sm"
               >
-                {isSyncingCoupon ? "⏳ 연동 처리 중..." : "🔄 쿠폰 데이터 동기화"}
+                {isSyncingCoupon ? " 연동 처리 중..." : " 쿠폰 데이터 동기화"}
               </button>
               <button 
                 onClick={() => handleSyncAPI("locals")} 
                 disabled={isSyncingLocal} 
                 className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-300 text-sm"
               >
-                {isSyncingLocal ? "⏳ 연동 처리 중..." : "🔄 특산물 데이터 동기화"}
+                {isSyncingLocal ? " 연동 처리 중..." : " 특산물 데이터 동기화"}
               </button>
               <button 
                 onClick={() => { setIsFormOpen(!isFormOpen); if(isFormOpen) resetForm(); }} 
@@ -305,7 +308,7 @@ export default function ShopPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="text-xs font-bold text-gray-700 block mb-1">카테고리</label>
-                    {/* 🌟 옵션에 스페셜 수동 쿠폰 추가 */}
+                    {/*  옵션에 스페셜 수동 쿠폰 추가 */}
                     <select 
                       value={category} 
                       onChange={e => setCategory(e.target.value)} 
@@ -313,7 +316,7 @@ export default function ShopPage() {
                     >
                       <option value="COUPON">자동 동기화 쿠폰 (랜덤 노출)</option>
                       <option value="LOCAL">동네 특산물 (카드 앨범형)</option>
-                      <option value="MANUAL_COUPON">⭐ 스페셜 수동 쿠폰 (별도 칸 고정)</option>
+                      <option value="MANUAL_COUPON"> 스페셜 수동 쿠폰 (별도 칸 고정)</option>
                     </select>
                   </div>
                   <div>
@@ -375,13 +378,13 @@ export default function ShopPage() {
           </div>
         )}
 
-        {/* 🌟 추가된 수동 쿠폰 전용 섹션 */}
+        {/*  추가된 수동 쿠폰 전용 섹션 */}
         {(finalManualCoupons.length > 0 || isAdmin) && (
-          <section className="bg-white p-7 sm:p-8 rounded-3xl border border-purple-100 shadow-sm space-y-6">
+          <section className="bg-white p-7 sm:p-8 rounded-2xl border border-purple-100 shadow-sm space-y-6">
             <div className="flex justify-between items-center border-b border-gray-100 pb-4">
               <div>
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                  <span className="bg-purple-100 text-purple-600 p-2 rounded-xl text-lg">⭐</span> 스페셜 모바일 쿠폰
+                   스페셜 모바일 쿠폰
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">관리자가 등록한 한정판 쿠폰입니다.</p>
               </div>
@@ -444,11 +447,11 @@ export default function ShopPage() {
         )}
 
         {/* 4. 쿠폰 교환 섹션 (2열 카드 그리드) */}
-        <section className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
+        <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4">
             <div>
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                <span className="bg-blue-100 text-blue-600 p-2 rounded-xl text-lg">🎟️</span> 모바일 쿠폰 교환
+                 모바일 쿠폰 교환
               </h3>
               <p className="text-xs text-gray-500 mt-1">적립한 포인트로 카페, 편의점 쿠폰을 즉시 교환해 보세요.</p>
             </div>
@@ -457,7 +460,7 @@ export default function ShopPage() {
                 onClick={() => handleUserRefresh("COUPON")} 
                 className="text-xs text-gray-500 font-bold hover:text-blue-600 bg-gray-50 hover:bg-blue-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5"
               >
-                <span>🔄</span> 다른 쿠폰 보기
+                 다른 쿠폰 보기
               </button>
             )}
           </div>
@@ -518,11 +521,11 @@ export default function ShopPage() {
         </section>
 
         {/* 5. 동네 특산물 쇼핑 섹션 (3열 카드 앨범) */}
-        <section className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
+        <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4">
             <div>
               <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                <span className="bg-emerald-100 text-emerald-600 p-2 rounded-xl text-lg">🌾</span> 동네 특산물 상점
+                 동네 특산물 상점
               </h3>
               <p className="text-xs text-gray-500 mt-1">우리 동네 생산자와 함께하는 신선하고 믿을 수 있는 로컬 상품입니다.</p>
             </div>
@@ -531,7 +534,7 @@ export default function ShopPage() {
                 onClick={() => handleUserRefresh("LOCAL")} 
                 className="text-xs text-gray-500 font-bold hover:text-emerald-600 bg-gray-50 hover:bg-emerald-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5"
               >
-                <span>🔄</span> 다른 특산물 보기
+                 다른 특산물 보기
               </button>
             )}
           </div>
@@ -544,7 +547,7 @@ export default function ShopPage() {
             ) : finalLocals.map(product => (
               <div 
                 key={product.id} 
-                className="bg-gray-50/60 hover:bg-white rounded-3xl p-4 border border-gray-100 hover:border-emerald-200 hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group"
+                className="bg-gray-50/60 hover:bg-white rounded-2xl p-4 border border-gray-100 hover:border-emerald-200 hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div 

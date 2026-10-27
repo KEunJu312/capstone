@@ -2,7 +2,7 @@ import requests, math
 from app.models import Report
 from app.models import IssueHistory
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from datetime import timedelta
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
-from app.models import Post, User, Comment, PostLike
+from app.models import Post, User, Comment, PostLike, Region
 from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
 from app.security import get_current_user
 # 기존 get_current_user 옆에 get_current_admin을 추가하세요.
@@ -65,6 +65,8 @@ def get_posts(
     region_id: Optional[int] = None,
     post_type: Optional[str] = None,
     search: Optional[str] = None,
+    district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
+    city: Optional[Literal["용인시"]] = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100), # 테스트를 위해 한 페이지에 10개씩 보이도록 설정
     db: Session = Depends(get_db)
@@ -74,6 +76,12 @@ def get_posts(
     # 1. 기존 필터 유지 (지역, 카테고리, 검색어)
     if region_id:
         query = query.filter(Post.region_id == region_id)
+    if city:
+        from sqlalchemy import or_
+        query = query.filter(Post.region.has(or_(Region.name.contains("용인시"),
+            Region.name.startswith("기흥구"), Region.name.startswith("수지구"), Region.name.startswith("처인구"))))
+    if district:
+        query = query.filter(Post.region.has(Region.name.contains(district)))
     if post_type:
         query = query.filter(Post.post_type == post_type)
     if search:
@@ -88,7 +96,7 @@ def get_posts(
     skip = (page - 1) * page_size
     
     # 4. 데이터 자르기
-    posts = query.options(joinedload(Post.author)).offset(skip).limit(page_size).all()
+    posts = query.options(joinedload(Post.author), joinedload(Post.region)).offset(skip).limit(page_size).all()
     for p in posts:
         user = p.author
         # [수정 후] 이렇게 if-else로 바꿔서 익명일 때 가려주세요!

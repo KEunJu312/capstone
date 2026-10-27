@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import RegionPicker from "../components/RegionPicker";
+import { shortRegion, type RegionFilter } from "../lib/region";
 
 interface Post {
   id: number;
@@ -9,6 +11,7 @@ interface Post {
   content: string;
   user_id: number;
   region_id: number;
+  region_name?: string;
   post_type: string;
   issue_status: string | null;
   created_at: string;
@@ -24,7 +27,8 @@ interface Region {
 export default function PostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
-  const [selectedRegion, setSelectedRegion] = useState<number | "all">("all");
+  const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
+  const previousRegion = useRef({ district: "기흥구" });
   
   const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE">("ALL");
 
@@ -46,8 +50,13 @@ export default function PostsPage() {
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const request = useRef<AbortController | null>(null);
 
-  const fetchPosts = useCallback(async (regionId: number | "all", tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
+  const fetchPosts = useCallback(async (regionId: RegionFilter, tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     setIsFetching(true);
     setError(null);
     
@@ -55,7 +64,10 @@ export default function PostsPage() {
       let url = `${process.env.NEXT_PUBLIC_API_URL}/posts`;
       const params = new URLSearchParams();
       
-      if (regionId !== "all") params.append("region_id", String(regionId));
+      params.set("city", "용인시");
+      if (typeof regionId === "object") {
+        params.set("district", regionId.district);
+      }
       if (tab !== "ALL") params.append("post_type", tab); 
       if (query) params.append("search", query);
       
@@ -65,7 +77,7 @@ export default function PostsPage() {
       const queryString = params.toString();
       if (queryString) url += `?${queryString}`;
 
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
       if (res.ok) {
         const data = await res.json();
         setPosts(data.items);
@@ -75,10 +87,11 @@ export default function PostsPage() {
         setError("데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
     } catch (err) {
-      console.error("게시글 불러오기 실패:", err);
+      if (controller.signal.aborted) return;
+      console.error("게시물 불러오기 실패:", err);
       setError("서버와 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
-      setIsFetching(false);
+      if (!controller.signal.aborted) setIsFetching(false);
     }
   }, []);
 
@@ -86,52 +99,54 @@ export default function PostsPage() {
     const initData = async () => {
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
+      let availableRegions: Region[] = [];
 
       try {
         const regRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`);
         if (regRes.ok) {
           const regData = await regRes.json();
           setRegions(regData);
+          availableRegions = regData;
         }
       } catch (err) {
         console.error(err);
       }
 
-      let defaultRegion: number | "all" = "all";
+      let defaultRegion: RegionFilter = "all";
       if (token) {
         try {
-          const payload = JSON.parse(atob(token.split('.')[1]));
-          if (payload.region_id) {
-            defaultRegion = payload.region_id;
-            setSelectedRegion(defaultRegion);
-          }
-          if (payload.sub) {
-            setCurrentUserId(Number(payload.sub));
-          }
-
           const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          if (userRes.ok) {
+          if (userRes.status === 401) {
+            localStorage.removeItem("token");
+            setIsLoggedIn(false);
+            window.dispatchEvent(new Event("auth-changed"));
+          } else if (userRes.ok) {
             const userData = await userRes.json();
-            // 🌟 하드코딩 이메일 검사 제거
             setIsAdmin(userData.is_admin === true);
+            setCurrentUserId(userData.id);
+            const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
+            if (district) {
+              defaultRegion = { district };
+              previousRegion.current = { district };
+            }
           }
-        } catch (e) {
-          console.error("토큰 파싱 에러", e);
-        }
+        } catch { setIsLoggedIn(false); }
       }
-      
+      setSelectedRegion(defaultRegion);
       fetchPosts(defaultRegion, "ALL", "", 1);
     };
     initData();
   }, [fetchPosts]);
 
-  const handleRegionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value === "all" ? "all" : Number(e.target.value);
-    setSelectedRegion(val);
-    fetchPosts(val, activeTab, searchQuery, 1); 
+  const handleRegionChange = (area: RegionFilter) => {
+    if (area !== "all") previousRegion.current = area;
+    setSelectedRegion(area);
+    fetchPosts(area, activeTab, searchQuery, 1);
   };
+  const regionLabel = selectedRegion === "all" ? "용인시 전체"
+    : selectedRegion.district;
 
   const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
     setActiveTab(tabId);
@@ -150,6 +165,7 @@ export default function PostsPage() {
     if (!token) return;
 
     setLoading(true);
+    setSubmitError("");
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts`, {
         method: "POST",
@@ -173,10 +189,13 @@ export default function PostsPage() {
         
         if (activeTab === "ALL") setPostType("GENERAL");
         
-        setActiveTab("ALL");
         setIsFormOpen(false); 
-        fetchPosts(selectedRegion, "ALL", searchQuery, 1); 
+        fetchPosts(selectedRegion, activeTab, searchQuery, 1);
+      } else {
+        const data = await res.json().catch(() => null);
+        setSubmitError(typeof data?.detail === "string" ? data.detail : "게시물을 등록하지 못했습니다. 입력 내용을 확인해 주세요.");
       }
+    } catch { setSubmitError("서버와 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
       setLoading(false);
     }
@@ -186,24 +205,14 @@ export default function PostsPage() {
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
       <main className="max-w-[900px] mx-auto p-4 space-y-8 mt-6">
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-          <div>
-            <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-              <span className="text-3xl">🏘</span> 동네 소식
-            </h2>
-            <p className="text-sm text-gray-500 mt-1">우리 동네 이웃들과 따뜻한 이야기와 의견을 나누어 보세요!</p>
-          </div>
-          <select 
-            value={selectedRegion} 
-            onChange={handleRegionChange}
-            className="border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:ring-2 focus:ring-blue-500 py-2.5 pl-4 pr-10 shadow-sm bg-gray-50 hover:bg-white transition-colors"
-          >
-            <option value="all">📍 전체 지역 보기</option>
-            {regions.map(r => (
-              <option key={r.id} value={r.id}>📍 {r.name}</option>
-            ))}
-          </select>
-        </div>
+        <header className="board-heading">
+          <h1>{regionLabel} 동네 소식</h1>
+          <RegionPicker currentName={previousRegion.current.district} onSelect={handleRegionChange} />
+          <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
+            onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion.current : "all")}>
+            {selectedRegion === "all" ? `${previousRegion.current.district}만 보기` : "용인시 전체 보기"}
+          </button>
+        </header>
 
         <form 
           onSubmit={(e) => {
@@ -213,13 +222,13 @@ export default function PostsPage() {
           className="flex gap-2"
         >
           <div className="relative flex-1">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">🔍</span>
+
             <input
               type="text"
               placeholder="궁금한 소식이나 내용을 검색해 보세요!"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full border border-gray-200 rounded-2xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm bg-white"
+              className="w-full border border-gray-200 rounded-2xl pl-4 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm bg-white"
             />
           </div>
           <button type="submit" className="bg-gray-900 text-white px-8 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
@@ -228,7 +237,7 @@ export default function PostsPage() {
         </form>
 
         <div className="flex gap-2 border-b border-gray-200 pb-0">
-          {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: "🏘 동네 이야기" }, { id: "ISSUE", label: "🔥 생활 의견" }].map(tab => (
+          {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }].map(tab => (
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id as "ALL" | "GENERAL" | "ISSUE")}
@@ -247,22 +256,22 @@ export default function PostsPage() {
           !isFormOpen ? (
             <button
               onClick={() => setIsFormOpen(true)}
-              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-3xl py-7 text-gray-500 font-bold hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
+              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl py-7 text-gray-500 font-bold hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
             >
-              <span className="text-2xl group-hover:scale-110 transition-transform">✏️</span> 
-              <span>이웃들과 나누고 싶은 소식이나 의견을 작성해 보세요!</span>
+
+              <span>게시물 작성</span>
             </button>
           ) : (
-            <form onSubmit={handleCreatePost} className="bg-white p-8 rounded-3xl shadow-lg border border-blue-100 space-y-6">
+            <form onSubmit={handleCreatePost} className="bg-white p-8 rounded-2xl shadow-lg border border-blue-100 space-y-6">
               <div className="flex justify-between items-start border-b border-gray-100 pb-4">
                 <div>
                   <h3 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
-                    ✏️ 새 게시글 작성
+                     게시물 작성
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1">이웃들과 나누고 싶은 소식이나 의견을 자유롭게 적어주세요.</p>
+                  <p className="text-sm text-gray-500 mt-1">건강한 커뮤니티를 위해 이용규칙을 운영합니다. 위반 시 게시물이 삭제되거나 서비스 이용이 일정 기간 제한될 수 있습니다. 자세한 이용규칙은 추후 공지사항에서 안내합니다.</p>
                 </div>
                 <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-                  ✕
+                  ×
                 </button>
               </div>
 
@@ -274,25 +283,18 @@ export default function PostsPage() {
                     onChange={(e) => setIsNotice(e.target.checked)}
                     className="w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
                   />
-                  <span className="text-sm font-bold text-purple-700">📢 이 글을 공지사항으로 등록하여 상단에 고정합니다.</span>
+                  <span className="text-sm font-bold text-purple-700"> 이 글을 공지사항으로 등록하여 상단에 고정합니다.</span>
                 </label>
               )}
 
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="md:w-1/3 flex flex-col gap-2">
                   <label className="text-sm font-extrabold text-gray-700 ml-1">게시판 분류</label>
-                  <select 
-                    value={postType} 
-                    onChange={e => setPostType(e.target.value)}
-                    className="border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50 font-bold text-gray-700 w-full hover:bg-white transition-colors"
-                  >
-                    {(activeTab === "ALL" || activeTab === "GENERAL") && (
-                      <option value="GENERAL">🏘 동네 이야기</option>
-                    )}
-                    {(activeTab === "ALL" || activeTab === "ISSUE") && (
-                      <option value="ISSUE">🔥 생활 의견</option>
-                    )}
-                  </select>
+                  {activeTab === "ALL" ? (
+                    <select aria-label="게시판 분류" value={postType} onChange={event => setPostType(event.target.value)} className="board-input">
+                      <option value="GENERAL">동네 이야기</option><option value="ISSUE">생활 의견</option>
+                    </select>
+                  ) : <p className="board-category">{activeTab === "ISSUE" ? "생활 의견" : "동네 이야기"}</p>}
                 </div>
                 
                 <div className="md:w-2/3 flex flex-col gap-2">
@@ -300,7 +302,7 @@ export default function PostsPage() {
                   <input
                     type="text"
                     required
-                    placeholder="게시글의 제목을 입력해 주세요."
+                    placeholder="게시물의 제목을 입력해 주세요."
                     value={title}
                     onChange={e => setTitle(e.target.value)}
                     className="border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors font-semibold w-full"
@@ -313,7 +315,7 @@ export default function PostsPage() {
                 <textarea
                   required
                   rows={4}
-                  placeholder={postType === "ISSUE" ? "우리 동네에 개선이 필요한 점이나 제안할 의견을 구체적으로 적어주세요." : "동네 이웃에게 전할 따뜻한 소식이나 질문을 적어주세요."}
+                  placeholder={postType === "ISSUE" ? "개선이 필요한 점이나 제안할 의견을 입력해 주세요." : "내용을 입력해 주세요."}
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors resize-none leading-relaxed"
@@ -329,15 +331,16 @@ export default function PostsPage() {
                   onChange={(e) => setIsAnonymous(e.target.checked)}
                   className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                 />
-                <span className="text-sm font-bold text-gray-700">👻 익명으로 작성하기</span>
+                <span className="text-sm font-bold text-gray-700"> 익명</span>
               </label>
 
+              {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
                   취소
                 </button>
                 <button type="submit" disabled={loading} className="bg-blue-600 text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:bg-blue-700 hover:shadow-lg transition-all">
-                  {loading ? "등록 중..." : "게시글 등록하기"}
+                  {loading ? "등록 중..." : "게시물 등록하기"}
                 </button>
               </div>
             </form>
@@ -346,33 +349,33 @@ export default function PostsPage() {
 
         <section className="space-y-4">
           {isFetching ? (
-            <div className="py-20 text-center bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+            <div className="py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
               <p className="text-gray-500 font-bold">동네 소식을 불러오는 중입니다...</p>
             </div>
           ) : error ? (
-            <div className="py-20 text-center bg-red-50 rounded-3xl border border-red-100 flex flex-col items-center justify-center">
-              <span className="text-4xl mb-4">⚠️</span>
+            <div className="py-20 text-center bg-red-50 rounded-2xl border border-red-100 flex flex-col items-center justify-center">
+
               <p className="text-red-700 font-bold mb-5">{error}</p>
               <button 
                 onClick={() => fetchPosts(selectedRegion, activeTab, searchQuery, currentPage)}
                 className="bg-white border border-red-200 text-red-600 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 shadow-sm transition-all"
               >
-                다시 시도하기 🔄
+                다시 시도하기
               </button>
             </div>
           ) : posts.length === 0 ? (
-            <div className="py-24 text-center bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-              <span className="text-5xl mb-4 opacity-30">📭</span>
-              <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 게시글이 없습니다.</p>
+            <div className="py-24 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
+
+              <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 게시물이 없습니다.</p>
               <p className="text-gray-400 text-sm">가장 먼저 이웃들에게 소식을 전해 보세요!</p>
             </div>
           ) : (
             posts.map(post => (
               <Link 
-                href={`/posts/detail?id=${post.id}`} 
+                href={`/posts/${post.id}`}
                 key={post.id} 
-                className={`block p-6 rounded-3xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 ${
+                className={`block p-6 rounded-2xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 ${
                   post.is_notice 
                     ? 'bg-gradient-to-r from-purple-50 to-white border-purple-200 hover:border-purple-400' 
                     : 'bg-white border-gray-100 hover:border-blue-300'
@@ -381,11 +384,11 @@ export default function PostsPage() {
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   {post.is_notice && (
                     <span className="text-[11px] font-black px-2.5 py-1 rounded-md bg-purple-100 text-purple-700">
-                      📢 공지
+                       공지
                     </span>
                   )}
                   <span className={`text-[11px] font-black px-2.5 py-1 rounded-md ${post.post_type === 'ISSUE' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'}`}>
-                    {post.post_type === 'ISSUE' ? '💡 생활 의견' : '🏘 동네 이야기'}
+                    {post.post_type === 'ISSUE' ? ' 생활 의견' : ' 동네 이야기'}
                   </span>
                   
                   {post.post_type === 'ISSUE' && (
@@ -399,7 +402,7 @@ export default function PostsPage() {
 
                   {post.is_notice && (
                     <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-900 text-white shadow-sm">
-                      👑 관리자
+                       관리자
                     </span>
                   )}
                 </div>
@@ -408,9 +411,12 @@ export default function PostsPage() {
                 <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{post.content}</p>
                 {/* [수정 후] 닉네임 요소 추가 */}
                 <div className="text-xs font-medium text-gray-400 mt-4 flex justify-between items-center">
-                  <span>🕒 {new Date(post.created_at + 'Z').toLocaleDateString('ko-KR')}</span>
+                  <span className="flex flex-wrap gap-2">
+                    <time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + 'Z').toLocaleDateString('ko-KR')}</time>
+                    <span>{shortRegion(post.region_name || regions.find(region => region.id === post.region_id)?.name)}</span>
+                  </span>
                   <span className="bg-gray-50 text-gray-500 px-2 py-1 rounded-md font-bold">
-                    👤 {post.author_nickname || '동네 이웃'}
+                     {post.author_nickname || '동네 이웃'}
                   </span>
                 </div>
               </Link>

@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ToastProvider>
           <Navbar /> 
-          <main className="pt-16">
+          <main>
             {children}
           </main>
         </ToastProvider>
