@@ -1,6 +1,6 @@
 """Real PostgreSQL transactions; only run-scoped rows are committed/removed."""
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import pytest
@@ -120,17 +120,75 @@ def test_concurrent_retries_deduct_coupon_once(committed_rows):
 
 
 def test_concurrent_normalized_email_signup_has_one_account(committed_rows):
-    from app.routers.auth import signup
-    from app.schemas import UserCreate
+    from app.routers.auth import signup, SignupInput
+    from app.account_flows import digest, POLICY_VERSION
     *_,region_id=committed_rows
     email='race-'+uuid.uuid4().hex+'@example.test'
+    flow_id, nonce = uuid.uuid4().hex, uuid.uuid4().hex + uuid.uuid4().hex
+    with Session(engine) as db:
+        db.get(models.Region, region_id).name = '경기도 용인시 기흥구'
+        db.add(models.AccountChallenge(id=flow_id, purpose='SIGNUP_READY', target_hash=digest(digest(email)),
+            request_hash=digest('test'), code_hash=digest(flow_id + nonce), expires_at=datetime.utcnow()+timedelta(minutes=5)))
+        db.commit()
     try:
-        results=race(lambda db: signup(UserCreate(email=email.upper(),password='Test-password-123!',
-            nickname='중복가입',region_id=region_id),db))
+        results=race(lambda db: signup(SignupInput(email=email.upper(),password='Test-password-123!',
+            nickname='중복가입',region_id=region_id, email_ticket=flow_id+'.'+nonce,
+            terms_accepted=True, privacy_accepted=True, policy_version=POLICY_VERSION),db))
         assert results[0]==200 and results[1] in (400,409)
         with Session(engine) as db:
             assert db.query(models.User).filter_by(email=email).count()==1
     finally:
         with Session(engine) as db:
+            db.query(models.AccountChallenge).filter_by(id=flow_id).delete(synchronize_session=False)
             db.query(models.User).filter_by(email=email).delete(synchronize_session=False)
+            db.commit()
+
+
+def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows):
+    from app.routers import volunteers
+    user_id, _, _, _, region_id = committed_rows
+    with Session(engine) as db:
+        vol = models.Volunteer(title='취소 경합', content='test', location='용인', capacity=10,
+            user_id=user_id, region_id=region_id, activity_type='OFFICIAL', reward_point=30,
+            start_date=datetime.utcnow()-timedelta(days=1), end_date=datetime.utcnow()+timedelta(days=1))
+        db.add(vol); db.flush()
+        db.add(models.VolunteerApplication(volunteer_id=vol.id, user_id=user_id))
+        cert = models.VolunteerCertification(volunteer_id=vol.id, user_id=user_id, content='완료', status='PENDING')
+        db.add(cert); db.commit()
+        vol_id, cert_id = vol.id, cert.id
+    barrier = Barrier(2)
+    def run(approve):
+        with Session(engine) as db:
+            user = db.get(models.User, user_id)
+            barrier.wait(timeout=10)
+            try:
+                if approve:
+                    from types import SimpleNamespace
+                    volunteers.approve_certification(cert_id, db, SimpleNamespace(is_admin=True))
+                else:
+                    volunteers.cancel_volunteer_application(vol_id, db, user)
+                return 200
+            except HTTPException as error:
+                db.rollback()
+                return error.status_code
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            outcomes = list(executor.map(run, (True, False)))
+        assert outcomes in ([200, 400], [404, 200])
+        with Session(engine) as db:
+            user = db.get(models.User, user_id)
+            assert user.total_point in (100, 130)
+            if outcomes[1] == 200:
+                volunteers.apply_volunteer(vol_id, db, user)
+                volunteers.create_certification_with_file(vol_id, '다시 참여', None, db, user)
+                cert = db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).one()
+                from types import SimpleNamespace
+                volunteers.approve_certification(cert.id, db, SimpleNamespace(is_admin=True))
+            assert user.total_point == 130
+            assert db.query(models.PointHistory).filter_by(user_id=user_id).count() == 1
+    finally:
+        with Session(engine) as db:
+            db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).delete()
+            db.query(models.VolunteerApplication).filter_by(volunteer_id=vol_id).delete()
+            db.query(models.Volunteer).filter_by(id=vol_id).delete()
             db.commit()

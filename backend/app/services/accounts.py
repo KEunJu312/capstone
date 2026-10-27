@@ -2,7 +2,7 @@
 from sqlalchemy import or_, select
 from fastapi import HTTPException
 from app import models as m
-from app.uploads import delete_post_image, delete_profile_image
+from app.uploads import delete_post_image, delete_profile_image, delete_certification_image
 
 
 def delete_account(db, user_id):
@@ -16,6 +16,9 @@ def delete_account(db, user_id):
     db.query(m.PlatformNotice).filter(m.PlatformNotice.author_id == user_id).update({"author_id": None}, synchronize_session=False)
     posts = select(m.Post.id).where(m.Post.user_id == user_id)
     volunteers = select(m.Volunteer.id).where(m.Volunteer.user_id == user_id)
+    certification_images = [url for (url,) in db.query(m.MissionVerification.photo_url).filter_by(user_id=user_id).all()]
+    certification_images += [url for (url,) in db.query(m.VolunteerCertification.image_url).filter(
+        or_(m.VolunteerCertification.user_id == user_id, m.VolunteerCertification.volunteer_id.in_(volunteers))).all()]
     db.query(m.MissionVerification).filter(m.MissionVerification.reviewed_by == user_id).update(
         {'reviewed_by':None}, synchronize_session=False)
     # Activities owned by other residents can outlive their linked issue post.
@@ -50,3 +53,6 @@ def delete_account(db, user_id):
     delete_profile_image(profile_image)
     for image in post_images:
         delete_post_image(image)
+
+    for image in certification_images:
+        delete_certification_image(image)

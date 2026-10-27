@@ -105,14 +105,14 @@ def pytest_cases(report):
             name=test.attrib['name']
             path,line,checks=python_source(test.attrib['classname'],name)
             if '/tests/unit/' in path: category,level='백엔드','단위'
-            elif path.endswith('test_issue_regressions.py'): category,level='백엔드','회귀(SQLite)'
+            elif path.endswith(('test_issue_regressions.py', 'test_feedback_regressions.py')): category,level='백엔드','회귀(SQLite·API)'
             elif '/tests/system/' in path: category,level='시스템','업무 흐름(API·DB)'
             elif '/tests/integration/' in path: category,level='통합','API·PostgreSQL'
             elif path.endswith('test_api_smoke.py'): category,level='통합','실행 서버 스모크'
             else: raise ValueError('Unclassified test: '+path)
             state='실패' if test.find('failure') is not None or test.find('error') is not None else (
                 '건너뜀' if test.find('skipped') is not None else '통과')
-            command='cd backend && venv/bin/python -m pytest '+path.removeprefix('backend/')+' -q'
+            command='python scripts/run_backend_tests.py '+path+' -q'
             if path.endswith('test_api_smoke.py'):
                 command='cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q'
             cases.append(record(path,name,category,level,command,state,at,float(test.get('time','0')),
@@ -248,7 +248,7 @@ def export(snapshot, output):
             cases.append(record(relative, node.name, category, '소스 목록·미실행',
                 'cd backend && python -m pytest ' + relative.removeprefix('backend/') + ' -q',
                 '미실행', line=node.lineno, checks=checks or '테스트 소스의 assertion 참고',
-                note='소스만 수집. 이번 병합에서는 사용자 요청에 따라 테스트를 실행하지 않음.'))
+                note='소스만 수집. 이번 실행 범위에 포함하지 않아 미실행으로 기록.'))
     cases+=browser_cases()
     ids=[case['id'] for case in cases]
     if len(ids)!=len(set(ids)): raise ValueError('Duplicate test IDs detected')

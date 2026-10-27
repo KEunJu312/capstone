@@ -1,6 +1,7 @@
 from app.security import require_community_access
-from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status
-from pydantic import BaseModel # 🌟 Base가 아니라 BaseModel로 수정
+from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status, Query
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 import datetime
 import uuid
@@ -23,10 +24,25 @@ def get_kst_today_str():
 
 # --- 미션 생성용 데이터 형식(Schema) 정의 ---
 class MissionCreateRequest(BaseModel):
-    title: str
-    description: str
-    reward_points: int
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=10000)
+    reward_points: int = Field(ge=0, le=1000000000, strict=True)
     mission_date: str
+
+    @field_validator("title", "description")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("빈 제목이나 내용을 입력할 수 없습니다.")
+        return value.strip()
+
+    @field_validator("mission_date")
+    @classmethod
+    def valid_date(cls, value):
+        parsed = datetime.date.fromisoformat(value)
+        if parsed.isoformat() != value:
+            raise ValueError("날짜는 YYYY-MM-DD 형식이어야 합니다.")
+        return value
 
 # ---------------------------------------------------------
 # 1. 오늘의 미션 및 내 인증 상태 조회 (유저용)
@@ -52,7 +68,7 @@ def get_daily_mission(
         MissionVerification.user_id == current_user.id,
         MissionVerification.mission_id == mission.id,
         MissionVerification.mission_date == today_str
-    ).first()
+    ).populate_existing().with_for_update().first()
 
     return {
         "mission": mission,
@@ -82,7 +98,7 @@ def verify_mission(
         MissionVerification.user_id == current_user.id,
         MissionVerification.mission_id == mission_id,
         MissionVerification.mission_date == today_str
-    ).first()
+    ).populate_existing().with_for_update().first()
     
     # 기록이 있는데 반려된 상태가 아니라면(대기 중이거나 이미 승인됨) 에러 발생
     if existing and existing.status != "REJECTED":
@@ -100,6 +116,7 @@ def verify_mission(
     file_url = f"/uploads/missions/{unique_filename}"
 
     # 🌟 5) DB 저장 (기존 반려 내역이 있으면 덮어쓰기, 없으면 새로 생성)
+    old_file = existing.photo_url if existing else None
     if existing and existing.status == "REJECTED":
         existing.photo_url = file_url
         existing.status = "PENDING"
@@ -115,7 +132,7 @@ def verify_mission(
         )
         db.add(new_verification)
 
-    commit_submission(db, file_path)
+    commit_submission(db, file_path, old_file)
 
     return {"status": "success", "message": "인증 제출이 완료되었습니다. 관리자 승인 대기 중입니다."}
     
@@ -142,6 +159,8 @@ def approve_mission(
     user = db.query(User).filter(User.id == verification.user_id).populate_existing().with_for_update().first()
 
     require_community_access(user)
+    if not mission or not 0 <= mission.reward_points <= 1000000000:
+        raise HTTPException(400, "미션 보상 설정을 확인해 주세요.")
 
     # 1) 상태 업데이트
     verification.status = "APPROVED"
@@ -222,7 +241,11 @@ def create_mission_admin(
         is_active=True
     )
     db.add(new_mission)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "해당 날짜에 이미 등록된 미션이 있습니다.")
     
     return {"status": "success", "message": "새로운 데일리 미션이 등록되었습니다!"}
 
@@ -230,16 +253,16 @@ def create_mission_admin(
 @router.get("/verifications")
 def get_pending_verifications(
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin) # 관리자만 접근 가능
+    admin: User = Depends(get_current_admin),
+    page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=100)
 ):
-    # PENDING 상태인 인증 내역을 모두 가져옵니다.
-    verifications = db.query(MissionVerification).filter(MissionVerification.status == "PENDING").all()
-    
+    rows = (db.query(MissionVerification, User, DailyMission)
+        .join(User, User.id == MissionVerification.user_id)
+        .join(DailyMission, DailyMission.id == MissionVerification.mission_id)
+        .filter(MissionVerification.status == "PENDING")
+        .order_by(MissionVerification.id).offset((page - 1) * limit).limit(limit).all())
     result = []
-    for v in verifications:
-        user = db.query(User).filter(User.id == v.user_id).first()
-        mission = db.query(DailyMission).filter(DailyMission.id == v.mission_id).first()
-        
+    for v, user, mission in rows:
         result.append({
             "id": v.id,
             "mission_title": mission.title,

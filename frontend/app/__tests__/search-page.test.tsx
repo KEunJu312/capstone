@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import SearchPage from "../search/page";
 import { jsonResponse } from "../testUtils";
 
@@ -23,7 +23,8 @@ describe("통합 검색", () => {
       return jsonResponse({ items: [{ id: 1, title: "동네 산책", content: "같이 걸어요" }], total_count: 1, total_pages: 1 });
     });
     render(await SearchPage({ searchParams: Promise.resolve({ q: "동네" }) }));
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    await screen.findByRole("link", { name: /커피/ });
     expect(screen.getByRole("link", { name: /커피/ })).toHaveAttribute("href", "/shop?search=%EB%8F%99%EB%84%A4");
     expect(screen.queryByRole("link", { name: /빵/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /커피/ })).toHaveTextContent("100P");
@@ -39,7 +40,7 @@ describe("통합 검색", () => {
       return jsonResponse({ items: [{ id: 7, title: "봉사 활동" }], total_count: 12, total_pages: 2 });
     });
     render(await SearchPage({ searchParams: Promise.resolve({ q: "봉사" }) }));
-    expect(screen.getByRole("status")).toHaveTextContent("검색 결과를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.");
+    expect(await screen.findByText("검색 결과를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /봉사 활동/ })).toHaveAttribute("href", "/volunteers/7");
     expect(within(screen.getByRole("navigation", { name: "검색 결과 페이지" })).getByRole("link", { name: /다음/ })).toHaveAttribute("href", "/search?q=%EB%B4%89%EC%82%AC&page=2");
   });

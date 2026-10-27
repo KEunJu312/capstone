@@ -39,21 +39,21 @@ it('does not accept an access token supplied in the login query string', () => {
 });
 
 it('submits social signup with the HttpOnly proof cookies', async () => {
-  window.history.replaceState({}, '', '/signup?provider=NAVER&social_id=123&nickname=사회주민');
+  window.history.replaceState({}, '', '/signup?ticket=single-use-signup-ticket');
   const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
-    String(input).endsWith('/regions') ? jsonResponse([{ id: 3, name: '기흥구' }]) :
-      jsonResponse({ access_token: 'verified-social-token' }),
+    String(input).endsWith('/regions') ? jsonResponse([{ id: 3, name: '경기도 용인시 기흥구' }]) :
+      String(input).endsWith('/auth/social/info') ? jsonResponse({ provider: 'NAVER', nickname: '사회주민' }) : jsonResponse({ access_token: 'verified-social-token' }),
   ));
   renderWithToast(<SignupPage />);
-  expect(await screen.findByText('STEP 2. 프로필 및 동네 설정')).toBeInTheDocument();
-  await screen.findByRole('option', { name: '기흥구' });
+  expect(await screen.findByText('네이버 계정으로 모여용을 시작하세요.')).toBeInTheDocument();
+  await screen.findByRole('option', { name: '경기도 용인시 기흥구' });
   fireEvent.change(screen.getByRole('combobox'), { target: { value: '3' } });
-  fireEvent.click(screen.getByLabelText('[필수] 서비스 이용약관 동의'));
-  fireEvent.click(screen.getByLabelText('[필수] 개인정보 수집 및 이용 동의'));
+  fireEvent.click(screen.getByLabelText('서비스 이용약관 동의'));
+  fireEvent.click(screen.getByLabelText('개인정보 수집·이용 동의'));
   fireEvent.click(screen.getByRole('button', { name: '가입 완료' }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/social\/signup$/),
     expect.objectContaining({ credentials: 'include', method: 'POST' })));
-  expect(await screen.findByText('사회주민 님, 환영합니다!')).toBeInTheDocument();
+  expect(await screen.findByText('가입을 완료했습니다')).toBeInTheDocument();
 });
 
 it('reuses the purchase key after a lost response and blocks an in-flight double click', async () => {
@@ -72,11 +72,15 @@ it('reuses the purchase key after a lost response and blocks an in-flight double
   });
   renderWithToast(<ShopPage />);
   const button = await screen.findByRole('button', { name: '교환' });
-  fireEvent.click(button); fireEvent.click(button);
+  fireEvent.click(button);
+  fireEvent.click(await screen.findByRole("button", { name: "확인" }));
+  await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/buy"))).toHaveLength(1));
+  fireEvent.click(button);
   expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/buy'))).toHaveLength(1);
   rejectPurchase(new Error('response lost'));
   expect(await screen.findByText('결과를 확인할 수 없습니다. 다시 시도하면 같은 요청으로 확인합니다.')).toBeInTheDocument();
   fireEvent.click(button);
+  fireEvent.click(await screen.findByRole('button', { name: '확인' }));
   expect(await screen.findByText('교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.')).toBeInTheDocument();
   const calls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/buy'));
   expect(calls).toHaveLength(2);

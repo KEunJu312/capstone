@@ -148,10 +148,10 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     });
     renderWithToast(<MyPage />);
 
-    expect(await screen.findByText("동네 이웃 님")).toBeInTheDocument();
+    expect(await screen.findByText("동네 이웃")).toBeInTheDocument();
     expect(screen.getByText("resident@example.com")).toBeInTheDocument();
-    expect(screen.getByText("85")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "포인트 내역" }));
+    expect(screen.getByText("85 P")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /보유 포인트/ }));
     expect(await screen.findByText("미션 보상")).toBeInTheDocument();
   });
 
@@ -174,7 +174,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     });
     renderWithToast(<MyPage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: /계정 설정/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /프로필 수정/ }));
 
     expect(await screen.findByText(/남은 기간: 약 30일/)).toBeInTheDocument();
     expect(screen.queryByText(/남은 기간: 약 31일/)).not.toBeInTheDocument();

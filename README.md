@@ -65,6 +65,24 @@ Docker 백엔드 대신 Python으로 직접 실행하려면 8000 포트의 백�
 개발환경 및 실행 방법은
 [개발환경 가이드](docs/개발환경가이드_모여용.pdf)를 참고
 
+### 회귀 검사 (2026-10-27)
+
+`.venv`에 `backend/requirements-test.txt`를 설치하고 프론트에서 `npm ci`를 실행한 뒤,
+루트에서 `powershell -File scripts/check_feedback.ps1`로 백엔드 회귀·Jest·앱 타입·Webpack 프로덕션 빌드를 순서대로 검사합니다.
+로컬 PostgreSQL이 필요합니다. `scripts/run_backend_tests.py`는 임시 스키마에 현재 모델을 만들고 종료 시 제거하므로 개발 테이블을 변경하지 않습니다.
+이 검사는 선택된 회귀 테스트이며 전체 브라우저·실제 외부 인증 검증을 대신하지 않습니다. 마이그레이션은 별도로 검사합니다.
+
+### 운영 전환과 업로드 백업
+
+- 기본 Compose는 로컬 개발용입니다. 운영 시 `docker compose -f docker-compose.yml -f docker-compose.production.yml ...`를 사용합니다.
+  `POSTGRES_PASSWORD`, `FRONTEND_URL`, `NEXT_PUBLIC_API_URL`을 실행 환경에서 주입하고 `backend/.env`의 DB 연결 정보도 같은 비밀번호로 맞춥니다. 기존 DB의 비밀번호는 환경변수 변경만으로 바뀌지 않습니다.
+- 프론트 공개 API·지도 키는 **이미지 빌드 시** 주입합니다. Docker 빌드 컨텍스트에서 `.env*`·로컬 업로드·개발 산출물을 제외합니다. 운영 이미지는 `next start`로 실행합니다.
+- DB 포트는 호스트 루프백에만 연결합니다. 공개 운영에서는 HTTPS 프록시·방화벽·인증 쿠키·CORS를 별도로 확인합니다. 이 저장소 변경은 실제 배포가 아닙니다.
+- 백엔드 `/app/uploads`는 `uploads_data` 볼륨에 보존됩니다. **기존 컨테이너를 교체하기 전에** 쓰기를 중지하고 `docker cp backend:/app/uploads <백업경로>` 등으로 기존 사진을 확보하여 새 볼륨으로 옮깁니다. 빈 볼륨만 연결하면 기존 컨테이너 사진은 자동 이전되지 않습니다.
+- DB와 사진을 같은 쓰기 중지 구간에 백업합니다. DB는 `pg_dump -Fc`, 사진은 업로드 볼륨의 tar 사본을 사용합니다. 백업은 접근을 제한하고, 별도 DB·볼륨에 복구한 뒤 사진 경로와 소유자 권한까지 검증합니다. `docker compose down -v`는 보존 볼륨을 삭제하므로 재배포 명령으로 사용하지 않습니다.
+- 배포 전 DB 백업 후 `alembic upgrade head`가 필요합니다. `j710_mission_date_unique`는 같은 날짜의 미션이 있으면 데이터를 지우지 않고 중단합니다. 보상·인증 연결을 확인해 중복을 정리한 뒤 재실행합니다.
+- 인증 사진은 기존 `/uploads` 주소에서 본인·관리자 토큰으로만 읽습니다. 프록시가 이 경로를 정적 디렉터리로 직접 제공하면 안 됩니다. 프론트는 인증 헤더로 읽은 임시 Blob URL을 사용합니다. 재제출·취소·활동 삭제·탈퇴의 DB 커밋 후 파일을 삭제하고, 삭제 실패는 `certification_image_cleanup_failed` 로그로 확인합니다. 기존 고아 파일과 과거 공개 캐시는 별도 운영 점검 대상입니다.
+
 ## 👥 팀원
 
 | 이름 | 역할 |

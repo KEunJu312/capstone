@@ -13,11 +13,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
   # 2. 백엔드(FastAPI) 컨테이너
   backend:
     build: ./backend
+    volumes:
+      - uploads_data:/app/uploads
     container_name: backend
     restart: always
     logging:
@@ -40,7 +42,9 @@ services:
 
   # 3. 프론트엔드(Next.js) 컨테이너
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: development
     container_name: frontend
     restart: always
     ports:
@@ -53,3 +57,4 @@ services:
 # 백엔드가 쓸 데이터베이스 저장소 정의 (에러가 났던 바로 그 부분!)
 volumes:
   postgres_data:
+  uploads_data:

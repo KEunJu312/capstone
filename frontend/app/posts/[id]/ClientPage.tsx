@@ -1,4 +1,5 @@
 "use client";
+import { readApiError, apiErrorMessage } from "@/app/lib/api";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
 
@@ -47,7 +48,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [detailError, setDetailError] = useState("");
-  
+
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -80,16 +81,16 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       setLikeCount(postData.like_count ?? 0);
       setScrapCount(postData.scrap_count ?? 0);
       setEditForm({ title: postData.title, content: postData.content });
-      
+
       setAdminStatusInput(postData.issue_status || "REVIEW");
       setAdminMemoInput(postData.admin_memo || "");
 
       const reads = [
         { path: "comments", apply: (data: any) => setComments(data) },
-        { path: `like/status?user_id=${userId}`, apply: (data: any) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
+        { path: `like/status`, apply: (data: any) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
         { path: "history", apply: (data: any) => setHistories(data) },
         { path: "volunteers", apply: (data: any) => setRelatedVolunteers(data) },
-        { path: `follow/status?user_id=${userId}`, apply: (data: any) => { setIsFollowing(data.following); setScrapCount(data.scrap_count ?? 0); } },
+        { path: `follow/status`, apply: (data: any) => { setIsFollowing(data.following); setScrapCount(data.scrap_count ?? 0); } },
       ];
       const results = await Promise.allSettled(reads.map(async ({ path, apply }) => {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/${path}`, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.timeout(8000) });
@@ -104,7 +105,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    
+
     //  [핵심 로직] 로그인 안 되어있으면 상세 페이지를 보여주지 않고 즉시 로그인 창으로 튕겨냅니다.
     if (!token) {
       showToast("상세 내용을 보려면 로그인이 필요합니다.", "info");
@@ -132,72 +133,78 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         //  하드코딩 이메일 검사 제거
         if (data) setIsAdmin(data.is_admin === true);
       }).catch(() => setIsAdmin(false));
-    } catch (e) { 
-      console.error(e); 
+    } catch (e) {
+      console.error(e);
     }
-    
+
     fetchData(userId);
   }, [postId, fetchData, router, showToast]);
 
   const handleDeletePost = async () => {
-    let reason = "";
-    
-    //  관리자가 남의 글을 지울 때만 사유 묻기
-    if (isAdmin && currentUserId !== post?.user_id) {
-      const input = (await requestText("삭제 사유는 작성자에게 안내됩니다.", "운영원칙 위반", { title: "게시물 삭제", confirmLabel: "삭제", danger: true, required: true }));
-      if (input === null) return; // 취소 누르면 중단
-      reason = input;
-    } else {
-      if (!(await confirmAction("게시물을 삭제하시겠습니까?", { title: "게시물 삭제", confirmLabel: "삭제", danger: true }))) return;
-    }
+    try {
+      let reason = "";
 
-    const token = localStorage.getItem("token");
-    //  사유(reason)를 주소 뒤에 붙여서 서버로 전송
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}?reason=${encodeURIComponent(reason)}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    
-    if (res.ok || res.status === 204) {
-      showToast("삭제되었습니다.", "success");
-      router.push("/posts");
-    }
+      //  관리자가 남의 글을 지울 때만 사유 묻기
+      if (isAdmin && currentUserId !== post?.user_id) {
+        const input = (await requestText("삭제 사유는 작성자에게 안내됩니다.", "운영원칙 위반", { title: "게시물 삭제", confirmLabel: "삭제", danger: true, required: true }));
+        if (input === null) return; // 취소 누르면 중단
+        reason = input;
+      } else {
+        if (!(await confirmAction("게시물을 삭제하시겠습니까?", { title: "게시물 삭제", confirmLabel: "삭제", danger: true }))) return;
+      }
+
+      const token = localStorage.getItem("token");
+      //  사유(reason)를 주소 뒤에 붙여서 서버로 전송
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}?reason=${encodeURIComponent(reason)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (res.ok || res.status === 204) {
+        showToast("삭제되었습니다.", "success");
+        router.push("/posts");
+      } else showToast(await readApiError(res, "게시물을 삭제하지 못했습니다."), "error");
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleUpdatePost = async () => {
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(editForm)
-    });
-    if (res.ok) {
-      showToast("수정되었습니다.", "success");
-      setIsEditing(false);
-      fetchData(currentUserId);
-    } else {
-      showToast("수정에 실패했습니다.", "error");
-    }
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(editForm)
+      });
+      if (res.ok) {
+        showToast("수정되었습니다.", "success");
+        setIsEditing(false);
+        fetchData(currentUserId);
+      } else {
+        showToast(await readApiError(res, "게시물을 수정하지 못했습니다."), "error");
+      }
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleAdminUpdate = async () => {
-    if (!(await confirmAction("관리자 변경 사항을 적용하시겠습니까?"))) return;
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ 
-        status: adminStatusInput, 
-        admin_memo: adminMemoInput 
-      })
-    });
-    
-    if (res.ok) {
-      showToast("이슈 상태와 메모가 업데이트되었습니다.", "success");
-      fetchData(currentUserId);
-    } else {
-      showToast("상태 변경에 실패했습니다. (관리자 권한 필요)", "error");
-    }
+    try {
+      if (!(await confirmAction("관리자 변경 사항을 적용하시겠습니까?"))) return;
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          status: adminStatusInput,
+          admin_memo: adminMemoInput
+        })
+      });
+
+      if (res.ok) {
+        showToast("이슈 상태와 메모가 업데이트되었습니다.", "success");
+        fetchData(currentUserId);
+      } else {
+        showToast(await readApiError(res, "상태를 변경하지 못했습니다."), "error");
+      }
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleReaction = async (kind: "like" | "follow") => {
@@ -214,7 +221,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         router.push("/login");
         return;
       }
-      if (!response.ok) throw new Error("반영하지 못했습니다. 다시 시도해 주세요.");
+      if (!response.ok) throw new Error(await readApiError(response, "반영하지 못했습니다. 다시 시도해주세요."));
       const data = await response.json();
       if (kind === "like") { setIsLiked(data.liked); setLikeCount(data.like_count); }
       else { setIsFollowing(data.following); setScrapCount(data.scrap_count); }
@@ -223,45 +230,50 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   };
 
   const handleCreateComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const token = localStorage.getItem("token");
-    if (!newComment.trim()) return;
+    try {
+      e.preventDefault();
+      const token = localStorage.getItem("token");
+      if (!newComment.trim()) return;
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ 
-        content: newComment,
-      is_anonymous: isAnonymousComment
-     })
-    });
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          content: newComment,
+        is_anonymous: isAnonymousComment
+       })
+      });
 
-    if (res.ok) {
-      setNewComment("");
-      fetchData(currentUserId);
-    }
+      if (res.ok) {
+        setNewComment("");
+        fetchData(currentUserId);
+      } else showToast(await readApiError(res, "댓글을 등록하지 못했습니다."), "error");
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleDeleteComment = async (commentId: number) => {
-    const comment = comments.find(c => c.id === commentId);
-    let reason = "";
-    
-    //  관리자가 남의 댓글을 지울 때만 사유 묻기
-    if (comment && isAdmin && currentUserId !== comment.user_id) {
-      const input = (await requestText("댓글 삭제 사유를 입력해 주세요.", "부적절한 내용", { title: "댓글 삭제", confirmLabel: "삭제", danger: true, required: true }));
-      if (input === null) return;
-      reason = input;
-    } else {
-      if (!(await confirmAction("댓글을 삭제하시겠습니까?", { title: "댓글 삭제", confirmLabel: "삭제", danger: true }))) return;
-    }
+    try {
+      const comment = comments.find(c => c.id === commentId);
+      let reason = "";
 
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/comments/${commentId}?reason=${encodeURIComponent(reason)}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    
-    if (res.ok || res.status === 204) fetchData(currentUserId);
+      //  관리자가 남의 댓글을 지울 때만 사유 묻기
+      if (comment && isAdmin && currentUserId !== comment.user_id) {
+        const input = (await requestText("댓글 삭제 사유를 입력해 주세요.", "부적절한 내용", { title: "댓글 삭제", confirmLabel: "삭제", danger: true, required: true }));
+        if (input === null) return;
+        reason = input;
+      } else {
+        if (!(await confirmAction("댓글을 삭제하시겠습니까?", { title: "댓글 삭제", confirmLabel: "삭제", danger: true }))) return;
+      }
+
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/comments/${commentId}?reason=${encodeURIComponent(reason)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (res.ok || res.status === 204) fetchData(currentUserId);
+      else showToast(await readApiError(res, "댓글을 삭제하지 못했습니다."), "error");
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleReportSubmit = async () => {
@@ -291,7 +303,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         setReportReason("욕설/비방");
         setCustomReason("");
       } else {
-        showToast(data.detail || "신고 처리에 실패했습니다.", "error");
+        showToast(apiErrorMessage(data, "신고를 접수하지 못했습니다.", res.status), "error");
       }
     } catch { showToast("신고를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error"); }
     finally { setReporting(false); }
@@ -316,7 +328,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         <VerificationNotice />
-        
+
         {isAdmin && post.post_type === 'ISSUE' && (
           <div className="bg-gray-800 text-white p-6 rounded-2xl shadow-lg mb-2 border border-gray-700">
             <h3 className="font-extrabold mb-4 flex items-center gap-2"> 관리자 이슈 컨트롤 패널</h3>
@@ -369,7 +381,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                  </span>
                  {post.post_type === 'ISSUE' && (
                     <span className={`text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm ${
-                      post.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' : 
+                      post.issue_status === 'RESOLVED' ? 'bg-green-500 text-white' :
                       post.issue_status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'
                     }`}>
                       {post.issue_status === 'RESOLVED' ? ' 해결됨' : post.issue_status === 'PARTICIPATING' ? ' 주민 참여 중' : ' 검토 중'}
@@ -383,16 +395,16 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               </div>
 
               {isEditing ? (
-                <input 
-                  type="text" 
-                  value={editForm.title} 
-                  onChange={e => setEditForm({...editForm, title: e.target.value})} 
+                <input
+                  type="text"
+                  value={editForm.title}
+                  onChange={e => setEditForm({...editForm, title: e.target.value})}
                   className="w-full text-2xl font-black text-gray-900 mb-2 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               ) : (
                 <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-snug">{post.title}</h1>
               )}
-              
+
               {/* [수정 후] */}
               <div className="text-xs font-bold text-gray-400 flex items-center gap-2">
                 <span className="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md">
@@ -404,7 +416,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                 )}
               </div>
             </div>
-            
+
             {(currentUserId === post.user_id || isAdmin) && (
               <div className="flex gap-2 flex-shrink-0">
                 {isEditing ? (
@@ -421,7 +433,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               </div>
             )}
           </div>
-          
+
           {post.post_type === 'ISSUE' && post.admin_memo && (
             <div className="bg-blue-50 border border-blue-100 p-6 mb-8 rounded-2xl relative overflow-hidden shadow-sm">
               <div className="absolute left-0 top-0 w-1.5 h-full bg-blue-500"></div>
@@ -436,11 +448,11 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
           <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px] mb-10 text-[15px]">
             {isEditing ? (
-              <textarea 
-                rows={8} 
-                value={editForm.content} 
-                onChange={e => setEditForm({...editForm, content: e.target.value})} 
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none resize-none" 
+              <textarea
+                rows={8}
+                value={editForm.content}
+                onChange={e => setEditForm({...editForm, content: e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
               />
             ) : (
               post.content
@@ -451,7 +463,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
           <div className="pt-6 border-t border-gray-100 flex flex-wrap gap-4 justify-between items-center">
             <div className="flex flex-wrap items-center gap-3">
-              <button 
+              <button
                 onClick={() => handleReaction("like")} disabled={reactionPending} aria-pressed={isLiked}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all shadow-sm ${
                   isLiked ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
@@ -462,7 +474,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               </button>
 
               {(
-                <button 
+                <button
                   onClick={() => handleReaction("follow")} disabled={reactionPending} aria-pressed={isFollowing}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all shadow-sm ${
                     isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-black hover:bg-yellow-100" : "bg-white border-gray-200 text-gray-600 font-bold hover:border-gray-300 hover:bg-gray-50"
@@ -475,7 +487,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             </div>
 
             {currentUserId > 0 && currentUserId !== post.user_id && (
-              <button 
+              <button
                 onClick={() => setShowReportModal(true)}
                 className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors underline flex-shrink-0"
               >
@@ -496,7 +508,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                   <div className="absolute -left-[31px] top-1 w-3 h-3 bg-blue-500 rounded-full border-[3px] border-white box-content shadow-sm"></div>
                   <div className="flex gap-3 items-center mb-2">
                     <span className={`text-[11px] font-black px-2.5 py-1 rounded-md shadow-sm ${
-                      h.status === 'RESOLVED' ? 'bg-green-500 text-white' : 
+                      h.status === 'RESOLVED' ? 'bg-green-500 text-white' :
                       h.status === 'PARTICIPATING' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'
                     }`}>
                       {h.status === 'RESOLVED' ? ' 해결됨' : h.status === 'PARTICIPATING' ? ' 참여 중' : ' 검토 중'}
@@ -527,12 +539,12 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                   <div>
                     <h4 className="font-extrabold text-gray-900 mb-1 group-hover:text-green-600 transition-colors">{vol.title}</h4>
                     <p className="text-xs font-bold text-gray-500">
-                      모집 인원: {vol.capacity}명 <span className="mx-2 text-gray-300">|</span> 
+                      모집 인원: {vol.capacity}명 <span className="mx-2 text-gray-300">|</span>
                       보상: <span className="text-green-600 font-black">{vol.reward_point}P</span>
                     </p>
                   </div>
-                  <Link 
-                    href={`/volunteers/detail?id=${vol.id}`} 
+                  <Link
+                    href={`/volunteers/detail?id=${vol.id}`}
                     className="bg-green-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-green-700 shadow-sm transition-colors w-full sm:w-auto text-center"
                   >
                     참여하기
@@ -547,19 +559,19 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           <h2 className="text-xl font-black text-gray-900">댓글 <span className="text-blue-600">{comments.length}</span></h2>
 
           <form onSubmit={handleCreateComment} className="flex flex-wrap gap-2">
-            <input 
-              type="text" 
-              value={newComment} 
+            <input
+              type="text"
+              value={newComment}
               onChange={e => setNewComment(e.target.value)}
-              placeholder="따뜻한 댓글을 남겨주세요." 
+              placeholder="따뜻한 댓글을 남겨주세요."
               className="flex-1 min-w-0 border border-gray-200 rounded-2xl px-5 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
             />
             <button type="submit" className="bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
               등록
             </button>
             <label className="flex items-center gap-2 cursor-pointer w-full">
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={isAnonymousComment}
                 onChange={(e) => setIsAnonymousComment(e.target.checked)}
                 className="w-4 h-4 text-blue-600 rounded border-gray-300"
@@ -589,7 +601,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             ))}
           </div>
         </section>
-        
+
         {showReportModal && <Modal title="게시물 신고" description="부적절한 사유를 선택해 주세요. 관리자가 검토한 뒤 조치합니다." dismissOnBackdrop={false} busy={reporting}
           onClose={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}
           footer={<><button type="button" disabled={reporting} className="seed-button seed-button-secondary" onClick={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}>취소</button><button type="button" disabled={reporting} className="seed-button seed-button-danger" onClick={handleReportSubmit}>{reporting ? "접수 중…" : "신고 접수"}</button></>}>

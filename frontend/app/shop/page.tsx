@@ -1,4 +1,5 @@
 "use client";
+import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useRef } from "react";
@@ -190,8 +191,7 @@ export default function ShopPage() {
         showToast("교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.", 'success');
         fetchData();
       } else {
-        const err = await res.json();
-        showToast(err.message || err.detail || "교환에 실패했습니다.", 'error');
+        showToast(await readApiError(res, "포인트 교환을 완료하지 못했습니다."), 'error');
       }
     } catch {
       // Keep the key: the server may have committed before the connection failed.

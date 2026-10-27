@@ -1,4 +1,5 @@
 "use client";
+import { readApiError } from "@/app/lib/api";
 import Modal from "../components/Modal";
 import VerificationNotice from "../components/VerificationNotice";
 
@@ -185,8 +186,8 @@ export default function VolunteerPage() {
         capacity: Number(capacity),
         activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", 
         reward_point: isAdmin ? Number(rewardPoint) : 0,
-        start_date: new Date(`${startDate}T00:00:00`).toISOString(), 
-        end_date: new Date(`${endDate}T23:59:59`).toISOString(),
+        start_date: new Date(`${startDate}T00:00:00+09:00`).toISOString(),
+        end_date: new Date(`${endDate}T23:59:59+09:00`).toISOString(),
         issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
@@ -197,7 +198,7 @@ export default function VolunteerPage() {
         fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
         showToast(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!", 'success'); 
       } else {
-        showToast(res.status === 401 ? "다시 로그인해 주세요." : "활동 등록에 실패했습니다. 입력 내용을 확인해 주세요.", "error");
+        showToast(await readApiError(res, "활동을 등록하지 못했습니다. 입력 내용을 확인해주세요."), "error");
       }
     } catch { showToast("서버에 연결하지 못했습니다. 입력 내용은 유지됩니다.", "error"); }
     finally { setLoading(false); }
@@ -225,8 +226,7 @@ const executePromote = async () => {
         fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
       } else {
         //  백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
-        const errorData = await res.json();
-        showToast(errorData.detail || "전환 처리에 실패했습니다.", 'error');
+        showToast(await readApiError(res, "공식 활동으로 전환하지 못했습니다."), 'error');
       }
     } catch (error) {
       showToast("서버와 통신하는 중 오류가 발생했습니다.", 'error');

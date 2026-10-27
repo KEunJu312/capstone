@@ -78,13 +78,13 @@ describe("데일리 미션", () => {
     fireEvent.change(container.querySelector('input[type="file"]')!, {
       target: { files: [photo] },
     });
-    expect(await screen.findByAltText("미리보기")).toHaveAttribute("src", "blob:test-photo");
+    expect(await screen.findByAltText("인증 사진 미리보기")).toHaveAttribute("src", "blob:test-photo");
     fireEvent.click(screen.getByRole("button", { name: "미션 인증 제출하기" }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][0]).toMatch(/\/missions\/14\/verify$/);
     expect(post.mock.calls[0][1]).toBeInstanceOf(FormData);
-    expect(await screen.findByText("심사 대기 중입니다!")).toBeInTheDocument();
+    expect(await screen.findByText("심사 대기")).toBeInTheDocument();
     expect(get).toHaveBeenCalledTimes(1);
   });
 
