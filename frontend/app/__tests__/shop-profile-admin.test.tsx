@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import AdminDashboardPage from "../admin/page";
 import MyPage from "../mypage/page";
 import ShopPage from "../shop/page";
@@ -50,7 +50,6 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
 
   it("로그인 사용자는 포인트 잔액으로 상품을 교환한다", async () => {
     setUserToken();
-    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
     const fetchMock =     jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith("/shop/products")) {
@@ -67,6 +66,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
 
     expect(await screen.findByText("120")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "교환" }));
+    fireEvent.click(await screen.findByRole("button", { name: "확인" }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(/\/shop\/products\/6\/buy$/),
@@ -183,7 +183,6 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
   it("마이페이지에서 로그아웃하면 토큰을 지우고 홈으로 이동한다", async () => {
     setUserToken();
     const router = configureNavigation("/mypage");
-    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
     jest.spyOn(globalThis, "fetch").mockImplementation(async input => jsonResponse(
       String(input).endsWith("/users/me")
         ? { id: 7, nickname: "동네 이웃", total_point: 0, is_admin: false }
@@ -192,9 +191,11 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     renderWithToast(<MyPage />);
 
     fireEvent.click(await screen.findByRole("button", { name: "로그아웃" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "로그아웃" }));
+    await waitFor(() => expect(localStorage.getItem("token")).toBeNull());
 
     expect(localStorage.getItem("token")).toBeNull();
-    expect(router.push).toHaveBeenCalledWith("/");
+    expect(router.replace).toHaveBeenCalledWith("/");
   });
 
   it("관리자 대시보드는 통계와 신고 자료를 불러온다", async () => {
@@ -222,8 +223,6 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
 
   it("관리자는 신고 접수를 반려 처리할 수 있다", async () => {
     setUserToken();
-    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
-    jest.spyOn(globalThis, "prompt").mockReturnValue("신고 대상이 아닌 게시글입니다.");
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
       if (url.endsWith("/posts/admin/reports")) {
@@ -249,6 +248,9 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
 
     expect(await screen.findByText("검토가 필요한 게시글")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "내역 반려" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "확인" }));
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "신고 대상이 아닌 게시물입니다." } });
+    fireEvent.click(screen.getByRole("button", { name: "확인" }));
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(

@@ -1,8 +1,11 @@
 "use client";
+import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
+import ServiceTitle from "../components/ServiceTitle";
 import { shortRegion, type RegionFilter } from "../lib/region";
 
 interface Post {
@@ -17,6 +20,10 @@ interface Post {
   created_at: string;
   is_notice: boolean;
   author_nickname?: string;
+  like_count?: number;
+  scrap_count?: number;
+  comment_count?: number;
+  image_url?: string | null;
 }
 
 interface Region {
@@ -35,6 +42,13 @@ export default function PostsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  useEffect(() => {
+    if (!photo) { setPhotoPreview(""); return; }
+    const url = URL.createObjectURL(photo); setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const [postType, setPostType] = useState("GENERAL"); 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -77,7 +91,7 @@ export default function PostsPage() {
       const queryString = params.toString();
       if (queryString) url += `?${queryString}`;
 
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(url, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) });
       if (res.ok) {
         const data = await res.json();
         setPosts(data.items);
@@ -88,8 +102,7 @@ export default function PostsPage() {
       }
     } catch (err) {
       if (controller.signal.aborted) return;
-      console.error("게시물 불러오기 실패:", err);
-      setError("서버와 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.");
+      setError("서버 응답이 지연되거나 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
       if (!controller.signal.aborted) setIsFetching(false);
     }
@@ -97,12 +110,16 @@ export default function PostsPage() {
 
   useEffect(() => {
     const initData = async () => {
+      const requestedTab = new URLSearchParams(window.location.search).get("tab");
+      const initialTab = requestedTab === "GENERAL" || requestedTab === "ISSUE" ? requestedTab : "ALL";
+      setActiveTab(initialTab);
+      if (initialTab !== "ALL") setPostType(initialTab);
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
       let availableRegions: Region[] = [];
 
       try {
-        const regRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`);
+        const regRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`, { signal: AbortSignal.timeout(5000) });
         if (regRes.ok) {
           const regData = await regRes.json();
           setRegions(regData);
@@ -116,7 +133,7 @@ export default function PostsPage() {
       if (token) {
         try {
           const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5000)
           });
           if (userRes.status === 401) {
             localStorage.removeItem("token");
@@ -135,7 +152,7 @@ export default function PostsPage() {
         } catch { setIsLoggedIn(false); }
       }
       setSelectedRegion(defaultRegion);
-      fetchPosts(defaultRegion, "ALL", "", 1);
+      fetchPosts(defaultRegion, initialTab, "", 1);
     };
     initData();
   }, [fetchPosts]);
@@ -167,24 +184,21 @@ export default function PostsPage() {
     setLoading(true);
     setSubmitError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ 
-          title, 
-          content, 
-          post_type: postType, 
-          is_notice: isAdmin ? isNotice : false,
-          is_anonymous: isAnonymous
-        }),
+      const payload = { title, content, post_type: postType, is_notice: isAdmin ? isNotice : false, is_anonymous: isAnonymous };
+      const body = new FormData();
+      if (photo) {
+        for (const [key, value] of Object.entries(payload)) body.append(key, String(value));
+        body.append("file", photo);
+      }
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts${photo ? "/with-image" : ""}`, {
+        method: "POST", headers: photo ? { Authorization: `Bearer ${token}` } : { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: photo ? body : JSON.stringify(payload), signal: AbortSignal.timeout(photo ? 30000 : 8000),
       });
 
       if (res.ok) {
         setTitle("");
         setContent("");
+        setPhoto(null);
         setIsNotice(false); 
         
         if (activeTab === "ALL") setPostType("GENERAL");
@@ -203,10 +217,11 @@ export default function PostsPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
-      <main className="max-w-[900px] mx-auto p-4 space-y-8 mt-6">
+      <main className="service-page-main max-w-[900px] mx-auto p-4 space-y-8 mt-6">
+        <VerificationNotice />
         
         <header className="board-heading">
-          <h1>{regionLabel} 동네 소식</h1>
+          <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
           <RegionPicker currentName={previousRegion.current.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion.current : "all")}>
@@ -276,14 +291,14 @@ export default function PostsPage() {
               </div>
 
               {isAdmin && (
-                <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-purple-50 rounded-xl border border-purple-100 transition-colors hover:bg-purple-100">
+                <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-[#DFF0FF] rounded-xl border border-blue-100 transition-colors hover:bg-blue-100">
                   <input 
                     type="checkbox" 
                     checked={isNotice}
                     onChange={(e) => setIsNotice(e.target.checked)}
-                    className="w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-[#DFF0FF]0"
                   />
-                  <span className="text-sm font-bold text-purple-700"> 이 글을 공지사항으로 등록하여 상단에 고정합니다.</span>
+                  <span className="text-sm font-bold text-blue-800"> 이 글을 공지사항으로 등록하여 상단에 고정합니다.</span>
                 </label>
               )}
 
@@ -322,6 +337,17 @@ export default function PostsPage() {
                 />
               </div>
 
+              <div className="post-upload">
+                <label>사진 첨부 (선택)<input type="file" accept="image/jpeg,image/png" onChange={event => {
+                  const file = event.target.files?.[0]; event.target.value = "";
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) { setSubmitError("사진은 JPG·PNG 형식, 최대 5MB로 첨부해 주세요."); return; }
+                  setPhoto(file); setSubmitError("");
+                }} /></label>
+                <p>JPG·PNG 1장, 최대 5MB. 상세에서는 원본 비율로 표시합니다.</p>
+                {photoPreview && <div><img src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
+              </div>
+
               {/*3. UI 체크박스 추가 (공지사항 체크박스 바로 아래나, 버튼 근처에 배치 */}
               {/* 아래 코드를 공지사항 체크박스 밑이나 제목(title) 입력란 근처에 붙여넣으세요 */}
               <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-gray-50 rounded-xl border border-gray-200 transition-colors hover:bg-gray-100 mt-2">
@@ -334,7 +360,7 @@ export default function PostsPage() {
                 <span className="text-sm font-bold text-gray-700"> 익명</span>
               </label>
 
-              {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
+              {submitError && <p role="alert" className="seed-callout seed-callout-danger">{submitError}</p>}
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
                   취소
@@ -377,13 +403,14 @@ export default function PostsPage() {
                 key={post.id} 
                 className={`block p-6 rounded-2xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 ${
                   post.is_notice 
-                    ? 'bg-gradient-to-r from-purple-50 to-white border-purple-200 hover:border-purple-400' 
+                    ? 'bg-[#DFF0FF] border-transparent hover:border-[#68B4FA]'
                     : 'bg-white border-gray-100 hover:border-blue-300'
                 }`}
               >
-                <div className="flex flex-wrap items-center gap-2 mb-3">
+                <PostPreview post={post} region={shortRegion(post.region_name || regions.find(region => region.id === post.region_id)?.name)} showAuthor>
+                <div className="flex flex-wrap items-center gap-2">
                   {post.is_notice && (
-                    <span className="text-[11px] font-black px-2.5 py-1 rounded-md bg-purple-100 text-purple-700">
+                    <span className="notice-label">
                        공지
                     </span>
                   )}
@@ -407,18 +434,7 @@ export default function PostsPage() {
                   )}
                 </div>
                 
-                <h3 className="text-lg font-extrabold text-gray-900 mb-2 leading-snug group-hover:text-blue-600">{post.title}</h3>
-                <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{post.content}</p>
-                {/* [수정 후] 닉네임 요소 추가 */}
-                <div className="text-xs font-medium text-gray-400 mt-4 flex justify-between items-center">
-                  <span className="flex flex-wrap gap-2">
-                    <time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + 'Z').toLocaleDateString('ko-KR')}</time>
-                    <span>{shortRegion(post.region_name || regions.find(region => region.id === post.region_id)?.name)}</span>
-                  </span>
-                  <span className="bg-gray-50 text-gray-500 px-2 py-1 rounded-md font-bold">
-                     {post.author_nickname || '동네 이웃'}
-                  </span>
-                </div>
+                </PostPreview>
               </Link>
             ))
           )} 

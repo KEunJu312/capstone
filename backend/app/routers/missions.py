@@ -1,3 +1,4 @@
+from app.security import require_community_access
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status
 from pydantic import BaseModel # 🌟 Base가 아니라 BaseModel로 수정
 from sqlalchemy.orm import Session
@@ -68,6 +69,7 @@ def verify_mission(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    require_community_access(current_user)
     today_str = get_kst_today_str()
 
     # 1) 해당 미션이 오늘 미션이 맞는지 검증
@@ -138,6 +140,8 @@ def approve_mission(
 
     mission = db.query(DailyMission).filter(DailyMission.id == verification.mission_id).first()
     user = db.query(User).filter(User.id == verification.user_id).populate_existing().with_for_update().first()
+
+    require_community_access(user)
 
     # 1) 상태 업데이트
     verification.status = "APPROVED"

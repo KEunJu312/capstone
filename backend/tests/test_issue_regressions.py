@@ -54,6 +54,10 @@ def add_user(db_session, *, total_point=0, is_admin=False):
     db_session.add(user)
     db_session.commit()
     db_session.refresh(user)
+    user.email_verified_at = user.phone_verified_at = user.residence_verified_at = datetime.utcnow()
+    user.identity_reference_hash = f"{user.id:064x}"
+    user.residence_region_id = user.region_id
+    db_session.commit()
     return user
 
 

@@ -21,11 +21,24 @@ ADMIN_EMAIL = "admin@test.com"
 # 1. 내 정보 조회
 @router.get("/me")
 def get_my_info(current_user: User = Depends(get_current_user)):
+    from app.security import residence_valid
     return {
         "id": current_user.id,
         "email": current_user.email,
         "nickname": current_user.nickname, # 🌟 드디어 닉네임 추가!
+        "profile_image_url": current_user.profile_image_url,
+        "nickname_updated_at": current_user.nickname_updated_at,
+        "phone_number": current_user.phone_number,
+        "country": current_user.country,
+        "phone_verified_at": current_user.phone_verified_at,
+        "email_verified_at": current_user.email_verified_at,
+        "login_provider": current_user.login_provider,
+        "has_password": bool(current_user.password),
         "region_id": current_user.region_id,
+        "region_name": current_user.region.name,
+        "residence_verified_at": current_user.residence_verified_at,
+        "residence_expires_at": current_user.residence_verified_at + timedelta(days=30) if current_user.residence_verified_at else None,
+        "residence_valid": residence_valid(current_user),
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,
         "is_admin": current_user.is_admin
@@ -229,6 +242,9 @@ def withdraw_my_account(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
+    from app.uploads import delete_post_image, delete_profile_image
+    profile_image = current_user.profile_image_url
+    post_images = [url for (url,) in db.query(Post.image_url).filter(Post.user_id == current_user.id, Post.image_url.isnot(None)).all()]
     user_id = current_user.id
 
     # 🌟 CASCADE가 설정되지 않은 연관 테이블 데이터 정리 (외래키 에러 방지)
@@ -252,5 +268,8 @@ def withdraw_my_account(
     # 4) 유저 본체 삭제 (Post, Comment, PostLike, Volunteer, PointHistory 등은 CASCADE로 자동 삭제됨)
     db.delete(current_user)
     db.commit()
+    for url in post_images:
+        delete_post_image(url)
+    delete_profile_image(profile_image)
 
     return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import ServiceTitle from '../../components/ServiceTitle';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/app/components/ToastContext';
 
@@ -155,34 +156,33 @@ export default function AdminMissionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
+    <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 관리자 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 rounded-2xl p-8 sm:p-10 text-white shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <section className="seed-hero">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
 
-              <h1 className="text-3xl font-black tracking-tight">데일리 미션 관리</h1>
+              <ServiceTitle icon="list_check">데일리 미션 관리</ServiceTitle>
             </div>
-            <p className="text-sm font-medium text-red-100 opacity-90 ml-1">데일리 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
+            <p className="text-sm font-medium text-gray-500 ml-1">데일리 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
           </div>
 
-          <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-          <div className="absolute right-40 -top-10 w-32 h-32 bg-yellow-300/20 rounded-full blur-xl pointer-events-none"></div>
+
         </section>
 
         {/* 탭 네비게이션 */}
-        <div className="flex gap-2 border-b border-gray-200 overflow-x-auto pb-0 scrollbar-hide">
+        <div className="seed-tabs" role="group" aria-label="미션 관리 보기">
           <button 
             onClick={() => setActiveTab("VERIFY")} 
-            className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "VERIFY" ? "bg-white text-blue-600 shadow-[0_-4px_10px_rgba(37,99,235,0.1)] border border-b-0 border-blue-100" : "bg-gray-50 text-gray-500 hover:bg-white hover:text-gray-800 border border-b-0 border-gray-200"}`}
+            aria-pressed={activeTab === "VERIFY"}
           >
             사진 심사 대기열 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{verifications.length}</span>
           </button>
           <button 
             onClick={() => setActiveTab("CREATE")} 
-            className={`px-6 py-3.5 text-sm font-bold whitespace-nowrap rounded-t-2xl transition-all ${activeTab === "CREATE" ? "bg-white text-green-600 shadow-[0_-4px_10px_rgba(22,163,74,0.1)] border border-b-0 border-green-100" : "bg-gray-50 text-gray-500 hover:bg-white hover:text-gray-800 border border-b-0 border-gray-200"}`}
+            aria-pressed={activeTab === "CREATE"}
           >
             미션 등록 및 내역
           </button>
@@ -193,8 +193,8 @@ export default function AdminMissionPage() {
           
           {/* 심사 탭 */}
           {activeTab === 'VERIFY' && (
-            <div className="lg:col-span-3 bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
-              <h2 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
+            <div className="lg:col-span-3 seed-panel">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                  유저 인증 심사
               </h2>
               
@@ -206,13 +206,13 @@ export default function AdminMissionPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {verifications.map(v => (
-                    <div key={v.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all group flex flex-col justify-between">
+                    <div key={v.id} className="seed-review-card group">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <p className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md w-fit mb-1">{v.user_email}</p>
-                          <h4 className="font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors">{v.mission_title}</h4>
+                          <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{v.mission_title}</h4>
                         </div>
-                        <span className="text-[10px] font-black px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm shrink-0">대기 중</span>
+                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm shrink-0">대기 중</span>
                       </div>
                       
                       <div className="w-full aspect-video bg-gray-100 rounded-xl mb-4 overflow-hidden border border-gray-200">
@@ -241,7 +241,7 @@ export default function AdminMissionPage() {
                       ) : (
                         <div className="flex gap-2 mt-auto">
                           <button onClick={() => setRejectingId(v.id)} className="flex-1 bg-white text-red-600 border-2 border-red-100 text-sm font-bold py-2.5 rounded-xl hover:bg-red-50 hover:border-red-300 transition-colors">반려</button>
-                          <button onClick={() => handleAction(v.id, 'APPROVED')} className="flex-1 bg-blue-600 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors">승인 (포인트 지급)</button>
+                          <button onClick={() => handleAction(v.id, 'APPROVED')} className="flex-1 bg-[#1D52C9] text-white text-sm font-bold py-2.5 rounded-xl hover:bg-[#1742A4] shadow-sm transition-colors">승인 (포인트 지급)</button>
                         </div>
                       )}
                     </div>
@@ -256,38 +256,38 @@ export default function AdminMissionPage() {
             <>
               {/* 좌측: 새 미션 폼 */}
               <div className="lg:col-span-1">
-                <form onSubmit={handleCreateMission} className="bg-white p-7 rounded-2xl border border-green-100 shadow-sm space-y-5 sticky top-24">
+                <form onSubmit={handleCreateMission} className="seed-panel space-y-5">
                   <div className="border-b border-gray-100 pb-3 mb-2">
-                    <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
+                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                        새 미션 등록
                     </h3>
                   </div>
                   
                   <div className="space-y-1">
-                    <label className="text-xs font-extrabold text-gray-700 ml-1">진행 날짜</label>
-                    <input type="date" required value={newDate} onChange={e => setNewDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
+                    <label className="text-xs font-semibold text-gray-700 ml-1">진행 날짜</label>
+                    <input type="date" required value={newDate} onChange={e => setNewDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white outline-none font-bold" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-extrabold text-gray-700 ml-1">미션 제목</label>
-                    <input type="text" required placeholder="예: 텀블러 사용하기 " value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none font-bold" />
+                    <label className="text-xs font-semibold text-gray-700 ml-1">미션 제목</label>
+                    <input type="text" required placeholder="예: 텀블러 사용하기 " value={newTitle} onChange={e => setNewTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white outline-none font-bold" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-extrabold text-gray-700 ml-1">상세 설명</label>
-                    <textarea required placeholder="예: 개인 텀블러를 사용한 사진을 찍어주세요." rows={3} value={newDesc} onChange={e => setNewDesc(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 bg-gray-50 focus:bg-white outline-none resize-none" />
+                    <label className="text-xs font-semibold text-gray-700 ml-1">상세 설명</label>
+                    <textarea required placeholder="예: 개인 텀블러를 사용한 사진을 찍어주세요." rows={3} value={newDesc} onChange={e => setNewDesc(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white outline-none resize-none" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-extrabold text-yellow-700 ml-1">보상 포인트</label>
+                    <label className="text-xs font-semibold text-yellow-700 ml-1">보상 포인트</label>
                     <input type="number" required min="0" value={newPoints} onChange={e => setNewPoints(Number(e.target.value))} className="w-full border border-yellow-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-yellow-500 bg-yellow-50 font-bold" />
                   </div>
-                  <button type="submit" disabled={loading} className="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl hover:bg-green-700 shadow-md transition-all mt-4">
+                  <button type="submit" disabled={loading} className="w-full bg-[#1D52C9] text-white font-bold py-3.5 rounded-xl hover:bg-[#1742A4] shadow-md transition-all mt-4">
                     {loading ? '등록 중...' : '미션 등록하기'}
                   </button>
                 </form>
               </div>
 
               {/* 우측: 미션 내역 리스트 */}
-              <div className="lg:col-span-2 bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
+              <div className="lg:col-span-2 seed-panel">
+                <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                    전체 미션 내역
                 </h3>
                 
@@ -298,15 +298,15 @@ export default function AdminMissionPage() {
                 ) : (
                   <div className="space-y-4">
                     {missions.map(m => (
-                      <div key={m.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group">
+                      <div key={m.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group">
                         <div>
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-black bg-green-100 text-green-700 px-2 py-0.5 rounded-md">{m.mission_date}</span>
-                            <h4 className="font-extrabold text-gray-900 group-hover:text-green-600 transition-colors">{m.title}</h4>
+                            <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">{m.mission_date}</span>
+                            <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{m.title}</h4>
                           </div>
                           <p className="text-xs text-gray-500">{m.description}</p>
                         </div>
-                        <span className="bg-blue-50 text-blue-600 text-sm font-black px-4 py-2 rounded-xl shrink-0">
+                        <span className="activity-reward shrink-0">
                           {m.reward_points}P 지급
                         </span>
                       </div>

@@ -1,7 +1,8 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Literal
 from typing import Optional, List
+from app.passwords import validate_password
 
 # 회원가입 요청 데이터
 class UserCreate(BaseModel):
@@ -9,6 +10,11 @@ class UserCreate(BaseModel):
     password: str
     region_id: int
     nickname: str
+
+    @field_validator("password")
+    @classmethod
+    def strong_password(cls, value):
+        return validate_password(value)
 
 # 로그인 요청 데이터
 class UserLogin(BaseModel):
@@ -69,6 +75,10 @@ class PostResponse(BaseModel):
     user_id: int
     region_id: int
     region_name: Optional[str] = None
+    like_count: int = 0
+    scrap_count: int = 0
+    comment_count: int = 0
+    image_url: Optional[str] = None
     post_type: str                      
     issue_status: Optional[str] = None  
     created_at: datetime
@@ -101,7 +111,23 @@ class CommentResponse(BaseModel):
     class Config:
         from_attributes = True
 
-class VolunteerCreate(BaseModel):
+ServiceCategory = Literal["ENVIRONMENT", "ANIMAL", "CARE", "EDUCATION", "CULTURE", "SAFETY", "RURAL", "OTHER"]
+
+
+class ActivityPlace(BaseModel):
+    location_address: Optional[str] = Field(default=None, max_length=300)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def coordinate_pair(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("위도와 경도를 함께 지정해 주세요.")
+        return self
+
+
+class VolunteerCreate(ActivityPlace):
+    service_category: ServiceCategory = "OTHER"
     title: str
     content: str
     location: str
@@ -112,7 +138,8 @@ class VolunteerCreate(BaseModel):
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
 
-class VolunteerUpdate(BaseModel):
+class VolunteerUpdate(ActivityPlace):
+    service_category: Optional[ServiceCategory] = None
     title: Optional[str] = None
     content: Optional[str] = None
     location: Optional[str] = None
@@ -120,7 +147,8 @@ class VolunteerUpdate(BaseModel):
     start_date: Optional[datetime] = None # 👈 추가
     end_date: Optional[datetime] = None   # 👈 추가
 
-class VolunteerResponse(BaseModel):
+class VolunteerResponse(ActivityPlace):
+    service_category: ServiceCategory = "OTHER"
     id: int
     title: str
     content: str

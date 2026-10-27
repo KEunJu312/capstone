@@ -1,8 +1,12 @@
 "use client";
+import Modal from "../../components/Modal";
+import VerificationNotice from "../../components/VerificationNotice";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import SeedIcon from "../../components/SeedIcon";
+import { postImageUrl } from "../../components/PostPreview";
 import { useToast } from '@/app/components/ToastContext';
 
 interface Post {
@@ -18,6 +22,9 @@ interface Post {
   updated_at: string | null;
   is_notice: boolean;
   author_nickname?: string;
+  like_count?: number;
+  scrap_count?: number;
+  image_url?: string | null;
 }
 
 interface Comment {
@@ -28,17 +35,18 @@ interface Comment {
   author_nickname?: string;
 }
 
-export default function PostDetailPage() {
+export default function PostDetailPage({ params }: { params?: { id: string } } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const postId = searchParams.get("id");
-  const { showToast } = useToast();
+  const postId = searchParams.get("id") || params?.id;
+  const { showToast, requestText, confirmAction } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [detailError, setDetailError] = useState("");
   
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
@@ -52,52 +60,45 @@ export default function PostDetailPage() {
   const [histories, setHistories] = useState<any[]>([]);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("욕설/비방");
+  const [reporting, setReporting] = useState(false);
   const [customReason, setCustomReason] = useState("");
 
   const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [scrapCount, setScrapCount] = useState(0);
+  const [reactionPending, setReactionPending] = useState(false);
 
   const [isAnonymousComment, setIsAnonymousComment] = useState(false);
 
   const fetchData = useCallback(async (userId: number) => {
+    setDetailError("");
     try {
-      const postRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`);
+      const postRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, { signal: AbortSignal.timeout(8000) });
       if (!postRes.ok) throw new Error("게시물을 찾을 수 없습니다.");
       const postData = await postRes.json();
       setPost(postData);
+      setLikeCount(postData.like_count ?? 0);
+      setScrapCount(postData.scrap_count ?? 0);
       setEditForm({ title: postData.title, content: postData.content });
       
       setAdminStatusInput(postData.issue_status || "REVIEW");
       setAdminMemoInput(postData.admin_memo || "");
 
-      const commentsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`);
-      if (commentsRes.ok) setComments(await commentsRes.json());
-
-      const likeRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/like/status?user_id=${userId}`);
-      if (likeRes.ok) {
-        const likeData = await likeRes.json();
-        setLikeCount(likeData.like_count);
-        setIsLiked(likeData.liked);
-      }
-
-      const historyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/history`);
-      if (historyRes.ok) setHistories(await historyRes.json());
-
-      const volRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/volunteers`);
-      if (volRes.ok) {
-        setRelatedVolunteers(await volRes.json());
-      }
-
-      if (userId > 0) {
-        const followRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/follow/status?user_id=${userId}`);
-        if (followRes.ok) {
-          const followData = await followRes.json();
-          setIsFollowing(followData.following);
-        }
-      }
+      const reads = [
+        { path: "comments", apply: (data: any) => setComments(data) },
+        { path: `like/status?user_id=${userId}`, apply: (data: any) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
+        { path: "history", apply: (data: any) => setHistories(data) },
+        { path: "volunteers", apply: (data: any) => setRelatedVolunteers(data) },
+        { path: `follow/status?user_id=${userId}`, apply: (data: any) => { setIsFollowing(data.following); setScrapCount(data.scrap_count ?? 0); } },
+      ];
+      const results = await Promise.allSettled(reads.map(async ({ path, apply }) => {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/${path}`, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error("추가 정보를 불러오지 못했습니다.");
+        apply(await response.json());
+      }));
+      if (results.some(result => result.status === "rejected")) showToast("일부 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.", "info");
     } catch (err: any) {
-      showToast(err.message, "error");
-      router.push("/posts");
+      setDetailError(err instanceof Error ? err.message : "게시물을 불러오지 못했습니다.");
     }
   }, [postId, router, showToast]);
 
@@ -112,22 +113,25 @@ export default function PostDetailPage() {
     }
 
     // 토큰 확인 후 ID 대기
-    if (!postId) return;
+    if (!postId || !/^\d+$/.test(postId)) {
+      setDetailError("유효하지 않은 상세 주소입니다.");
+      return;
+    }
 
     let userId = 0;
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
       userId = Number(payload.sub);
       setCurrentUserId(userId);
 
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
       })
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         //  하드코딩 이메일 검사 제거
         if (data) setIsAdmin(data.is_admin === true);
-      });
+      }).catch(() => setIsAdmin(false));
     } catch (e) { 
       console.error(e); 
     }
@@ -140,11 +144,11 @@ export default function PostDetailPage() {
     
     //  관리자가 남의 글을 지울 때만 사유 묻기
     if (isAdmin && currentUserId !== post?.user_id) {
-      const input = prompt("게시물 삭제 사유를 입력해주세요 (작성자에게 알림이 전송됩니다):", "운영원칙 위반");
+      const input = (await requestText("삭제 사유는 작성자에게 안내됩니다.", "운영원칙 위반", { title: "게시물 삭제", confirmLabel: "삭제", danger: true, required: true }));
       if (input === null) return; // 취소 누르면 중단
       reason = input;
     } else {
-      if (!confirm("게시물을 삭제하시겠습니까?")) return;
+      if (!(await confirmAction("게시물을 삭제하시겠습니까?", { title: "게시물 삭제", confirmLabel: "삭제", danger: true }))) return;
     }
 
     const token = localStorage.getItem("token");
@@ -177,7 +181,7 @@ export default function PostDetailPage() {
   };
 
   const handleAdminUpdate = async () => {
-    if (!confirm("관리자 변경 사항을 적용하시겠습니까?")) return;
+    if (!(await confirmAction("관리자 변경 사항을 적용하시겠습니까?"))) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/status`, {
       method: "PATCH",
@@ -196,34 +200,26 @@ export default function PostDetailPage() {
     }
   };
 
-  const handleLikeToggle = async () => {
+  const handleReaction = async (kind: "like" | "follow") => {
     const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/like`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    
-    if (res.ok) {
-      const data = await res.json();
-      setIsLiked(data.liked);
-      setLikeCount(data.like_count);
-    }
-  };
-
-  const handleFollowToggle = async () => {
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/follow`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    
-    if (res.ok) {
-      const data = await res.json();
-      setIsFollowing(data.following);
-      if (data.following) {
-        showToast("이 이슈를 팔로우했습니다. 진행 상황을 알림으로 받습니다!", "success");
+    if (!token) return router.push("/login");
+    setReactionPending(true);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/${kind}`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000),
+      });
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.dispatchEvent(new Event("auth-changed"));
+        router.push("/login");
+        return;
       }
-    }
+      if (!response.ok) throw new Error("반영하지 못했습니다. 다시 시도해 주세요.");
+      const data = await response.json();
+      if (kind === "like") { setIsLiked(data.liked); setLikeCount(data.like_count); }
+      else { setIsFollowing(data.following); setScrapCount(data.scrap_count); }
+    } catch (error) { showToast(error instanceof Error ? error.message : "서버와 연결할 수 없습니다.", "error"); }
+    finally { setReactionPending(false); }
   };
 
   const handleCreateComment = async (e: React.FormEvent) => {
@@ -252,11 +248,11 @@ export default function PostDetailPage() {
     
     //  관리자가 남의 댓글을 지울 때만 사유 묻기
     if (comment && isAdmin && currentUserId !== comment.user_id) {
-      const input = prompt("댓글 삭제 사유를 입력해주세요:", "부적절한 내용");
+      const input = (await requestText("댓글 삭제 사유를 입력해 주세요.", "부적절한 내용", { title: "댓글 삭제", confirmLabel: "삭제", danger: true, required: true }));
       if (input === null) return;
       reason = input;
     } else {
-      if (!confirm("댓글을 삭제하시겠습니까?")) return;
+      if (!(await confirmAction("댓글을 삭제하시겠습니까?", { title: "댓글 삭제", confirmLabel: "삭제", danger: true }))) return;
     }
 
     const token = localStorage.getItem("token");
@@ -269,7 +265,9 @@ export default function PostDetailPage() {
   };
 
   const handleReportSubmit = async () => {
+    if (reporting) return;
     const token = localStorage.getItem("token");
+    if (!token) return router.push("/login");
     let finalReason = reportReason;
     if (reportReason === "기타") {
       if (!customReason.trim()) {
@@ -278,22 +276,34 @@ export default function PostDetailPage() {
       finalReason = `기타: ${customReason}`;
     }
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/report`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ reason: finalReason })
-    });
+    setReporting(true);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason: finalReason }), signal: AbortSignal.timeout(8000)
+      });
 
-    const data = await res.json();
-    if (res.ok) {
-      showToast("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.", "success");
-      setShowReportModal(false);
-      setReportReason("욕설/비방");
-      setCustomReason("");
-    } else {
-      showToast(data.detail || "신고 처리에 실패했습니다.", "error");
-    }
+      const data = await res.json();
+      if (res.ok) {
+        showToast("신고가 정상 접수되었습니다. 관리자 검토 후 조치됩니다.", "success");
+        setShowReportModal(false);
+        setReportReason("욕설/비방");
+        setCustomReason("");
+      } else {
+        showToast(data.detail || "신고 처리에 실패했습니다.", "error");
+      }
+    } catch { showToast("신고를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error"); }
+    finally { setReporting(false); }
   };
+
+  if (detailError) return (
+    <div className="home-blue"><section className="home-shell home-card" role="alert">
+      <h1>게시물을 불러오지 못했습니다.</h1><p>{detailError}</p>
+      <button type="button" className="nav-auth mt-4" onClick={() => fetchData(currentUserId)}>다시 시도</button>
+      <Link href="/posts" className="nav-auth ml-2">목록으로</Link>
+    </section></div>
+  );
 
   if (!post) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
@@ -305,12 +315,13 @@ export default function PostDetailPage() {
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
+        <VerificationNotice />
         
         {isAdmin && post.post_type === 'ISSUE' && (
           <div className="bg-gray-800 text-white p-6 rounded-2xl shadow-lg mb-2 border border-gray-700">
             <h3 className="font-extrabold mb-4 flex items-center gap-2"> 관리자 이슈 컨트롤 패널</h3>
             <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-bold text-gray-300 w-16">진행 상태</span>
                 <select
                   className="text-sm font-bold border border-gray-600 rounded-xl px-4 py-2.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -349,7 +360,7 @@ export default function PostDetailPage() {
             <div className="w-full">
               <div className="flex items-center flex-wrap gap-2 mb-3">
                  {post.is_notice && (
-                   <span className="text-[11px] font-black px-2.5 py-1 rounded-md bg-purple-100 text-purple-700 shadow-sm">
+                   <span className="text-[11px] font-black px-2.5 py-1 rounded-md notice-label shadow-sm">
                       공지사항
                    </span>
                  )}
@@ -436,27 +447,29 @@ export default function PostDetailPage() {
             )}
           </div>
 
-          <div className="pt-6 border-t border-gray-100 flex justify-between items-center">
-            <div className="flex items-center gap-3">
+          {post.image_url && <img className="post-full-image mb-8" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} />}
+
+          <div className="pt-6 border-t border-gray-100 flex flex-wrap gap-4 justify-between items-center">
+            <div className="flex flex-wrap items-center gap-3">
               <button 
-                onClick={handleLikeToggle}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-full border-2 transition-all shadow-sm ${
+                onClick={() => handleReaction("like")} disabled={reactionPending} aria-pressed={isLiked}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all shadow-sm ${
                   isLiked ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                <span className={isLiked ? "scale-110 transition-transform" : ""}>{isLiked ? "" : ""}</span>
-                <span className="font-bold text-sm">공감 {likeCount}</span>
+                <SeedIcon name="heart" />
+                <span className="font-bold text-sm">좋아요 {likeCount}</span>
               </button>
 
-              {(post.post_type === 'ISSUE' || post.is_notice) && (
+              {(
                 <button 
-                  onClick={handleFollowToggle}
-                  className={`flex items-center gap-2 px-6 py-2.5 rounded-full border-2 transition-all shadow-sm ${
+                  onClick={() => handleReaction("follow")} disabled={reactionPending} aria-pressed={isFollowing}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all shadow-sm ${
                     isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-black hover:bg-yellow-100" : "bg-white border-gray-200 text-gray-600 font-bold hover:border-gray-300 hover:bg-gray-50"
                   }`}
                 >
-                  <span className={isFollowing ? "scale-110 transition-transform text-yellow-500" : ""}>{isFollowing ? "" : ""}</span>
-                  <span className="text-sm">{isFollowing ? "팔로잉" : "이슈 팔로우"}</span>
+                  <SeedIcon name="star" />
+                  <span className="text-sm">스크랩 {scrapCount}</span>
                 </button>
               )}
             </div>
@@ -533,25 +546,25 @@ export default function PostDetailPage() {
         <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
           <h2 className="text-xl font-black text-gray-900">댓글 <span className="text-blue-600">{comments.length}</span></h2>
 
-          <form onSubmit={handleCreateComment} className="flex gap-2">
+          <form onSubmit={handleCreateComment} className="flex flex-wrap gap-2">
             <input 
               type="text" 
               value={newComment} 
               onChange={e => setNewComment(e.target.value)}
               placeholder="따뜻한 댓글을 남겨주세요." 
-              className="flex-1 border border-gray-200 rounded-2xl px-5 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
+              className="flex-1 min-w-0 border border-gray-200 rounded-2xl px-5 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
             />
             <button type="submit" className="bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
               등록
             </button>
-            <label className="flex items-center gap-2 cursor-pointer ml-1 w-fit">
+            <label className="flex items-center gap-2 cursor-pointer w-full">
               <input 
                 type="checkbox" 
                 checked={isAnonymousComment}
                 onChange={(e) => setIsAnonymousComment(e.target.checked)}
                 className="w-4 h-4 text-blue-600 rounded border-gray-300"
               />
-              <span className="text-xs font-bold text-gray-500 hover:text-gray-700">익명으로 댓글 달기</span>
+              <span className="text-xs font-bold text-gray-500 hover:text-gray-700">익명</span>
             </label>
           </form>
 
@@ -577,64 +590,13 @@ export default function PostDetailPage() {
           </div>
         </section>
         
-        {showReportModal && (
-          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-            <div className="bg-white p-8 rounded-2xl max-w-sm w-full space-y-5 shadow-2xl">
-              <h3 className="font-black text-xl text-red-600 flex items-center gap-2">
-                 게시물 신고
-              </h3>
-              <p className="text-xs font-bold text-gray-500 leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100">
-                부적절한 게시물 사유를 선택해 주세요.<br/>관리자 검토 후 조치됩니다.
-              </p>
-              
-              <div className="space-y-3">
-                <select 
-                  value={reportReason} 
-                  onChange={(e) => {
-                    setReportReason(e.target.value);
-                    if (e.target.value !== "기타") setCustomReason("");
-                  }}
-                  className="w-full border border-gray-200 rounded-xl p-3.5 text-sm font-bold text-gray-700 focus:ring-2 focus:ring-red-500 outline-none bg-white"
-                >
-                  <option value="욕설/비방">욕설 및 타인 비방</option>
-                  <option value="광고/홍보">상업적 광고 및 홍보글</option>
-                  <option value="부적절한 내용">공공질서에 어긋나는 부적절한 내용</option>
-                  <option value="기타">기타 사유</option>
-                </select>
-
-                {reportReason === "기타" && (
-                  <input
-                    type="text"
-                    placeholder="어떤 문제가 있는지 짧게 설명해 주세요."
-                    value={customReason}
-                    onChange={(e) => setCustomReason(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl p-3.5 text-sm font-medium focus:ring-2 focus:ring-red-500 outline-none bg-white"
-                    autoFocus
-                  />
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button 
-                  onClick={() => {
-                    setShowReportModal(false);
-                    setReportReason("욕설/비방");
-                    setCustomReason("");
-                  }}
-                  className="flex-1 py-3 text-sm font-bold bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors"
-                >
-                  취소
-                </button>
-                <button 
-                  onClick={handleReportSubmit}
-                  className="flex-1 py-3 text-sm font-bold bg-red-600 text-white rounded-xl hover:bg-red-700 shadow-md transition-colors"
-                >
-                  신고 접수
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {showReportModal && <Modal title="게시물 신고" description="부적절한 사유를 선택해 주세요. 관리자가 검토한 뒤 조치합니다." dismissOnBackdrop={false} busy={reporting}
+          onClose={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}
+          footer={<><button type="button" disabled={reporting} className="seed-button seed-button-secondary" onClick={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}>취소</button><button type="button" disabled={reporting} className="seed-button seed-button-danger" onClick={handleReportSubmit}>{reporting ? "접수 중…" : "신고 접수"}</button></>}>
+          <div className="account-form"><label>신고 사유<select value={reportReason} onChange={event => { setReportReason(event.target.value); if (event.target.value !== "기타") setCustomReason(""); }}>
+            <option value="욕설/비방">욕설 및 타인 비방</option><option value="광고/홍보">상업적 광고 및 홍보</option><option value="부적절한 내용">부적절한 내용</option><option value="기타">기타 사유</option>
+          </select></label>{reportReason === "기타" && <label>상세 사유<textarea rows={3} maxLength={1000} value={customReason} onChange={event => setCustomReason(event.target.value)} placeholder="어떤 문제가 있는지 설명해 주세요." /></label>}</div>
+        </Modal>}
       </main>
     </div>
   );

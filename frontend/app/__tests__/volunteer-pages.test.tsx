@@ -119,7 +119,6 @@ describe("지역 참여", () => {
   it("로그인한 사용자는 활동을 확인하고 참여 신청을 전송한다", async () => {
     setUserToken();
     const router = configureNavigation("/", "id=13");
-    jest.spyOn(globalThis, "confirm").mockReturnValue(true);
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
       if (url.endsWith("/users/me")) {
@@ -151,6 +150,7 @@ describe("지역 참여", () => {
     expect(await screen.findByRole("heading", { name: "공원 정화 활동" })).toBeInTheDocument();
     expect(screen.getByText("기흥 호수공원")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /참여 신청하기/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "확인" }));
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(

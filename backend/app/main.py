@@ -9,7 +9,7 @@ import asyncio
 from app.database import Base, engine, get_db, SessionLocal
 from app import models
 from app.models import Region, User, PointLog
-from app.routers import auth, posts, volunteers, users, shop, missions, regions
+from app.routers import auth, posts, volunteers, users, shop, missions, regions, account, support, recovery
 from app.security import get_current_user
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
@@ -114,6 +114,9 @@ app.include_router(users.router)
 app.include_router(shop.router)
 app.include_router(missions.router)
 app.include_router(regions.router)
+app.include_router(account.router)
+app.include_router(recovery.router)
+app.include_router(support.router)
 
 
 @app.get("/")

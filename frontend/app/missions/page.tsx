@@ -1,7 +1,10 @@
 'use client';
+import VerificationNotice from '../components/VerificationNotice';
 
 import { useState, useEffect, ChangeEvent } from 'react';
 import axios from 'axios';
+import SeedIcon from '../components/SeedIcon';
+import ServiceTitle from '../components/ServiceTitle';
 import { useRouter } from 'next/navigation'; 
 import { useToast } from '@/app/components/ToastContext';
 
@@ -91,14 +94,16 @@ export default function DailyMissionPage() {
   );
 
   if (!mission) return (
-    <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center p-4">
-      <div className="bg-white p-10 rounded-2xl shadow-sm border border-gray-100 text-center max-w-sm w-full">
+    <main className="seed-page mission-page">
+        <VerificationNotice />
+      <header className="seed-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
+      <section className="seed-panel text-center">
 
         <h2 className="text-xl font-black text-gray-900 mb-2">미션이 없습니다.</h2>
         <p className="text-sm font-medium text-gray-500">오늘은 등록된 데일리 미션이 없습니다.<br/>내일 다시 와주세요!</p>
         <button onClick={() => router.push('/')} className="mt-6 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors">홈으로 돌아가기</button>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 
   //  [수정됨] 안전한 날짜 포맷팅 함수 (Invalid Date 방지)
@@ -110,98 +115,63 @@ export default function DailyMissionPage() {
   };
   
   return (
-    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800 flex flex-col items-center pt-8 sm:pt-16 px-4">
-      
-      <div className="max-w-[450px] w-full space-y-6">
-        {/*  [수정됨] 눈이 편안한 블루-인디고 그라데이션으로 변경 */}
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-8 rounded-2xl shadow-lg text-white text-center relative overflow-hidden">
-          <div className="absolute -left-10 -top-10 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
-          <div className="absolute right-0 bottom-0 w-24 h-24 bg-blue-300/20 rounded-full blur-xl"></div>
-          
-          <div className="relative z-10">
-            <h1 className="text-sm font-bold bg-white/20 px-3 py-1 rounded-full w-fit mx-auto mb-3 backdrop-blur-sm shadow-sm flex items-center gap-1.5">
-               데일리 미션
-            </h1>
-            <h2 className="text-2xl font-black mb-3">{mission.title}</h2>
-            <p className="text-blue-50 text-sm font-medium mb-6 leading-relaxed bg-black/10 p-3 rounded-xl backdrop-blur-sm">
-              {mission.description}
-            </p>
-            {/*  [수정됨] 형광 노란색 대신 화이트 반투명 뱃지로 변경 */}
-            <div className="inline-block bg-white/20 text-white border border-white/30 text-base font-black py-2 px-6 rounded-2xl shadow-sm backdrop-blur-sm">
-              보상 {mission.reward_points}P
-            </div>
-          </div>
+    <main className="seed-page mission-page">
+        <VerificationNotice />
+      <header className="seed-page-heading">
+        <ServiceTitle icon="list_check">데일리 미션</ServiceTitle>
+      </header>
+      <section className="seed-panel mission-summary">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <span className="seed-chip">오늘의 미션</span>
+          <time className="text-sm text-gray-500">{mission.mission_date}</time>
         </div>
+        <h2>{mission.title}</h2>
+        <p className="mission-description">{mission.description}</p>
+        <div className="mission-reward-row"><span>완료 보상</span><strong className="activity-reward">+{mission.reward_points.toLocaleString()} P</strong></div>
+      </section>
 
-        {/* 상태 및 폼 영역 */}
-        <div className="w-full">
-          {verification?.status === 'PENDING' && (
-            <div className="bg-white border-2 border-yellow-300 p-8 rounded-2xl text-center shadow-sm relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-32 h-32 bg-yellow-50 rounded-full"></div>
-
-              <h3 className="text-xl font-black text-yellow-600 mb-2 relative z-10">심사 대기 중입니다!</h3>
-              <p className="text-sm font-bold text-gray-500 relative z-10">관리자가 확인 후 포인트를 지급해 드립니다.</p>
-              {/*  [수정됨] Invalid Date 방지용 안전 포맷팅 함수 적용 */}
-              <p className="text-xs text-gray-400 mt-4 bg-gray-50 py-2 rounded-lg font-medium relative z-10">
-                제출 시간: {formatTime(verification.submitted_at)}
-              </p>
+      {verification?.status === 'PENDING' && (
+        <section className="seed-panel mission-status" aria-live="polite">
+          <span className="seed-chip seed-chip-warning">심사 대기</span>
+          <h2>인증 사진을 확인하고 있어요</h2>
+          <p>관리자가 확인한 후 포인트를 지급합니다.</p>
+          <p className="text-xs">제출 시간: {formatTime(verification.submitted_at)}</p>
+        </section>
+      )}
+      {verification?.status === 'APPROVED' && (
+        <section className="seed-panel mission-status" aria-live="polite">
+          <span className="seed-chip">인증 완료</span>
+          <h2>오늘의 미션을 완료했어요</h2>
+          <p>동네를 위한 작은 실천에 감사드려요.</p>
+          <strong className="activity-reward">+{mission.reward_points.toLocaleString()} P 지급 완료</strong>
+        </section>
+      )}
+      {(!verification || verification.status === 'REJECTED') && (
+        <section className="seed-panel space-y-6">
+          {verification?.status === 'REJECTED' && (
+            <div className="seed-callout seed-callout-danger" role="status">
+              <h3>인증 사진을 다시 확인해 주세요</h3>
+              <p>반려 사유: {verification.reject_reason}</p>
+              <p>안내된 사유를 확인하고 사진을 다시 제출해 주세요.</p>
             </div>
           )}
-
-          {verification?.status === 'APPROVED' && (
-            <div className="bg-white border-2 border-blue-400 p-8 rounded-2xl text-center shadow-sm relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-50 rounded-full"></div>
-
-              <h3 className="text-xl font-black text-blue-600 mb-2 relative z-10">인증이 완료되었습니다!</h3>
-              <div className="bg-blue-50 p-4 rounded-2xl mt-4 relative z-10 border border-blue-100">
-                <p className="text-sm font-extrabold text-blue-800 mb-1">지급된 포인트</p>
-                <p className="text-3xl font-black text-blue-600">+{mission.reward_points} P</p>
-              </div>
+          <div><h2>인증 사진</h2><p className="seed-description">오늘 날짜를 적은 메모와 함께 찍은 사진을 올려 주세요.</p></div>
+          {previewUrl ? (
+            <div className="relative">
+              <img src={previewUrl} alt="인증 사진 미리보기" className="w-full aspect-video object-cover rounded-2xl" />
+              <button aria-label="선택한 사진 삭제" onClick={() => { setPhoto(null); setPreviewUrl(null); }} className="mission-photo-remove">×</button>
             </div>
+          ) : (
+            <label className="mission-upload">
+              <SeedIcon name="article" /><strong>인증 사진 선택</strong><span>사진을 눌러 업로드해 주세요.</span>
+              <input aria-label="인증 사진 선택" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
+            </label>
           )}
-
-          {(!verification || verification.status === 'REJECTED') && (
-            <div className="bg-white p-7 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
-              {verification?.status === 'REJECTED' && (
-                <div className="bg-red-50 p-5 rounded-2xl mb-6 border border-red-200 relative overflow-hidden">
-                  <div className="absolute left-0 top-0 w-1.5 h-full bg-red-500"></div>
-                  <h3 className="font-black text-red-800 flex items-center gap-2 mb-2 text-base">
-                     인증이 반려되었습니다
-                  </h3>
-                  <p className="text-sm font-bold text-red-600 bg-white p-3 rounded-xl border border-red-100">사유: {verification.reject_reason}</p>
-                  <p className="text-xs font-bold text-gray-500 mt-3">안내된 사유를 확인하고 조건에 맞게 다시 사진을 올려주세요.</p>
-                </div>
-              )}
-
-              <div className="mb-6">
-                <label className="block text-sm font-extrabold text-gray-900 mb-3"> 인증 사진 업로드</label>
-                {previewUrl ? (
-                  <div className="relative group">
-                    <img src={previewUrl} alt="미리보기" className="w-full aspect-square object-cover rounded-2xl border-2 border-blue-200 shadow-sm transition-opacity group-hover:opacity-90" />
-                    <button onClick={() => { setPhoto(null); setPreviewUrl(null); }} className="absolute top-4 right-4 bg-gray-900/70 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold backdrop-blur-sm transition-colors shadow-md">×</button>
-                  </div>
-                ) : (
-                  <label className="w-full aspect-square bg-gray-50 border-2 border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-colors group">
-
-                    <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 text-center px-4 leading-relaxed">
-                      터치하여 사진을 선택하세요<br/>
-                      <span className="text-xs font-medium text-gray-400 mt-1 block">오늘 날짜를 적은 메모와 함께 찍어주세요</span>
-                    </span>
-                    <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-                  </label>
-                )}
-              </div>
-
-              <button 
-                onClick={handleSubmit} disabled={!photo || isLoading}
-                className="w-full bg-gray-900 hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-400 text-white font-black py-4 rounded-2xl shadow-md transition-all text-base"
-              >
-                {isLoading ? '인증 제출 중...' : (verification?.status === 'REJECTED' ? '수정 후 다시 인증하기' : '미션 인증 제출하기')}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+          <button onClick={handleSubmit} disabled={!photo || isLoading} className="seed-button seed-button-primary w-full">
+            {isLoading ? '인증 제출 중...' : (verification?.status === 'REJECTED' ? '수정 후 다시 인증하기' : '미션 인증 제출하기')}
+          </button>
+        </section>
+      )}
+    </main>
   );
 }

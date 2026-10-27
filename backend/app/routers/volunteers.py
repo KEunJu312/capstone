@@ -1,8 +1,9 @@
+from app.security import require_community_access
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import List, Optional, Literal
 from pydantic import BaseModel, Field
 from app.uploads import read_image, commit_submission
 
@@ -11,9 +12,9 @@ import uuid
 
 import math
 from app.database import get_db
-from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory
+from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory, Region
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
-from app.security import get_current_user
+from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 from app.dependencies import get_current_admin
 from app.models import PointHistory, PointLog
 from app.models import Notification
@@ -31,12 +32,21 @@ def get_volunteers(
     region_id: Optional[int] = None,
     activity_type: Optional[str] = None,
     search: Optional[str] = None,
+    district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
+    city: Optional[Literal["용인시"]] = None,
     page: int = 1,
     limit: int = 10,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    viewer: Optional[User] = Depends(get_optional_user),
 ):
-    query = db.query(Volunteer)
+    query = visible_authors(db.query(Volunteer), Volunteer, viewer, db)
     if region_id: query = query.filter(Volunteer.region_id == region_id)
+    if city:
+        from sqlalchemy import or_
+        query = query.filter(Volunteer.region.has(or_(Region.name.contains("용인시"),
+            Region.name.startswith("기흥구"), Region.name.startswith("수지구"), Region.name.startswith("처인구"))))
+    if district:
+        query = query.filter(Volunteer.region.has(Region.name.contains(district)))
     if activity_type: query = query.filter(Volunteer.activity_type == activity_type)
     if search: query = query.filter(Volunteer.title.ilike(f"%{search}%"))
 
@@ -53,6 +63,8 @@ def get_volunteers(
             "status": vol.status, "start_date": vol.start_date, "end_date": vol.end_date,
             "user_id": vol.user_id, "region_id": vol.region_id, "created_at": vol.created_at,
             "app_count": count,
+            "service_category": vol.service_category, "location_address": vol.location_address,
+            "latitude": vol.latitude, "longitude": vol.longitude,
             "issue_id": vol.issue_id # 🌟 핵심: 프론트엔드가 생활 의견과 연동할 수 있도록 값을 내려줍니다!
         }
         result.append(vol_dict)
@@ -68,12 +80,15 @@ def create_volunteer(
     current_user: User = Depends(get_current_user)
 ):
     # 🌟 하드코딩 제거: DB의 진짜 is_admin 값을 확인
+    require_community_access(current_user)
     if not current_user.is_admin:
         vol_in.activity_type = "COMMUNITY"
         vol_in.reward_point = 0
 
     new_vol = Volunteer(
         title=vol_in.title, content=vol_in.content, location=vol_in.location, capacity=vol_in.capacity,
+        service_category=vol_in.service_category, location_address=vol_in.location_address,
+        latitude=vol_in.latitude, longitude=vol_in.longitude,
         activity_type=vol_in.activity_type, reward_point=vol_in.reward_point, start_date=vol_in.start_date,
         end_date=vol_in.end_date, user_id=current_user.id, region_id=current_user.region_id, issue_id=vol_in.issue_id
     )
@@ -115,10 +130,12 @@ def apply_volunteer(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol:
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
+    ensure_not_blocked(db, current_user.id, vol.user_id)
     now = datetime.utcnow() # 👈 현재 시간 확인
 
     if now < vol.start_date:
@@ -206,6 +223,7 @@ def delete_volunteer(volunteer_id: int, db: Session = Depends(get_db), current_u
 # 7-2. 활동 수정 (🌟 id==1 제거)
 @router.patch("/{volunteer_id}", response_model=VolunteerResponse)
 def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
@@ -217,6 +235,14 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if vol_in.capacity is not None: vol.capacity = vol_in.capacity
     if vol_in.start_date is not None: vol.start_date = vol_in.start_date
     if vol_in.end_date is not None: vol.end_date = vol_in.end_date
+    if vol_in.service_category is not None: vol.service_category = vol_in.service_category
+    place_fields = {"location_address", "latitude", "longitude"}
+    if vol_in.location is not None and not place_fields.intersection(vol_in.model_fields_set):
+        vol.location_address = vol.latitude = vol.longitude = None
+    for name in place_fields.intersection(vol_in.model_fields_set):
+        setattr(vol, name, getattr(vol_in, name))
+    if (vol.latitude is None) != (vol.longitude is None):
+        raise HTTPException(422, "위도와 경도를 함께 지정해 주세요.")
     db.commit()
     db.refresh(vol)
     return vol
@@ -226,6 +252,7 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
 # 8. 활동 마감 (일괄 포인트 지급 제거 -> 상태만 마감으로 변경)
 @router.post("/{volunteer_id}/complete")
 def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
@@ -253,6 +280,7 @@ def create_certification_with_file(
     volunteer_id: int, content: str = Form(...), file: UploadFile = File(None),
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
+    require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
@@ -308,6 +336,7 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     if cert.status != "PENDING": raise HTTPException(status_code=400, detail="대기 중인 인증만 승인할 수 있습니다.")
     vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
+    require_community_access(u)
     cert.status = "APPROVED"
     if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
         u.total_point += vol.reward_point

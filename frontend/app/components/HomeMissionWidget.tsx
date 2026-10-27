@@ -32,7 +32,7 @@ export default function HomeMissionWidget() {
     const fetchDailyMission = async () => {
       try {
         const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` }, timeout: 8000
         });
         setMission(res.data.mission);
         setVerification(res.data.verification);
@@ -109,7 +109,7 @@ export default function HomeMissionWidget() {
           {badge}
         </div>
         <p className="text-gray-700 font-semibold">{mission.title}</p>
-        <p className="text-sm text-blue-600 font-black mt-1">+{mission.reward_points}P 지급</p>
+        <p className="mt-3"><strong className="activity-reward">+{mission.reward_points}P 지급</strong></p>
       </div>
       
       <Link 

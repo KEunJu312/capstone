@@ -1,114 +1,82 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import LoginPage from "../login/page";
 import SignupPage from "../signup/page";
+import { accountRequest } from "../lib/api";
 import { configureNavigation, jsonResponse, renderWithToast } from "../testUtils";
 
-jest.mock("next/navigation", () => ({
-  useRouter: jest.fn(),
-  usePathname: jest.fn(),
-  useSearchParams: jest.fn(),
-}));
+jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
+jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
+const request = jest.mocked(accountRequest);
 
 describe("인증 페이지", () => {
   beforeEach(() => {
-    localStorage.clear();
-    jest.clearAllMocks();
-    configureNavigation();
+    localStorage.clear(); sessionStorage.clear(); jest.clearAllMocks(); configureNavigation();
     window.history.replaceState({}, "", "/");
+    request.mockImplementation(async path => {
+      if (path === "/regions") return [{ id: 3, name: "경기도 용인시 기흥구" }];
+      if (path === "/account/verification-options") return { email_enabled: true, phone_enabled: false };
+      if (path === "/auth/signup/email/request") return { challenge_id: "a".repeat(32), message: "인증번호를 요청했습니다." };
+      if (path === "/auth/signup/email/confirm") return { email_ticket: "verified-ticket", message: "이메일을 확인했습니다." };
+      return { id: 1 };
+    });
   });
+  afterEach(() => { jest.restoreAllMocks(); });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
-  it("로그인 폼 제출 시 자격 증명을 전송하고 오류를 알린다", async () => {
-    const fetchMock = jest
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        jsonResponse({ detail: "이메일 또는 비밀번호가 올바르지 않습니다." }, 401),
-      );
+  it("로그인 오류를 안내하고 아이디 찾기를 제공한다", async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue(jsonResponse({ detail: "이메일 또는 비밀번호가 올바르지 않습니다." }, 400));
     renderWithToast(<LoginPage />);
-
-    fireEvent.change(screen.getByPlaceholderText("이메일 주소"), {
-      target: { value: "resident@example.com" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("비밀번호"), {
-      target: { value: "wrong-password" },
-    });
+    fireEvent.change(screen.getByLabelText("이메일"), { target: { value: "resident@example.com" } });
+    fireEvent.change(screen.getByLabelText("비밀번호"), { target: { value: "wrong-password" } });
     fireEvent.click(screen.getByRole("button", { name: "로그인" }));
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [, options] = fetchMock.mock.calls[0];
-    expect(JSON.parse(String(options?.body))).toEqual({
-      email: "resident@example.com",
-      password: "wrong-password",
-    });
     expect(await screen.findByText("이메일 또는 비밀번호가 올바르지 않습니다.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "아이디 찾기" })).toHaveAttribute("href", "/account/find-id");
     expect(localStorage.getItem("token")).toBeNull();
   });
 
-  it("회원가입은 비밀번호 일치와 필수 약관 동의 전에는 다음 단계로 진행하지 않는다", async () => {
-    const fetchMock = jest
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(jsonResponse([]));
+  it("이메일 확인과 필수 동의 없이 가입할 수 없다", async () => {
     renderWithToast(<SignupPage />);
-
-    fireEvent.change(screen.getByPlaceholderText("이메일 주소"), {
-      target: { value: "resident@example.com" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("비밀번호"), {
-      target: { value: "secret1" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("비밀번호 확인"), {
-      target: { value: "secret2" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "다음 단계로" }));
-
-    expect(await screen.findByText("비밀번호가 일치하지 않습니다.")).toBeInTheDocument();
-    expect(screen.getByText("STEP 1. 계정 정보")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await screen.findByLabelText("가입 이메일");
+    expect(screen.getByRole("button", { name: "가입 완료" })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("서비스 이용약관 동의"));
+    fireEvent.click(screen.getByLabelText("개인정보 수집·이용 동의"));
+    expect(screen.getByRole("button", { name: "가입 완료" })).toBeDisabled();
+    expect(request.mock.calls.some(([path]) => path === "/auth/signup")).toBe(false);
   });
 
-  it("필수 입력·약관을 확인하고 지역과 닉네임을 포함해 가입을 완료한다", async () => {
-    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      if (String(input).endsWith("/regions")) {
-        return Promise.resolve(jsonResponse([{ id: 3, name: "기흥구" }]));
-      }
-      return Promise.resolve(jsonResponse({ access_token: "registered-token" }));
+  it("이메일 입력 시 인증 요청을 허용하고 발송 오류를 화면에 표시한다", async () => {
+    request.mockImplementation(async path => {
+      if (path === "/regions") return [{ id: 3, name: "경기도 용인시 기흥구" }];
+      if (path === "/auth/signup/email/request") throw new Error("인증 메일을 보내지 못했습니다.");
+      return { email_enabled: false };
     });
     renderWithToast(<SignupPage />);
+    fireEvent.change(await screen.findByLabelText("가입 이메일"), { target: { value: "resident@gmail.com" } });
+    fireEvent.click(screen.getByLabelText("서비스 이용약관 동의"));
+    fireEvent.click(screen.getByLabelText("개인정보 수집·이용 동의"));
+    expect(screen.getByRole("button", { name: "인증번호 받기" })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("인증 메일을 보내지 못했습니다.");
+    expect(screen.queryByLabelText("이메일 인증번호")).not.toBeInTheDocument();
+  });
 
-    fireEvent.change(screen.getByPlaceholderText("이메일 주소"), {
-      target: { value: "resident@example.com" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("비밀번호"), {
-      target: { value: "secret1" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("비밀번호 확인"), {
-      target: { value: "secret1" },
-    });
-    fireEvent.click(screen.getByLabelText("[필수] 서비스 이용약관 동의"));
-    fireEvent.click(screen.getByLabelText("[필수] 개인정보 수집 및 이용 동의"));
-    fireEvent.click(screen.getByRole("button", { name: "다음 단계로" }));
-
-    expect(await screen.findByText("STEP 2. 프로필 및 동네 설정")).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText("예: 기흥구보안관"), {
-      target: { value: "기흥구 이웃" },
-    });
+  it("이메일 확인 권한과 약관 버전을 포함해 가입한다", async () => {
+    renderWithToast(<SignupPage />);
+    await screen.findByLabelText("가입 이메일");
+    fireEvent.click(screen.getByLabelText("서비스 이용약관 동의"));
+    fireEvent.click(screen.getByLabelText("개인정보 수집·이용 동의"));
+    fireEvent.change(screen.getByLabelText("가입 이메일"), { target: { value: "resident@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
+    fireEvent.change(await screen.findByLabelText("이메일 인증번호"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "이메일 확인" }));
+    await screen.findByRole("button", { name: "이메일 확인 완료" });
+    fireEvent.change(screen.getByLabelText("비밀번호", { exact: true }), { target: { value: "Signup-test123!" } });
+    fireEvent.change(screen.getByLabelText("비밀번호 확인"), { target: { value: "Signup-test123!" } });
+    fireEvent.change(screen.getByLabelText("닉네임"), { target: { value: "기흥구 이웃" } });
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "가입 완료" }));
-
-    expect(await screen.findByText("기흥구 이웃 님, 환영합니다!")).toBeInTheDocument();
-    const signupCall = fetchMock.mock.calls.find(([url]) =>
-      String(url).endsWith("/auth/signup"),
-    );
-    expect(signupCall).toBeDefined();
-    expect(JSON.parse(String(signupCall?.[1]?.body))).toEqual({
-      email: "resident@example.com",
-      password: "secret1",
-      region_id: 3,
-      nickname: "기흥구 이웃",
-    });
-    expect(localStorage.getItem("token")).toBe("registered-token");
+    await screen.findByRole("heading", { name: "가입을 완료했습니다" });
+    const call = request.mock.calls.find(([path]) => path === "/auth/signup");
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ email: "resident@example.com", password: "Signup-test123!", region_id: 3, nickname: "기흥구 이웃", email_ticket: "verified-ticket", terms_accepted: true, privacy_accepted: true, policy_version: "2026-10-27" });
+    expect(localStorage.getItem("token")).toBeNull();
   });
 });

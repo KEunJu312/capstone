@@ -15,11 +15,12 @@ def login(client, user):
 
 
 def test_resident_and_administrator_complete_rewards_and_redemption_workflow(
-    client, db_session, region
+    client, db_session, region, verified_signup_payload
 ):
     signup = client.post(
         "/auth/signup",
         json={
+            **verified_signup_payload("workflow-resident@example.test"),
             "email": "workflow-resident@example.test",
             "password": "Test-password-123!",
             "region_id": region.id,
@@ -30,6 +31,10 @@ def test_resident_and_administrator_complete_rewards_and_redemption_workflow(
     resident = db_session.query(models.User).filter_by(
         email="workflow-resident@example.test"
     ).one()
+    resident.phone_verified_at = resident.residence_verified_at = datetime.utcnow()
+    resident.identity_reference_hash = "f" * 64
+    resident.residence_region_id = region.id
+    db_session.flush()
     resident_headers = login(client, resident)
 
     issue = client.post(

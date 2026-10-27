@@ -1,3 +1,4 @@
+from app.security import require_community_access
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -35,12 +36,14 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db), curren
 # 3. 상품 교환 (포인트 차감) - 🌟 쿠폰 초기 잔액 설정 추가
 @router.post("/products/{product_id}/buy")
 def buy_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_community_access(current_user)
     product = db.query(Product).filter(Product.id == product_id).populate_existing().with_for_update().first()
     if not product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     
     if not product.is_active or product.price is None or product.price <= 0:
         raise HTTPException(status_code=400, detail="교환할 수 없는 상품입니다.")
     current_user = db.query(User).filter(User.id == current_user.id).populate_existing().with_for_update().one()
+    require_community_access(current_user)
     if current_user.total_point < product.price:
         raise HTTPException(status_code=400, detail="포인트가 부족합니다.")
         
@@ -216,6 +219,7 @@ def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = 
     if not coupon:
         raise HTTPException(status_code=404, detail="존재하지 않는 쿠폰입니다.")
         
+    require_community_access(db.query(User).filter(User.id == coupon.user_id).populate_existing().with_for_update().one())
     if coupon.is_used:
         raise HTTPException(status_code=400, detail="이미 전액 사용 완료된 쿠폰입니다.")
         

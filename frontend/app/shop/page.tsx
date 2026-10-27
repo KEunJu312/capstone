@@ -1,8 +1,10 @@
 "use client";
+import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ServiceTitle from "../components/ServiceTitle";
 import { useToast } from "@/app/components/ToastContext";
 
 interface Product { 
@@ -23,7 +25,7 @@ const shuffleArray = (array: any[]) => [...array].sort(() => 0.5 - Math.random()
 
 export default function ShopPage() {
   const router = useRouter();
-  const { showToast } = useToast();
+  const { showToast, confirmAction } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -100,7 +102,7 @@ export default function ShopPage() {
 
   const handleSyncAPI = async (type: "coupons" | "locals") => {
     const isCoupon = type === "coupons";
-    if (!confirm(`외부 ${isCoupon ? "쿠폰" : "특산물"} API에서 새로운 랜덤 상품들을 동기화하시겠습니까?`)) return;
+    if (!(await confirmAction(`외부 ${isCoupon ? "쿠폰" : "특산물"} API에서 새로운 랜덤 상품들을 동기화하시겠습니까?`))) return;
     
     isCoupon ? setIsSyncingCoupon(true) : setIsSyncingLocal(true);
     try {
@@ -167,7 +169,7 @@ export default function ShopPage() {
 
   const handleBuy = async (productId: number, productName: string, productPrice: number) => {
     if (!isLoggedIn) return showToast("로그인이 필요합니다.", 'error');
-    if (!confirm(`[${productName}] 상품을 교환하시겠습니까?\n차감 포인트: ${productPrice}P`)) return;
+    if (!(await confirmAction(`[${productName}] 상품을 교환하시겠습니까?\n차감 포인트: ${productPrice}P`))) return;
     const token = localStorage.getItem("token");
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products/${productId}/buy`, { 
       method: "POST", 
@@ -198,24 +200,22 @@ export default function ShopPage() {
     : displayLocals;
 
   return (
-    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
-      <main className="max-w-[1000px] mx-auto p-4 sm:p-6 space-y-8 mt-6">
+    <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
+      <main className="service-page-main max-w-[1000px] mx-auto p-4 sm:p-6 space-y-8 mt-6">
+        <VerificationNotice />
+        <header className="board-heading"><ServiceTitle icon="market_check">포인트 상점</ServiceTitle></header>
         
         {/* 1. 상단 포인트 요약 배너 */}
-        <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 rounded-2xl p-8 sm:p-10 text-white shadow-[0_15px_35px_-10px_rgba(37,99,235,0.4)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <section className="seed-hero">
           <div className="z-10">
-            <div className="inline-flex items-center gap-2 mb-3 bg-white/20 backdrop-blur-md border border-white/30 px-3.5 py-1 rounded-full text-xs font-bold shadow-sm">
-
-              <span>모여용 포인트 리워드</span>
-            </div>
-            <p className="text-blue-100 text-sm font-medium">사용 가능한 보유 포인트</p>
-            <div className="text-4xl sm:text-5xl font-black tracking-tight mt-1">
+            <p className="text-gray-500 text-sm font-medium">사용 가능한 보유 포인트</p>
+            <div className="seed-point-balance">
               {isLoggedIn && userInfo ? (
                 <>
-                  {userInfo.total_point.toLocaleString()} <span className="text-2xl sm:text-3xl text-yellow-300 font-extrabold ml-1">P</span>
+                  {userInfo.total_point.toLocaleString()} <span className="text-2xl sm:text-3xl text-[#1D52C9] font-semibold ml-1">P</span>
                 </>
               ) : (
-                <Link href="/login" className="text-xl sm:text-2xl text-blue-100 underline hover:text-white transition">
+                <Link href="/login" className="text-xl sm:text-2xl text-gray-500 underline hover:text-[#1D52C9] transition">
                   로그인 후 확인하기 &gt;
                 </Link>
               )}
@@ -225,14 +225,13 @@ export default function ShopPage() {
           <div className="z-10 flex gap-3">
             <Link 
               href="/mypage" 
-              className="bg-white text-blue-600 text-sm font-black px-6 py-3.5 rounded-2xl hover:bg-blue-50 hover:shadow-lg transition-all shadow-sm"
+              className="seed-button seed-button-secondary"
             >
               내 쿠폰함 바로가기
             </Link>
           </div>
 
-          <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-          <div className="absolute right-40 -top-10 w-32 h-32 bg-yellow-300/20 rounded-full blur-xl pointer-events-none"></div>
+
         </section>
 
         {/* 2. 상품 검색창 */}
@@ -243,7 +242,7 @@ export default function ShopPage() {
             placeholder="교환하고 싶은 상품권이나 지역 특산물을 검색해 보세요!" 
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-white border border-gray-200 rounded-2xl pl-14 pr-12 py-4 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm transition placeholder-gray-400"
+            className="w-full bg-white border border-gray-200 rounded-2xl pl-4 pr-12 py-4 text-sm font-semibold focus:ring-2 focus:ring-[#5299EB] focus:outline-none shadow-sm transition placeholder-gray-400"
           />
           {searchQuery && (
             <button 
@@ -260,21 +259,21 @@ export default function ShopPage() {
           <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
 
-              <h4 className="font-extrabold text-gray-900 text-base">상점 관리자 컨트롤</h4>
+              <h4 className="font-semibold text-gray-900 text-base">상점 관리자 컨트롤</h4>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button 
                 onClick={() => handleSyncAPI("coupons")} 
                 disabled={isSyncingCoupon} 
-                className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300 text-sm"
+                className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-[#1D52C9] text-white hover:bg-[#1742A4] disabled:bg-blue-300 text-sm"
               >
                 {isSyncingCoupon ? " 연동 처리 중..." : " 쿠폰 데이터 동기화"}
               </button>
               <button 
                 onClick={() => handleSyncAPI("locals")} 
                 disabled={isSyncingLocal} 
-                className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-300 text-sm"
+                className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-[#1D52C9] text-white hover:bg-[#1742A4] disabled:bg-blue-300 text-sm"
               >
                 {isSyncingLocal ? " 연동 처리 중..." : " 특산물 데이터 동기화"}
               </button>
@@ -295,7 +294,7 @@ export default function ShopPage() {
                     <select 
                       value={category} 
                       onChange={e => setCategory(e.target.value)} 
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#5299EB] outline-none"
                     >
                       <option value="COUPON">자동 동기화 쿠폰 (랜덤 노출)</option>
                       <option value="LOCAL">동네 특산물 (카드 앨범형)</option>
@@ -308,7 +307,7 @@ export default function ShopPage() {
                       required 
                       value={name} 
                       onChange={e => setName(e.target.value)} 
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none"
                     />
                   </div>
                   <div>
@@ -318,7 +317,7 @@ export default function ShopPage() {
                       type="number" 
                       value={price} 
                       onChange={e => setPrice(Number(e.target.value))} 
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-bold" 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none font-bold"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -326,7 +325,7 @@ export default function ShopPage() {
                     <input 
                       value={imageUrl} 
                       onChange={e => setImageUrl(e.target.value)} 
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -335,7 +334,7 @@ export default function ShopPage() {
                       required 
                       value={description} 
                       onChange={e => setDescription(e.target.value)} 
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none"
                     />
                   </div>
                 </div>
@@ -351,7 +350,7 @@ export default function ShopPage() {
                   )}
                   <button 
                     type="submit" 
-                    className="px-7 py-2.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md text-sm transition"
+                    className="px-7 py-2.5 bg-[#1D52C9] text-white rounded-xl font-bold hover:bg-[#1742A4] shadow-md text-sm transition"
                   >
                     {editingId ? "수정 완료" : "상품 등록하기"}
                   </button>
@@ -363,10 +362,10 @@ export default function ShopPage() {
 
         {/*  추가된 수동 쿠폰 전용 섹션 */}
         {(finalManualCoupons.length > 0 || isAdmin) && (
-          <section className="bg-white p-7 sm:p-8 rounded-2xl border border-purple-100 shadow-sm space-y-6">
-            <div className="flex justify-between items-center border-b border-gray-100 pb-4">
+          <section className="seed-panel space-y-6">
+            <div className="seed-section-heading">
               <div>
-                <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
+                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                    스페셜 모바일 쿠폰
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">관리자가 등록한 한정판 쿠폰입니다.</p>
@@ -381,10 +380,10 @@ export default function ShopPage() {
               ) : finalManualCoupons.map(product => (
                 <div 
                   key={product.id} 
-                  className="bg-purple-50/30 hover:bg-white border border-purple-100 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-4 p-4 rounded-2xl relative group"
+                  className="seed-product-row group"
                 >
                   <div 
-                    className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm group-hover:scale-105 transition-transform" 
+                    className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm transition-transform"
                     onClick={() => handleBuy(product.id, product.name, product.price)}
                   >
                     <img 
@@ -398,11 +397,11 @@ export default function ShopPage() {
                     className="flex-1 min-w-0 cursor-pointer" 
                     onClick={() => handleBuy(product.id, product.name, product.price)}
                   >
-                    <h4 className="font-bold text-gray-900 text-sm truncate mb-0.5 group-hover:text-purple-600 transition-colors">
+                    <h4 className="font-bold text-gray-900 text-sm truncate mb-0.5 group-hover:text-blue-600 transition-colors">
                       {product.name}
                     </h4>
                     <p className="text-xs text-gray-400 truncate mb-1">{product.description}</p>
-                    <div className="text-base font-black text-purple-600">
+                    <div className="seed-price">
                       {product.price.toLocaleString()} <span className="text-xs font-bold">P</span>
                     </div>
                   </div>
@@ -418,7 +417,7 @@ export default function ShopPage() {
                     )}
                     <button 
                       onClick={() => handleBuy(product.id, product.name, product.price)} 
-                      className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm shrink-0"
+                      className="bg-[#1D52C9] hover:bg-[#1742A4] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm shrink-0"
                     >
                       교환
                     </button>
@@ -430,10 +429,10 @@ export default function ShopPage() {
         )}
 
         {/* 4. 쿠폰 교환 섹션 (2열 카드 그리드) */}
-        <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-          <div className="flex justify-between items-center border-b border-gray-100 pb-4">
+        <section className="seed-panel space-y-6">
+          <div className="seed-section-heading">
             <div>
-              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                  모바일 쿠폰 교환
               </h3>
               <p className="text-xs text-gray-500 mt-1">적립한 포인트로 카페, 편의점 쿠폰을 즉시 교환해 보세요.</p>
@@ -456,10 +455,10 @@ export default function ShopPage() {
             ) : finalCoupons.map(product => (
               <div 
                 key={product.id} 
-                className="bg-gray-50/70 hover:bg-white border border-gray-100 hover:border-blue-200 hover:shadow-md transition-all flex items-center gap-4 p-4 rounded-2xl relative group"
+                className="seed-product-row group"
               >
                 <div 
-                  className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm group-hover:scale-105 transition-transform" 
+                  className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm transition-transform"
                   onClick={() => handleBuy(product.id, product.name, product.price)}
                 >
                   <img 
@@ -477,7 +476,7 @@ export default function ShopPage() {
                     {product.name}
                   </h4>
                   <p className="text-xs text-gray-400 truncate mb-1">{product.description}</p>
-                  <div className="text-base font-black text-blue-600">
+                  <div className="seed-price">
                     {product.price.toLocaleString()} <span className="text-xs font-bold">P</span>
                   </div>
                 </div>
@@ -493,7 +492,7 @@ export default function ShopPage() {
                   )}
                   <button 
                     onClick={() => handleBuy(product.id, product.name, product.price)} 
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm shrink-0"
+                    className="bg-[#1D52C9] hover:bg-[#1742A4] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm shrink-0"
                   >
                     교환
                   </button>
@@ -504,10 +503,10 @@ export default function ShopPage() {
         </section>
 
         {/* 5. 동네 특산물 쇼핑 섹션 (3열 카드 앨범) */}
-        <section className="bg-white p-7 sm:p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-          <div className="flex justify-between items-center border-b border-gray-100 pb-4">
+        <section className="seed-panel space-y-6">
+          <div className="seed-section-heading">
             <div>
-              <h3 className="text-xl font-black text-gray-900 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                  동네 특산물 상점
               </h3>
               <p className="text-xs text-gray-500 mt-1">우리 동네 생산자와 함께하는 신선하고 믿을 수 있는 로컬 상품입니다.</p>
@@ -515,7 +514,7 @@ export default function ShopPage() {
             {!isSearching && (
               <button 
                 onClick={() => handleUserRefresh("LOCAL")} 
-                className="text-xs text-gray-500 font-bold hover:text-emerald-600 bg-gray-50 hover:bg-emerald-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5"
+                className="text-xs text-gray-500 font-bold hover:text-blue-600 bg-gray-50 hover:bg-blue-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5"
               >
                  다른 특산물 보기
               </button>
@@ -530,7 +529,7 @@ export default function ShopPage() {
             ) : finalLocals.map(product => (
               <div 
                 key={product.id} 
-                className="bg-gray-50/60 hover:bg-white rounded-2xl p-4 border border-gray-100 hover:border-emerald-200 hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group"
+                className="seed-product-card group"
               >
                 <div>
                   <div 
@@ -540,7 +539,7 @@ export default function ShopPage() {
                     <img 
                       src={product.image_url || "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400&h=400"} 
                       alt={product.name} 
-                      className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300" 
+                      className="max-w-full max-h-full object-contain transition-transform duration-300"
                     />
                   </div>
 
@@ -548,16 +547,16 @@ export default function ShopPage() {
                     onClick={() => handleBuy(product.id, product.name, product.price)} 
                     className="cursor-pointer space-y-1"
                   >
-                    <h4 className="text-sm font-extrabold text-gray-800 line-clamp-1 group-hover:text-emerald-600 transition-colors">
+                    <h4 className="text-sm font-semibold text-gray-800 line-clamp-1 group-hover:text-blue-600 transition-colors">
                       {product.name}
                     </h4>
                     <p className="text-xs text-gray-400 line-clamp-1">{product.description}</p>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center">
-                  <div className="text-base font-black text-gray-900">
-                    {product.price.toLocaleString()} <span className="text-xs font-bold text-emerald-600">P</span>
+                <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-3 justify-between items-center">
+                  <div className="seed-price">
+                    {product.price.toLocaleString()} <span className="text-xs font-bold text-blue-600">P</span>
                   </div>
                   
                   <div className="flex gap-1.5 items-center">
@@ -571,7 +570,7 @@ export default function ShopPage() {
                     )}
                     <button 
                       onClick={() => handleBuy(product.id, product.name, product.price)} 
-                      className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl transition shadow-sm"
+                      className="text-xs bg-[#1D52C9] hover:bg-[#1742A4] text-white font-bold px-3 py-1.5 rounded-xl transition shadow-sm"
                     >
                       교환
                     </button>

@@ -1,0 +1,81 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { PASSWORD_PATTERN, PASSWORD_HELP } from "../lib/password";
+import { useRouter } from "next/navigation";
+import { accountRequest } from "../lib/api";
+import { useToast } from "./ToastContext";
+import IdentityVerification from "./IdentityVerification";
+import ResidenceVerification, { type ResidenceInfo } from "./ResidenceVerification";
+
+type Info = ResidenceInfo & { email: string | null; phone_number?: string | null; country?: string; phone_verified_at?: string | null; email_verified_at?: string | null; created_at?: string; login_provider?: string; has_password?: boolean };
+type Options = { email_enabled: boolean; phone_enabled: boolean; phone_message: string };
+
+export default function AccountSettings({ info, onUpdate, onLogout }: { info: Info; onUpdate: () => void; onLogout: () => void }) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const [options, setOptions] = useState<Options | null>(null);
+  const [challenge, setChallenge] = useState("");
+  const [code, setCode] = useState("");
+  const [current, setCurrent] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { accountRequest<Options>("/account/verification-options").then(setOptions).catch(error => setError(error.message)); }, []);
+  const perform = async (action: () => Promise<void>) => {
+    setBusy(true); setError(""); setMessage("");
+    try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
+  };
+  return <div className="space-y-6">
+    <section className="seed-panel account-form">
+      <h2>계정 정보</h2>
+      <dl className="account-info-list">
+        <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
+        <div><dt>가입일</dt><dd>{info.created_at ? new Date(info.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</dd></div>
+        <div><dt>로그인 방식</dt><dd>{info.login_provider === "KAKAO" ? "카카오" : info.login_provider === "NAVER" ? "네이버" : "이메일"}</dd></div>
+        <div><dt>본인인증</dt><dd>{info.phone_verified_at ? "휴대폰 본인확인 완료" : "미인증"}</dd></div>
+        <div><dt>전화번호</dt><dd>{info.phone_verified_at && info.phone_number ? info.phone_number.replace(/^(010)(\d{4})(\d{4})$/, "$1-$2-$3") : "본인확인 후 자동 등록"}</dd></div>
+        <div><dt>국가</dt><dd>대한민국 (+82)</dd></div>
+      </dl>
+      <div>
+        <p className="seed-description mb-3">전화번호는 휴대폰 본인확인 결과로 자동 등록됩니다. 번호가 변경되었다면 다시 본인확인해 주세요.</p>
+        <IdentityVerification disabled={!options?.phone_enabled || (info.login_provider === "LOCAL" && !info.email_verified_at)} onComplete={data => { setMessage(data.message); onUpdate(); }} />
+        {info.login_provider === "LOCAL" && !info.email_verified_at && <p className="seed-description">아래에서 가입 이메일을 먼저 인증해 주세요.</p>}
+        {options?.phone_enabled && <p className="seed-description">{options.phone_message}</p>}
+        {!options?.phone_enabled && <p className="seed-description">휴대폰 본인확인 서비스 준비 중입니다. 소셜 로그인만으로 본인확인 완료 처리하지 않습니다.</p>}
+      </div>
+      <div className="account-separator">
+        <h3>이메일 인증</h3>
+        <button type="button" disabled={busy || !info.email || !!info.email_verified_at} className="seed-button seed-button-secondary" onClick={() => void perform(async () => {
+          const data = await accountRequest<{ challenge_id: string; message: string }>("/account/email-verification/request", { method: "POST", signal: AbortSignal.timeout(30000) });
+          setChallenge(data.challenge_id); setMessage(data.message);
+        })}>{info.email_verified_at ? "인증 완료" : "인증번호 받기"}</button>
+        {challenge && <form onSubmit={event => { event.preventDefault(); void perform(async () => {
+          const data = await accountRequest<{ message: string }>("/account/email-verification/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
+          setChallenge(""); setCode(""); setMessage(data.message); onUpdate();
+        }); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-primary">이메일 인증하기</button></form>}
+      </div>
+    </section>
+    <ResidenceVerification info={info} onUpdate={onUpdate} />
+    <section className="seed-panel account-form">
+      <h2>비밀번호 변경</h2>
+      {info.has_password && info.login_provider === "LOCAL" ? <form onSubmit={event => { event.preventDefault(); void perform(async () => {
+        if (password !== confirmation) throw new Error("새 비밀번호 확인이 일치하지 않습니다.");
+        const data = await accountRequest<{ message: string }>("/account/password", { method: "POST", body: JSON.stringify({ current_password: current, new_password: password }) });
+        localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); showToast(data.message, "success"); router.replace("/login");
+      }); }}>
+        <label>현재 비밀번호<input type="password" autoComplete="current-password" required value={current} onChange={event => setCurrent(event.target.value)} /></label>
+        <label>새 비밀번호<input type="password" autoComplete="new-password" minLength={10} maxLength={20} pattern={PASSWORD_PATTERN} title={PASSWORD_HELP} required value={password} onChange={event => setPassword(event.target.value)} /></label>
+        <label>새 비밀번호 확인<input type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
+        <p className="seed-description">{PASSWORD_HELP}. 변경하면 모든 기기에서 로그아웃됩니다.</p>
+        <button disabled={busy} className="seed-button seed-button-primary">비밀번호 변경</button>
+        <Link href="/account/recovery" className="account-text-link">비밀번호를 잊으셨나요?</Link>
+      </form> : <p className="seed-description">소셜 로그인 계정입니다. 비밀번호 변경·복구는 카카오 또는 네이버에서 진행해 주세요.</p>}
+    </section>
+    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}
+    {message && <p role="status" className="seed-callout account-success">{message}</p>}
+    <button type="button" className="seed-button seed-button-secondary" onClick={onLogout}>로그아웃</button>
+  </div>;
+}

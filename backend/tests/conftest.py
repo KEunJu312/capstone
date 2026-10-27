@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 import sys
+from datetime import datetime, timedelta
+import secrets
 
 import pytest
 from dotenv import dotenv_values
@@ -82,7 +84,10 @@ def client(db_session):
 
 @pytest.fixture
 def region(db_session):
-    region = models.Region(name="테스트 지역")
+    region = db_session.query(models.Region).filter_by(name="경기도 용인시 기흥구").first()
+    if region:
+        return region
+    region = models.Region(name="경기도 용인시 기흥구")
     db_session.add(region)
     db_session.flush()
     return region
@@ -104,9 +109,24 @@ def user_factory(db_session, region):
             nickname=nickname,
             is_admin=is_admin,
             total_point=total_point,
+            email_verified_at=datetime.utcnow(), phone_verified_at=datetime.utcnow(), identity_reference_hash=secrets.token_hex(32),
+            residence_verified_at=datetime.utcnow(), residence_region_id=region.id,
         )
         db_session.add(user)
         db_session.flush()
         return user
 
     return create_user
+
+
+@pytest.fixture
+def verified_signup_payload(db_session, region):
+    from app.account_flows import digest
+    def payload(email, **overrides):
+        flow_id, nonce = secrets.token_hex(16), secrets.token_hex(32)
+        db_session.add(models.AccountChallenge(id=flow_id, purpose="SIGNUP_READY", target_hash=digest(digest(email)),
+            request_hash=digest("test-fixture"), code_hash=digest(flow_id + nonce), expires_at=datetime.utcnow() + timedelta(minutes=10)))
+        db_session.flush()
+        return {"email": email, "password": "Test-password-123!", "nickname": "테스트이웃", "region_id": region.id,
+            "email_ticket": flow_id + "." + nonce, "terms_accepted": True, "privacy_accepted": True, "policy_version": "2026-10-27", **overrides}
+    return payload

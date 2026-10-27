@@ -1,5 +1,6 @@
 """Run the API against the locally published PostgreSQL port."""
 import os
+import socket
 from pathlib import Path
 
 import uvicorn
@@ -8,6 +9,13 @@ from sqlalchemy.engine import make_url
 
 
 if __name__ == "__main__":
+    with socket.socket() as probe:
+        if os.name == "nt":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            probe.bind(("127.0.0.1", 8000))
+        except OSError:
+            raise SystemExit("8000 포트가 이미 사용 중입니다. 기존 백엔드를 종료한 뒤 다시 실행해 주세요.") from None
     os.chdir(Path(__file__).resolve().parent)
     load_dotenv(".env")
     database_url = os.environ.get("DATABASE_URL")

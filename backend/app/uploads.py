@@ -28,3 +28,26 @@ def commit_submission(db, new_file=None):
             from pathlib import Path
             Path(new_file).unlink(missing_ok=True)
         raise
+
+
+def delete_post_image(url):
+    """Only delete generated post files; never accept arbitrary paths."""
+    import logging
+    import re
+    from pathlib import Path
+    if url and re.fullmatch(r"/uploads/post_[a-f0-9]{32}\.(jpg|png)", url):
+        try:
+            (Path("uploads") / url.rsplit("/", 1)[1]).unlink(missing_ok=True)
+        except OSError:
+            logging.getLogger(__name__).warning("post_image_cleanup_failed")
+
+
+def delete_profile_image(url):
+    import logging
+    import re
+    from pathlib import Path
+    if url and re.fullmatch(r"/uploads/profile_[a-f0-9]{32}\.(jpg|png)", url):
+        try:
+            (Path("uploads") / url.rsplit("/", 1)[1]).unlink(missing_ok=True)
+        except OSError:
+            logging.getLogger(__name__).warning("profile_image_cleanup_failed")

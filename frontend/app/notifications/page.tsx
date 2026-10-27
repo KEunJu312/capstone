@@ -1,144 +1,53 @@
 "use client";
-
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useToast } from '@/app/components/ToastContext';
+import { useToast } from "../components/ToastContext";
+import Callout from "../components/Callout";
+import ServiceTitle from "../components/ServiceTitle";
 
-interface Notification {
-  id: number;
-  message: string;
-  link: string | null;
-  is_read: boolean;
-  created_at: string;
-}
-
+type Notification = { id: number; message: string; link: string | null; is_read: boolean; created_at: string };
 export default function NotificationsPage() {
   const router = useRouter();
   const { showToast } = useToast();
-  
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
-
-
-
+  const [notifications, setNotifications] = useState<Notification[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState("");
+  const [opening, setOpening] = useState<number | null>(null);
   const fetchNotifications = useCallback(async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      showToast("로그인이 필요합니다.", "info");
-      router.push("/login");
-      return;
-    }
-
+    if (!token) { showToast("로그인이 필요합니다.", "info"); router.push("/login"); return; }
+    setError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        setNotifications(await res.json());
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+      if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.push("/login"); return; }
+      if (!response.ok) throw new Error();
+      const rows = await response.json(); setNotifications(Array.isArray(rows) ? rows : []);
+    } catch { setError("알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); } finally { setLoading(false); }
   }, [router, showToast]);
-
-  useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
-
-  //  클릭 시 무한 로딩 버그 보정 및 즉시 이동
-  const handleNotificationClick = async (noti: Notification) => {
+  useEffect(() => { void fetchNotifications(); }, [fetchNotifications]);
+  async function openNotification(notification: Notification) {
     const token = localStorage.getItem("token");
-    if (!token) return;
-
-    if (!noti.is_read) {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-    }
-
-    // 백엔드에서 잘못 생성된 주소(/posts/123)를 올바른 프론트 주소(/posts/detail?id=123)로 보정
-    let targetLink = noti.link;
-    if (targetLink && targetLink.match(/^\/posts\/\d+$/)) {
-      const id = targetLink.split("/").pop();
-      targetLink = `/posts/detail?id=${id}`;
-    }
-
-    // 유효한 링크면 해당 페이지로 이동, 지워진 글이거나 없는 링크면 현재 페이지에서 새로고침만 수행
-    if (targetLink && targetLink !== "/") {
-      router.push(targetLink);
-    } else {
-      fetchNotifications();
-      showToast("게시물이 삭제되었거나 이동할 수 없는 알림입니다.", "info");
-    }
-  };
-
-  if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
-      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
-      <p className="text-gray-500 font-bold">알림 내역을 불러오는 중입니다...</p>
-    </div>
-  );
-
-  const unreadCount = notifications.filter(n => !n.is_read).length;
-
-  return (
-    <div className="min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
-      <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-6">
-        <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-               내 알림 보관함
-            </h2>
-            <p className="text-sm text-gray-500 mt-1 font-medium">나의 활동과 관련된 모든 소식을 확인해 보세요.</p>
-          </div>
-          <div className="bg-blue-50 px-4 py-2.5 rounded-xl border border-blue-100">
-            <span className="text-sm font-bold text-blue-800">
-              안 읽은 알림 <strong className="text-blue-600 text-lg ml-1">{unreadCount}</strong>개
-            </span>
-          </div>
-        </div>
-
-        <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
-          {notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-32 text-center opacity-60">
-
-              <p className="text-lg font-extrabold text-gray-800 mb-1">도착한 새로운 알림이 없습니다.</p>
-              <p className="text-sm font-medium text-gray-500">동네 소식을 남기고 이웃들과 소통해 보세요!</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-gray-100">
-              {notifications.map((noti) => {
-                return (
-                  <div 
-                    key={noti.id}
-                    onClick={() => handleNotificationClick(noti)}
-                    className={`p-5 sm:p-6 cursor-pointer transition-all flex flex-col sm:flex-row gap-4 sm:items-center hover:bg-gray-50 group ${noti.is_read ? 'bg-white opacity-70' : 'bg-blue-50/20'}`}
-                  >
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
-
-                      <div className="flex-1 min-w-0 pt-1">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          {!noti.is_read && <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>}
-                          <p className={`text-[15px] leading-relaxed line-clamp-2 ${noti.is_read ? 'text-gray-600 font-medium' : 'text-gray-900 font-extrabold'}`}>
-                            {noti.message}
-                          </p>
-                        </div>
-                        <span className="text-xs font-bold text-gray-400">
-                          {new Date(noti.created_at + 'Z').toLocaleString('ko-KR')}
-                        </span>
-                      </div>
-                    </div>
-
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
-  );
+    if (!token || opening !== null) return;
+    setOpening(notification.id);
+    try {
+      if (!notification.is_read) {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${notification.id}/read`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+        if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.push("/login"); return; }
+        if (!response.ok) throw new Error();
+        setNotifications(rows => rows.map(row => row.id === notification.id ? { ...row, is_read: true } : row));
+      }
+    } catch { showToast("읽음 상태를 저장하지 못했습니다. 알림 내용은 확인할 수 있습니다.", "info"); }
+    finally { setOpening(null); }
+    let target = notification.link;
+    if (target && /^\/posts\/\d+$/.test(target)) target = `/posts/detail?id=${target.split("/").pop()}`;
+    if (target?.startsWith("/") && !target.startsWith("//") && target !== "/") router.push(target);
+    else { void fetchNotifications(); showToast("게시물이 삭제되었거나 이동할 수 없는 알림입니다.", "info"); }
+  }
+  const unreadCount = notifications.filter(row => !row.is_read).length;
+  return <main className="seed-page notifications-page"><header className="board-heading"><ServiceTitle icon="note">내 알림 보관함</ServiceTitle><span className="seed-chip">안 읽은 알림 {unreadCount}개</span></header>
+    {error && <Callout tone="error" action={<button type="button" className="seed-button seed-button-secondary" onClick={() => void fetchNotifications()}>다시 불러오기</button>}>{error}</Callout>}
+    <section className="notification-list" aria-label="알림 목록">
+      {loading ? <p role="status" className="notification-empty">알림을 불러오고 있습니다.</p> : !notifications.length && !error ? <div className="notification-empty"><strong>도착한 알림이 없습니다</strong><p>활동과 계정에 관한 새로운 소식을 이곳에서 확인할 수 있습니다.</p></div> : notifications.map(row => <button type="button" key={row.id} className={`notification-row${row.is_read ? "" : " notification-unread"}`} disabled={opening === row.id} onClick={() => void openNotification(row)}>
+      <span className="notification-read-dot" aria-label={row.is_read ? "읽음" : "읽지 않음"} /><span className="notification-copy"><strong>{row.message}</strong><time dateTime={row.created_at}>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(row.created_at) ? row.created_at : row.created_at + "Z").toLocaleString("ko-KR")}</time></span>
+      </button>)}
+    </section>
+  </main>;
 }

@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, UniqueConstraint, Float, Index, JSON
 from sqlalchemy.orm import relationship
 from app.database import Base
 import pytz
@@ -15,13 +15,31 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     total_point = Column(Integer, default=0) 
     nickname = Column(String, nullable=True)
+    profile_image_url = Column(String, nullable=True)
     
     # 🌟 [추가] 마지막 닉네임 변경 일시 (30일 제한 계산용)
     nickname_updated_at = Column(DateTime, nullable=True)
+    phone_number = Column(String(32), nullable=True)
+    country = Column(String(2), nullable=False, default="KR", server_default="KR")
+    phone_verified_at = Column(DateTime, nullable=True)
+    email_verified_at = Column(DateTime, nullable=True)
+    identity_reference_hash = Column(String(64), nullable=True)
+    session_version = Column(Integer, nullable=False, default=0, server_default="0")
+    residence_verified_at = Column(DateTime, nullable=True)
+    residence_region_id = Column(Integer, nullable=True)
+    consented_at = Column(DateTime, nullable=True)
+    consent_version = Column(String(32), nullable=True)
+    location_consent_version = Column(String(32), nullable=True)
 
     login_provider = Column(String, default="LOCAL", nullable=False)
     social_id = Column(String, unique=True, index=True, nullable=True)
     is_admin = Column(Boolean, default=False, nullable=False)
+
+    __table_args__ = (
+        Index("uq_users_identity_reference_hash", "identity_reference_hash", unique=True),
+        Index("uq_users_verified_phone", "phone_number", unique=True,
+              postgresql_where=phone_verified_at.isnot(None), sqlite_where=phone_verified_at.isnot(None)),
+    )
 
     region = relationship("Region", back_populates="users")
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
@@ -42,6 +60,7 @@ class Post(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
     content = Column(Text, nullable=False)
+    image_url = Column(String, nullable=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     
@@ -110,6 +129,10 @@ class Volunteer(Base):
     title = Column(String, nullable=False)
     content = Column(Text, nullable=False)
     location = Column(String, nullable=False)
+    service_category = Column(String(24), nullable=False, default="OTHER", server_default="OTHER")
+    location_address = Column(String(300), nullable=True)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
     capacity = Column(Integer, nullable=False)
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=False)
@@ -303,3 +326,59 @@ class NewsSyncRun(Base):
     __tablename__ = 'news_sync_runs'
     run_date = Column(String(10), primary_key=True)
     completed_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class AccountChallenge(Base):
+    __tablename__ = "account_challenges"
+    id = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+    target_hash = Column(String(64), nullable=False, index=True)
+    request_hash = Column(String(64), nullable=False, index=True)
+    purpose = Column(String(24), nullable=False)
+    code_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, nullable=False, default=0)
+    expires_at = Column(DateTime, nullable=False)
+    consumed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    context = Column(JSON, nullable=True)
+
+
+class UserPreference(Base):
+    __tablename__ = "user_preferences"
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    target_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    blocked = Column(Boolean, nullable=False, default=False)
+    hidden = Column(Boolean, nullable=False, default=False)
+
+
+class PlatformNotice(Base):
+    __tablename__ = "platform_notices"
+    id = Column(Integer, primary_key=True)
+    title = Column(String(200), nullable=False)
+    content = Column(Text, nullable=False)
+    pinned = Column(Boolean, nullable=False, default=False)
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class SupportTicket(Base):
+    __tablename__ = "support_tickets"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    category = Column(String(32), nullable=False)
+    title = Column(String(200), nullable=False)
+    content = Column(Text, nullable=False)
+    status = Column(String(16), nullable=False, default="OPEN")
+    user_read_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class SupportReply(Base):
+    __tablename__ = "support_replies"
+    id = Column(Integer, primary_key=True)
+    ticket_id = Column(Integer, ForeignKey("support_tickets.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

@@ -1,11 +1,15 @@
+from app.security import require_community_access
 import requests, math
 from app.models import Report
 from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional, Literal
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, File, Form, UploadFile
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from pathlib import Path
+from uuid import uuid4
+from app.uploads import read_image, commit_submission, delete_post_image
 from app.models import Comment
 from app.models import Notification
 from app.models import Volunteer
@@ -16,11 +20,27 @@ from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
 from app.models import Post, User, Comment, PostLike, Region
 from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
-from app.security import get_current_user
+from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 # 기존 get_current_user 옆에 get_current_admin을 추가하세요.
 from app.dependencies import get_current_user, get_current_admin
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
+
+
+def with_reaction_counts(db, posts):
+    from sqlalchemy import func
+    ids = [post.id for post in posts]
+    if not ids:
+        return posts
+    likes = dict(db.query(PostLike.post_id, func.count(PostLike.id)).filter(PostLike.post_id.in_(ids)).group_by(PostLike.post_id).all())
+    scraps = dict(db.query(IssueFollow.post_id, func.count(IssueFollow.id)).filter(IssueFollow.post_id.in_(ids)).group_by(IssueFollow.post_id).all())
+    comments = dict(db.query(Comment.post_id, func.count(Comment.id)).filter(Comment.post_id.in_(ids)).group_by(Comment.post_id).all())
+    for post in posts:
+        post.like_count = likes.get(post.id, 0)
+        post.scrap_count = scraps.get(post.id, 0)
+        post.comment_count = comments.get(post.id, 0)
+        post.author_nickname = "익명 주민" if post.is_anonymous else (post.author.nickname if post.author and post.author.nickname else "동네 이웃")
+    return posts
 
 class IssueStatusUpdate(BaseModel):
     status: str
@@ -36,15 +56,49 @@ def create_post(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    return save_post(post, db, current_user)
+
+
+@router.post("/with-image", response_model=PostResponse)
+def create_post_with_image(
+    title: str = Form(...), content: str = Form(...),
+    post_type: Literal["GENERAL", "ISSUE"] = Form("GENERAL"),
+    is_notice: bool = Form(False), is_anonymous: bool = Form(False),
+    file: UploadFile = File(...), db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        post = PostCreate(title=title, content=content, post_type=post_type, is_notice=is_notice, is_anonymous=is_anonymous)
+    except ValidationError as error:
+        raise HTTPException(422, error.errors()[0]["msg"]) from None
+    return save_post(post, db, current_user, file)
+
+
+def save_post(post, db, current_user, image=None):
     # 🌟 [수정] 일반 유저가 공지사항 작성을 시도하면 서버 단에서 강력 차단
+    require_community_access(current_user)
     if post.is_notice and not current_user.is_admin:
         raise HTTPException(status_code=403, detail="공지사항은 관리자만 작성할 수 있습니다.")
+
+    image_path = None
+    if image:
+        data, extension = read_image(image)
+        if extension not in ("jpg", "png"):
+            raise HTTPException(400, "게시물 사진은 JPG·PNG 파일만 첨부할 수 있습니다.")
+        image_path = Path("uploads") / f"post_{uuid4().hex}.{extension}"
+        image_path.parent.mkdir(exist_ok=True)
+        try:
+            image_path.write_bytes(data)
+        except OSError:
+            image_path.unlink(missing_ok=True)
+            raise HTTPException(500, "사진을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.") from None
 
     initial_status = "REVIEW" if post.post_type == "ISSUE" else None
 
     db_post = Post(
         title=post.title,
         content=post.content,
+        image_url=f"/uploads/{image_path.name}" if image_path else None,
         post_type=post.post_type,      
         issue_status=initial_status,   
         user_id=current_user.id,
@@ -54,7 +108,7 @@ def create_post(
     )
     
     db.add(db_post)
-    db.commit()
+    commit_submission(db, image_path)
     db.refresh(db_post)
     
     return db_post
@@ -69,9 +123,10 @@ def get_posts(
     city: Optional[Literal["용인시"]] = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100), # 테스트를 위해 한 페이지에 10개씩 보이도록 설정
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    viewer: Optional[User] = Depends(get_optional_user),
 ):
-    query = db.query(Post)
+    query = visible_authors(db.query(Post), Post, viewer, db)
     
     # 1. 기존 필터 유지 (지역, 카테고리, 검색어)
     if region_id:
@@ -96,14 +151,7 @@ def get_posts(
     skip = (page - 1) * page_size
     
     # 4. 데이터 자르기
-    posts = query.offset(skip).limit(page_size).all()
-    for p in posts:
-        user = db.query(User).filter(User.id == p.user_id).first()
-        # [수정 후] 이렇게 if-else로 바꿔서 익명일 때 가려주세요!
-        if getattr(p, "is_anonymous", False):  # 게시글(p) 또는 댓글(c)
-            p.author_nickname = "익명 주민"
-        else:
-            p.author_nickname = user.nickname if user and user.nickname else "동네 이웃"
+    posts = with_reaction_counts(db, query.offset(skip).limit(page_size).all())
     
     return {
         "total_count": total_count,
@@ -114,12 +162,14 @@ def get_posts(
     }
 # --- [이 코드를 @router.get("/{post_id}") 바로 위쪽에 추가하세요] ---
 
-# 메인 홈용: 뜨거운 지역 이슈 3개 가져오기
+# 메인 홈용: 좋아요가 많은 이야기 3개
 @router.get("/hot", response_model=List[PostResponse])
-def get_hot_issues(db: Session = Depends(get_db)):
-    # '생활 의견' 카테고리 글 중, 최근에 작성된 3개만 뽑아옵니다.
-    # (추후 좋아요(공감) 순서로 정렬하도록 업그레이드할 수도 있습니다.)
-    return db.query(Post).filter(Post.post_type == "ISSUE").order_by(Post.created_at.desc()).limit(3).all()
+def get_hot_issues(db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+    from sqlalchemy import func
+    posts = visible_authors(db.query(Post), Post, viewer, db).outerjoin(PostLike, PostLike.post_id == Post.id).filter(
+        Post.post_type.in_(("GENERAL", "ISSUE"))
+    ).group_by(Post.id).order_by(func.count(PostLike.id).desc(), Post.created_at.desc(), Post.id.desc()).limit(3).all()
+    return with_reaction_counts(db, posts)
 
 # ---------------------------------------------------------------
 # 기존 코드 시작: @router.get("/{post_id}", response_model=PostResponse)
@@ -131,10 +181,7 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
 
-    user = db.query(User).filter(User.id == post.user_id).first()
-    post.author_nickname = user.nickname if user and user.nickname else "동네 이웃"
-
-    return post
+    return with_reaction_counts(db, [post])[0]
 
 # 게시글 수정 (작성자 또는 관리자 전용)
 @router.patch("/{post_id}", response_model=PostResponse)
@@ -144,6 +191,7 @@ def update_post(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    require_community_access(current_user)
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
@@ -187,17 +235,19 @@ def delete_post(
         )
         db.add(notif)
 
+    image_url = post.image_url
     db.delete(post)
     db.commit()
+    delete_post_image(image_url)
     return None
 
 # --- [댓글 & 공감 API 추가] ---
 
 # 1. 특정 게시글의 댓글 목록 조회
 @router.get("/{post_id}/comments", response_model=List[CommentResponse])
-def get_comments(post_id: int, db: Session = Depends(get_db)):
+def get_comments(post_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
     # 🌟 return을 빼고 comments 변수에 담아야 아래 반복문이 실행됩니다.
-    comments = db.query(Comment).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
+    comments = visible_authors(db.query(Comment), Comment, viewer, db).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
 
     # 🌟 댓글마다 닉네임 매핑 (익명 처리 포함)
     for c in comments:
@@ -218,8 +268,11 @@ def create_comment(
     current_user: User = Depends(get_current_user)
     # ❌ 괄호 안에 있던 is_anonymous=comment_in.is_anonymous 삭제 완료!
 ):
-    if not db.query(Post).filter(Post.id == post_id).first():
+    require_community_access(current_user)
+    post = db.get(Post, post_id)
+    if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    ensure_not_blocked(db, current_user.id, post.user_id)
     new_comment = Comment(
         content=comment_in.content, 
         post_id=post_id, 
@@ -273,6 +326,10 @@ def delete_comment(
 # 4. 공감(좋아요) 토글 및 상태 조회
 @router.post("/{post_id}/like")
 def toggle_like(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    post = db.get(Post, post_id)
+    if not post:
+        raise HTTPException(404, "게시물을 찾을 수 없습니다.")
+    ensure_not_blocked(db, current_user.id, post.user_id)
     # 이미 좋아요를 눌렀는지 확인
     existing_like = db.query(PostLike).filter(PostLike.post_id == post_id, PostLike.user_id == current_user.id).first()
     
@@ -509,25 +566,30 @@ def get_related_volunteers(post_id: int, db: Session = Depends(get_db)):
 # 1. 이슈 팔로우 / 언팔로우 토글 API
 @router.post("/{post_id}/follow")
 def toggle_follow(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    post = db.get(Post, post_id)
+    if not post:
+        raise HTTPException(404, "게시물을 찾을 수 없습니다.")
+    ensure_not_blocked(db, current_user.id, post.user_id)
     existing = db.query(IssueFollow).filter(IssueFollow.post_id == post_id, IssueFollow.user_id == current_user.id).first()
     
     if existing:
         db.delete(existing)
         db.commit()
-        return {"following": False, "message": "팔로우를 취소했습니다."}
+        return {"following": False, "scrap_count": db.query(IssueFollow).filter(IssueFollow.post_id == post_id).count(), "message": "스크랩을 취소했습니다."}
     else:
         new_follow = IssueFollow(post_id=post_id, user_id=current_user.id)
         db.add(new_follow)
         db.commit()
-        return {"following": True, "message": "이슈를 팔로우했습니다."}
+        return {"following": True, "scrap_count": db.query(IssueFollow).filter(IssueFollow.post_id == post_id).count(), "message": "스크랩했습니다."}
 
 # 2. 현재 유저의 팔로우 상태 확인 API
 @router.get("/{post_id}/follow/status")
-def get_follow_status(post_id: int, user_id: int, db: Session = Depends(get_db)):
+def get_follow_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db)):
+    scrap_count = db.query(IssueFollow).filter(IssueFollow.post_id == post_id).count()
     if user_id == 0:
-        return {"following": False}
+        return {"following": False, "scrap_count": scrap_count}
     existing = db.query(IssueFollow).filter(IssueFollow.post_id == post_id, IssueFollow.user_id == user_id).first()
-    return {"following": bool(existing)}
+    return {"following": bool(existing), "scrap_count": scrap_count}
 
 # 🌟 [수정] 관리자 신고 처리 (반려 또는 삭제 승인) 및 알림 전송 API
 @router.patch("/admin/reports/{report_id}")
@@ -562,6 +624,7 @@ def process_report(
         return {"message": "신고가 반려 처리되었습니다."}
         
     elif action == "RESOLVE":
+        image_url = post.image_url if post else None
         report.status = "RESOLVED"
         report.admin_memo = admin_memo
         report.processed_at = datetime.utcnow()
@@ -577,6 +640,7 @@ def process_report(
             db.delete(post)
             
         db.commit()
+        delete_post_image(image_url)
         return {"message": "게시글이 삭제되고 신고가 승인 처리되었습니다."}
 
     raise HTTPException(status_code=400, detail="잘못된 처리 요청입니다.")

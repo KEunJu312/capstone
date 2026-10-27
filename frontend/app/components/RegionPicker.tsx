@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import Modal from "./Modal";
 
 export default function RegionPicker({ currentName, onSelect }: {
   currentName: string;
   onSelect: (area: { district: string }) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const [district, setDistrict] = useState("기흥구");
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
@@ -36,29 +37,28 @@ export default function RegionPicker({ currentName, onSelect }: {
       <button type="button" className="nav-auth" onClick={() => {
         const match = currentName.match(/기흥구|수지구|처인구/);
         setDistrict(match?.[0] || "기흥구");
-        dialog.current?.showModal();
+        setOpen(true);
       }}>지역 선택</button>
       <button type="button" className="nav-auth" disabled={locating} onClick={locate}>
         {locating ? "위치 확인 중…" : "현재 위치로 설정"}
       </button>
-      {error && <p className="region-error" role="alert">{error}</p>}
-      <dialog ref={dialog} className="region-dialog">
-        <form onSubmit={event => {
+      {error && <p className="seed-callout seed-callout-danger" role="alert">{error}</p>}
+      {open && <Modal title="조회 지역 선택" onClose={() => setOpen(false)}>
+        <form className="account-form region-select-form" onSubmit={event => {
           event.preventDefault();
           setError("");
           onSelect({ district });
-          dialog.current?.close();
+          setOpen(false);
         }}>
-          <header><h2>조회 지역 선택</h2><button type="button" aria-label="지역 선택 닫기" onClick={() => dialog.current?.close()}>×</button></header>
           <p>경기도 용인시 내에서 조회할 지역을 선택해 주세요.</p>
           <div className="region-fixed"><span>경기도</span><span>용인시</span></div>
           <div className="region-field"><label htmlFor="region-district">구</label><select id="region-district" value={district} onChange={event => setDistrict(event.target.value)}>
             {["기흥구", "수지구", "처인구"].map(name => <option key={name}>{name}</option>)}
           </select></div>
           <p>조회 지역만 변경됩니다. 게시물은 가입 지역에 등록됩니다.</p>
-          <button type="submit" className="home-button">이 지역으로 보기</button>
+          <button type="submit" className="seed-button seed-button-primary">이 지역으로 보기</button>
         </form>
-      </dialog>
+      </Modal>}
     </div>
   );
 }

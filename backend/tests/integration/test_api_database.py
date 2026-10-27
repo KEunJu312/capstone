@@ -14,11 +14,12 @@ def login(client, user):
 
 
 def test_signup_login_and_current_user_read_persist_password_hash(
-    client, db_session, region
+    client, db_session, region, verified_signup_payload
 ):
     signup = client.post(
         "/auth/signup",
         json={
+            **verified_signup_payload("signup@example.test"),
             "email": "signup@example.test",
             "password": "Test-password-123!",
             "region_id": region.id,
@@ -36,17 +37,20 @@ def test_signup_login_and_current_user_read_persist_password_hash(
     assert profile.json()["nickname"] == "새 주민"
 
 
-def test_signup_rejects_duplicate_email_and_unknown_region(client, region):
+def test_signup_rejects_duplicate_email_and_unknown_region(client, region, verified_signup_payload):
     payload = {
+        **verified_signup_payload("duplicate@example.test"),
         "email": "duplicate@example.test",
         "password": "Test-password-123!",
         "region_id": region.id,
         "nickname": "주민",
     }
     assert client.post("/auth/signup", json=payload).status_code == 201
-    assert client.post("/auth/signup", json=payload).status_code == 400
+    payload.update(verified_signup_payload("duplicate@example.test"))
+    assert client.post("/auth/signup", json=payload).status_code == 409
 
     payload["email"] = "unknown-region@example.test"
+    payload.update(verified_signup_payload("unknown-region@example.test"))
     payload["region_id"] = 99999999
     assert client.post("/auth/signup", json=payload).status_code == 400
 

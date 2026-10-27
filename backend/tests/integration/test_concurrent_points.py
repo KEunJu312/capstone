@@ -1,5 +1,6 @@
 """Real PostgreSQL transactions; only run-scoped rows are committed/removed."""
 import uuid
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import pytest
@@ -16,7 +17,7 @@ def committed_rows():
     with Session(engine) as db:
         region = models.Region(name='concurrency-'+uuid.uuid4().hex)
         db.add(region);db.flush()
-        user = models.User(email=uuid.uuid4().hex+'@example.test',region_id=region.id,total_point=100,is_admin=False)
+        user = models.User(email=uuid.uuid4().hex+'@example.test',region_id=region.id,total_point=100,is_admin=False,email_verified_at=datetime.utcnow(),phone_verified_at=datetime.utcnow(),identity_reference_hash=uuid.uuid4().hex+uuid.uuid4().hex,residence_verified_at=datetime.utcnow(),residence_region_id=region.id)
         product = models.Product(name='concurrency',description='test',price=60,is_active=True)
         db.add_all([user,product]);db.flush()
         mission = models.DailyMission(title='동시 승인',description='test',reward_points=30,mission_date='2026-10-26')

@@ -19,11 +19,18 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 유효기간 1일
 
 def hash_password(password: str) -> str:
+    if len(password.encode("utf-8")) > 72:
+        raise HTTPException(400, "비밀번호는 UTF-8 기준 72바이트 이내로 입력해 주세요.")
     salt = bcrypt.gensalt()
     return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    if not hashed_password or len(plain_password.encode("utf-8")) > 72:
+        return False
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except ValueError:
+        return False
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
@@ -53,6 +60,57 @@ def get_current_user(
         raise credentials_exception
 
     user = db.query(models.User).filter(models.User.id == int(user_id)).first()
-    if user is None:
+    if user is None or payload.get("sv", 0) != user.session_version:
         raise credentials_exception
     return user
+
+
+optional_security = HTTPBearer(auto_error=False)
+
+
+def get_optional_user(credentials: HTTPAuthorizationCredentials = Depends(optional_security), db: Session = Depends(get_db)):
+    if credentials is None:
+        return None
+    try:
+        return get_current_user(credentials, db)
+    except HTTPException:
+        return None
+
+
+def visible_authors(query, model, user, db):
+    if user is None:
+        return query
+    from sqlalchemy import or_, select
+    excluded = select(models.UserPreference.target_id).where(
+        models.UserPreference.owner_id == user.id,
+        or_(models.UserPreference.blocked.is_(True), models.UserPreference.hidden.is_(True)))
+    return query.filter(model.user_id.not_in(excluded))
+
+
+def ensure_not_blocked(db, actor_id, owner_id):
+    if actor_id == owner_id:
+        return
+    from sqlalchemy import and_, or_
+    rule = db.query(models.UserPreference).filter(models.UserPreference.blocked.is_(True), or_(
+        and_(models.UserPreference.owner_id == actor_id, models.UserPreference.target_id == owner_id),
+        and_(models.UserPreference.owner_id == owner_id, models.UserPreference.target_id == actor_id))).first()
+    if rule:
+        raise HTTPException(403, "사용자 차단 설정으로 이 게시물과 상호작용할 수 없습니다.")
+
+
+def require_email_verified(user):
+    if user.login_provider == "LOCAL" and not user.email_verified_at:
+        raise HTTPException(403, "계정 정보에서 가입 이메일을 인증해 주세요.")
+
+
+def residence_valid(user):
+    return bool(user.residence_verified_at and user.residence_region_id == user.region_id and
+        user.residence_verified_at <= datetime.utcnow() < user.residence_verified_at + timedelta(days=30))
+
+
+def require_community_access(user):
+    require_email_verified(user)
+    if not user.phone_verified_at or not user.identity_reference_hash:
+        raise HTTPException(403, "계정 정보에서 휴대폰 본인확인을 완료해 주세요.")
+    if not residence_valid(user):
+        raise HTTPException(403, "계정 정보에서 거주 지역을 인증해 주세요. 지역 인증은 30일간 유효합니다.")

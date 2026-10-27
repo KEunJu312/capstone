@@ -19,6 +19,7 @@ export default function Navbar() {
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [showNoti, setShowNoti] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
 
   const clearAuthState = useCallback(() => {
     localStorage.removeItem("token");
@@ -31,7 +32,7 @@ export default function Navbar() {
   const fetchNotifications = useCallback(async (token: string) => {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
       });
       if (res.status === 401) {
         clearAuthState();
@@ -39,10 +40,12 @@ export default function Navbar() {
       }
       if (res.ok) {
         const data = await res.json();
-        setNotifications(Array.isArray(data) ? data : []);
+        setNotifications(Array.isArray(data) ? data : []); setNotificationError("");
+      } else {
+        setNotificationError("알림을 불러오지 못했습니다.");
       }
     } catch (e) {
-      // 서버 재시작 중이거나 일시적 네트워크 오류일 때는 콘솔 에러 도배 방지
+      setNotificationError("알림을 불러오지 못했습니다.");
     }
   }, [clearAuthState]);
 
@@ -58,7 +61,7 @@ export default function Navbar() {
 
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
         });
 
         //  만료되거나 잘못된 토큰(401)인 경우: 즉시 토큰 삭제 후 비회원 상태로 전환 (홈 화면 유지)
@@ -113,7 +116,7 @@ export default function Navbar() {
       targetLink = `/posts/detail?id=${id}`;
     }
 
-    if (targetLink && targetLink !== "/") {
+    if (targetLink?.startsWith("/") && !targetLink.startsWith("//") && targetLink !== "/") {
       router.push(targetLink);
     } else {
       router.push("/notifications");
@@ -127,8 +130,11 @@ export default function Navbar() {
         setShowNoti(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (showNoti && event.key === "Escape") { setShowNoti(false); document.querySelector<HTMLButtonElement>(".notification-container > button")?.focus(); }
+    };
+    document.addEventListener("mousedown", handleClickOutside); document.addEventListener("keydown", handleEscape);
+    return () => { document.removeEventListener("mousedown", handleClickOutside); document.removeEventListener("keydown", handleEscape); };
   }, [showNoti]);
   
   const unreadCount = notifications.filter(n => !n.is_read).length;
@@ -198,12 +204,13 @@ export default function Navbar() {
                 </button>
                 
                 {showNoti && (
-                  <div id="nav-notifications" className="nav-notifications">
+                  <div id="nav-notifications" className="nav-notifications" role="region" aria-label="새로운 알림">
                     <div className="flex justify-between items-center px-4 py-3 bg-gray-50/80 border-b border-gray-100 backdrop-blur-sm">
                       <h4 className="text-sm font-black text-gray-900">새로운 알림</h4>
                       <span className="text-[10px] font-bold bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">{unreadCount}개 안 읽음</span>
                     </div>
                     
+                    {notificationError && <p role="status" className="seed-callout seed-callout-danger m-3">{notificationError} <button type="button" className="account-text-link" onClick={() => { const token = localStorage.getItem("token"); if (token) void fetchNotifications(token); }}>다시 불러오기</button></p>}
                     <div className="max-h-72 overflow-y-auto">
                       {notifications.length === 0 ? (
                         <div className="p-8 text-center flex flex-col items-center">
@@ -225,7 +232,7 @@ export default function Navbar() {
                                     {n.message}
                                   </p>
                                   <span className="text-[10px] font-semibold text-gray-400 mt-1.5 block">
-                                    {new Date(n.created_at + 'Z').toLocaleString('ko-KR')}
+                                    {new Date(/Z$|[+-]\d{2}:\d{2}$/.test(n.created_at) ? n.created_at : n.created_at + 'Z').toLocaleString('ko-KR')}
                                   </span>
                                 </div>
                               </button>

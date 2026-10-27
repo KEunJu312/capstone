@@ -20,7 +20,7 @@ describe("공통 컴포넌트", () => {
     jest.restoreAllMocks();
   });
 
-  it("토스트 알림을 표시하고 3초 후 자동으로 닫는다", () => {
+  it("토스트 알림을 표시하고 4초 후 자동으로 닫는다", () => {
     jest.useFakeTimers();
     renderWithToast(<ToastTrigger />);
 
@@ -28,7 +28,7 @@ describe("공통 컴포넌트", () => {
     expect(screen.getByText("작업이 완료되었습니다.")).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(3000);
+      jest.advanceTimersByTime(4000);
     });
     expect(screen.queryByText("작업이 완료되었습니다.")).not.toBeInTheDocument();
   });

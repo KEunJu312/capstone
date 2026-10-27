@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PostPreview from "./components/PostPreview";
 import SeedIcon from "./components/SeedIcon";
 import { shortRegion } from "./lib/region";
 import HomeMissionWidget from './components/HomeMissionWidget'; 
@@ -18,6 +19,11 @@ interface Post {
   region_id: number;
   is_notice?: boolean;
   author_is_admin?: boolean;
+  author_nickname?: string;
+  like_count?: number;
+  scrap_count?: number;
+  comment_count?: number;
+  image_url?: string | null;
 }
 
 interface Volunteer {
@@ -80,7 +86,8 @@ export default function HomePage() {
     let isActive = true;
 
     const fetchJson = async <T,>(url: string): Promise<T> => {
-      const response = await fetch(url);
+      const token = localStorage.getItem("token");
+      const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(8000) });
       if (!response.ok) {
         throw new Error(`요청 실패 (${response.status}): ${url}`);
       }
@@ -165,7 +172,7 @@ export default function HomePage() {
           { href: "/shop", icon: "market_check" as const, title: "포인트 상점" },
         ].map(({ href, icon, title }) => (
           <Link href={href} key={href}>
-            <span className="home-service-icon"><SeedIcon name={icon} /></span>
+            <span className={`home-service-icon home-service-${icon}`}><SeedIcon name={icon} /></span>
             <strong>{title}</strong>
           </Link>
         ))}
@@ -174,24 +181,23 @@ export default function HomePage() {
       <div className="home-columns">
         <div className="home-stack">
           {[
-            { title: "지금 관심받는 이야기", items: hotIssues },
-            { title: "이웃들의 생활 의견", items: recentIssues },
-            { title: "새로운 동네 소식", items: recentPosts },
-          ].map(({ title, items }) => (
+            { title: "지금 관심받는 이야기", items: hotIssues, href: "/posts" },
+            { title: "이웃들의 생활 의견", items: recentIssues, href: "/posts?tab=ISSUE" },
+            { title: "새로운 동네 소식", items: recentPosts, href: "/posts?tab=GENERAL" },
+          ].map(({ title, items, href }) => (
             <section className="home-card" key={title}>
               <header>
                 <h2>{title}</h2>
-                <Link href="/posts" aria-label={`${title} 더 보기`}>더 보기 →</Link>
+                <Link href={href} aria-label={`${title} 더 보기`}>더 보기 →</Link>
               </header>
               {items.length ? (
                 <ul>
                   {items.map((post) => (
                     <li key={post.id}>
-                      <Link className="home-row" href={`/posts/${post.id}`}>
-                        <div className="home-item">
+                      <Link className={`home-row ${post.is_notice ? "home-row-notice" : ""}`} href={`/posts/${post.id}`}>
+                        <PostPreview post={post} region={shortRegion(post.region_name || regionNames[post.region_id])}>
                           <div className="home-meta">
-                            {post.is_notice && <span className="home-badge">공지</span>}
-                            {post.author_is_admin && <span>관리자</span>}
+                            {post.is_notice && <span className="notice-label">공지</span>}
                             {post.post_type === "ISSUE" && (
                               <span className="home-badge">
                                 {post.issue_status === "RESOLVED" ? "해결됨"
@@ -199,11 +205,7 @@ export default function HomePage() {
                               </span>
                             )}
                           </div>
-                          <h3>{post.title}</h3>
-                          <p className="home-excerpt">{post.content}</p>
-                          <p className="home-post-meta">{shortRegion(post.region_name || regionNames[post.region_id])}</p>
-                        </div>
-                        <span aria-hidden="true">→</span>
+                        </PostPreview>
                       </Link>
                     </li>
                   ))}
