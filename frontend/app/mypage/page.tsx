@@ -14,7 +14,7 @@ import SeedIcon from "../components/SeedIcon";
 import Modal from "../components/Modal";
 import ProfilePhoto from "../components/ProfilePhoto";
 const BarcodeComponent = Barcode as any;
-type MyPageTab = "POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES" | "SETTINGS" | "ACCOUNT" | "WITHDRAW";
+type MyPageTab = "POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES" | "SETTINGS" | "ACCOUNT";
 const asDate = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z");
 const uploadUrl = (path?: string | null) => !path ? "" : /^https?:\/\//.test(path) ? path : `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || ""}/${path.replace(/^\/?(?:static\/)?/, "")}`;
 
@@ -163,7 +163,6 @@ export default function MyPage() {
 
   const [newNickname, setNewNickname] = useState("");
   const [isUpdatingNickname, setIsUpdatingNickname] = useState(false);
-  const [isWithdrawing, setIsWithdrawing] = useState(false);
 
   const fetchMyData = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -201,7 +200,8 @@ export default function MyPage() {
 
       if (!initialTabSet.current) {
         const requestedTab = new URLSearchParams(window.location.search).get("tab");
-        setActiveTab(requestedTab && ["ACCOUNT", "WITHDRAW", "COUPONS", "SETTINGS"].includes(requestedTab) ? requestedTab as MyPageTab : isAdminUser ? "ADMIN_CERTS" : "POINTS");
+        if (requestedTab === "WITHDRAW") { router.replace("/support/withdraw"); return; }
+        setActiveTab(requestedTab && ["ACCOUNT", "COUPONS", "SETTINGS"].includes(requestedTab) ? requestedTab as MyPageTab : isAdminUser ? "ADMIN_CERTS" : "POINTS");
         initialTabSet.current = true;
       }
       const failed: Partial<Record<MyPageTab, string>> = {};
@@ -307,45 +307,6 @@ export default function MyPage() {
       showToast("서버와 통신 중 오류가 발생했습니다.", "error");
     } finally {
       setIsUpdatingNickname(false);
-    }
-  };
-
-  const handleWithdrawAccount = async () => {
-    const confirmed = (await confirmAction(
-      "탈퇴하면 보유 포인트, 교환한 쿠폰, 작성한 게시물과 활동 내역이 삭제되며 복구할 수 없습니다.",
-      { title: "회원 탈퇴", confirmLabel: "탈퇴하기", danger: true }
-    ));
-    if (!confirmed) return;
-
-    const token = localStorage.getItem("token");
-    if (!token) return router.push("/login");
-
-    setIsWithdrawing(true);
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-        signal: AbortSignal.timeout(8000),
-      });
-
-      if (res.status === 401) {
-        localStorage.removeItem("token");
-        router.push("/login");
-        return;
-      }
-
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        localStorage.removeItem("token");
-        showToast(data.message || "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.", "info");
-        window.location.href = "/";
-      } else {
-        showToast(data.detail || "회원 탈퇴 처리에 실패했습니다.", "error");
-      }
-    } catch (err) {
-      showToast("서버와 통신 중 오류가 발생했습니다.", "error");
-    } finally {
-      setIsWithdrawing(false);
     }
   };
 
@@ -538,12 +499,9 @@ export default function MyPage() {
                 {group.title === "관리자" && <Link href="/admin" className="mypage-menu-row">관리자 대시보드<span aria-hidden="true">›</span></Link>}
               </section>
             ))}
-            <section className="mypage-menu-card"><h2>고객지원</h2><nav aria-label="고객지원">
-              <Link className="mypage-menu-row" href="/support/notices">공지사항<span aria-hidden="true">›</span></Link>
-              <Link className="mypage-menu-row" href="/support/contact">고객센터<span aria-hidden="true">›</span></Link>
-              <Link className="mypage-menu-row" href="/support/policies">약관 및 정책<span aria-hidden="true">›</span></Link>
-              <button type="button" className="mypage-menu-row" onClick={() => openTab("WITHDRAW")}>회원 탈퇴<span aria-hidden="true">›</span></button>
-            </nav></section>
+            <Link href="/support" className="mypage-menu-card block" aria-label="고객지원">
+              <div className="mypage-profile-heading"><h2>고객지원</h2><span aria-hidden="true">›</span></div>
+            </Link>
           </aside>
           <section ref={contentRef} id="mypage-content" className="mypage-content space-y-6" aria-label="선택한 내역">
             <button type="button" className="mypage-back-menu" onClick={() => document.querySelector(".mypage-sidebar")?.scrollIntoView({ behavior: "smooth", block: "start" })}>← 계정 메뉴로 돌아가기</button>
@@ -890,29 +848,6 @@ export default function MyPage() {
           )}
 
           {activeTab === "ACCOUNT" && <div className="space-y-6"><BackButton onBack={backToMenu} /><AccountSettings info={myInfo} onUpdate={fetchMyData} onLogout={handleLogout} /></div>}
-          {activeTab === "WITHDRAW" && <div className="space-y-6"><BackButton href="/support" />
-              {/* 2. 회원 탈퇴 카드 */}
-              <div className="bg-white rounded-2xl shadow-sm border border-red-100 p-6 sm:p-8">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-red-600 flex items-center gap-2 mb-1">
-                       회원 탈퇴
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed">
-                      탈퇴 시 보유하신 <strong className="text-gray-700 font-bold">포인트({(myInfo.total_point ?? 0).toLocaleString()} P)</strong>와 미사용 쿠폰, 작성 게시물 등 모든 개인 활동 정보가 즉시 삭제되며 복구할 수 없습니다.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleWithdrawAccount}
-                    disabled={isWithdrawing}
-                    className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-sm font-semibold px-5 py-3 rounded-xl transition shrink-0 disabled:opacity-50"
-                  >
-                    {isWithdrawing ? "탈퇴 처리 중..." : "회원 탈퇴하기"}
-                  </button>
-                </div>
-              </div>
-          </div>}
           {/* 계정 설정 (30일 주기 닉네임 변경 & 회원 탈퇴) */}
           {activeTab === "SETTINGS" && (
             <div className="space-y-6"><BackButton onBack={backToMenu} />

@@ -20,6 +20,7 @@ services:
     build: ./backend
     volumes:
       - uploads_data:/app/uploads
+      - withdrawal_data:/app/private
     container_name: backend
     restart: always
     logging:
@@ -58,3 +59,4 @@ services:
 volumes:
   postgres_data:
   uploads_data:
+  withdrawal_data:
