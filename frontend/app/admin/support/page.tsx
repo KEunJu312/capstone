@@ -3,7 +3,7 @@ import { useToast } from "../../components/ToastContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SupportFrame from "../../components/SupportFrame";
-import { accountRequest } from "../../lib/api";
+import { accountRequest, readApiError } from "../../lib/api";
 import { inquiryCategories, ticketStatus, type Ticket } from "../../lib/support";
 type Notice = { id: number; title: string; content: string; pinned: boolean };
 
@@ -27,6 +27,13 @@ export default function AdminSupportPage() {
   return <SupportFrame title="고객지원 관리" backHref="/admin" onBack={selected ? () => setSelected(null) : undefined}>
     {error && <p role="alert" className="seed-callout seed-callout-danger mb-6">{error}</p>}
     {!ready ? <p role="status">관리자 권한을 확인하고 있습니다...</p> : <>
+      <button type="button" className="seed-button seed-button-secondary mb-6" disabled={busy} onClick={() => void perform(async () => {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/withdrawals/export`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }, signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(await readApiError(response, "탈퇴 기록을 내려받지 못했습니다."));
+        const url = URL.createObjectURL(await response.blob()), link = document.createElement("a");
+        link.href = url; link.download = "회원_탈퇴_기록.xlsx"; document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      })}>탈퇴 사유 Excel 다운로드</button>
       <div className="seed-tabs mb-6" role="group" aria-label="고객지원 관리 분류"><button type="button" aria-pressed={tab === "TICKETS"} onClick={() => { setTab("TICKETS"); setSelected(null); }}>고객센터 문의 ({tickets.filter(row => row.status !== "ANSWERED").length})</button><button type="button" aria-pressed={tab === "NOTICES"} onClick={() => { setTab("NOTICES"); setSelected(null); }}>플랫폼 공지사항</button></div>
       {tab === "TICKETS" ? selected ? <section className="seed-panel account-form support-article"><span className="seed-chip">{ticketStatus(selected.status)}</span><h2>{selected.title}</h2><p className="seed-description">{selected.nickname} · {inquiryCategories.find(([value]) => value === selected.category)?.[1]}</p><p>{selected.content}</p>
         {selected.replies?.map(row => <article key={row.id} className="support-reply"><strong>관리자 답변</strong><time>{new Date(row.created_at).toLocaleString("ko-KR")}</time><p>{row.content}</p></article>)}

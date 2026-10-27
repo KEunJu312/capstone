@@ -49,6 +49,8 @@ def valid_region(db, region_id):
 
 
 def save_signup(db, user):
+    from app.services.withdrawals import ensure_rejoin_allowed
+    ensure_rejoin_allowed(db, email=user.email, provider=user.login_provider, social_id=user.social_id)
     db.add(user)
     try:
         db.commit()

@@ -402,3 +402,18 @@ class IdempotencyRecord(Base):
     request_hash = Column(String(64), nullable=False)
     response_json = Column(Text, nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class Withdrawal(Base):
+    __tablename__ = "withdrawals"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    account_label = Column(String(300), nullable=False)
+    login_provider = Column(String(16), nullable=False)
+    email_hash = Column(String(64), nullable=True, index=True)
+    social_hash = Column(String(64), nullable=True, index=True)
+    identity_hash = Column(String(64), nullable=True, index=True)
+    reason = Column(String(24), nullable=False)
+    detail = Column(String(500), nullable=False, default="")
+    withdrawn_at = Column(DateTime, nullable=False)
+    rejoin_available_at = Column(DateTime, nullable=False, index=True)

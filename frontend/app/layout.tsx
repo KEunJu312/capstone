@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import { ToastProvider } from './components/ToastContext'; 
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
   title: '모여용',

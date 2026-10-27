@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "axios": "^1.20.0",
-    "react-barcode": "^1.6.1"
-  }
-}

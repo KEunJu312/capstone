@@ -227,7 +227,9 @@ def test_user_cannot_change_nickname_within_30_days(db_session):
     assert "30일마다" in error.value.detail
 
 
-def test_withdrawing_user_deletes_account_and_unlinks_point_log(db_session):
+def test_withdrawing_user_deletes_account_and_unlinks_point_log(db_session, tmp_path, monkeypatch):
+    from app.services import withdrawals
+    monkeypatch.setattr(withdrawals, "REPORT", tmp_path / "withdrawals.xlsx")
     user = add_user(db_session)
     point_log = PointLog(
         user_id=user.id,
@@ -238,7 +240,8 @@ def test_withdrawing_user_deletes_account_and_unlinks_point_log(db_session):
     db_session.add_all([point_log, notification])
     db_session.commit()
 
-    result = users.withdraw_my_account(db_session, user)
+    from app.services.withdrawals import WithdrawalInput
+    result = users.withdraw_my_account(WithdrawalInput(reason="NOT_USING", acknowledged=True, confirmation="탈퇴"), db_session, user)
 
     assert result["message"].startswith("회원 탈퇴가 완료되었습니다.")
     assert db_session.query(User).filter_by(id=user.id).first() is None

@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 *.pem
 backend/.test-venv/
+# Private withdrawal reports (admin API only)
+backend/private/

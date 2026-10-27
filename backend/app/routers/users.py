@@ -2,6 +2,9 @@ from datetime import datetime, timedelta
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
+from app.dependencies import get_current_admin
+from app.services.withdrawals import WithdrawalInput, refresh_report
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -243,9 +246,28 @@ def update_my_nickname(
 # 회원 탈퇴 API
 @router.delete("/me")
 def withdraw_my_account(
+    payload: WithdrawalInput,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
     from app.services.accounts import delete_account
-    delete_account(db, current_user.id)
+    delete_account(db, current_user.id, payload.reason, payload.detail)
+    # The DB ledger survives a report write failure; admin download regenerates it.
+    try:
+        refresh_report(db)
+    except Exception:
+        db.rollback()
+        import logging
+        logging.getLogger(__name__).error("withdrawal_report_refresh_failed")
     return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}
+
+
+@router.get("/admin/withdrawals/export")
+def export_withdrawals(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    try:
+        path = refresh_report(db)
+    except Exception:
+        db.rollback()
+        raise HTTPException(503, "탈퇴 기록 파일을 생성하지 못했습니다. 다시 시도해주세요.") from None
+    return FileResponse(path, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        filename="withdrawals.xlsx", headers={"Cache-Control": "no-store"})

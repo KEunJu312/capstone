@@ -5,10 +5,12 @@ from app import models as m
 from app.uploads import delete_post_image, delete_profile_image, delete_certification_image
 
 
-def delete_account(db, user_id):
+def delete_account(db, user_id, reason="OTHER", detail=""):
     user = db.query(m.User).filter_by(id=user_id).with_for_update().first()
     if not user:
         raise HTTPException(404, '사용자를 찾을 수 없습니다.')
+    from app.services.withdrawals import record_withdrawal
+    record_withdrawal(db, user, reason, detail)
     profile_image = user.profile_image_url
     post_images = [url for (url,) in db.query(m.Post.image_url).filter(m.Post.user_id == user_id).all() if url]
     tickets = select(m.SupportTicket.id).where(m.SupportTicket.user_id == user_id)

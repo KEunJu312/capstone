@@ -47,6 +47,8 @@
 
 ## 💻 실행 방법
 
+프론트엔드 패키지는 `frontend`에서만 설치합니다: `cd frontend` 후 `npm ci`. 루트 npm 설정은 사용하지 않습니다.
+
 ### 로컬 UI 확인 (PowerShell)
 
 프로젝트 루트에서 실행합니다. `backend/.env`와 `frontend/.env`는 기존 개발 환경 설정을 사용합니다.
@@ -89,3 +91,13 @@ Docker 백엔드 대신 Python으로 직접 실행하려면 8000 포트의 백�
 |---|---|
 | 김은주 | Frontend / Backend |
 | 장수희 | Frontend / Backend |
+
+
+### 회원 탈퇴 및 사유 기록
+
+- 고객지원 → 회원 탈퇴(`/support/withdraw`)에서 사유(4종·기타), 삭제 정보 및 30일 재가입 제한을 확인한 뒤 탈퇴합니다. 기존 `/mypage?tab=WITHDRAW`는 새 화면으로 연결됩니다.
+- `DELETE /users/me`는 `reason`, `detail`(기타 필수, 최대 500자), `acknowledged: true`, `confirmation: "탈퇴"`를 받습니다. 계정 삭제와 사유 원장을 한 트랜잭션으로 저장합니다.
+- 동일 이메일·소셜 계정은 30일간 재가입할 수 없습니다. 같은 본인확인 식별값도 제한 기간에는 다시 인증할 수 없습니다. 날짜 만료는 API에서 즉시 판단하고, 식별 해시·마스킹 계정은 시작 시/매일 00:10 KST 및 Excel 갱신 때 정리합니다.
+- 계정·탈퇴 사유는 `withdrawals` 원장에 기록됩니다. API 처리 후 `backend/private/withdrawals.xlsx`를 자동 갱신하며 파일 쓰기가 실패해도 원장은 보존됩니다. 관리자 고객지원의 **탈퇴 사유 Excel 다운로드**는 `GET /users/admin/withdrawals/export`로 파일을 재생성합니다. Bearer 관리자 인증이 필요하며 웹 공개 업로드 폴더에 저장하지 않습니다.
+- Excel은 탈퇴 회원 번호·마스킹 계정·로그인 방식·사유·탈퇴일·재가입 가능일만 담습니다. 전화번호·CI·비밀번호·인증 해시는 내보내지 않습니다. 기타 사유에는 개인정보를 적지 않도록 안내하며 내려받은 사본도 운영자가 접근/파기를 관리해야 합니다.
+- 운영 DB는 백업 및 이력 확인 후 `alembic upgrade head`로 `k811_withdrawal_ledger`를 적용합니다. 로컬 기존 DB에는 새 테이블만 추가했고 기존 이력을 강제로 stamp하지 않았습니다. Docker 재생성 시 `withdrawal_data:/app/private` 볼륨을 함께 유지합니다.

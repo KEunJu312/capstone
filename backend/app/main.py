@@ -37,6 +37,9 @@ async def lifespan(app: FastAPI):
                       id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)
     if datetime.now(ZoneInfo("Asia/Seoul")).hour >= 8:
         scheduler.add_job(scheduled_collect_news, 'date', id='news_catchup')
+    from app.services.withdrawals import scheduled_refresh_report
+    scheduler.add_job(scheduled_refresh_report, "cron", hour=0, minute=10, id="withdrawal_retention")
+    scheduler.add_job(scheduled_refresh_report, "date", id="withdrawal_retention_startup")
     scheduler.start()
     import logging
     logging.getLogger("app.scheduler").info("scheduler_started timezone=Asia/Seoul news_hour=8")

@@ -278,6 +278,8 @@ def confirm_phone(payload: IdentityConfirm, db: Session = Depends(get_db), user:
         raise HTTPException(400, "계정 보안 설정이 변경되었습니다. 다시 시작해 주세요.")
     challenge.consumed_at = datetime.utcnow()
     if not is_test:
+        from app.services.withdrawals import ensure_rejoin_allowed
+        ensure_rejoin_allowed(db, identity_hash=reference)
         if user.identity_reference_hash and not hmac.compare_digest(user.identity_reference_hash, reference):
             raise HTTPException(409, "기존에 본인확인한 사용자와 다릅니다. 고객센터에 문의해 주세요.")
         if db.query(User.id).filter(User.id != user.id, (User.identity_reference_hash == reference) | ((User.phone_number == phone) & User.phone_verified_at.isnot(None))).first():

@@ -18,7 +18,7 @@ def main():
     with engine.begin() as connection:
         Base.metadata.create_all(connection)
         with Operations.context(MigrationContext.configure(connection)):
-            for name in ("d104_activity_place.py", "e205_account_support.py", "f306_post_image.py", "g407_profile_photo.py", "h508_account_verification.py"):
+            for name in ("d104_activity_place.py", "e205_account_support.py", "f306_post_image.py", "g407_profile_photo.py", "h508_account_verification.py", "k811_withdrawal_ledger.py"):
                 spec = importlib.util.spec_from_file_location("schema_step", root / "alembic" / "versions" / name)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
