@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node", "jest", "@testing-library/jest-dom"]
   },
-  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "jest.setup.ts"],
+  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "jest.setup.js"],
   "exclude": ["node_modules"]
 }

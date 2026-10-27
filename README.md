@@ -47,6 +47,8 @@
 
 ## 💻 실행 방법
 
+프론트엔드 패키지는 `frontend`에서만 설치합니다: `cd frontend` 후 `npm ci`. 루트 npm 설정은 사용하지 않습니다.
+
 ### 로컬 UI 확인 (PowerShell)
 
 프로젝트 루트에서 실행합니다. `backend/.env`와 `frontend/.env`는 기존 개발 환경 설정을 사용합니다.
