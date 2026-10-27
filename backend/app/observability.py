@@ -81,6 +81,8 @@ class APIMiddleware:
 
 
 def install_observability(app):
+    # OAuth callback query strings contain short-lived provider authorization codes.
+    logging.getLogger("uvicorn.access").disabled = True
     counts, lock = Counter(), Lock()
     app.add_middleware(APIMiddleware, counts=counts, lock=lock)
     @app.exception_handler(HTTPException)

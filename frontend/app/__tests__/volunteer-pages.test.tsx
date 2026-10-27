@@ -138,8 +138,8 @@ describe("지역 참여", () => {
           activity_type: "COMMUNITY",
           reward_point: 0,
           status: "OPEN",
-          start_date: "2026-10-12T00:00:00",
-          end_date: "2026-10-20T23:59:59",
+          start_date: new Date(Date.now() - 86400000).toISOString().replace(/Z$/, ""),
+          end_date: new Date(Date.now() + 86400000).toISOString().replace(/Z$/, ""),
           user_id: 9,
           created_at: "2026-10-13T00:00:00",
         }));

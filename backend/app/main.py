@@ -1,16 +1,14 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from fastapi.staticfiles import StaticFiles
 import os
-import requests
 import asyncio
 
 from app.database import Base, engine, get_db, SessionLocal
 from app import models
-from app.models import Region, User, PointLog
+from app.models import Region, PointLog
 from app.routers import auth, posts, volunteers, users, shop, missions
-from app.security import get_current_user
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
 
@@ -20,7 +18,6 @@ from app.scheduler import process_expired_volunteers
 
 from sqlalchemy import func, text
 from datetime import datetime, timedelta
-from pydantic import BaseModel
 
 # 1. DB 테이블 생성
 Base.metadata.create_all(bind=engine)
@@ -71,7 +68,7 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
+    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://127.0.0.1:3101",
@@ -150,81 +147,6 @@ def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
     from app.services.news import read_news
     return read_news(db, query)
 
-
-class NicknameUpdateRequest(BaseModel):
-    nickname: str
-
-
-@app.patch("/users/me/nickname")
-def update_my_nickname(
-    payload: NicknameUpdateRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    new_nickname = payload.nickname.strip()
-    if len(new_nickname) < 2 or len(new_nickname) > 15:
-        raise HTTPException(status_code=400, detail="닉네임은 2자 이상 15자 이하로 입력해 주세요.")
-
-    if new_nickname == current_user.nickname:
-        raise HTTPException(status_code=400, detail="현재 사용 중인 닉네임과 동일합니다.")
-
-    existing = db.query(models.User).filter(
-        models.User.nickname == new_nickname,
-        models.User.id != current_user.id
-    ).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="이미 사용 중인 닉네임입니다.")
-
-    now = datetime.utcnow()
-    if current_user.nickname_updated_at:
-        next_available_date = current_user.nickname_updated_at + timedelta(days=30)
-        if now < next_available_date:
-            remaining = next_available_date - now
-            remaining_days = remaining.days + (1 if remaining.seconds > 0 else 0)
-            raise HTTPException(
-                status_code=400,
-                detail=f"닉네임은 30일마다 변경할 수 있습니다. (다음 변경까지 {remaining_days}일 남음)"
-            )
-
-    current_user.nickname = new_nickname
-    current_user.nickname_updated_at = now
-    db.commit()
-    db.refresh(current_user)
-
-    return {
-        "message": "닉네임이 성공적으로 변경되었습니다!",
-        "nickname": current_user.nickname,
-        "nickname_updated_at": current_user.nickname_updated_at
-    }
-
-
-@app.delete("/users/me")
-def withdraw_my_account(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    user_id = current_user.id
-
-    # 외래키(ForeignKey) 에러 방지를 위해 연관 데이터 먼저 정리
-    db.query(models.MissionVerification).filter(
-        models.MissionVerification.reviewed_by == user_id
-    ).update({"reviewed_by": None}, synchronize_session=False)
-
-    db.query(models.MissionVerification).filter(models.MissionVerification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Purchase).filter(models.Purchase.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Notification).filter(models.Notification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Report).filter(models.Report.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.IssueFollow).filter(models.IssueFollow.user_id == user_id).delete(synchronize_session=False)
-
-    # 마스코트 포인트 로그는 마을 에너지를 유지하기 위해 user_id만 NULL 처리
-    db.query(models.PointLog).filter(models.PointLog.user_id == user_id).update(
-        {"user_id": None}, synchronize_session=False
-    )
-
-    db.delete(current_user)
-    db.commit()
-
-    return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}
 
 from app.api_docs import install_api_docs
 install_api_docs(app)

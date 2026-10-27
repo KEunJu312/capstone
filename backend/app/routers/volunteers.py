@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from pydantic import BaseModel, Field
@@ -31,8 +32,8 @@ def get_volunteers(
     region_id: Optional[int] = None,
     activity_type: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = 1,
-    limit: int = 10,
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
     query = db.query(Volunteer)
@@ -44,9 +45,12 @@ def get_volunteers(
     total_pages = math.ceil(total_count / limit) if total_count > 0 else 1
     volunteers = query.order_by(Volunteer.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
 
+    counts = dict(db.query(VolunteerApplication.volunteer_id, func.count(VolunteerApplication.id))
+        .filter(VolunteerApplication.volunteer_id.in_([v.id for v in volunteers]))
+        .group_by(VolunteerApplication.volunteer_id).all()) if volunteers else {}
     result = []
     for vol in volunteers:
-        count = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count()
+        count = counts.get(vol.id, 0)
         vol_dict = {
             "id": vol.id, "title": vol.title, "content": vol.content, "location": vol.location,
             "capacity": vol.capacity, "activity_type": vol.activity_type, "reward_point": vol.reward_point,

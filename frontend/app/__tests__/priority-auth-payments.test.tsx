@@ -1,0 +1,87 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import LoginPage from '../login/page';
+import SignupPage from '../signup/page';
+import ShopPage from '../shop/page';
+import { configureNavigation, jsonResponse, renderWithToast, setUserToken } from '../testUtils';
+
+jest.mock('next/navigation', () => ({
+  useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn(),
+}));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  localStorage.clear(); sessionStorage.clear(); configureNavigation();
+  window.history.replaceState({}, '', '/');
+});
+afterEach(() => jest.restoreAllMocks());
+
+it('exchanges a fragment code with cookies and removes it from the URL', async () => {
+  window.history.replaceState({}, '', '/login#code=single-use-login-code');
+  const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+    jsonResponse({ message: '소셜 인증이 만료되었습니다.' }, 401),
+  );
+  renderWithToast(<LoginPage />);
+  expect(await screen.findByText('소셜 인증이 만료되었습니다.')).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/social\/exchange$/),
+    expect.objectContaining({ method: 'POST', credentials: 'include',
+      body: JSON.stringify({ code: 'single-use-login-code' }) }));
+  expect(window.location.hash).toBe('');
+  expect(localStorage.getItem('token')).toBeNull();
+});
+
+it('does not accept an access token supplied in the login query string', () => {
+  window.history.replaceState({}, '', '/login?token=untrusted-query-token');
+  const fetchMock = jest.spyOn(globalThis, 'fetch');
+  renderWithToast(<LoginPage />);
+  expect(localStorage.getItem('token')).toBeNull();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('submits social signup with the HttpOnly proof cookies', async () => {
+  window.history.replaceState({}, '', '/signup?provider=NAVER&social_id=123&nickname=사회주민');
+  const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
+    String(input).endsWith('/regions') ? jsonResponse([{ id: 3, name: '기흥구' }]) :
+      jsonResponse({ access_token: 'verified-social-token' }),
+  ));
+  renderWithToast(<SignupPage />);
+  expect(await screen.findByText('STEP 2. 프로필 및 동네 설정')).toBeInTheDocument();
+  await screen.findByRole('option', { name: '기흥구' });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '3' } });
+  fireEvent.click(screen.getByLabelText('[필수] 서비스 이용약관 동의'));
+  fireEvent.click(screen.getByLabelText('[필수] 개인정보 수집 및 이용 동의'));
+  fireEvent.click(screen.getByRole('button', { name: '가입 완료' }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/social\/signup$/),
+    expect.objectContaining({ credentials: 'include', method: 'POST' })));
+  expect(await screen.findByText('사회주민 님, 환영합니다!')).toBeInTheDocument();
+});
+
+it('reuses the purchase key after a lost response and blocks an in-flight double click', async () => {
+  setUserToken();
+  jest.spyOn(window, 'confirm').mockReturnValue(true);
+  let rejectPurchase: (error: Error) => void = () => {};
+  let attempts = 0;
+  const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+    const url = String(input);
+    if (url.endsWith('/shop/products')) return Promise.resolve(jsonResponse([
+      { id: 6, name: '카페 쿠폰', description: '음료', price: 40, category: 'COUPON' },
+    ]));
+    if (url.endsWith('/users/me')) return Promise.resolve(jsonResponse({ total_point: 120, is_admin: false }));
+    if (url.endsWith('/buy') && attempts++ === 0) return new Promise<Response>((_, reject) => { rejectPurchase = reject; });
+    return Promise.resolve(jsonResponse({}));
+  });
+  renderWithToast(<ShopPage />);
+  const button = await screen.findByRole('button', { name: '교환' });
+  fireEvent.click(button); fireEvent.click(button);
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/buy'))).toHaveLength(1);
+  rejectPurchase(new Error('response lost'));
+  expect(await screen.findByText('결과를 확인할 수 없습니다. 다시 시도하면 같은 요청으로 확인합니다.')).toBeInTheDocument();
+  fireEvent.click(button);
+  expect(await screen.findByText('교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.')).toBeInTheDocument();
+  const calls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/buy'));
+  expect(calls).toHaveLength(2);
+  const keys = calls.map(([, options]) => (options?.headers as Record<string, string>)['Idempotency-Key']);
+  expect(keys[0]).toMatch(/^[a-f0-9]{32}$/);
+  expect(keys[1]).toBe(keys[0]);
+  expect(sessionStorage.getItem('pending-purchase:6')).toBeNull();
+});

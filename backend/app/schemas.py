@@ -3,17 +3,39 @@ from pydantic import BaseModel, Field, field_validator
 from typing import Literal
 from typing import Optional, List
 
-# 회원가입 요청 데이터
-class UserCreate(BaseModel):
-    email: str
-    password: str
-    region_id: int
-    nickname: str
-
-# 로그인 요청 데이터
+# Normalize identity once for signup and login; validate bcrypt's byte limit.
 class UserLogin(BaseModel):
-    email: str
-    password: str
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=72)
+
+    @field_validator('email', mode='before')
+    @classmethod
+    def normalize_email(cls, value):
+        import re
+        if not isinstance(value, str):
+            raise ValueError('이메일을 입력해 주세요.')
+        value = value.strip().lower()
+        if not re.fullmatch(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+", value):
+            raise ValueError('올바른 이메일을 입력해 주세요.')
+        return value
+
+    @field_validator('password')
+    @classmethod
+    def password_bytes(cls, value):
+        if len(value.encode('utf-8')) > 72:
+            raise ValueError('비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.')
+        return value
+
+
+class UserCreate(UserLogin):
+    password: str = Field(min_length=8, max_length=72)
+    region_id: int = Field(gt=0)
+    nickname: str = Field(min_length=2, max_length=15)
+
+    @field_validator('nickname', mode='before')
+    @classmethod
+    def trim_nickname(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 # 회원가입 성공 응답 데이터
 class UserResponse(BaseModel):

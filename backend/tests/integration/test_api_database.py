@@ -10,7 +10,7 @@ def login(client, user):
         json={"email": user.email, "password": "Test-password-123!"},
     )
     assert response.status_code == 200
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    return {"Authorization": f"Bearer {response.json()['access_token']}", "Idempotency-Key": __import__("uuid").uuid4().hex}
 
 
 def test_signup_login_and_current_user_read_persist_password_hash(
