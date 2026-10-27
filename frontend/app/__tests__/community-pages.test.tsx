@@ -149,10 +149,10 @@ describe("동네 소식 및 게시글", () => {
           { id: 4, content: "함께 의견을 모아요.", user_id: 3, created_at: "2026-10-13T00:00:00" },
         ]));
       }
-      if (url.endsWith("/like/status?user_id=7")) {
+      if (url.endsWith("/like/status")) {
         return Promise.resolve(jsonResponse({ like_count: 2, liked: false }));
       }
-      if (url.endsWith("/follow/status?user_id=7")) {
+      if (url.endsWith("/follow/status")) {
         return Promise.resolve(jsonResponse({ following: false }));
       }
       if (url.endsWith("/like") && init?.method === "POST") {
@@ -172,7 +172,7 @@ describe("동네 소식 및 게시글", () => {
 
     expect(await screen.findByRole("heading", { name: "생활 소음 개선 제안" })).toBeInTheDocument();
     expect(screen.getByText("함께 의견을 모아요.")).toBeInTheDocument();
-    const likeButton = screen.getByRole("button", { name: /공감/ });
+    const likeButton = screen.getByRole("button", { name: /좋아요/ });
     fireEvent.click(likeButton);
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(

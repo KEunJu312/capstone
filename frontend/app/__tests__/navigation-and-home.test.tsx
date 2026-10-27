@@ -41,7 +41,7 @@ describe("홈, 알림, 내비게이션", () => {
 
     expect(await screen.findByText("지금 관심받는 이야기")).toBeInTheDocument();
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(
-      `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent("용인시")}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent("용인시")}`, expect.objectContaining({ signal: expect.anything() }),
     ));
     expect(screen.getByRole("link", { name: "데일리 미션" })).toHaveAttribute(
       "href",

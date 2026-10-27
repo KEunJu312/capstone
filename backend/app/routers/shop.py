@@ -1,5 +1,5 @@
 from app.security import require_community_access
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Header, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from typing import List
@@ -81,11 +81,12 @@ def buy_product(product_id, db, current_user, idempotency_key=None):
 
 # 4. 내 쿠폰함 조회 - 🌟 반환 필드에 잔액 및 user_id 추가
 @router.get("/my-coupons")
-def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    purchases = db.query(Purchase).filter(Purchase.user_id == current_user.id).order_by(Purchase.created_at.desc()).all()
+def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(get_current_user), page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=100)):
+    purchases = (db.query(Purchase, Product).outerjoin(Product, Product.id == Purchase.product_id)
+        .filter(Purchase.user_id == current_user.id).order_by(Purchase.created_at.desc(), Purchase.id.desc())
+        .offset((page - 1) * limit).limit(limit).all())
     result = []
-    for p in purchases:
-        prod = db.query(Product).filter(Product.id == p.product_id).first()
+    for p, prod in purchases:
         result.append({
             "id": p.id,
             "user_id": p.user_id,

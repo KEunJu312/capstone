@@ -115,6 +115,6 @@ def residence_valid(user):
 def require_community_access(user):
     require_email_verified(user)
     if not user.phone_verified_at or not user.identity_reference_hash:
-        raise HTTPException(403, "계정 정보에서 휴대폰 본인확인을 완료해 주세요.")
+        raise HTTPException(403, "본인확인을 진행해주세요.")
     if not residence_valid(user):
-        raise HTTPException(403, "계정 정보에서 거주 지역을 인증해 주세요. 지역 인증은 30일간 유효합니다.")
+        raise HTTPException(403, "거주 지역 인증을 진행해주세요.")

@@ -270,6 +270,7 @@ def get_kst_now():
 
 class DailyMission(Base):
     __tablename__ = "daily_missions"
+    __table_args__ = (UniqueConstraint("mission_date", name="uq_daily_mission_date"),)
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)

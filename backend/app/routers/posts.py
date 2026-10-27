@@ -359,7 +359,8 @@ def toggle_like(post_id: int, db: Session = Depends(get_db), current_user: User 
 
 # 5. 해당 글의 총 좋아요 수와 내 좋아요 상태 조회 (화면 첫 로딩 시 사용)
 @router.get("/{post_id}/like/status")
-def get_like_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db)):
+def get_like_status(post_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+    user_id = viewer.id if viewer else 0
     like_count = db.query(PostLike).filter(PostLike.post_id == post_id).count()
     liked = False
     if user_id > 0:
@@ -381,6 +382,9 @@ def update_issue_status(
     
     if not current_user.is_admin:
         raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
+
+    if post.post_type != "ISSUE":
+        raise HTTPException(400, "생활 의견 게시글만 상태를 변경할 수 있습니다.")
 
     # 1. 게시글 자체의 현재 상태와 최신 메모 업데이트
     post.issue_status = status_in.status
@@ -584,7 +588,8 @@ def toggle_follow(post_id: int, db: Session = Depends(get_db), current_user: Use
 
 # 2. 현재 유저의 팔로우 상태 확인 API
 @router.get("/{post_id}/follow/status")
-def get_follow_status(post_id: int, user_id: int = 0, db: Session = Depends(get_db)):
+def get_follow_status(post_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+    user_id = viewer.id if viewer else 0
     scrap_count = db.query(IssueFollow).filter(IssueFollow.post_id == post_id).count()
     if user_id == 0:
         return {"following": False, "scrap_count": scrap_count}
@@ -644,36 +649,3 @@ def process_report(
         return {"message": "게시글이 삭제되고 신고가 승인 처리되었습니다."}
 
     raise HTTPException(status_code=400, detail="잘못된 처리 요청입니다.")
-
-# 1. [관리자 전용] 이슈 상태 변경 API
-@router.patch("/{post_id}/status")
-def update_post_status(
-    post_id: int, 
-    req: IssueStatusUpdate,
-    db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
-):
-    # 🌟 [수정] id == 1 검사를 is_admin 으로 변경
-    if not current_user.is_admin:
-        raise HTTPException(status_code=403, detail="관리자만 상태를 변경할 수 있습니다.")
-        
-    post = db.query(Post).filter(Post.id == post_id).first()
-    if not post:
-        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
-        
-    if post.post_type != "ISSUE":
-        raise HTTPException(status_code=400, detail="생활 의견 게시글만 상태를 변경할 수 있습니다.")
-        
-    post.issue_status = req.issue_status
-    db.commit()
-    return {"message": "상태가 성공적으로 변경되었습니다.", "issue_status": post.issue_status}
-
-# 2. Navbar 에러 해결을 위한 임시 알림(Notifications) API
-@router.get("/my/notifications")
-def get_my_notifications(
-    db: Session = Depends(get_db), 
-    current_user: User = Depends(get_current_user)
-):
-    # 일단 빈 배열을 반환하여 프론트엔드의 'Failed to fetch' 에러를 잠재웁니다.
-    # 추후 '이슈 해결됨!' 같은 진짜 알림 데이터를 내려줄 공간입니다.
-    return []

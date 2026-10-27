@@ -179,11 +179,16 @@ def cancel_volunteer_application(volunteer_id: int, db: Session = Depends(get_db
     app = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
     if not app: raise HTTPException(status_code=400, detail="신청 내역이 없습니다.")
 
-    cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
-    if cert: db.delete(cert) # 작성중이던 인증글이 있다면 같이 삭제
+    cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).populate_existing().with_for_update().first()
+    if cert and cert.status == "APPROVED":
+        raise HTTPException(400, "승인된 활동은 신청을 취소할 수 없습니다.")
+    old_image = cert.image_url if cert else None
+    if cert: db.delete(cert)
 
     db.delete(app)
     db.commit()
+    from app.uploads import delete_certification_image
+    delete_certification_image(old_image)
     return {"message": "신청이 취소되었습니다."}
 
 # --- [상세 페이지용 API 추가] ---
@@ -198,7 +203,8 @@ def get_volunteer(volunteer_id: int, db: Session = Depends(get_db)):
 
 # 6. 현재 신청 현황 및 내 신청 여부 조회
 @router.get("/{volunteer_id}/status")
-def get_volunteer_status(volunteer_id: int, user_id: int = 0, db: Session = Depends(get_db)):
+def get_volunteer_status(volunteer_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+    user_id = viewer.id if viewer else 0
     # 현재 신청자 수 계산
     app_count = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id).count()
 
@@ -220,8 +226,12 @@ def delete_volunteer(volunteer_id: int, db: Session = Depends(get_db), current_u
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
+    images = [url for (url,) in db.query(VolunteerCertification.image_url).filter_by(volunteer_id=volunteer_id).all()]
     db.delete(vol)
     db.commit()
+    from app.uploads import delete_certification_image
+    for url in images:
+        delete_certification_image(url)
     return None
 
 # 7-2. 활동 수정 (🌟 id==1 제거)
@@ -300,7 +310,8 @@ def create_certification_with_file(
     if not is_host and not is_applicant:
         raise HTTPException(status_code=400, detail="해당 활동의 참여자 또는 주최자만 인증할 수 있습니다.")
 
-    existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).first()
+    existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).populate_existing().with_for_update().first()
+    old_image = existing.image_url if existing else None
     if existing:
         if existing.status == "REJECTED": db.delete(existing); db.flush()
         else: raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
@@ -321,7 +332,7 @@ def create_certification_with_file(
         image_url=image_url,
         status="PENDING" # 🌟 DB에서 누락되지 않도록 명시적으로 상태값 추가!
     ))
-    commit_submission(db, file_location)
+    commit_submission(db, file_location, old_image)
     return {"message": "인증 제출이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다."}
 
 

@@ -1,4 +1,6 @@
 "use client";
+import { readApiError } from "@/app/lib/api";
+import { kstDateInput, activityDateUpdate } from "../../lib/activity";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
 
@@ -6,7 +8,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Script from "next/script"; //  Next.js 공식 Script 컴포넌트 추가
-import { useToast } from "@/app/components/ToastContext"; 
+import { useToast } from "@/app/components/ToastContext";
 import { ActivityCategorySelect, ActivityTypeIcon } from "../../components/ActivityCategory";
 import ActivityPlacePicker from "../../components/ActivityPlacePicker";
 import { activityCategory, emptyPlace, type ServiceCategory, type ActivityPlace } from "../../lib/activity";
@@ -50,7 +52,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
   const [promotePoint, setPromotePoint] = useState<number>(30);
-  
+
   const [mapError, setMapError] = useState<string | null>(null);
 
   const fetchData = useCallback(async (userId: number) => {
@@ -62,15 +64,15 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       setVolunteer(volData);
       setEditCategory(volData.service_category || "OTHER");
       setEditPlace({ location_address: volData.location_address || "", latitude: volData.latitude ?? null, longitude: volData.longitude ?? null });
-      
-      setEditForm({ 
+
+      setEditForm({
         title: volData.title, content: volData.content, location: volData.location, capacity: volData.capacity,
-        start_date: volData.start_date.split('T')[0], end_date: volData.end_date.split('T')[0]
+        start_date: kstDateInput(volData.start_date), end_date: kstDateInput(volData.end_date)
       });
 
       if (userId > 0) {
         try {
-          const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/status?user_id=${userId}`, { signal: AbortSignal.timeout(8000) });
+          const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/status`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }, signal: AbortSignal.timeout(8000) });
           if (!statusRes.ok) throw new Error("신청 현황을 불러오지 못했습니다.");
           const statusData = await statusRes.json();
           setAppCount(statusData.app_count);
@@ -100,7 +102,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
       userId = Number(payload.sub);
       setCurrentUserId(userId);
-      
+
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
         headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
       })
@@ -108,8 +110,8 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       .then(data => {
         if (data) setIsAdmin(data.is_admin === true);
       }).catch(() => setIsAdmin(false));
-    } catch (e) { 
-      console.error(e); 
+    } catch (e) {
+      console.error(e);
     }
 
     fetchData(userId);
@@ -144,7 +146,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           const coords = new kakao.maps.LatLng(data[0].y, data[0].x);
           new kakao.maps.Marker({ map: map, position: coords });
           map.setCenter(coords);
-          setMapError(null); 
+          setMapError(null);
         } else {
           setMapError(`'${volunteer.location}' 장소를 지도에서 찾을 수 없습니다.`);
         }
@@ -159,38 +161,47 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
     }
   }, [volunteer, initMap]);
 
-  const handleApply = async () => { /* 기존 코드 유지 */
-    const token = localStorage.getItem("token");
-    if (!token) return showToast("로그인이 필요합니다.", 'error'); 
-    if (!(await confirmAction("이 활동에 참여 신청하시겠습니까?"))) return;
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok) { showToast("신청이 완료되었습니다!", 'success'); fetchData(currentUserId); } 
-    else { const errorData = await res.json(); showToast(errorData.detail || "신청에 실패했습니다.", 'error'); }
+  const handleApply = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return showToast("로그인이 필요합니다.", 'error');
+      if (!(await confirmAction("이 활동에 참여 신청하시겠습니까?"))) return;
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) { showToast("신청이 완료되었습니다!", 'success'); fetchData(currentUserId); }
+      else { showToast(await readApiError(res, "참여 신청을 완료하지 못했습니다."), 'error'); }
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
-  const handleDelete = async () => { /* 기존 코드 유지 */
-    if (!(await confirmAction("이 활동을 삭제하시겠습니까?", { title: "활동 삭제", confirmLabel: "삭제", danger: true }))) return;
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-    if (res.ok || res.status === 204) { showToast("삭제되었습니다.", 'success'); router.push("/volunteers"); }
+  const handleDelete = async () => {
+    try {
+      if (!(await confirmAction("이 활동을 삭제하시겠습니까?", { title: "활동 삭제", confirmLabel: "삭제", danger: true }))) return;
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok || res.status === 204) { showToast("삭제되었습니다.", 'success'); router.push("/volunteers"); }
+      else showToast(await readApiError(res, "활동을 삭제하지 못했습니다."), "error");
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
-  const handleUpdate = async () => { /* 기존 코드 유지 */
-    if ((editPlace.latitude === null) !== (editPlace.longitude === null)) return showToast("위도와 경도를 함께 지정해 주세요.", "error");
-    if (new Date(editForm.start_date) > new Date(editForm.end_date)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error'); 
-    const token = localStorage.getItem("token");
-    const payload = { ...editForm, ...editPlace, service_category: editCategory, start_date: new Date(`${editForm.start_date}T00:00:00`).toISOString(), end_date: new Date(`${editForm.end_date}T23:59:59`).toISOString() };
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
-    if (res.ok) { showToast("수정되었습니다.", 'success'); setIsEditing(false); fetchData(currentUserId); } 
-    else { showToast("수정에 실패했습니다.", 'error'); }
+  const handleUpdate = async () => {
+    try {
+      if ((editPlace.latitude === null) !== (editPlace.longitude === null)) return showToast("위도와 경도를 함께 지정해 주세요.", "error");
+      if (new Date(editForm.start_date) > new Date(editForm.end_date)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error');
+      const token = localStorage.getItem("token");
+      const payload = { ...editForm, ...editPlace, service_category: editCategory, start_date: activityDateUpdate(editForm.start_date, volunteer!.start_date), end_date: activityDateUpdate(editForm.end_date, volunteer!.end_date, true) };
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+      if (res.ok) { showToast("수정되었습니다.", 'success'); setIsEditing(false); fetchData(currentUserId); }
+      else { showToast(await readApiError(res, "활동을 수정하지 못했습니다."), 'error'); }
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
-  const executePromote = async () => { /* 기존 코드 유지 */
-    if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/promote`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: promotePoint }) });
-    if (res.ok) { showToast("공식 활동으로 전환되었습니다!", 'success'); setIsPromoteModalOpen(false); fetchData(currentUserId); } 
-    else { showToast("전환 처리에 실패했습니다.", 'error'); }
+  const executePromote = async () => {
+    try {
+      if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/promote`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: promotePoint }) });
+      if (res.ok) { showToast("공식 활동으로 전환되었습니다!", 'success'); setIsPromoteModalOpen(false); fetchData(currentUserId); }
+      else { showToast(await readApiError(res, "공식 활동으로 전환하지 못했습니다."), 'error'); }
+    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   if (detailError) return (
@@ -217,18 +228,18 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const end = activityDate(volunteer.end_date);
   const closed = volunteer.status === "COMPLETED" || now > end || isFull;
   const theme = closed ? "activity-card-closed" : isOfficial ? "activity-card-official" : "activity-card-community";
-  
+
   let statusText = "모집중";
   let statusClass = "activity-label activity-status";
   let canApply = true;
 
-  if (volunteer.status === "COMPLETED" || now > end) { statusText = "활동 종료"; statusClass = "bg-gray-100 text-gray-500"; canApply = false; } 
+  if (volunteer.status === "COMPLETED" || now > end) { statusText = "활동 종료"; statusClass = "bg-gray-100 text-gray-500"; canApply = false; }
   else if (now < start) { statusText = "모집 예정"; canApply = false; }
   else if (isFull) { statusText = "정원 마감"; statusClass = "bg-red-100 text-red-600"; canApply = false; }
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-28 relative font-sans">
-      
+
       {/*  Next.js 공식 카카오맵 스크립트 로드 */}
       {process.env.NEXT_PUBLIC_KAKAO_MAP_KEY && (
         <Script
@@ -245,7 +256,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
               이 주민 활동을 지역 사회에 기여하는 <strong className="text-[#1D52C9] font-extrabold">공식 활동</strong>으로 전환하시겠습니까?
             </p>
-            
+
             <div className="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100">
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-2">보상 포인트 설정</label>
@@ -283,13 +294,13 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
                 {statusText}
               </span>
             </div>
-            
+
             {(isAuthor || isAdmin) && (
               <div className="flex gap-2 flex-shrink-0">
                 {isAdmin && !isOfficial && (
                   <button onClick={() => setIsPromoteModalOpen(true)} className="text-xs bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition shadow-sm"> 공식 전환</button>
                 )}
-                
+
                 {isEditing ? (
                   <>
                     <button onClick={handleUpdate} className="activity-primary-action text-xs bg-[#1D52C9] text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition">저장</button>
@@ -304,7 +315,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
               </div>
             )}
           </div>
-          
+
           <div className="activity-type-heading">
             <div className="min-w-0 flex-1">
               <p className="activity-category-name">{activityCategory(volunteer.service_category).label}</p>
@@ -320,7 +331,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <ActivityCategorySelect value={editCategory} onChange={setEditCategory} />
             <ActivityPlacePicker value={editPlace} onChange={setEditPlace} />
           </div>}
-          
+
           <div className="activity-info p-5 rounded-2xl mb-8 space-y-3 text-sm font-medium text-gray-700">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 gap-2">
               <span className="text-gray-400 font-bold"> 모집 기간</span>
@@ -334,7 +345,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
                 <span className="font-extrabold text-gray-900">{start.toLocaleDateString('ko-KR')} ~ {end.toLocaleDateString('ko-KR')}</span>
               )}
             </div>
-            
+
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
               <span className="text-gray-400 font-bold"> 활동 장소</span>
               {isEditing ? (
@@ -398,7 +409,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
                       if(!(await confirmAction("신청을 취소하시겠습니까?"))) return;
                       const token = localStorage.getItem("token");
                       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-                      if(res.ok) { showToast("신청이 취소되었습니다.", 'success'); fetchData(currentUserId); } else { const err = await res.json(); showToast(err.detail, 'error'); }
+                      if(res.ok) { showToast("신청이 취소되었습니다.", 'success'); fetchData(currentUserId); } else { showToast(await readApiError(res, "참여 신청을 취소하지 못했습니다."), 'error'); }
                     }} className="bg-red-50 hover:bg-red-100 text-red-600 px-7 py-3 rounded-2xl font-black text-sm border border-red-200 transition"
                   >참여 취소하기</button>
                 ) : (

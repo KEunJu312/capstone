@@ -1,3 +1,18 @@
+export function apiErrorMessage(data: unknown, fallback = "요청을 처리하지 못했습니다. 다시 시도해주세요.", status?: number): string {
+  if (data && typeof data === "object") {
+    const { detail, message } = data as { detail?: unknown; message?: unknown };
+    if (detail === "Not authenticated" || detail === "Invalid authentication credentials") return "다시 로그인해주세요.";
+    if (typeof detail === "string" && detail.trim()) return detail;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return ({ 401: "다시 로그인해주세요.", 403: "이 작업을 진행할 권한이 없습니다.", 404: "요청한 내용을 찾을 수 없습니다.", 413: "파일 크기를 줄여 다시 첨부해주세요.", 422: "입력 내용을 확인해주세요.", 429: "요청이 많습니다. 잠시 후 다시 시도해주세요." } as Record<number, string>)[status ?? 0]
+    || (status && status >= 500 ? "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요." : fallback);
+}
+
+export async function readApiError(response: Response, fallback?: string): Promise<string> {
+  return apiErrorMessage(await response.json().catch(() => null), fallback, response.status);
+}
+
 export async function accountRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   const token = localStorage.getItem("token");
@@ -12,6 +27,16 @@ export async function accountRequest<T>(path: string, options: RequestInit = {})
     localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed"));
     window.location.assign("/login");
   }
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "입력 내용을 확인한 후 다시 시도해 주세요.");
+  if (!response.ok) throw new Error(apiErrorMessage(data, undefined, response.status));
   return data as T;
+}
+
+// Existing screens show the complete list; request bounded DB pages without changing layout.
+export async function readAllPages<T>(read: (page: number) => Promise<T[]>): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await read(page);
+    items.push(...batch);
+    if (batch.length < 100) return items;
+  }
 }

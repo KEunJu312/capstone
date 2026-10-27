@@ -13,3 +13,15 @@ export type ServiceCategory = typeof serviceCategories[number]["value"];
 export type ActivityPlace = { location_address: string; latitude: number | null; longitude: number | null };
 export const emptyPlace: ActivityPlace = { location_address: "", latitude: null, longitude: null };
 export const activityCategory = (value?: string) => serviceCategories.find(category => category.value === value) || serviceCategories[7];
+
+// API datetimes without an offset represent UTC; date inputs represent Korea.
+export function kstDateInput(value: string): string {
+  const date = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value}Z`);
+  return new Date(date.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export function activityDateUpdate(input: string, original: string, end = false): string {
+  // An unchanged input must preserve the original time as well as its date.
+  if (input === kstDateInput(original)) return original;
+  return new Date(`${input}T${end ? "23:59:59" : "00:00:00"}+09:00`).toISOString();
+}

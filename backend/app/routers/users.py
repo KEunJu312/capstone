@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -51,12 +51,16 @@ def get_my_posts(db: Session = Depends(get_db), current_user: User = Depends(get
 
 # 3. [수정됨] 내가 신청한 활동 및 인증 상태 상세 조회
 @router.get("/me/applications")
-def get_my_applications_detail(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    apps = db.query(VolunteerApplication).filter(VolunteerApplication.user_id == current_user.id).order_by(VolunteerApplication.created_at.desc()).all()
+def get_my_applications_detail(db: Session = Depends(get_db), current_user: User = Depends(get_current_user), page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=100)):
+    rows = (db.query(VolunteerApplication, Volunteer, VolunteerCertification)
+        .join(Volunteer, Volunteer.id == VolunteerApplication.volunteer_id)
+        .outerjoin(VolunteerCertification, (VolunteerCertification.volunteer_id == Volunteer.id) &
+                   (VolunteerCertification.user_id == current_user.id))
+        .filter(VolunteerApplication.user_id == current_user.id)
+        .order_by(VolunteerApplication.created_at.desc(), VolunteerApplication.id.desc())
+        .offset((page - 1) * limit).limit(limit).all())
     result = []
-    for app in apps:
-        vol = db.query(Volunteer).filter(Volunteer.id == app.volunteer_id).first()
-        cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == vol.id, VolunteerCertification.user_id == current_user.id).first()
+    for app, vol, cert in rows:
         result.append({
             "application_id": app.id,
             "volunteer_id": vol.id,

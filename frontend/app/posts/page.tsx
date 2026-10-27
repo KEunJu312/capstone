@@ -1,4 +1,5 @@
 "use client";
+import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -206,8 +207,7 @@ export default function PostsPage() {
         setIsFormOpen(false); 
         fetchPosts(selectedRegion, activeTab, searchQuery, 1);
       } else {
-        const data = await res.json().catch(() => null);
-        setSubmitError(typeof data?.detail === "string" ? data.detail : "게시물을 등록하지 못했습니다. 입력 내용을 확인해 주세요.");
+        setSubmitError(await readApiError(res, "게시물을 등록하지 못했습니다. 입력 내용을 확인해주세요."));
       }
     } catch { setSubmitError("서버와 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     } finally {

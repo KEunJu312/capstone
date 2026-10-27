@@ -1,4 +1,6 @@
 "use client";
+import { readAllPages } from "../../lib/api";
+import CertificationImage from "../../components/CertificationImage";
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -69,10 +71,15 @@ export default function AdminMissionPage() {
 
   const fetchVerifications = async (token: string) => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setVerifications(res.data.items || res.data || []);
+      setVerifications(await readAllPages<Verification>(async page => {
+        const suffix = page > 1 ? `?page=${page}&limit=100` : "";
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications${suffix}`, {
+          headers: { Authorization: `Bearer ${token}` }, timeout: 8000
+        });
+        const items = res.data.items || res.data;
+        if (!Array.isArray(items)) throw new Error("심사 목록 응답 오류");
+        return items;
+      }));
     } catch (err) {
       console.error("심사 대기열 불러오기 실패:", err);
     }
@@ -216,7 +223,7 @@ export default function AdminMissionPage() {
                       </div>
                       
                       <div className="w-full aspect-video bg-gray-100 rounded-xl mb-4 overflow-hidden border border-gray-200">
-                        <img 
+                        <CertificationImage
                           src={getImageUrl(v.photo_url)} 
                           alt="인증사진" 
                           className="w-full h-full object-cover" 

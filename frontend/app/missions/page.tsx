@@ -1,4 +1,5 @@
 'use client';
+import { apiErrorMessage } from '@/app/lib/api';
 import VerificationNotice from '../components/VerificationNotice';
 
 import { useState, useEffect, ChangeEvent } from 'react';
@@ -80,7 +81,7 @@ export default function DailyMissionPage() {
       //  [수정됨] Invalid Date 방지를 위해 표준 시간(ISO) 포맷으로 저장
       setVerification({ status: 'PENDING', submitted_at: new Date().toISOString() });
     } catch (error) {
-      showToast('제출에 실패했습니다.', 'error');
+      showToast(axios.isAxiosError(error) && error.response ? apiErrorMessage(error.response?.data, '미션 인증을 제출하지 못했습니다.', error.response?.status) : '서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.', 'error');
     } finally {
       setIsLoading(false);
     }

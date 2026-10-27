@@ -48,7 +48,7 @@ describe("지역 참여", () => {
     fireEvent.click(screen.getByRole("button", { name: /공식 활동/ }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        expect.stringContaining("activity_type=OFFICIAL"),
+        expect.stringContaining("activity_type=OFFICIAL"), expect.objectContaining({ signal: expect.anything() }),
       ),
     );
   });
@@ -70,7 +70,7 @@ describe("지역 참여", () => {
     const { container } = renderWithToast(<VolunteerPage />);
 
     fireEvent.click(
-      await screen.findByText("새로운 지역 참여을 기획하고 이웃들을 모집해 보세요!"),
+      await screen.findByText("함께할 주민 활동을 등록해 주세요."),
     );
     fireEvent.change(screen.getByPlaceholderText("같이 할 활동의 제목을 적어주세요."), {
       target: { value: "공원 정화 모임" },
@@ -124,7 +124,7 @@ describe("지역 참여", () => {
       if (url.endsWith("/users/me")) {
         return Promise.resolve(jsonResponse({ is_admin: false }));
       }
-      if (url.endsWith("/volunteers/13/status?user_id=7")) {
+      if (url.endsWith("/volunteers/13/status")) {
         return Promise.resolve(jsonResponse({ app_count: 2, is_applied: false }));
       }
       if (url.endsWith("/volunteers/13") && init?.method !== "POST") {

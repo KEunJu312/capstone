@@ -1,4 +1,6 @@
 "use client";
+import { readAllPages } from "../lib/api";
+import CertificationImage from "../components/CertificationImage";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -205,11 +207,16 @@ export default function MyPage() {
       const failed: Partial<Record<MyPageTab, string>> = {};
       const load = async <T,>(path: string, label: string, tab: MyPageTab, setter: (items: T[]) => void) => {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, { headers, signal: AbortSignal.timeout(8000) });
-          if (!response.ok) throw new Error(label);
-          const items = await response.json();
-          if (!Array.isArray(items)) throw new Error(label);
-          setter(items);
+          const paged = ["/users/me/applications", "/shop/my-coupons"].includes(path);
+          const read = async (page: number): Promise<T[]> => {
+            const suffix = paged && page > 1 ? `?page=${page}&limit=100` : "";
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}${suffix}`, { headers, signal: AbortSignal.timeout(8000) });
+            if (!response.ok) throw new Error(label);
+            const items = await response.json();
+            if (!Array.isArray(items)) throw new Error(label);
+            return items;
+          };
+          setter(paged ? await readAllPages(read) : await read(1));
         } catch { failed[tab] = `${failed[tab] || ""}${label} 내역을 불러오지 못했습니다. `; }
       };
       await Promise.all([
@@ -483,17 +490,11 @@ export default function MyPage() {
         <CouponBarcodeModal 
           initialCoupon={selectedCoupon} 
           onClose={() => setSelectedCoupon(null)} 
-          onUpdate={() => {
-            const token = localStorage.getItem("token");
-            fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/my-coupons`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) })
-              .then(res => { if (!res.ok) throw new Error("쿠폰 조회 실패"); return res.json(); })
-              .then(items => { if (!Array.isArray(items)) throw new Error("쿠폰 조회 실패"); setMyCoupons(items); })
-              .catch(() => setSectionErrors(previous => ({ ...previous, COUPONS: "쿠폰 내역을 갱신하지 못했습니다. 다시 불러오기를 눌러 주세요." })));
-          }} 
+          onUpdate={fetchMyData}
         />
       )}
 
-      {previewImg && <Modal title="사진 미리보기" onClose={() => setPreviewImg(null)} wide><img src={previewImg} alt="원본 사진" className="feedback-preview-image" /></Modal>}
+      {previewImg && <Modal title="사진 미리보기" onClose={() => setPreviewImg(null)} wide><CertificationImage src={previewImg} alt="원본 사진" className="feedback-preview-image" /></Modal>}
       
       <main className="service-page-main max-w-[1120px] mx-auto p-4 sm:p-6 mt-6">
         <header className="board-heading mb-8"><ServiceTitle icon="profile">마이페이지</ServiceTitle></header>
@@ -596,7 +597,7 @@ export default function MyPage() {
 
                           {app.cert_status && app.cert_status !== 'REJECTED' && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
-                              {app.cert_image_url && <img src={uploadUrl(app.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(app.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
+                              {app.cert_image_url && <CertificationImage src={uploadUrl(app.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(app.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
                               <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{app.cert_content}"</p></div>
                             </div>
                           )}
@@ -665,7 +666,7 @@ export default function MyPage() {
 
                           {vol.cert_status && vol.cert_status !== 'REJECTED' && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
-                              {vol.cert_image_url && <img src={uploadUrl(vol.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(vol.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
+                              {vol.cert_image_url && <CertificationImage src={uploadUrl(vol.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(vol.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs text-gray-500 font-bold mb-1">제출한 보고서</p>
                                 <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{vol.cert_content}"</p>
@@ -722,7 +723,7 @@ export default function MyPage() {
                     {currentList.map(cert => (
                       <div key={cert.cert_id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row gap-5 hover:shadow-md transition-shadow">
                         {cert.image_url ? 
-                          <img src={uploadUrl(cert.image_url)} onClick={() => setPreviewImg(uploadUrl(cert.image_url))} className="w-full md:w-36 md:h-36 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />
+                          <CertificationImage src={uploadUrl(cert.image_url)} onClick={() => setPreviewImg(uploadUrl(cert.image_url))} className="w-full md:w-36 md:h-36 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />
                           : <div className="w-full md:w-36 md:h-36 bg-gray-50 rounded-xl flex items-center justify-center text-sm font-bold text-gray-400 border border-gray-200 shrink-0">사진 없음</div>
                         }
                         <div className="flex-1 flex flex-col justify-between">

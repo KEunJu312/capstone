@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from fastapi.staticfiles import StaticFiles
 import os
 import asyncio
 
@@ -61,7 +60,8 @@ install_observability(app)
 
 # uploads 폴더를 외부에서 읽을 수 있도록 개방
 os.makedirs("uploads", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+from app.routers import media
+app.include_router(media.router)
 
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(

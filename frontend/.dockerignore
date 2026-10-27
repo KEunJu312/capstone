@@ -1,0 +1,12 @@
+.env
+.env.*
+*.pem
+node_modules
+.next
+.next*
+out
+coverage
+test-results
+playwright-report
+android
+*.log
