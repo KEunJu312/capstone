@@ -4,7 +4,7 @@ from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
 from app.models import Comment
 from app.models import Notification
@@ -96,9 +96,9 @@ def get_posts(
     skip = (page - 1) * page_size
     
     # 4. 데이터 자르기
-    posts = query.offset(skip).limit(page_size).all()
+    posts = query.options(joinedload(Post.author), joinedload(Post.region)).offset(skip).limit(page_size).all()
     for p in posts:
-        user = db.query(User).filter(User.id == p.user_id).first()
+        user = p.author
         # [수정 후] 이렇게 if-else로 바꿔서 익명일 때 가려주세요!
         if getattr(p, "is_anonymous", False):  # 게시글(p) 또는 댓글(c)
             p.author_nickname = "익명 주민"

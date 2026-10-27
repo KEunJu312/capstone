@@ -1,0 +1,39 @@
+"""Explicit deletion order works with deployed FKs even when CASCADE is absent."""
+from sqlalchemy import or_, select
+from fastapi import HTTPException
+from app import models as m
+
+
+def delete_account(db, user_id):
+    user = db.query(m.User).filter_by(id=user_id).with_for_update().first()
+    if not user:
+        raise HTTPException(404, '사용자를 찾을 수 없습니다.')
+    posts = select(m.Post.id).where(m.Post.user_id == user_id)
+    volunteers = select(m.Volunteer.id).where(m.Volunteer.user_id == user_id)
+    db.query(m.MissionVerification).filter(m.MissionVerification.reviewed_by == user_id).update(
+        {'reviewed_by':None}, synchronize_session=False)
+    # Activities owned by other residents can outlive their linked issue post.
+    db.query(m.Volunteer).filter(m.Volunteer.issue_id.in_(posts)).update(
+        {'issue_id':None}, synchronize_session=False)
+    for model, condition in (
+        (m.IdempotencyRecord, m.IdempotencyRecord.user_id == user_id),
+        (m.MissionVerification, m.MissionVerification.user_id == user_id),
+        (m.Purchase, m.Purchase.user_id == user_id),
+        (m.Notification, m.Notification.user_id == user_id),
+        (m.PointHistory, m.PointHistory.user_id == user_id),
+        (m.Comment, or_(m.Comment.user_id == user_id, m.Comment.post_id.in_(posts))),
+        (m.PostLike, or_(m.PostLike.user_id == user_id, m.PostLike.post_id.in_(posts))),
+        (m.IssueHistory, m.IssueHistory.post_id.in_(posts)),
+        (m.Report, or_(m.Report.user_id == user_id, m.Report.post_id.in_(posts))),
+        (m.IssueFollow, or_(m.IssueFollow.user_id == user_id, m.IssueFollow.post_id.in_(posts))),
+        (m.VolunteerCertification, or_(m.VolunteerCertification.user_id == user_id,
+                                      m.VolunteerCertification.volunteer_id.in_(volunteers))),
+        (m.VolunteerApplication, or_(m.VolunteerApplication.user_id == user_id,
+                                    m.VolunteerApplication.volunteer_id.in_(volunteers))),
+        (m.Volunteer, m.Volunteer.user_id == user_id),
+        (m.Post, m.Post.user_id == user_id),
+    ):
+        db.query(model).filter(condition).delete(synchronize_session=False)
+    db.query(m.PointLog).filter(m.PointLog.user_id == user_id).update({'user_id':None}, synchronize_session=False)
+    db.query(m.User).filter_by(id=user_id).delete(synchronize_session='fetch')
+    db.commit()

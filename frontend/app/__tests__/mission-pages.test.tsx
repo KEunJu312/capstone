@@ -161,7 +161,7 @@ describe("데일리 미션", () => {
     renderWithToast(<AdminMissionPage />);
 
     fireEvent.click(await screen.findByRole("button", { name: "미션 등록 및 내역" }));
-    fireEvent.change(screen.getByPlaceholderText("예: 텀블러 사용하기 🥤"), {
+    fireEvent.change(screen.getByPlaceholderText(/^예: 텀블러 사용하기/), {
       target: { value: "대중교통 이용하기" },
     });
     fireEvent.change(screen.getByPlaceholderText("예: 개인 텀블러를 사용한 사진을 찍어주세요."), {

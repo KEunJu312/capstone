@@ -38,8 +38,9 @@ def install_api_docs(app):
                                             {'method':'GET','route':'/admin/api-metrics','status':401,'count':2}]}}
 
                 for status, message in ((400,'요청을 처리할 수 없습니다.'),(401,'로그인 인증이 필요합니다.'),
-                        (403,'관리자 권한이 없습니다.'),(404,'대상을 찾을 수 없습니다.'),
-                        (422,'입력값을 확인해 주세요.'),(500,'서버 오류가 발생했습니다.')):
+                        (403,'관리자 권한이 없습니다.'),(404,'대상을 찾을 수 없습니다.'),(409,'요청이 기존 데이터와 충돌합니다.'),
+                        (422,'입력값을 확인해 주세요.'),(500,'서버 오류가 발생했습니다.'),
+                        (502,'외부 인증 제공자의 응답을 확인할 수 없습니다.'),(503,'서비스 설정이 준비되지 않았습니다.')):
                     responses[str(status)] = {'description':message,
                         'content':{'application/json':{'schema':{
                             'type':'object', 'required':['success','status','message','request_id'],

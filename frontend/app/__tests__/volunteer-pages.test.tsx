@@ -70,7 +70,7 @@ describe("지역 참여", () => {
     const { container } = renderWithToast(<VolunteerPage />);
 
     fireEvent.click(
-      await screen.findByText("새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!"),
+      await screen.findByText("새로운 지역 참여을 기획하고 이웃들을 모집해 보세요!"),
     );
     fireEvent.change(screen.getByPlaceholderText("같이 할 활동의 제목을 적어주세요."), {
       target: { value: "공원 정화 모임" },
@@ -138,8 +138,8 @@ describe("지역 참여", () => {
           activity_type: "COMMUNITY",
           reward_point: 0,
           status: "OPEN",
-          start_date: new Date(Date.now() - 86400000).toISOString(),
-          end_date: new Date(Date.now() + 86400000).toISOString(),
+          start_date: new Date(Date.now() - 86400000).toISOString().replace(/Z$/, ""),
+          end_date: new Date(Date.now() + 86400000).toISOString().replace(/Z$/, ""),
           user_id: 9,
           created_at: "2026-10-13T00:00:00",
         }));

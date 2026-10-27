@@ -87,6 +87,7 @@ export default function SignupPage() {
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -101,7 +102,7 @@ export default function SignupPage() {
         setStep(3);
       } else {
         const errorData = await res.json();
-        showToast(errorData.detail || "회원가입에 실패했습니다.", "error");
+        showToast(errorData.message || (typeof errorData.detail === "string" ? errorData.detail : "입력값을 확인해 주세요."), "error");
       }
     } catch (error) {
       showToast("서버와 연결할 수 없습니다.", "error");

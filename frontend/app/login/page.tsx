@@ -35,7 +35,7 @@ export default function LoginPage() {
         if (res.status >= 500) {
           showToast("서버 내부 오류가 발생했습니다. (DB/백엔드 상태를 확인해주세요)", "error");
         } else {
-          showToast(errorData?.detail || "이메일 또는 비밀번호를 확인해주세요.", "error");
+          showToast(errorData?.message || (typeof errorData?.detail === "string" ? errorData.detail : "이메일 또는 비밀번호를 확인해주세요."), "error");
         }
       }
     } catch (error) {
@@ -51,15 +51,25 @@ export default function LoginPage() {
   };
   
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get("token");
-      if (token) {
-        localStorage.setItem("token", token);
-        showToast("소셜 계정으로 로그인되었습니다.", "success");
-        window.location.href = "/";
-      }
-    }
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const code = params.get("code");
+    if (!code) return;
+    // Remove the single-use code before loading other pages or assets.
+    window.history.replaceState({}, "", window.location.pathname);
+    setLoading(true);
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/social/exchange`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    }).then(async (res) => {
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "소셜 로그인을 다시 진행해 주세요.");
+      localStorage.setItem("token", data.access_token);
+      showToast("소셜 계정으로 로그인되었습니다.", "success");
+      window.location.href = "/";
+    }).catch((error) => showToast(error.message || "소셜 로그인에 실패했습니다.", "error"))
+      .finally(() => setLoading(false));
   }, [showToast]);
 
   return (

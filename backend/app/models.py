@@ -303,3 +303,22 @@ class NewsSyncRun(Base):
     __tablename__ = 'news_sync_runs'
     run_date = Column(String(10), primary_key=True)
     completed_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class AuthGrant(Base):
+    """Short-lived, single-use OAuth credentials; only hashes are persisted."""
+    __tablename__ = 'auth_grants'
+    token_hash = Column(String(64), primary_key=True)
+    purpose = Column(String(16), nullable=False)
+    browser_hash = Column(String(64), nullable=False)
+    payload = Column(Text, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+
+
+class IdempotencyRecord(Base):
+    __tablename__ = 'idempotency_records'
+    user_id = Column(Integer, ForeignKey('users.id'), primary_key=True)
+    key = Column(String(128), primary_key=True)
+    request_hash = Column(String(64), nullable=False)
+    response_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
