@@ -70,7 +70,7 @@ describe("지역 참여", () => {
     const { container } = renderWithToast(<VolunteerPage />);
 
     fireEvent.click(
-      await screen.findByText("새로운 참여 활동을 기획하고 이웃들을 모집해 보세요!"),
+      await screen.findByText("새로운 지역 참여을 기획하고 이웃들을 모집해 보세요!"),
     );
     fireEvent.change(screen.getByPlaceholderText("같이 할 활동의 제목을 적어주세요."), {
       target: { value: "공원 정화 모임" },
