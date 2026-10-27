@@ -9,7 +9,8 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 # DB와 연결하는 엔진과 세션을 생성합니다.
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True,
+    **({"connect_args": {"connect_timeout": 5}} if DATABASE_URL.startswith("postgresql") else {}))
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
