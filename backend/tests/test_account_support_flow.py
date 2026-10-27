@@ -165,21 +165,21 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
             location = self.response_headers[b"location"].decode()
             self.assertIn("/signup?ticket=", location); self.assertNotIn("social_id", location)
             ticket = parse_qs(urlsplit(location).query)["ticket"][0]
-            browser_cookie = self.response_headers[b"set-cookie"].decode().split(";", 1)[0]
-            self.assertEqual((await self.call("POST", "/auth/social/info", payload={"ticket": ticket}))[0], 400)
+            browser_cookie = cookie
+            self.assertEqual((await self.call("POST", "/auth/social/info", payload={"ticket": ticket}))[0], 401)
             self.assertEqual((await self.call("POST", "/auth/social/info", payload={"ticket": ticket}, extra_headers={"cookie": browser_cookie}))[1]["provider"], "KAKAO")
             payload = {"ticket": ticket, "region_id": 1, "nickname": "소셜이웃", "terms_accepted": True, "privacy_accepted": True, "policy_version": "2026-10-27"}
             self.assertEqual((await self.call("POST", "/auth/social/signup", payload=payload, extra_headers={"cookie": browser_cookie}))[0], 200)
-            self.assertEqual((await self.call("POST", "/auth/social/signup", payload=payload, extra_headers={"cookie": browser_cookie}))[0], 400)
+            self.assertEqual((await self.call("POST", "/auth/social/signup", payload=payload, extra_headers={"cookie": browser_cookie}))[0], 401)
             await self.call("GET", "/auth/kakao/login")
             state = parse_qs(urlsplit(self.response_headers[b"location"].decode()).query)["state"][0]
             cookie = self.response_headers[b"set-cookie"].decode().split(";", 1)[0]
             await self.call("GET", "/auth/kakao/callback?code=test&state=" + state, extra_headers={"cookie": cookie})
-            location = self.response_headers[b"location"].decode(); self.assertIn("/login?ticket=", location)
-            ticket = parse_qs(urlsplit(location).query)["ticket"][0]
-            browser_cookie = self.response_headers[b"set-cookie"].decode().split(";", 1)[0]
+            location = self.response_headers[b"location"].decode(); self.assertIn("/login#code=", location)
+            ticket = parse_qs(urlsplit(location).fragment)["code"][0]
+            browser_cookie = cookie
             self.assertEqual((await self.call("POST", "/auth/social/session", payload={"ticket": ticket}, extra_headers={"cookie": browser_cookie}))[0], 200)
-            self.assertEqual((await self.call("POST", "/auth/social/session", payload={"ticket": ticket}, extra_headers={"cookie": browser_cookie}))[0], 400)
+            self.assertEqual((await self.call("POST", "/auth/social/session", payload={"ticket": ticket}, extra_headers={"cookie": browser_cookie}))[0], 401)
 
     async def test_portone_owner_server_validation_replay_and_duplicate_identity(self):
         config = {"PORTONE_API_SECRET": "test-secret-never-deploy", "PORTONE_STORE_ID": "store-test", "PORTONE_IDENTITY_CHANNEL_KEY": "channel-test", "IDENTITY_HASH_KEY": "isolated-identity-hash-key-32-characters", "PORTONE_IDENTITY_MODE": "live", "FRONTEND_URL": "http://localhost:3000"}

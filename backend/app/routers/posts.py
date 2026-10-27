@@ -5,7 +5,7 @@ from app.models import IssueHistory
 from datetime import datetime
 from typing import List, Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, status, Query, File, Form, UploadFile
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel, ValidationError
 from pathlib import Path
 from uuid import uuid4
@@ -151,7 +151,7 @@ def get_posts(
     skip = (page - 1) * page_size
     
     # 4. 데이터 자르기
-    posts = with_reaction_counts(db, query.offset(skip).limit(page_size).all())
+    posts = with_reaction_counts(db, query.options(joinedload(Post.author), joinedload(Post.region)).offset(skip).limit(page_size).all())
     
     return {
         "total_count": total_count,

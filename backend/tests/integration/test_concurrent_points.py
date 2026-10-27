@@ -31,6 +31,7 @@ def committed_rows():
         user_id,product_id,verification_id,mission_id,region_id=ids
         with Session(engine) as db:
             for model,condition in (
+                (models.IdempotencyRecord,models.IdempotencyRecord.user_id==user_id),
                 (models.Purchase,models.Purchase.user_id==user_id),
                 (models.PointHistory,models.PointHistory.user_id==user_id),
                 (models.PointLog,models.PointLog.user_id==user_id),
@@ -87,9 +88,49 @@ def test_failed_purchase_commit_can_be_rolled_back(committed_rows, monkeypatch):
             raise RuntimeError('simulated commit failure')
         monkeypatch.setattr(db,'commit',fail)
         with pytest.raises(RuntimeError):
-            buy_product(product_id,db,db.get(models.User,user_id))
+            buy_product(product_id,db,db.get(models.User,user_id),"failed-commit-request-key")
         db.rollback()
     with Session(engine) as db:
         assert db.get(models.User,user_id).total_point==100
         assert db.query(models.Purchase).filter_by(user_id=user_id).count()==0
         assert db.query(models.PointHistory).filter_by(user_id=user_id).count()==0
+        assert db.query(models.IdempotencyRecord).filter_by(user_id=user_id).count()==0
+
+
+def test_concurrent_retries_create_only_one_purchase(committed_rows):
+    user_id,product_id,*_=committed_rows
+    key='concurrent-retry-test-key'
+    assert race(lambda db: buy_product(product_id,db,db.get(models.User,user_id),key)) == [200,200]
+    with Session(engine) as db:
+        assert db.get(models.User,user_id).total_point==40
+        assert db.query(models.Purchase).filter_by(user_id=user_id).count()==1
+        assert db.query(models.IdempotencyRecord).filter_by(user_id=user_id,key=key).count()==1
+
+
+def test_concurrent_retries_deduct_coupon_once(committed_rows):
+    from app.routers.shop import deduct_coupon_balance, DeductRequest
+    user_id,product_id,*_=committed_rows
+    with Session(engine) as db:
+        coupon=models.Purchase(user_id=user_id,product_id=product_id,total_amount=100,remaining_balance=100,is_used=False)
+        db.add(coupon);db.commit();coupon_id=coupon.id
+    assert race(lambda db: deduct_coupon_balance(f'MOYEO-COUPON-{coupon_id}',DeductRequest(deduct_amount=30),
+        db,db.get(models.User,user_id),'concurrent-coupon-retry-key')) == [200,200]
+    with Session(engine) as db:
+        assert db.get(models.Purchase,coupon_id).remaining_balance==70
+
+
+def test_concurrent_normalized_email_signup_has_one_account(committed_rows):
+    from app.routers.auth import signup
+    from app.schemas import UserCreate
+    *_,region_id=committed_rows
+    email='race-'+uuid.uuid4().hex+'@example.test'
+    try:
+        results=race(lambda db: signup(UserCreate(email=email.upper(),password='Test-password-123!',
+            nickname='중복가입',region_id=region_id),db))
+        assert results[0]==200 and results[1] in (400,409)
+        with Session(engine) as db:
+            assert db.query(models.User).filter_by(email=email).count()==1
+    finally:
+        with Session(engine) as db:
+            db.query(models.User).filter_by(email=email).delete(synchronize_session=False)
+            db.commit()

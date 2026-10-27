@@ -242,34 +242,6 @@ def withdraw_my_account(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    from app.uploads import delete_post_image, delete_profile_image
-    profile_image = current_user.profile_image_url
-    post_images = [url for (url,) in db.query(Post.image_url).filter(Post.user_id == current_user.id, Post.image_url.isnot(None)).all()]
-    user_id = current_user.id
-
-    # 🌟 CASCADE가 설정되지 않은 연관 테이블 데이터 정리 (외래키 에러 방지)
-    # 1) 관리자로서 심사했던 기록이 있다면 reviewed_by를 NULL 처리
-    db.query(models.MissionVerification).filter(
-        models.MissionVerification.reviewed_by == user_id
-    ).update({"reviewed_by": None}, synchronize_session=False)
-
-    # 2) 미션 인증, 상점 쿠폰 구매 내역, 알림, 신고, 이슈 팔로우 삭제
-    db.query(models.MissionVerification).filter(models.MissionVerification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Purchase).filter(models.Purchase.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Notification).filter(models.Notification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Report).filter(models.Report.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.IssueFollow).filter(models.IssueFollow.user_id == user_id).delete(synchronize_session=False)
-
-    # 3) 마스코트 포인트 로그(PointLog)는 마을 전체 에너지를 유지하기 위해 user_id만 NULL로 연결 해제
-    db.query(models.PointLog).filter(models.PointLog.user_id == user_id).update(
-        {"user_id": None}, synchronize_session=False
-    )
-
-    # 4) 유저 본체 삭제 (Post, Comment, PostLike, Volunteer, PointHistory 등은 CASCADE로 자동 삭제됨)
-    db.delete(current_user)
-    db.commit()
-    for url in post_images:
-        delete_post_image(url)
-    delete_profile_image(profile_image)
-
+    from app.services.accounts import delete_account
+    delete_account(db, current_user.id)
     return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}

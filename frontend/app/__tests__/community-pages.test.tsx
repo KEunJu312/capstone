@@ -56,6 +56,7 @@ describe("동네 소식 및 게시글", () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining("post_type=ISSUE"),
+        expect.objectContaining({ signal: expect.anything() }),
       ),
     );
 
@@ -66,6 +67,7 @@ describe("동네 소식 및 게시글", () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining("search=%EA%B3%B5%EC%9B%90"),
+        expect.objectContaining({ signal: expect.anything() }),
       ),
     );
   });
@@ -90,16 +92,16 @@ describe("동네 소식 및 게시글", () => {
     renderWithToast(<PostsPage />);
 
     fireEvent.click(
-      await screen.findByText("이웃들과 나누고 싶은 소식이나 의견을 작성해 보세요!"),
+      await screen.findByRole("button", { name: "게시물 작성" }),
     );
-    fireEvent.change(screen.getByPlaceholderText("게시글의 제목을 입력해 주세요."), {
+    fireEvent.change(screen.getByPlaceholderText("게시물의 제목을 입력해 주세요."), {
       target: { value: "주말 플리마켓" },
     });
     fireEvent.change(
-      screen.getByPlaceholderText("동네 이웃에게 전할 따뜻한 소식이나 질문을 적어주세요."),
+      screen.getByPlaceholderText("내용을 입력해 주세요."),
       { target: { value: "이번 주말에 만나요." } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "게시글 등록하기" }));
+    fireEvent.click(screen.getByRole("button", { name: "게시물 등록하기" }));
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(

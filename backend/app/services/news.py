@@ -4,6 +4,7 @@ import html
 import logging
 import os
 import re
+import time
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
@@ -72,10 +73,16 @@ def collect_news(force=False):
 
 
 def scheduled_collect_news():
-    try:
-        return collect_news()
-    except Exception as exc:
-        logger.error('news_sync_failed error_type=%s', type(exc).__name__)
+    for attempt in range(3):
+        try:
+            return collect_news()
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            logger.error('news_sync_failed error_type=NetworkError attempts=3')
+        except Exception as exc:
+            logger.error('news_sync_failed error_type=%s', type(exc).__name__)
         return {'status': 'failed', 'upserted': 0}
 
 

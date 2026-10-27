@@ -1,5 +1,5 @@
 from app.security import require_community_access
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from typing import List
@@ -12,6 +12,8 @@ import requests
 import random
 from app.dependencies import get_current_admin
 from pydantic import Field, BaseModel # 🌟 바코드 차감 금액 요청 처리를 위해 추가
+
+from app.services.idempotency import fingerprint, replay, remember
 
 router = APIRouter(prefix="/shop", tags=["Shop"])
 
@@ -35,15 +37,24 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db), curren
 
 # 3. 상품 교환 (포인트 차감) - 🌟 쿠폰 초기 잔액 설정 추가
 @router.post("/products/{product_id}/buy")
-def buy_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def buy_product_api(product_id: int,
+    idempotency_key: str = Header(..., alias='Idempotency-Key', min_length=8, max_length=128),
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return buy_product(product_id, db, current_user, idempotency_key)
+
+
+def buy_product(product_id, db, current_user, idempotency_key=None):
+    current_user = db.query(User).filter(User.id == current_user.id).populate_existing().with_for_update().one()
+    request_hash = fingerprint('buy', product_id)
+    previous = replay(db, current_user.id, idempotency_key, request_hash)
+    if previous is not None:
+        return previous
     require_community_access(current_user)
     product = db.query(Product).filter(Product.id == product_id).populate_existing().with_for_update().first()
     if not product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     
     if not product.is_active or product.price is None or product.price <= 0:
         raise HTTPException(status_code=400, detail="교환할 수 없는 상품입니다.")
-    current_user = db.query(User).filter(User.id == current_user.id).populate_existing().with_for_update().one()
-    require_community_access(current_user)
     if current_user.total_point < product.price:
         raise HTTPException(status_code=400, detail="포인트가 부족합니다.")
         
@@ -63,8 +74,10 @@ def buy_product(product_id: int, db: Session = Depends(get_db), current_user: Us
     )
     db.add(purchase)
     
+    result = {"message": "성공적으로 교환되었습니다."}
+    remember(db, current_user.id, idempotency_key, request_hash, result)
     db.commit()
-    return {"message": "성공적으로 교환되었습니다."}
+    return result
 
 # 4. 내 쿠폰함 조회 - 🌟 반환 필드에 잔액 및 user_id 추가
 @router.get("/my-coupons")
@@ -99,15 +112,35 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     return db_product
 
 # --- [내부 로직] 동기화 함수들 ---
+def fetch_catalog(skip_amount):
+    try:
+        res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}", timeout=(3, 10))
+        res.raise_for_status()
+        items = res.json()['products']
+        if not isinstance(items, list) or not items or len(items) > 15:
+            raise ValueError('Invalid catalogue size')
+        for item in items:
+            if (not isinstance(item, dict) or not isinstance(item.get('title'), str)
+                    or not item['title'].strip() or not isinstance(item.get('description'), str)
+                    or not isinstance(item.get('thumbnail'), str)
+                    or isinstance(item.get('price'), bool)
+                    or not isinstance(item.get('price'), (int, float))
+                    or not 0 < item['price'] * 100 <= 1000000000
+                    or int(item['price'] * 100) < 1):
+                raise ValueError('Invalid catalogue product')
+        return items
+    except (requests.RequestException, ValueError, KeyError, TypeError, OverflowError):
+        raise HTTPException(502, '외부 상품 정보를 가져오지 못했습니다.') from None
+
+
 def sync_coupons_logic(db: Session):
     skip_amount = random.randint(0, 80)
-    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
-    res.raise_for_status()
+    items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "COUPON").update({"is_active": False})
     
     added = 0
-    for item in res.json().get("products", []):
+    for item in items:
         existing = db.query(Product).filter(Product.name == item["title"]).first()
         if existing:
             existing.price = int(item["price"] * 100)
@@ -128,13 +161,12 @@ def sync_coupons_logic(db: Session):
 
 def sync_locals_logic(db: Session):
     skip_amount = random.randint(81, 160)
-    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
-    res.raise_for_status()
+    items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "LOCAL").update({"is_active": False})
     
     added = 0
-    for item in res.json().get("products", []):
+    for item in items:
         existing = db.query(Product).filter(Product.name == item["title"]).first()
         if existing:
             existing.price = int(item["price"] * 100)
@@ -209,7 +241,18 @@ def get_single_my_coupon(coupon_id: int, db: Session = Depends(get_db), current_
 
 # 🌟 [새로 추가] 오프라인 매장 POS기용 잔액 차감 API
 @router.patch("/coupons/barcode/{barcode_value}/deduct")
-def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def deduct_coupon_balance_api(barcode_value: str, req: DeductRequest,
+    idempotency_key: str = Header(..., alias='Idempotency-Key', min_length=8, max_length=128),
+    db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    return deduct_coupon_balance(barcode_value, req, db, admin, idempotency_key)
+
+
+def deduct_coupon_balance(barcode_value, req, db, admin, idempotency_key=None):
+    db.query(User).filter(User.id == admin.id).populate_existing().with_for_update().one()
+    request_hash = fingerprint('deduct', barcode_value, req.model_dump())
+    previous = replay(db, admin.id, idempotency_key, request_hash)
+    if previous is not None:
+        return previous
     try:
         coupon_id = int(barcode_value.split("-")[2])
     except:
@@ -242,12 +285,13 @@ def deduct_coupon_balance(barcode_value: str, req: DeductRequest, db: Session = 
             coupon.is_used = True
         msg = f"{req.deduct_amount:,}원이 정상 결제되었습니다."
         
-    db.commit()
-    
-    return {
+    result = {
         "message": msg,
         "deducted_from_coupon": actual_deducted,
         "additional_payment_required": additional_payment,
         "remaining_balance": coupon.remaining_balance,
         "is_used": coupon.is_used
     }
+    remember(db, admin.id, idempotency_key, request_hash, result)
+    db.commit()
+    return result

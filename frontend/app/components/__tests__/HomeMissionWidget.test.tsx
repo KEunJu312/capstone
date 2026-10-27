@@ -37,7 +37,7 @@ describe("HomeMissionWidget", () => {
     render(<HomeMissionWidget />);
 
     expect(
-      screen.getByRole("heading", { name: /오늘의 미션/ }),
+      screen.getByRole("heading", { name: /데일리 미션/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "로그인하기" })).toHaveAttribute(
       "href",
@@ -66,7 +66,7 @@ describe("HomeMissionWidget", () => {
 
     await waitFor(() => expect(axiosGet).toHaveBeenCalledTimes(1));
     expect(
-      screen.queryByRole("heading", { name: /오늘의 미션/ }),
+      screen.queryByRole("heading", { name: /데일리 미션/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -127,7 +127,7 @@ describe("HomeMissionWidget", () => {
     expect(container.querySelector(".animate-pulse")).not.toBeInTheDocument();
     expect(screen.queryByText("network error")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: /오늘의 미션/ }),
+      screen.queryByRole("heading", { name: /데일리 미션/ }),
     ).not.toBeInTheDocument();
   });
 

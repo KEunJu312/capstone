@@ -1,7 +1,8 @@
 from app.security import require_community_access
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List, Optional, Literal
 from pydantic import BaseModel, Field
@@ -34,8 +35,8 @@ def get_volunteers(
     search: Optional[str] = None,
     district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
     city: Optional[Literal["용인시"]] = None,
-    page: int = 1,
-    limit: int = 10,
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
     viewer: Optional[User] = Depends(get_optional_user),
 ):
@@ -54,9 +55,12 @@ def get_volunteers(
     total_pages = math.ceil(total_count / limit) if total_count > 0 else 1
     volunteers = query.order_by(Volunteer.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
 
+    counts = dict(db.query(VolunteerApplication.volunteer_id, func.count(VolunteerApplication.id))
+        .filter(VolunteerApplication.volunteer_id.in_([v.id for v in volunteers]))
+        .group_by(VolunteerApplication.volunteer_id).all()) if volunteers else {}
     result = []
     for vol in volunteers:
-        count = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count()
+        count = counts.get(vol.id, 0)
         vol_dict = {
             "id": vol.id, "title": vol.title, "content": vol.content, "location": vol.location,
             "capacity": vol.capacity, "activity_type": vol.activity_type, "reward_point": vol.reward_point,
@@ -228,6 +232,11 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
+
+    start = vol_in.start_date if vol_in.start_date is not None else vol.start_date
+    end = vol_in.end_date if vol_in.end_date is not None else vol.end_date
+    if start >= end:
+        raise HTTPException(422, '종료일은 시작일 이후여야 합니다.')
 
     if vol_in.title is not None: vol.title = vol_in.title
     if vol_in.content is not None: vol.content = vol_in.content

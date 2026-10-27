@@ -35,7 +35,7 @@ export default function LoginPage() {
         if (res.status >= 500) {
           showToast("잠시 로그인할 수 없습니다. 다시 시도해 주세요.", "error");
         } else {
-          showToast(errorData?.detail || "이메일 또는 비밀번호를 확인해주세요.", "error");
+          showToast(errorData?.message || (typeof errorData?.detail === "string" ? errorData.detail : "이메일 또는 비밀번호를 확인해주세요."), "error");
         }
       }
     } catch (error) {
@@ -55,11 +55,12 @@ export default function LoginPage() {
     handled.current = true;
     const params = new URLSearchParams(window.location.search);
     const ticket = params.get("ticket");
+    const code = new URLSearchParams(window.location.hash.slice(1)).get("code");
     window.history.replaceState(null, "", "/login");
     if (params.has("error")) showToast("소셜 로그인이 취소되었거나 만료되었습니다. 다시 시도해 주세요.", "error");
-    if (ticket) {
+    if (code || ticket) {
       setLoading(true);
-      accountRequest<{ access_token: string }>("/auth/social/session", { method: "POST", credentials: "include", body: JSON.stringify({ ticket }) })
+      accountRequest<{ access_token: string }>(code ? "/auth/social/exchange" : "/auth/social/session", { method: "POST", credentials: "include", body: JSON.stringify(code ? { code } : { ticket }) })
         .then(data => { localStorage.setItem("token", data.access_token); window.dispatchEvent(new Event("auth-changed")); window.location.replace("/"); })
         .catch(error => showToast(error.message, "error")).finally(() => setLoading(false));
     }

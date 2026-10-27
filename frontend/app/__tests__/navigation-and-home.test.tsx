@@ -43,15 +43,15 @@ describe("홈, 알림, 내비게이션", () => {
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(
       `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent("용인시")}`,
     ));
-    expect(screen.getByRole("link", { name: "오늘의 미션" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "데일리 미션" })).toHaveAttribute(
       "href",
       "/missions",
     );
-    expect(screen.getByRole("link", { name: /동네 이야기/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "동네 소식" })).toHaveAttribute(
       "href",
       "/posts",
     );
-    expect(screen.getByRole("link", { name: /함께하는 활동/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "지역 참여" })).toHaveAttribute(
       "href",
       "/volunteers",
     );

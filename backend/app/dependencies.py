@@ -1,3 +1,4 @@
+"""Shared Bearer authentication and database-backed administrator checks."""
 from fastapi import Depends, HTTPException
 from app.models import User
 from app.security import get_current_user

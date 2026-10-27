@@ -77,6 +77,7 @@ def client(db_session):
     try:
         # Do not enter the lifespan context: that starts scheduled jobs which
         # synchronize external catalogues and write outside the test transaction.
+        app.state.request_limiter.clear()
         yield TestClient(app)
     finally:
         app.dependency_overrides.pop(get_db, None)

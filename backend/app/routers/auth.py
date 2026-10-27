@@ -1,6 +1,6 @@
 import os
 import secrets
-import urllib.parse
+from urllib.parse import urlencode, urlsplit
 from datetime import datetime
 from typing import Literal
 
@@ -16,7 +16,8 @@ from app.database import get_db
 from app.models import User, Region
 from app.schemas import UserCreate, UserLogin, UserResponse, TokenResponse
 from app.security import hash_password, verify_password, create_access_token
-from app.account_flows import ConsentInput, TicketInput, POLICY_VERSION, digest, issue_flow, read_flow
+from app.account_flows import ConsentInput, POLICY_VERSION, digest, issue_flow, read_flow
+from app.services.oauth import BROWSER_COOKIE, SIGNUP_COOKIE, issue_grant, consume_grant, read_grant
 from app.routers.account import ResetRequest, CodeInput, consume_code, issue_code
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -76,6 +77,9 @@ def signup(user_in: SignupInput, db: Session = Depends(get_db)):
     if not secrets.compare_digest(flow.target_hash, digest(digest(user_in.email))):
         raise HTTPException(400, "인증한 이메일과 일치하지 않습니다.")
     valid_region(db, user_in.region_id)
+    if db.bind.dialect.name == 'postgresql':
+        from sqlalchemy import text
+        db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:email, 0))'), {'email': user_in.email})
     if db.query(User.id).filter(func.lower(User.email) == user_in.email).first():
         raise HTTPException(409, "이미 가입한 이메일입니다. 로그인을 이용해 주세요.")
     flow.consumed_at = datetime.utcnow()
@@ -90,125 +94,189 @@ def login_token(user):
 
 @router.post("/login", response_model=TokenResponse)
 def login(user_in: UserLogin, db: Session = Depends(get_db)):
-    user = db.query(User).filter(func.lower(User.email) == user_in.email.strip().lower(), User.login_provider == "LOCAL").first()
+    matches = db.query(User).filter(func.lower(User.email) == user_in.email, User.login_provider == "LOCAL").limit(2).all()
+    if len(matches) > 1:
+        raise HTTPException(409, '대소문자만 다른 중복 계정이 있습니다. 관리자에게 문의해 주세요.')
+    user = matches[0] if matches else None
     if not user or not user.password or not verify_password(user_in.password, user.password):
         raise HTTPException(400, "이메일 또는 비밀번호가 올바르지 않습니다.")
     return login_token(user)
 
 
-def provider_config(provider):
-    name = provider.upper()
-    client_id, client_secret = os.getenv(f"{name}_CLIENT_ID"), os.getenv(f"{name}_CLIENT_SECRET")
-    redirect_uri = os.getenv(f"{name}_REDIRECT_URI", f"http://localhost:8000/auth/{provider}/callback")
-    if not client_id or (provider == "naver" and not client_secret):
-        raise HTTPException(503, "소셜 로그인 설정을 확인해 주세요.")
-    return client_id, client_secret, redirect_uri
+def config(provider):
+    prefix = provider.upper()
+    client_id = os.getenv(prefix+'_CLIENT_ID')
+    if not client_id:
+        raise HTTPException(503, '소셜 로그인 설정이 준비되지 않았습니다.')
+    redirect_uri = os.getenv(prefix+'_REDIRECT_URI')
+    if not redirect_uri:
+        base = os.getenv('BACKEND_PUBLIC_URL')
+        if not base:
+            frontend = urlsplit(FRONTEND_URL)
+            if frontend.hostname not in ('localhost', '127.0.0.1'):
+                raise HTTPException(503, '운영 소셜 로그인 콜백 주소를 설정해 주세요.')
+            base = f'http://{frontend.hostname}:8000'
+        redirect_uri = base.rstrip('/')+f'/auth/{provider}/callback'
+    parsed = urlsplit(redirect_uri)
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+        raise HTTPException(503, '소셜 로그인 콜백 주소가 올바르지 않습니다.')
+    if os.getenv('APP_ENV') == 'production':
+        front = urlsplit(FRONTEND_URL)
+        if front.scheme != 'https' or parsed.scheme != 'https':
+            raise HTTPException(503, '운영 인증 주소에는 HTTPS가 필요합니다.')
+    secret = os.getenv(prefix+'_CLIENT_SECRET')
+    if provider == 'naver' and not secret:
+        raise HTTPException(503, '소셜 로그인 설정을 확인해 주세요.')
+    return client_id, secret, redirect_uri
 
 
-@router.get("/{provider}/login")
-def oauth_login(provider: Literal["kakao", "naver"], request: Request, db: Session = Depends(get_db)):
-    client_id, _, redirect_uri = provider_config(provider)
-    _, ticket = issue_flow(db, request, "OAUTH_STATE", secrets.token_hex(16), context={"provider": provider})
-    endpoint = "https://kauth.kakao.com/oauth/authorize" if provider == "kakao" else "https://nid.naver.com/oauth2.0/authorize"
-    response = RedirectResponse(endpoint + "?" + urllib.parse.urlencode({"client_id": client_id, "redirect_uri": redirect_uri, "response_type": "code", "state": ticket}))
-    response.set_cookie(f"moyeo_oauth_{provider}", ticket, max_age=600, httponly=True, secure=FRONTEND_URL.startswith("https:"), samesite="lax", path=f"/auth/{provider}/callback")
+def cookie(response, name, value, seconds):
+    response.set_cookie(name, value, max_age=seconds, httponly=True,
+        secure=urlsplit(FRONTEND_URL).scheme == 'https', samesite='lax', path='/auth')
+
+
+def start_oauth(provider, db):
+    client_id, _, redirect_uri = config(provider)
+    browser = secrets.token_urlsafe(32)
+    state = issue_grant(db, 'state', browser, {'provider':provider})
+    db.commit()
+    host = 'https://kauth.kakao.com/oauth/authorize' if provider == 'kakao' else 'https://nid.naver.com/oauth2.0/authorize'
+    response = RedirectResponse(host+'?'+urlencode({'client_id':client_id,
+        'redirect_uri':redirect_uri, 'response_type':'code', 'state':state}))
+    cookie(response, BROWSER_COOKIE, browser, 600)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['Referrer-Policy'] = 'no-referrer'
     return response
+
+
+@router.get('/kakao/login')
+def kakao_login(db: Session = Depends(get_db)):
+    return start_oauth('kakao', db)
+
+
+@router.get('/naver/login')
+def naver_login(db: Session = Depends(get_db)):
+    return start_oauth('naver', db)
 
 
 def provider_identity(provider, code, state):
-    client_id, secret, redirect_uri = provider_config(provider)
-    token_url = "https://kauth.kakao.com/oauth/token" if provider == "kakao" else "https://nid.naver.com/oauth2.0/token"
+    client_id, client_secret, redirect_uri = config(provider)
+    kakao = provider == 'kakao'
+    url = 'https://kauth.kakao.com/oauth/token' if kakao else 'https://nid.naver.com/oauth2.0/token'
     try:
-        token_response = requests.post(token_url, data={"grant_type": "authorization_code", "client_id": client_id,
-            "client_secret": secret, "redirect_uri": redirect_uri, "code": code, "state": state}, timeout=(3, 5))
-        token_response.raise_for_status()
-        access = token_response.json().get("access_token")
-        if not isinstance(access, str) or not access:
-            raise ValueError()
-        url = "https://kapi.kakao.com/v2/user/me" if provider == "kakao" else "https://openapi.naver.com/v1/nid/me"
-        profile_response = requests.get(url, headers={"Authorization": "Bearer " + access}, timeout=(3, 5))
-        profile_response.raise_for_status()
-        profile = profile_response.json()
-        data = profile if provider == "kakao" else profile.get("response", {})
-        social_id = data.get("id")
-        if not social_id or not isinstance(social_id, (str, int)):
-            raise ValueError()
-        nickname = data.get("properties", {}).get("nickname", "카카오이웃") if provider == "kakao" else data.get("nickname", "네이버이웃")
-        return str(social_id), str(nickname)[:15]
-    except (requests.RequestException, ValueError, TypeError, AttributeError):
-        raise HTTPException(502, "소셜 계정을 확인하지 못했습니다. 다시 로그인해 주세요.") from None
+        result = requests.post(url, data={'grant_type':'authorization_code',
+            'client_id':client_id, 'client_secret':client_secret,
+            'redirect_uri':redirect_uri, 'code':code, 'state':state}, timeout=(3, 10))
+        result.raise_for_status()
+        access_token = result.json().get('access_token')
+        if not isinstance(access_token, str) or not access_token:
+            raise ValueError('Missing provider token')
+        url = 'https://kapi.kakao.com/v2/user/me' if kakao else 'https://openapi.naver.com/v1/nid/me'
+        result = requests.get(url, headers={'Authorization':'Bearer '+access_token}, timeout=(3, 10))
+        result.raise_for_status()
+        body = result.json()
+        if not kakao:
+            if body.get('resultcode') != '00':
+                raise ValueError('Provider rejected identity request')
+            body = body['response']
+        social_id = body.get('id')
+        if isinstance(social_id, bool) or not isinstance(social_id, (str,int)) or not str(social_id).strip():
+            raise ValueError('Missing provider identity')
+        social_id = str(social_id)
+        if len(social_id) > 255:
+            raise ValueError('Invalid provider identity')
+        nickname = (body.get('properties') or {}).get('nickname') if kakao else body.get('nickname')
+        return social_id, nickname if isinstance(nickname,str) else '동네이웃'
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        raise HTTPException(502, '소셜 인증 제공자의 응답을 확인할 수 없습니다. 다시 로그인해 주세요.')
 
 
-@router.get("/{provider}/callback")
-def oauth_callback(provider: Literal["kakao", "naver"], request: Request, state: str = "", code: str = "", error: str = "", db: Session = Depends(get_db)):
-    browser_ticket = ""
-    try:
-        cookie = request.cookies.get(f"moyeo_oauth_{provider}", "")
-        if not state or not secrets.compare_digest(state, cookie):
-            raise HTTPException(400, "로그인 요청이 일치하지 않습니다.")
-        flow = read_flow(db, state, "OAUTH_STATE")
-        if (flow.context or {}).get("provider") != provider or error or not code:
-            raise HTTPException(400, "소셜 로그인이 취소되었습니다.")
-        flow.consumed_at = datetime.utcnow(); db.commit()
-        social_id, nickname = provider_identity(provider, code, state)
-        user = db.query(User).filter(User.login_provider == provider.upper(), User.social_id == social_id).first()
-        if user:
-            _, ticket = issue_flow(db, request, "LOGIN_HANDOFF", provider + social_id, user.id, {"session_version": user.session_version})
-            destination = "/login?ticket=" + ticket
-        else:
-            _, ticket = issue_flow(db, request, "SOCIAL_SIGNUP", provider + social_id, context={"provider": provider.upper(), "social_id": social_id, "nickname": nickname})
-            destination = "/signup?ticket=" + ticket
-        response = RedirectResponse(FRONTEND_URL + destination)
-        browser_ticket = ticket
-    except HTTPException:
-        db.rollback()
-        response = RedirectResponse(FRONTEND_URL + "/login?error=oauth_failed")
-    response.delete_cookie(f"moyeo_oauth_{provider}", path=f"/auth/{provider}/callback")
-    if browser_ticket:
-        response.set_cookie("moyeo_social_ticket", digest(browser_ticket), max_age=600, httponly=True,
-            secure=FRONTEND_URL.startswith("https:"), samesite="lax", path="/auth/social")
+def finish_oauth(provider, request, code, state, db):
+    browser = request.cookies.get(BROWSER_COOKIE)
+    consume_grant(db, state, 'state', browser, expected={'provider': provider})
+    db.commit()
+    social_id, nickname = provider_identity(provider, code, state)
+    user = db.query(User).filter_by(login_provider=provider.upper(), social_id=social_id).first()
+    if user:
+        ticket = issue_grant(db, 'login', browser, {'user_id': user.id, 'session_version': user.session_version})
+        destination = '/login#' + urlencode({'code': ticket})
+    else:
+        ticket = issue_grant(db, 'signup', browser, {'provider': provider.upper(), 'social_id': social_id, 'nickname': nickname[:15]})
+        destination = '/signup?' + urlencode({'ticket': ticket})
+    db.commit()
+    response = RedirectResponse(FRONTEND_URL + destination)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['Referrer-Policy'] = 'no-referrer'
     return response
 
 
-def browser_flow(db, request, ticket, purpose):
-    if not secrets.compare_digest(request.cookies.get("moyeo_social_ticket", ""), digest(ticket)):
-        raise HTTPException(400, "소셜 로그인을 시작한 브라우저에서 다시 진행해 주세요.")
-    return read_flow(db, ticket, purpose)
+@router.get('/{provider}/callback')
+def oauth_callback(provider: Literal['kakao', 'naver'], request: Request, code: str = '', state: str = '', error: str = '', db: Session = Depends(get_db)):
+    try:
+        if error or not code:
+            raise HTTPException(400, '소셜 로그인이 취소되었습니다.')
+        return finish_oauth(provider, request, code, state, db)
+    except HTTPException:
+        db.rollback()
+        response = RedirectResponse(FRONTEND_URL + '/login?error=oauth_failed')
+        response.delete_cookie(BROWSER_COOKIE, path='/auth')
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        return response
 
 
-@router.post("/social/session", response_model=TokenResponse)
-def social_session(payload: TicketInput, request: Request, response: Response, db: Session = Depends(get_db)):
-    flow = browser_flow(db, request, payload.ticket, "LOGIN_HANDOFF")
-    user = db.get(User, flow.user_id)
-    if not user or user.session_version != (flow.context or {}).get("session_version"):
-        raise HTTPException(400, "로그인 요청이 만료되었습니다.")
-    flow.consumed_at = datetime.utcnow(); db.commit()
-    response.delete_cookie("moyeo_social_ticket", path="/auth/social")
-    return login_token(user)
+class OAuthTicketInput(BaseModel):
+    ticket: str = Field(min_length=20, max_length=128)
 
 
-@router.post("/social/info")
-def social_info(payload: TicketInput, request: Request, db: Session = Depends(get_db)):
-    flow = browser_flow(db, request, payload.ticket, "SOCIAL_SIGNUP")
-    return {"provider": flow.context["provider"], "nickname": flow.context["nickname"]}
+class LoginCode(BaseModel):
+    code: str = Field(min_length=20, max_length=128)
 
 
-class SocialUserCreate(ConsentInput, TicketInput):
-    region_id: int
-    nickname: str = Field(min_length=2, max_length=15, pattern=r"^[^<>]+$")
+def exchange_ticket(db, request, response, ticket):
+    proof = consume_grant(db, ticket, 'login', request.cookies.get(BROWSER_COOKIE))
+    user = db.get(User, proof['user_id'])
+    if not user or user.session_version != proof.get('session_version', 0):
+        raise HTTPException(401, '로그인을 다시 진행해 주세요.')
+    result = login_token(user)
+    db.commit()
+    response.delete_cookie(BROWSER_COOKIE, path='/auth')
+    response.headers['Cache-Control'] = 'no-store'
+    return result
 
 
-@router.post("/social/signup", response_model=TokenResponse)
+@router.post('/social/exchange', response_model=TokenResponse)
+def exchange_login_code(payload: LoginCode, request: Request, response: Response, db: Session = Depends(get_db)):
+    return exchange_ticket(db, request, response, payload.code)
+
+
+@router.post('/social/session', response_model=TokenResponse)
+def social_session(payload: OAuthTicketInput, request: Request, response: Response, db: Session = Depends(get_db)):
+    return exchange_ticket(db, request, response, payload.ticket)
+
+
+@router.post('/social/info')
+def social_info(payload: OAuthTicketInput, request: Request, db: Session = Depends(get_db)):
+    _, proof = read_grant(db, payload.ticket, 'signup', request.cookies.get(BROWSER_COOKIE))
+    return {'provider': proof['provider'], 'nickname': proof['nickname']}
+
+
+class SocialUserCreate(ConsentInput, OAuthTicketInput):
+    region_id: int = Field(gt=0)
+    nickname: str = Field(min_length=2, max_length=15, pattern=r'^[^<>]+$')
+
+
+@router.post('/social/signup', response_model=TokenResponse)
 def social_signup(user_in: SocialUserCreate, request: Request, response: Response, db: Session = Depends(get_db)):
     if len(user_in.nickname.strip()) < 2:
-        raise HTTPException(400, "닉네임은 2~15자로 입력해 주세요.")
-    flow = browser_flow(db, request, user_in.ticket, "SOCIAL_SIGNUP")
+        raise HTTPException(400, '닉네임은 2~15자로 입력해 주세요.')
     valid_region(db, user_in.region_id)
-    context = flow.context
-    if db.query(User.id).filter(User.login_provider == context["provider"], User.social_id == context["social_id"]).first():
-        raise HTTPException(409, "이미 가입한 소셜 계정입니다. 다시 로그인해 주세요.")
-    flow.consumed_at = datetime.utcnow()
-    user = save_signup(db, User(login_provider=context["provider"], social_id=context["social_id"],
+    proof = consume_grant(db, user_in.ticket, 'signup', request.cookies.get(BROWSER_COOKIE))
+    if db.query(User.id).filter_by(login_provider=proof['provider'], social_id=proof['social_id']).first():
+        raise HTTPException(409, '이미 가입한 소셜 계정입니다. 다시 로그인해 주세요.')
+    user = save_signup(db, User(login_provider=proof['provider'], social_id=proof['social_id'],
         region_id=user_in.region_id, nickname=user_in.nickname.strip(), consented_at=datetime.utcnow(), consent_version=POLICY_VERSION))
-    response.delete_cookie("moyeo_social_ticket", path="/auth/social")
+    response.delete_cookie(BROWSER_COOKIE, path='/auth')
+    response.delete_cookie(SIGNUP_COOKIE, path='/auth')
+    response.headers['Cache-Control'] = 'no-store'
     return login_token(user)

@@ -1,16 +1,14 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from fastapi.staticfiles import StaticFiles
 import os
-import requests
 import asyncio
 
 from app.database import Base, engine, get_db, SessionLocal
 from app import models
-from app.models import Region, User, PointLog
+from app.models import Region, PointLog
 from app.routers import auth, posts, volunteers, users, shop, missions, regions, account, support, recovery
-from app.security import get_current_user
 from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
 
@@ -20,18 +18,13 @@ from app.scheduler import process_expired_volunteers
 
 from sqlalchemy import func, text
 from datetime import datetime, timedelta
-from pydantic import BaseModel
 
-# 1. DB 테이블 생성
-Base.metadata.create_all(bind=engine)
-
-# 2. 서버 시작 시 DB에 nickname_updated_at 컬럼 자동 확인 및 추가 (500 에러 방지)
-with engine.connect() as conn:
-    try:
-        conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS nickname_updated_at TIMESTAMP NULL;"))
-        conn.commit()
-    except Exception as e:
-        print("DB 컬럼 자동 확인:", e)
+# Schema changes are explicit deployment operations (alembic upgrade head).
+# Development-only bootstrap is opt-in and never runs in production.
+if os.getenv("DB_AUTO_CREATE") == "1":
+    if os.getenv("APP_ENV") == "production":
+        raise RuntimeError("DB_AUTO_CREATE is forbidden in production")
+    Base.metadata.create_all(bind=engine)
 
 
 # 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
@@ -43,6 +36,8 @@ async def lifespan(app: FastAPI):
     from app.services.news import scheduled_collect_news
     scheduler.add_job(scheduled_collect_news, 'cron', hour=8, minute=0,
                       id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)
+    if datetime.now(ZoneInfo("Asia/Seoul")).hour >= 8:
+        scheduler.add_job(scheduled_collect_news, 'date', id='news_catchup')
     scheduler.start()
     import logging
     logging.getLogger("app.scheduler").info("scheduler_started timezone=Asia/Seoul news_hour=8")
@@ -71,7 +66,7 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
+    allow_origins=([os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://127.0.0.1:3101",
@@ -81,7 +76,7 @@ app.add_middleware(
         "capacitor://localhost",
         "http://10.0.2.2",
         "http://10.0.2.2:3000",
-    ],
+    ] if os.getenv("APP_ENV") != "production" else [os.environ["FRONTEND_URL"].rstrip("/")]),
     expose_headers=["X-Request-ID"],
     allow_credentials=True,
     allow_methods=["*"],
@@ -89,21 +84,37 @@ app.add_middleware(
 )
 
 
+def sync_catalog_once():
+    import logging
+    with SessionLocal() as db:
+        try:
+            sync_coupons_logic(db)
+            sync_locals_logic(db)
+        except Exception as exc:
+            db.rollback()
+            logging.getLogger('app.catalog').error('catalog_sync_failed error_type=%s', type(exc).__name__)
+
+
 # 백그라운드 자동 동기화 작업 (무한 루프)
 async def periodic_sync_task():
     while True:
-        db = SessionLocal()
-        try:
-            print("🔄 [System] 외부 API 자동 동기화를 시작합니다...")
-            c_count = sync_coupons_logic(db)
-            l_count = sync_locals_logic(db)
-            print(f"✅ [System] 동기화 완료: 새 쿠폰 {c_count}개, 새 특산물 {l_count}개 추가됨")
-        except Exception as e:
-            print(f"❌ [System] 자동 동기화 에러: {e}")
-        finally:
-            db.close()
-            
+        await asyncio.to_thread(sync_catalog_once)
         await asyncio.sleep(3600)
+
+
+@app.get('/health/live')
+def live():
+    return {'status': 'ok'}
+
+
+@app.get('/health/ready')
+def ready(db: Session = Depends(get_db)):
+    from fastapi import HTTPException
+    try:
+        db.execute(text('SELECT 1'))
+    except Exception:
+        raise HTTPException(503, '데이터베이스 연결을 확인해 주세요.') from None
+    return {'status': 'ready'}
 
 
 # 라우터 연결
@@ -155,77 +166,5 @@ def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
     return read_news(db, query)
 
 
-class NicknameUpdateRequest(BaseModel):
-    nickname: str
-
-
-@app.patch("/users/me/nickname")
-def update_my_nickname(
-    payload: NicknameUpdateRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    new_nickname = payload.nickname.strip()
-    if len(new_nickname) < 2 or len(new_nickname) > 15:
-        raise HTTPException(status_code=400, detail="닉네임은 2자 이상 15자 이하로 입력해 주세요.")
-
-    if new_nickname == current_user.nickname:
-        raise HTTPException(status_code=400, detail="현재 사용 중인 닉네임과 동일합니다.")
-
-    existing = db.query(models.User).filter(
-        models.User.nickname == new_nickname,
-        models.User.id != current_user.id
-    ).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="이미 사용 중인 닉네임입니다.")
-
-    now = datetime.utcnow()
-    if current_user.nickname_updated_at:
-        next_available_date = current_user.nickname_updated_at + timedelta(days=30)
-        if now < next_available_date:
-            remaining = next_available_date - now
-            remaining_days = remaining.days + (1 if remaining.seconds > 0 else 0)
-            raise HTTPException(
-                status_code=400,
-                detail=f"닉네임은 30일마다 변경할 수 있습니다. (다음 변경까지 {remaining_days}일 남음)"
-            )
-
-    current_user.nickname = new_nickname
-    current_user.nickname_updated_at = now
-    db.commit()
-    db.refresh(current_user)
-
-    return {
-        "message": "닉네임이 성공적으로 변경되었습니다!",
-        "nickname": current_user.nickname,
-        "nickname_updated_at": current_user.nickname_updated_at
-    }
-
-
-@app.delete("/users/me")
-def withdraw_my_account(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    user_id = current_user.id
-
-    # 외래키(ForeignKey) 에러 방지를 위해 연관 데이터 먼저 정리
-    db.query(models.MissionVerification).filter(
-        models.MissionVerification.reviewed_by == user_id
-    ).update({"reviewed_by": None}, synchronize_session=False)
-
-    db.query(models.MissionVerification).filter(models.MissionVerification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Purchase).filter(models.Purchase.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Notification).filter(models.Notification.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.Report).filter(models.Report.user_id == user_id).delete(synchronize_session=False)
-    db.query(models.IssueFollow).filter(models.IssueFollow.user_id == user_id).delete(synchronize_session=False)
-
-    # 마스코트 포인트 로그는 마을 에너지를 유지하기 위해 user_id만 NULL 처리
-    db.query(models.PointLog).filter(models.PointLog.user_id == user_id).update(
-        {"user_id": None}, synchronize_session=False
-    )
-
-    db.delete(current_user)
-    db.commit()
-
-    return {"message": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."}
+from app.api_docs import install_api_docs
+install_api_docs(app)

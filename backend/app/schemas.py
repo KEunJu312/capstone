@@ -1,25 +1,50 @@
-from datetime import datetime
-from pydantic import BaseModel, Field, field_validator, model_validator
+from datetime import datetime, timezone
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from typing import Literal
 from typing import Optional, List
 from app.passwords import validate_password
 
-# 회원가입 요청 데이터
-class UserCreate(BaseModel):
-    email: str
-    password: str
-    region_id: int
-    nickname: str
+# Normalize identity once for signup and login; validate bcrypt's byte limit.
+class UserLogin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=72)
+
+    @field_validator('email', mode='before')
+    @classmethod
+    def normalize_email(cls, value):
+        import re
+        if not isinstance(value, str):
+            raise ValueError('이메일을 입력해 주세요.')
+        value = value.strip().lower()
+        if not re.fullmatch(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+", value):
+            raise ValueError('올바른 이메일을 입력해 주세요.')
+        return value
+
+    @field_validator('password')
+    @classmethod
+    def password_bytes(cls, value):
+        if any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+            raise ValueError('비밀번호에 제어 문자를 사용할 수 없습니다.')
+        if len(value.encode('utf-8')) > 72:
+            raise ValueError('비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.')
+        return value
+
+
+class UserCreate(UserLogin):
+    password: str = Field(min_length=10, max_length=20)
+    region_id: int = Field(gt=0)
+    nickname: str = Field(min_length=2, max_length=15)
 
     @field_validator("password")
     @classmethod
     def strong_password(cls, value):
         return validate_password(value)
 
-# 로그인 요청 데이터
-class UserLogin(BaseModel):
-    email: str
-    password: str
+    @field_validator('nickname', mode='before')
+    @classmethod
+    def trim_nickname(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 # 회원가입 성공 응답 데이터
 class UserResponse(BaseModel):
@@ -126,7 +151,34 @@ class ActivityPlace(BaseModel):
         return self
 
 
-class VolunteerCreate(ActivityPlace):
+class ActivityDates(BaseModel):
+    @field_validator('start_date', 'end_date', mode='before', check_fields=False)
+    @classmethod
+    def reject_numeric_dates(cls, value):
+        if value is not None and not isinstance(value, (str, datetime)):
+            raise ValueError('ISO 날짜 문자열을 입력해 주세요.')
+        if isinstance(value, str):
+            import re
+            if not re.match(r'^\d{4}-\d{2}-\d{2}[Tt ]', value):
+                raise ValueError('날짜와 시간을 ISO 형식으로 입력해 주세요.')
+        return value
+
+    @field_validator('start_date', 'end_date', check_fields=False)
+    @classmethod
+    def utc_dates(cls, value):
+        if value is not None and value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    @model_validator(mode='after')
+    def date_order(self):
+        start, end = self.start_date, self.end_date
+        if start is not None and end is not None and start >= end:
+            raise ValueError('종료일은 시작일 이후여야 합니다.')
+        return self
+
+
+class VolunteerCreate(ActivityPlace, ActivityDates):
     service_category: ServiceCategory = "OTHER"
     title: str
     content: str
@@ -138,7 +190,7 @@ class VolunteerCreate(ActivityPlace):
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
 
-class VolunteerUpdate(ActivityPlace):
+class VolunteerUpdate(ActivityPlace, ActivityDates):
     service_category: Optional[ServiceCategory] = None
     title: Optional[str] = None
     content: Optional[str] = None

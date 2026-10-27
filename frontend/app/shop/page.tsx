@@ -1,7 +1,7 @@
 "use client";
 import VerificationNotice from "../components/VerificationNotice";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ServiceTitle from "../components/ServiceTitle";
@@ -167,20 +167,37 @@ export default function ShopPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' }); 
   };
 
+  const purchasesInFlight = useRef(new Set<number>());
   const handleBuy = async (productId: number, productName: string, productPrice: number) => {
     if (!isLoggedIn) return showToast("로그인이 필요합니다.", 'error');
+    if (purchasesInFlight.current.has(productId)) return;
     if (!(await confirmAction(`[${productName}] 상품을 교환하시겠습니까?\n차감 포인트: ${productPrice}P`))) return;
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products/${productId}/buy`, { 
-      method: "POST", 
-      headers: { Authorization: `Bearer ${token}` } 
-    });
-    if (res.ok) { 
-      showToast("교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.", 'success');
-      fetchData(); 
-    } else { 
-      const err = await res.json(); 
-      showToast(err.detail, 'error');
+    purchasesInFlight.current.add(productId);
+    const storageKey = `pending-purchase:${productId}`;
+    try {
+      let requestKey = sessionStorage.getItem(storageKey);
+      if (!requestKey) {
+        requestKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+        sessionStorage.setItem(storageKey, requestKey);
+      }
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products/${productId}/buy`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": requestKey }
+      });
+      if (res.status < 500) sessionStorage.removeItem(storageKey);
+      if (res.ok) {
+        showToast("교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.", 'success');
+        fetchData();
+      } else {
+        const err = await res.json();
+        showToast(err.message || err.detail || "교환에 실패했습니다.", 'error');
+      }
+    } catch {
+      // Keep the key: the server may have committed before the connection failed.
+      showToast("결과를 확인할 수 없습니다. 다시 시도하면 같은 요청으로 확인합니다.", 'error');
+    } finally {
+      purchasesInFlight.current.delete(productId);
     }
   };
 
