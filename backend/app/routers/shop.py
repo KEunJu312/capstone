@@ -110,15 +110,35 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     return db_product
 
 # --- [내부 로직] 동기화 함수들 ---
+def fetch_catalog(skip_amount):
+    try:
+        res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}", timeout=(3, 10))
+        res.raise_for_status()
+        items = res.json()['products']
+        if not isinstance(items, list) or not items or len(items) > 15:
+            raise ValueError('Invalid catalogue size')
+        for item in items:
+            if (not isinstance(item, dict) or not isinstance(item.get('title'), str)
+                    or not item['title'].strip() or not isinstance(item.get('description'), str)
+                    or not isinstance(item.get('thumbnail'), str)
+                    or isinstance(item.get('price'), bool)
+                    or not isinstance(item.get('price'), (int, float))
+                    or not 0 < item['price'] * 100 <= 1000000000
+                    or int(item['price'] * 100) < 1):
+                raise ValueError('Invalid catalogue product')
+        return items
+    except (requests.RequestException, ValueError, KeyError, TypeError, OverflowError):
+        raise HTTPException(502, '외부 상품 정보를 가져오지 못했습니다.') from None
+
+
 def sync_coupons_logic(db: Session):
     skip_amount = random.randint(0, 80)
-    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
-    res.raise_for_status()
+    items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "COUPON").update({"is_active": False})
     
     added = 0
-    for item in res.json().get("products", []):
+    for item in items:
         existing = db.query(Product).filter(Product.name == item["title"]).first()
         if existing:
             existing.price = int(item["price"] * 100)
@@ -139,13 +159,12 @@ def sync_coupons_logic(db: Session):
 
 def sync_locals_logic(db: Session):
     skip_amount = random.randint(81, 160)
-    res = requests.get(f"https://dummyjson.com/products?limit=15&skip={skip_amount}")
-    res.raise_for_status()
+    items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "LOCAL").update({"is_active": False})
     
     added = 0
-    for item in res.json().get("products", []):
+    for item in items:
         existing = db.query(Product).filter(Product.name == item["title"]).first()
         if existing:
             existing.price = int(item["price"] * 100)

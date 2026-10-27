@@ -215,6 +215,11 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
 
+    start = vol_in.start_date if vol_in.start_date is not None else vol.start_date
+    end = vol_in.end_date if vol_in.end_date is not None else vol.end_date
+    if start >= end:
+        raise HTTPException(422, '종료일은 시작일 이후여야 합니다.')
+
     if vol_in.title is not None: vol.title = vol_in.title
     if vol_in.content is not None: vol.content = vol_in.content
     if vol_in.location is not None: vol.location = vol_in.location

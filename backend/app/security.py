@@ -15,6 +15,8 @@ load_dotenv()
 
 # 토큰 암호화 키 및 설정 (하드코딩 제거, 환경변수에서 로드)
 SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY or not SECRET_KEY.strip():
+    raise RuntimeError("SECRET_KEY must be configured before starting the API")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 유효기간 1일
 
@@ -50,7 +52,7 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
         user_id: str = payload.get("sub")
         if not isinstance(user_id, str) or not user_id.isdecimal():
             raise credentials_exception

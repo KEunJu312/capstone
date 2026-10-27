@@ -83,6 +83,10 @@ def config(provider):
     parsed = urlsplit(redirect_uri)
     if parsed.scheme not in ('http', 'https') or not parsed.hostname:
         raise HTTPException(503, '소셜 로그인 콜백 주소가 올바르지 않습니다.')
+    if os.getenv('APP_ENV') == 'production':
+        front = urlsplit(FRONTEND_URL)
+        if front.scheme != 'https' or parsed.scheme != 'https':
+            raise HTTPException(503, '운영 인증 주소에는 HTTPS가 필요합니다.')
     return client_id, os.getenv(prefix+'_CLIENT_SECRET'), redirect_uri
 
 

@@ -1,10 +1,11 @@
-from datetime import datetime
-from pydantic import BaseModel, Field, field_validator
+from datetime import datetime, timezone
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from typing import Literal
 from typing import Optional, List
 
 # Normalize identity once for signup and login; validate bcrypt's byte limit.
 class UserLogin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     email: str = Field(max_length=254)
     password: str = Field(min_length=1, max_length=72)
 
@@ -22,6 +23,8 @@ class UserLogin(BaseModel):
     @field_validator('password')
     @classmethod
     def password_bytes(cls, value):
+        if any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+            raise ValueError('비밀번호에 제어 문자를 사용할 수 없습니다.')
         if len(value.encode('utf-8')) > 72:
             raise ValueError('비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.')
         return value
@@ -123,7 +126,34 @@ class CommentResponse(BaseModel):
     class Config:
         from_attributes = True
 
-class VolunteerCreate(BaseModel):
+class ActivityDates(BaseModel):
+    @field_validator('start_date', 'end_date', mode='before', check_fields=False)
+    @classmethod
+    def reject_numeric_dates(cls, value):
+        if value is not None and not isinstance(value, (str, datetime)):
+            raise ValueError('ISO 날짜 문자열을 입력해 주세요.')
+        if isinstance(value, str):
+            import re
+            if not re.match(r'^\d{4}-\d{2}-\d{2}[Tt ]', value):
+                raise ValueError('날짜와 시간을 ISO 형식으로 입력해 주세요.')
+        return value
+
+    @field_validator('start_date', 'end_date', check_fields=False)
+    @classmethod
+    def utc_dates(cls, value):
+        if value is not None and value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    @model_validator(mode='after')
+    def date_order(self):
+        start, end = self.start_date, self.end_date
+        if start is not None and end is not None and start >= end:
+            raise ValueError('종료일은 시작일 이후여야 합니다.')
+        return self
+
+
+class VolunteerCreate(ActivityDates):
     title: str
     content: str
     location: str
@@ -134,7 +164,7 @@ class VolunteerCreate(BaseModel):
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
 
-class VolunteerUpdate(BaseModel):
+class VolunteerUpdate(ActivityDates):
     title: Optional[str] = None
     content: Optional[str] = None
     location: Optional[str] = None

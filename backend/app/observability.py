@@ -3,6 +3,7 @@ import json
 import logging
 import time
 import uuid
+import traceback
 from collections import Counter
 from threading import Lock
 from fastapi import Depends
@@ -38,6 +39,10 @@ class APIMiddleware:
                 status = message['status']
                 headers = list(message.get('headers', [])) + [(b'x-request-id', request_id.encode()), (b'x-content-type-options', b'nosniff')]
                 message = {**message, 'headers': headers}
+                if not scope['path'].startswith('/uploads/'):
+                    headers = [(k, v) for k, v in headers if k.lower() != b'cache-control']
+                    headers.append((b'cache-control', b'no-store'))
+                    message = {**message, 'headers': headers}
                 content_type = dict(headers).get(b'content-type', b'')
                 if envelope and status != 204 and b'application/json' in content_type:
                     pending = message
@@ -66,7 +71,9 @@ class APIMiddleware:
             await self.app(scope, receive, emit)
         except Exception as exc:
             logger.error(json.dumps({'event':'request_exception', 'request_id':request_id,
-                                     'error_type':type(exc).__name__}))
+                                     'error_type':type(exc).__name__,
+                                     'frames':[{'file':f.filename.rsplit('/', 1)[-1], 'line':f.lineno, 'function':f.name}
+                                               for f in traceback.extract_tb(exc.__traceback__)]}))
             if response_started:
                 raise
             await JSONResponse({'success':False,'status':500,'message':'서버 오류가 발생했습니다.',
@@ -83,6 +90,9 @@ class APIMiddleware:
 def install_observability(app):
     # OAuth callback query strings contain short-lived provider authorization codes.
     logging.getLogger("uvicorn.access").disabled = True
+    from app.request_limits import RequestLimiter, RequestLimitMiddleware
+    app.state.request_limiter = RequestLimiter()
+    app.add_middleware(RequestLimitMiddleware, limiter=app.state.request_limiter)
     counts, lock = Counter(), Lock()
     app.add_middleware(APIMiddleware, counts=counts, lock=lock)
     @app.exception_handler(HTTPException)

@@ -19,16 +19,12 @@ from app.scheduler import process_expired_volunteers
 from sqlalchemy import func, text
 from datetime import datetime, timedelta
 
-# 1. DB 테이블 생성
-Base.metadata.create_all(bind=engine)
-
-# 2. 서버 시작 시 DB에 nickname_updated_at 컬럼 자동 확인 및 추가 (500 에러 방지)
-with engine.connect() as conn:
-    try:
-        conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS nickname_updated_at TIMESTAMP NULL;"))
-        conn.commit()
-    except Exception as e:
-        print("DB 컬럼 자동 확인:", e)
+# Schema changes are explicit deployment operations (alembic upgrade head).
+# Development-only bootstrap is opt-in and never runs in production.
+if os.getenv("DB_AUTO_CREATE") == "1":
+    if os.getenv("APP_ENV") == "production":
+        raise RuntimeError("DB_AUTO_CREATE is forbidden in production")
+    Base.metadata.create_all(bind=engine)
 
 
 # 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
@@ -40,6 +36,8 @@ async def lifespan(app: FastAPI):
     from app.services.news import scheduled_collect_news
     scheduler.add_job(scheduled_collect_news, 'cron', hour=8, minute=0,
                       id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)
+    if datetime.now(ZoneInfo("Asia/Seoul")).hour >= 8:
+        scheduler.add_job(scheduled_collect_news, 'date', id='news_catchup')
     scheduler.start()
     import logging
     logging.getLogger("app.scheduler").info("scheduler_started timezone=Asia/Seoul news_hour=8")
@@ -68,7 +66,7 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # 프론트엔드 연동 CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
+    allow_origins=([os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://127.0.0.1:3101",
@@ -78,7 +76,7 @@ app.add_middleware(
         "capacitor://localhost",
         "http://10.0.2.2",
         "http://10.0.2.2:3000",
-    ],
+    ] if os.getenv("APP_ENV") != "production" else [os.environ["FRONTEND_URL"].rstrip("/")]),
     expose_headers=["X-Request-ID"],
     allow_credentials=True,
     allow_methods=["*"],
@@ -86,21 +84,37 @@ app.add_middleware(
 )
 
 
+def sync_catalog_once():
+    import logging
+    with SessionLocal() as db:
+        try:
+            sync_coupons_logic(db)
+            sync_locals_logic(db)
+        except Exception as exc:
+            db.rollback()
+            logging.getLogger('app.catalog').error('catalog_sync_failed error_type=%s', type(exc).__name__)
+
+
 # 백그라운드 자동 동기화 작업 (무한 루프)
 async def periodic_sync_task():
     while True:
-        db = SessionLocal()
-        try:
-            print("🔄 [System] 외부 API 자동 동기화를 시작합니다...")
-            c_count = sync_coupons_logic(db)
-            l_count = sync_locals_logic(db)
-            print(f"✅ [System] 동기화 완료: 새 쿠폰 {c_count}개, 새 특산물 {l_count}개 추가됨")
-        except Exception as e:
-            print(f"❌ [System] 자동 동기화 에러: {e}")
-        finally:
-            db.close()
-            
+        await asyncio.to_thread(sync_catalog_once)
         await asyncio.sleep(3600)
+
+
+@app.get('/health/live')
+def live():
+    return {'status': 'ok'}
+
+
+@app.get('/health/ready')
+def ready(db: Session = Depends(get_db)):
+    from fastapi import HTTPException
+    try:
+        db.execute(text('SELECT 1'))
+    except Exception:
+        raise HTTPException(503, '데이터베이스 연결을 확인해 주세요.') from None
+    return {'status': 'ready'}
 
 
 # 라우터 연결
