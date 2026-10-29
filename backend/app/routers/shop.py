@@ -112,6 +112,14 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     db.refresh(db_product)
     return db_product
 
+def lock_catalog_sync(db):
+    # One transaction lock shared by manual and scheduled catalogue writers.
+    if db.get_bind().dialect.name == "postgresql":
+        acquired = db.execute(text("SELECT pg_try_advisory_xact_lock(83172642)")).scalar()
+        if not acquired:
+            raise HTTPException(409, "상품 동기화가 이미 진행 중입니다. 잠시 후 다시 시도해 주세요.")
+
+
 # --- [내부 로직] 동기화 함수들 ---
 def fetch_catalog(skip_amount):
     try:
@@ -135,6 +143,7 @@ def fetch_catalog(skip_amount):
 
 
 def sync_coupons_logic(db: Session):
+    lock_catalog_sync(db)
     skip_amount = random.randint(0, 80)
     items = fetch_catalog(skip_amount)
     
@@ -142,7 +151,7 @@ def sync_coupons_logic(db: Session):
     
     added = 0
     for item in items:
-        existing = db.query(Product).filter(Product.name == item["title"]).first()
+        existing = db.query(Product).filter(Product.name == item["title"], Product.category == "COUPON").first()
         if existing:
             existing.price = int(item["price"] * 100)
             existing.image_url = item["thumbnail"]
@@ -161,6 +170,7 @@ def sync_coupons_logic(db: Session):
     return added
 
 def sync_locals_logic(db: Session):
+    lock_catalog_sync(db)
     skip_amount = random.randint(81, 160)
     items = fetch_catalog(skip_amount)
     
@@ -168,7 +178,7 @@ def sync_locals_logic(db: Session):
     
     added = 0
     for item in items:
-        existing = db.query(Product).filter(Product.name == item["title"]).first()
+        existing = db.query(Product).filter(Product.name == item["title"], Product.category == "LOCAL").first()
         if existing:
             existing.price = int(item["price"] * 100)
             existing.image_url = item["thumbnail"]

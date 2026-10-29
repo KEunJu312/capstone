@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "tested_commit": "e31cee7601561ea7170099155ca26dbc584c8c93",
-  "application_fingerprint": "927475096fc47587c9d9307f0cb61557c333c0f80d7b93d52389c81197bddb21",
+  "tested_commit": "fe083e2",
+  "application_fingerprint": "f00cab460e0772b6d9ac393e6a155e2cf4f4c3811f9dfff9f01d2bad60072309",
   "run_started_at": "2026-10-27T09:51:20.154172+00:00",
   "observed_at": "2026-10-27 18:52:14",
   "runs": [
@@ -24,12 +24,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 4,
       "checks": "limiter.check(('ip', 'auth'), 1) == 0\nlimiter.check(('ip', 'auth'), 1) == 60\nlimiter.check(('ip', 'upload'), 1) == 0\nlimiter.check(('other', 'auth'), 1) > 0\nlimiter.check(('other', 'auth'), 1) == 0\nlen(limiter.buckets) == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-687D92A6AB",
@@ -38,12 +38,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 14,
       "checks": "news.scheduled_collect_news()['status'] == 'failed'\nlen(calls) == 3 and sleeps == [1, 2]",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-F2A19F533E",
@@ -52,12 +52,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 23,
       "checks": "news.scheduled_collect_news()['status'] == 'failed'\nlen(calls) == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-6734999CB3",
@@ -66,12 +66,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 32,
       "checks": "error.value.status_code == 502\n'secret' not in error.value.detail",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-43C6CA8C73",
@@ -80,12 +80,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.007,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 43,
       "checks": "response.status_code == 500\n'private-token' not in response.text + str(records)\n'\"function\": \"fail\"' in records[0]\nresponse.headers['cache-control'] == 'no-store'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-CA9AE12043",
@@ -94,12 +94,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.003,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 59,
       "checks": "len(workers) == 1 and workers[0] != caller",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-9C2B2A5C5C",
@@ -108,12 +108,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.005,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 75,
       "checks": "'news_catchup' in jobs and 'daily_news' in jobs",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-F60E77DE6A",
@@ -122,12 +122,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.798,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 96,
       "checks": "result.returncode != 0\n'SECRET_KEY must be configured' in result.stderr",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-3ED546ED6B",
@@ -136,12 +136,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_operational_guards.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 1.056,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 106,
       "checks": "result.returncode != 0\n'DB_AUTO_CREATE is forbidden' in result.stderr",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-2AD9C9C1AE",
@@ -150,12 +150,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.353,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 13,
       "checks": "security.verify_password(password, security.hash_password(password))",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-3FFA6A9EFB",
@@ -164,12 +164,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.705,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 19,
       "checks": "first != second\nsecurity.verify_password('same password', first)\nsecurity.verify_password('same password', second)",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-7B4C9E5799",
@@ -178,12 +178,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.35,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 28,
       "checks": "not security.verify_password('wrong password', security.hash_password('correct password'))",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-9790019320",
@@ -192,12 +192,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 34,
       "checks": "payload['sub'] == '42'\npayload['region_id'] == 7\nabs((expires - before).total_seconds() - expected_lifetime) < 1\nexpires <= after + timedelta(seconds=expected_lifetime)",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-A26B47943D",
@@ -206,12 +206,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 56,
       "checks": "get_current_admin(user) is user",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-B3FE9219A2",
@@ -220,12 +220,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 56,
       "checks": "get_current_admin(user) is user",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-7F0D2CC6C4",
@@ -234,12 +234,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 61,
       "checks": "getattr(error.value, 'status_code', None) == 403",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-CC645411F0",
@@ -248,12 +248,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 61,
       "checks": "getattr(error.value, 'status_code', None) == 403",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-AF3C83BD7E",
@@ -262,12 +262,12 @@
       "category": "백엔드",
       "level": "단위",
       "command": "python scripts/run_backend_tests.py backend/tests/unit/test_security.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 68,
       "checks": "post.post_type == 'GENERAL'\npost.is_notice is False\npost.is_anonymous is False",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-66A5B5F341",
@@ -276,12 +276,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.101,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 88,
       "checks": "result['status'] == 'success'\nresident.total_point == 5300\ndb_session.query(PointHistory).filter_by(user_id=resident.id).one().amount == 300\ndb_session.query(PointLog).filter_by(user_id=resident.id).one().amount == 300\ndb_session.query(Notification).filter_by(user_id=resident.id).count() == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-80E56C9B81",
@@ -290,12 +290,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.022,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 100,
       "checks": "first_result['status'] == 'success'\nerror.value.status_code == 400\nresident.total_point == 5300\ndb_session.query(PointHistory).filter_by(user_id=resident.id).count() == 1\ndb_session.query(PointLog).filter_by(user_id=resident.id).count() == 1\ndb_session.query(Notification).filter_by(user_id=resident.id).count() == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-6FE0B8F6E5",
@@ -304,12 +304,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.016,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 120,
       "checks": "result == {'current_dragon_point': expected_energy, 'total_earned_all_time': earned_points, 'decay_penalty_applied': 1200}",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-C72C6FEAD1",
@@ -318,12 +318,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.014,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 120,
       "checks": "result == {'current_dragon_point': expected_energy, 'total_earned_all_time': earned_points, 'decay_penalty_applied': 1200}",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-73A16461A9",
@@ -332,12 +332,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.018,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 152,
       "checks": "result['message'] == '성공적으로 교환되었습니다.'\nuser.total_point == expected_balance\npoint_history.amount == -price\npurchase.total_amount == price\npurchase.remaining_balance == price\npurchase.is_used is False",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-D225CF8DD7",
@@ -346,12 +346,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.019,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 152,
       "checks": "result['message'] == '성공적으로 교환되었습니다.'\nuser.total_point == expected_balance\npoint_history.amount == -price\npurchase.total_amount == price\npurchase.remaining_balance == price\npurchase.is_used is False",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-972E2239FF",
@@ -360,12 +360,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.021,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 178,
       "checks": "error.value.status_code == 400\nuser.total_point == 2999\ndb_session.query(Purchase).count() == 0\ndb_session.query(PointHistory).count() == 0",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-26A79EF314",
@@ -374,12 +374,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.014,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 199,
       "checks": "result['nickname'] == '새로운 주민'\nuser.nickname == '새로운 주민'\nuser.nickname_updated_at is not None",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-861F80A73C",
@@ -388,12 +388,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.015,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 214,
       "checks": "error.value.status_code == 400\n'30일마다' in error.value.detail",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-64DF8259CD",
@@ -402,12 +402,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_issue_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.028,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 230,
       "checks": "result['message'].startswith('회원 탈퇴가 완료되었습니다.')\ndb_session.query(User).filter_by(id=user.id).first() is None\npoint_log.user_id is None\ndb_session.query(Notification).filter_by(user_id=user.id).count() == 0",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-44662E22F7",
@@ -416,12 +416,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.047,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 61,
       "checks": "user.total_point == 30\ndb.query(m.PointHistory).count() == db.query(m.PointLog).count() == 1\ndb.query(m.VolunteerCertification).one().status == 'APPROVED'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-32CDA25122",
@@ -430,12 +430,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.079,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 80,
       "checks": "client.get(path, headers=auth(owner)).json()[field] is True\nresponse.status_code == 200\nresponse.json()[field] is False and response.json()[count] == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-92C6A4DBAB",
@@ -444,12 +444,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-56D89BA9FA",
@@ -458,12 +458,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-1E2ED80927",
@@ -472,12 +472,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-4D2C73F697",
@@ -486,12 +486,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-392D8B1AD0",
@@ -500,12 +500,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-49C2DBF7BA",
@@ -514,12 +514,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-8BBB8F2B72",
@@ -528,12 +528,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 101,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-D47BD1BEBD",
@@ -542,12 +542,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.012,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 107,
       "checks": "",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-A809F65C04",
@@ -556,12 +556,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.153,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 116,
       "checks": "client.get(url).status_code == 401\nclient.get(url, headers=auth(other)).status_code == 404\nnot path.exists()\nclient.get(url, headers=auth(admin)).status_code == 404\nresponse.status_code == 200\nresponse.headers['cache-control'] == 'private, no-store'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-BA51E8A1B4",
@@ -570,12 +570,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.076,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 116,
       "checks": "client.get(url).status_code == 401\nclient.get(url, headers=auth(other)).status_code == 404\nnot path.exists()\nclient.get(url, headers=auth(admin)).status_code == 404\nresponse.status_code == 200\nresponse.headers['cache-control'] == 'private, no-store'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-072F7B281A",
@@ -584,12 +584,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.026,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 141,
       "checks": "not old.exists()\nnot new.exists()",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-4583B9C527",
@@ -598,12 +598,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.018,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 159,
       "checks": "not old.exists() and db.query(m.MissionVerification).one().status == 'PENDING'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-573970709E",
@@ -612,12 +612,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.024,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 173,
       "checks": "client.get('/' + path.as_posix()).status_code == 200\nclient.get(url).status_code == 404",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-5C6403C98C",
@@ -626,12 +626,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 182,
       "checks": "len(registered) == len(set(registered))",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "BE-E9F077A7B5",
@@ -640,12 +640,12 @@
       "category": "백엔드",
       "level": "회귀(SQLite·API)",
       "command": "python scripts/run_backend_tests.py backend/tests/test_feedback_regressions.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.015,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 187,
       "checks": "len(first) == 2 and len(second) == 1 and (len(statements) == 2)\n{p['id'] for p in first}.isdisjoint((p['id'] for p in second))",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-633BF23A08",
@@ -654,12 +654,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.222,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 17,
       "checks": "PostCreate(title='동네 소식', content='안전한 일반 텍스트').content == '안전한 일반 텍스트'\nresponse.status_code == 422",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-54710D9491",
@@ -668,12 +668,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.562,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 25,
       "checks": "client.patch(f'/posts/{post.id}', headers=auth(other), json={'content': '변경'}).status_code == 403\nclient.get('/admin/api-metrics', headers=auth(admin_email_only)).status_code == 403\nclient.patch('/shop/coupons/barcode/TEST-COUPON-1/deduct', json={'deduct_amount': 1}).status_code == 401",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-2EEEE9AE36",
@@ -682,12 +682,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.191,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 36,
       "checks": "client.patch('/shop/coupons/barcode/TEST-COUPON-1/deduct', headers=auth(admin), json={'deduct_amount': amount}).status_code == 422",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-906CDBBFA1",
@@ -696,12 +696,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.246,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 42,
       "checks": "isinstance(legacy.json(), list)\nresponse.json()['success'] is True\nresponse.json()['data'] == legacy.json()\nresponse.json()['request_id'] == response.headers['x-request-id']\nerror.status_code == 404 and error.json()['success'] is False\nmetrics['total'] >= 3 and metrics['failure'] >= 1\nmetrics['success_rate'] + metrics['failure_rate'] == pytest.approx(1)\ndeleted.status_code == 204 and deleted.content == b''",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-276377CA00",
@@ -710,12 +710,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.018,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 60,
       "checks": "result.status_code == 200\nresult.json()[0]['title'] == '동네 & 소식'\nclient.get('/news', params={'query': 'unknown'}).json() == []",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-EFFB933444",
@@ -724,12 +724,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 76,
       "checks": "news.collect_news()['status'] == 'missing_credentials'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-537A32D6E0",
@@ -738,12 +738,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.022,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 82,
       "checks": "news.collect_news()['upserted'] == 1\nnews.collect_news()['status'] == 'already_completed'\nnews.collect_news(force=True)['upserted'] == 1\ndb_session.query(models.NewsArticle).filter_by(query='batch-test').count() == 1\ndb_session.query(models.NewsArticle).filter_by(query='batch-test').count() == 1",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-A41A0B826D",
@@ -752,12 +752,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 113,
       "checks": "read_image(SimpleNamespace(file=BytesIO(b'\\x89PNG\\r\\n\\x1a\\n' + b'test')))[1] == 'png'",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-FBD5376424",
@@ -766,12 +766,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.006,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 123,
       "checks": "result.status_code == 500\nresult.json()['success'] is False\n'sensitive-value' not in result.text\nrecords[-1]['status'] == 500\n'do-not-log' not in json.dumps(records)",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-04A9A88FBA",
@@ -780,12 +780,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.16,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 143,
       "checks": "inspect(connection).has_table('news_articles')\ninspect(connection).has_table('news_sync_runs')\nnot inspect(connection).has_table('news_articles')",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-251E24949D",
@@ -794,12 +794,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.009,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 170,
       "checks": "not file.exists()\nunchanged.read_bytes() == b'existing-image'\ndb_session.query(models.Region).filter_by(name='must-be-rolled-back').count() == 0",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "IT-C2D4FC0416",
@@ -808,12 +808,12 @@
       "category": "통합",
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_backend_hardening.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.479,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 188,
       "checks": "set(schemes) == {'HTTPBearer'}\noperation['security'] == [{'HTTPBearer': []}]\nheader['schema']['default'] == '1'\nresult.status_code == 200\nresult.json()['success'] is True\n'success_rate' in result.json()['data']\ndenied.status_code == 401 and denied.json()['success'] is False\nforbidden.status_code == 403 and forbidden.json()['success'] is False\noperation['responses'][status]['content']['application/json']['example']['success'] is False",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "SY-A2721A39F3",
@@ -822,12 +822,12 @@
       "category": "시스템",
       "level": "업무 흐름(API·DB)",
       "command": "python scripts/run_backend_tests.py backend/tests/system/test_service_workflows.py -q",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.848,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 17,
       "checks": "signup.status_code == 201\nissue.status_code == 200\nissue.json()['issue_status'] == 'REVIEW'\napplication.status_code == 200\ncert_review.status_code == 200\nresident.total_point == 25\nmission_review.status_code == 200\nresident.total_point == 75\nredeemed.status_code == 200\nresident.total_point == 15\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=volunteer.id, user_id=resident.id).count() == 1\ndb_session.query(models.PointHistory).filter_by(user_id=resident.id).count() == 3\ndb_session.query(models.PointLog).filter_by(user_id=resident.id).count() == 2\ncoupon.total_amount == coupon.remaining_balance == 60",
-      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-9D7F3961F0",
@@ -836,12 +836,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.085,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 29,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-92B974931E",
@@ -850,12 +850,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.145,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 51,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-BB11E01BF4",
@@ -864,12 +864,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.076,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 79,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-8F1FAE57F1",
@@ -878,12 +878,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.004,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 125,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-A8D25E5FA3",
@@ -892,12 +892,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.045,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 132,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-0AC460158F",
@@ -906,12 +906,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.042,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 158,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-C2D65DB6F7",
@@ -920,12 +920,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.09,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 183,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-23FCFC6D03",
@@ -934,12 +934,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.015,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 201,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-A015F14CAF",
@@ -948,12 +948,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.105,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 224,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-6F91F6FC6C",
@@ -962,12 +962,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shop-profile-admin.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:34",
-      "seconds": 0.001,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 263,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-F6032E4DE4",
@@ -976,12 +976,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.101,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 16,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-D04A270FF6",
@@ -990,12 +990,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.029,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 28,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-23DC28F5A3",
@@ -1004,12 +1004,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.01,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 36,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-B63508D306",
@@ -1018,12 +1018,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.041,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 32,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-995316BE7D",
@@ -1032,12 +1032,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.024,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 64,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-08A62C4F98",
@@ -1046,12 +1046,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.01,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 87,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-F9503808E0",
@@ -1060,12 +1060,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.025,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 97,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-E9D45F8512",
@@ -1074,12 +1074,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.006,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 120,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-0EFC18EA57",
@@ -1088,12 +1088,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.036,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 127,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-EC7F074665",
@@ -1102,12 +1102,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/navigation-and-home.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.031,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 158,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-0A1C93BF6A",
@@ -1116,12 +1116,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/priority-auth-payments.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.049,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 18,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-B47B29D6DA",
@@ -1130,12 +1130,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/priority-auth-payments.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.005,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 33,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-D20098B36C",
@@ -1144,12 +1144,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/priority-auth-payments.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.054,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 41,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-15EFE9F29F",
@@ -1158,12 +1158,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/priority-auth-payments.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:35",
-      "seconds": 0.184,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 59,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-2A2104120C",
@@ -1172,12 +1172,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/auth-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.057,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 25,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-14CB0F8E91",
@@ -1186,12 +1186,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/auth-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.025,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 36,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-32F3DA2A11",
@@ -1200,12 +1200,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/auth-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.048,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 46,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-8172D36EE3",
@@ -1214,12 +1214,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/auth-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.122,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 62,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-2D3789C338",
@@ -1228,12 +1228,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.007,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 36,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-5AB49A5AF0",
@@ -1242,12 +1242,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.004,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 49,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-7E1100F90C",
@@ -1256,12 +1256,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.015,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 61,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-20601199E6",
@@ -1270,12 +1270,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.016,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 73,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-60AAAD473B",
@@ -1284,12 +1284,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.032,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": null,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-DE383D1717",
@@ -1298,12 +1298,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.03,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": null,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-9C3099478C",
@@ -1312,12 +1312,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.007,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": null,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-33C298D548",
@@ -1326,12 +1326,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.005,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 114,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-178614B34D",
@@ -1340,12 +1340,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.016,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 134,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-3EC79DD900",
@@ -1354,12 +1354,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/components/__tests__/HomeMissionWidget.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.006,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 150,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-DE27CFEB90",
@@ -1368,12 +1368,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/volunteer-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.055,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 28,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-D8F944EE19",
@@ -1382,12 +1382,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/volunteer-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.077,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 56,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-118C20B078",
@@ -1396,12 +1396,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/volunteer-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.003,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 112,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-15CEC5F9D3",
@@ -1410,12 +1410,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/volunteer-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:36",
-      "seconds": 0.058,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 119,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-135FF1F7C6",
@@ -1424,12 +1424,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.005,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 38,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-3F267971BB",
@@ -1438,12 +1438,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.009,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 45,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-A4CD58F403",
@@ -1452,12 +1452,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.058,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 59,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-471B779A85",
@@ -1466,12 +1466,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.031,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 91,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-E8E396C050",
@@ -1480,12 +1480,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.03,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 121,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-7B51124928",
@@ -1494,12 +1494,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/mission-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.028,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 155,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-16404CEAC9",
@@ -1508,12 +1508,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/community-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.053,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 28,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-DA3E07A828",
@@ -1522,12 +1522,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/community-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.047,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 75,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-75DF43CB1D",
@@ -1536,12 +1536,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/community-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.004,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 123,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-8ADF7E9FFB",
@@ -1550,12 +1550,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/community-pages.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.042,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 131,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-A0EDFF91B0",
@@ -1564,12 +1564,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/search-page.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.004,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 8,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-F6D1E570B4",
@@ -1578,12 +1578,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/search-page.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.054,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 15,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-B45B22C917",
@@ -1592,12 +1592,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/search-page.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.01,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 34,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-7452D16AD4",
@@ -1606,12 +1606,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shared-components.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.007,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 23,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-A24D83DCE2",
@@ -1620,12 +1620,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shared-components.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.029,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 36,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-3D1895353F",
@@ -1634,12 +1634,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/shared-components.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:37",
-      "seconds": 0.015,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 47,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-FBA73701A2",
@@ -1648,12 +1648,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback-regressions.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:38",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 6,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-9627AC7511",
@@ -1662,12 +1662,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback-regressions.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:38",
-      "seconds": 0.002,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 14,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-5FD9993D48",
@@ -1676,12 +1676,12 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback-regressions.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:38",
-      "seconds": 0.0,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 20,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
     },
     {
       "id": "FE-F8336990EC",
@@ -1690,12 +1690,307 @@
       "category": "프론트엔드",
       "level": "컴포넌트·Jest",
       "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/feedback-regressions.test.tsx",
-      "status": "통과",
-      "at": "2026-10-27 18:51:38",
-      "seconds": 0.027,
+      "status": "미실행",
+      "at": "",
+      "seconds": null,
       "line": 26,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
-      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+      "note": "최신 main fe083e2 기준 이번 재실행하지 않음. 이전 결과는 Git 이력 참조."
+    },
+    {
+      "id": "BE-2346143448",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_unsupported_region_is_client_error[\\uac15\\ub0a8\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.005,
+      "line": 25,
+      "checks": "response.status_code == 400\n'용인시' in response.json()['detail']",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-4DA5E268EF",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_unsupported_region_is_client_error[\\uc138\\uc885\\uc2dc]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.004,
+      "line": 25,
+      "checks": "response.status_code == 400\n'용인시' in response.json()['detail']",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-FD23D8F46E",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_unsupported_region_is_client_error[\\uc218\\uc6d0\\uc2dc \\uc601\\ud1b5\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 25,
+      "checks": "response.status_code == 400\n'용인시' in response.json()['detail']",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-A468757D74",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_unsupported_region_is_client_error[\\uc6a9\\uc778\\uc2dc \\uc5c6\\ub294\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 25,
+      "checks": "response.status_code == 400\n'용인시' in response.json()['detail']",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-60D675CD8B",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[None]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-12D3B73999",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[42]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.002,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-C61E52EB47",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[name2]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-8182AF6167",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[name3]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-23401C08CF",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-F198C8552D",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_malformed_provider_region_is_safe_502[   ]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.002,
+      "line": 32,
+      "checks": "response.status_code == 502\n'test-only-key' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-2F14A06E42",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_supported_district[\\uae30\\ud765\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 39,
+      "checks": "response.status_code == 200\nresponse.json() == {'district': district}",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-DAB083E27C",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_supported_district[\\uc218\\uc9c0\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 39,
+      "checks": "response.status_code == 200\nresponse.json() == {'district': district}",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-BAC03FEDFC",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_supported_district[\\ucc98\\uc778\\uad6c]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 39,
+      "checks": "response.status_code == 200\nresponse.json() == {'district': district}",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-604D7BCFF8",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_invalid_coordinates_do_not_call_provider[latitude=91&longitude=127]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 46,
+      "checks": "client.get('/regions/location?' + query).status_code == 422",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-41584ECE56",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_invalid_coordinates_do_not_call_provider[latitude=37&longitude=181]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.003,
+      "line": 46,
+      "checks": "client.get('/regions/location?' + query).status_code == 422",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-D8EC82D4A8",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_invalid_coordinates_do_not_call_provider[latitude=nan&longitude=127]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.002,
+      "line": 46,
+      "checks": "client.get('/regions/location?' + query).status_code == 422",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-D466DB09C5",
+      "path": "backend/tests/unit/test_region_lookup.py",
+      "name": "test_provider_timeout_is_502",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_region_lookup.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.002,
+      "line": 51,
+      "checks": "response.status_code == 502\n'private' not in response.text",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-B80CF9B248",
+      "path": "backend/tests/unit/test_catalog_categories.py",
+      "name": "test_sync_keeps_same_name_other_category_unchanged[COUPON-LOCAL-sync_coupons_logic]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_catalog_categories.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.029,
+      "line": 12,
+      "checks": "sync(db) == 1\npreserved.price == 999\npreserved.is_active is False\nresult.price == 200 and result.is_active is True\nsync(db) == 1\ndb.query(Product).count() == 2",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-BE5F98C0CC",
+      "path": "backend/tests/unit/test_catalog_categories.py",
+      "name": "test_sync_keeps_same_name_other_category_unchanged[LOCAL-COUPON-sync_locals_logic]",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_catalog_categories.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.006,
+      "line": 12,
+      "checks": "sync(db) == 1\npreserved.price == 999\npreserved.is_active is False\nresult.price == 200 and result.is_active is True\nsync(db) == 1\ndb.query(Product).count() == 2",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-8CB31DEDA7",
+      "path": "backend/tests/unit/test_catalog_categories.py",
+      "name": "test_competing_sync_rejected_before_provider_call",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_catalog_categories.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.015,
+      "line": 34,
+      "checks": "error.value.status_code == 409",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "BE-40A7D6591E",
+      "path": "backend/tests/unit/test_catalog_categories.py",
+      "name": "test_postgres_catalog_lock_releases_after_transaction",
+      "category": "백엔드",
+      "level": "단위",
+      "command": "python scripts/run_backend_tests.py backend/tests/unit/test_catalog_categories.py -q",
+      "status": "통과",
+      "at": "2026-10-29 13:44:26",
+      "seconds": 0.013,
+      "line": 49,
+      "checks": "error.value.status_code == 409",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
     }
-  ]
+  ],
+  "verification_note": "fe083e2 plus local changes. 21 region/catalogue cases executed; remaining inventory not rerun."
 }
