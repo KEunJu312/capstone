@@ -26,6 +26,7 @@ def test_email_normalization_and_duplicate_case(client, region, signup_consent):
     created=client.post('/auth/signup',json={**payload,**signup_consent(payload['email'])})
     assert created.status_code==201 and created.json()['email']=='mixedcase@example.test'
     assert client.post('/auth/signup',json={**payload,'email':'MIXEDCASE@example.test',**signup_consent(payload['email'])}).status_code==409
+
     assert client.post('/auth/login',json={'email':'MIXEDCASE@EXAMPLE.TEST','password':payload['password']}).status_code==200
 
 
@@ -98,6 +99,7 @@ def test_post_and_activity_lists_have_bounded_selects(client,db_session,user_fac
             statements.clear()
             assert client.get('/posts',params={'region_id':user.region_id,'page_size':size}).status_code==200
             counts.append(len(statements))
+
             statements.clear()
             result=client.get('/volunteers',params={'region_id':user.region_id,'limit':size})
             assert result.status_code==200

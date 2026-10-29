@@ -97,6 +97,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
         import time
         for path, payload in (("/posts", {"title": "이야기", "content": "내용"}), ("/shop/products/99/buy", None), ("/volunteers/1/apply", None)):
             self.assertEqual((await self.call("POST", path, 1, payload, extra_headers={"Idempotency-Key": "residence-test-buy"}))[0], 403)
+
         self.assertEqual((await self.call("GET", "/posts"))[0], 200)
         with self.sessions() as db:
             user = db.get(User, 1)

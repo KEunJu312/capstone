@@ -16,6 +16,7 @@ def test_legacy_unicode_password_login_and_current_signup_policy(client, region,
     user = user_factory(email=payload['email'])
     user.password = hash_password(password)
     db_session.flush()
+
     assert client.post('/auth/login', json={k:payload[k] for k in ('email','password')}).status_code==200
     assert client.post('/auth/login', json={'email':payload['email'],'password':'wrong🔐password'}).status_code==400
 
@@ -122,6 +123,7 @@ def test_all_migrations_build_current_model_columns(db_session):
     scripts = ScriptDirectory(str(Path(__file__).resolve().parents[2]/'alembic'))
     with Operations.context(MigrationContext.configure(connection)):
         for revision in reversed(list(scripts.walk_revisions())):
+
             revision.module.upgrade()
     inspector=inspect(connection)
     for table in Base.metadata.sorted_tables:

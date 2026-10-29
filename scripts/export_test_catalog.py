@@ -36,7 +36,7 @@ COLORS = {'통과':'DCFCE7', '실패':'FEE2E2', '건너뜀':'FEF3C7', '미실행
 def source_fingerprint():
     paths = []
     for directory in ('backend/app', 'backend/tests', 'backend/alembic', 'frontend/app',
-                      'frontend/e2e', 'frontend/cypress'):
+                      'frontend/e2e', 'frontend/cypress', 'scripts'):
         paths.extend(p for p in (ROOT/directory).rglob('*')
                      if p.is_file() and p.suffix in ('.py','.js','.mjs','.cjs','.ts','.tsx','.json'))
     for pattern in ('package*.json','docker-compose.yml','backend/requirements*.txt','backend/Dockerfile',
@@ -73,8 +73,9 @@ def case_id(category, path, name):
 def python_source(classname, name):
     parts = classname.split('.')
     while parts:
-        path = ROOT/'backend'/('/'.join(parts)+'.py')
-        if path.is_file():
+        path = next((base/('/'.join(parts)+'.py') for base in (ROOT/'backend', ROOT)
+                     if (base/('/'.join(parts)+'.py')).is_file()), None)
+        if path is not None:
             break
         parts.pop()
     else:
@@ -104,17 +105,21 @@ def pytest_cases(report):
         for test in suite.findall('testcase'):
             name=test.attrib['name']
             path,line,checks=python_source(test.attrib['classname'],name)
-            if '/tests/unit/' in path: category,level='백엔드','단위'
+            if path.startswith('scripts/tests/'): category,level='시스템','운영 자동화(모의 CLI)'
+            elif '/tests/unit/' in path: category,level='백엔드','단위'
             elif path.endswith(('test_issue_regressions.py', 'test_feedback_regressions.py',
                                 'test_account_support_flow.py', 'test_withdrawal_flow.py',
                                 'test_post_images_and_passwords.py')): category,level='백엔드','회귀(SQLite·API)'
             elif '/tests/system/' in path: category,level='시스템','업무 흐름(API·DB)'
             elif '/tests/integration/' in path: category,level='통합','API·PostgreSQL'
             elif path.endswith('test_api_smoke.py'): category,level='통합','실행 서버 스모크'
+            elif '/tests/test_' in path: category,level='통합','격리 SQLite·API 계약'
             else: raise ValueError('Unclassified test: '+path)
             state='실패' if test.find('failure') is not None or test.find('error') is not None else (
                 '건너뜀' if test.find('skipped') is not None else '통과')
             command='python scripts/run_backend_tests.py '+path+' -q'
+            if path.startswith('scripts/tests/'):
+                command='python -m pytest '+path+' -q'
             if path.endswith('test_api_smoke.py'):
                 command='cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q'
             cases.append(record(path,name,category,level,command,state,at,float(test.get('time','0')),
@@ -238,17 +243,18 @@ def export(snapshot, output):
             case.update(status='미실행',at='',seconds=None,note='애플리케이션/테스트 소스 변경: 이전 실행 결과의 재검증 필요')
     # Include newly added source cases even when the user explicitly skips execution.
     known = {(case['path'], case['name'].split('[')[0]) for case in cases}
-    for path in sorted((ROOT/'backend/tests').rglob('test_*.py')):
+    for path in sorted([*(ROOT/'backend/tests').rglob('test_*.py'), *(ROOT/'scripts/tests').rglob('test_*.py')]):
         relative = path.relative_to(ROOT).as_posix()
         for node in ast.walk(ast.parse(path.read_text(encoding='utf-8-sig'))):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith('test_'):
                 continue
             if (relative, node.name) in known:
                 continue
-            category = '통합' if '/integration/' in relative else '시스템' if '/system/' in relative else '백엔드'
+            category = '시스템' if relative.startswith('scripts/tests/') or '/system/' in relative else '통합' if '/integration/' in relative else '백엔드'
             checks = '\n'.join(ast.unparse(n.test) for n in ast.walk(node) if isinstance(n, ast.Assert))[:1800]
             cases.append(record(relative, node.name, category, '소스 목록·미실행',
-                'cd backend && python -m pytest ' + relative.removeprefix('backend/') + ' -q',
+                ('python -m pytest ' + relative + ' -q' if relative.startswith('scripts/tests/')
+                 else 'cd backend && python -m pytest ' + relative.removeprefix('backend/') + ' -q'),
                 '미실행', line=node.lineno, checks=checks or '테스트 소스의 assertion 참고',
                 note='소스만 수집. 이번 실행 범위에 포함하지 않아 미실행으로 기록.'))
     cases+=browser_cases()
@@ -287,7 +293,7 @@ def export(snapshot, output):
     evidence=wb.create_sheet('실행기록')
     evidence.append(['검증 시각(KST)','러너','입력 보고서','실행 건수','정제된 근거'])
     for run in snapshot['runs']:
-        evidence.append([snapshot['observed_at'],run['runner'],run['report'],run['count'],'latest_results.json; 로그 원문·자격증명 미포함'])
+        evidence.append([run.get('observed_at', snapshot['observed_at']),run['runner'],run['report'],run['count'],run.get('note', 'latest_results.json; 로그 원문·자격증명 미포함')])
     evidence.append([generated,'목록 수집','브라우저 테스트 소스',len(browser_cases()),'목록만 수집: 이번 실행하지 않음'])
     for col,width in zip('ABCDE',[28,24,35,18,75]): evidence.column_dimensions[col].width=width
     evidence.freeze_panes='A2';evidence.auto_filter.ref=evidence.dimensions

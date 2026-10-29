@@ -54,6 +54,9 @@ def mock_provider(monkeypatch, provider, identity='12345'):
 def test_social_signup_requires_verified_browser_proof(client, db_session, region, monkeypatch, provider):
     payload={'login_provider':provider.upper(),'social_id':'12345','nickname':'소셜주민','region_id':region.id}
     assert client.post('/auth/social/signup',json=payload).status_code==422
+    assert client.post('/auth/social/signup',json={'ticket':'x'*32,'nickname':'소셜주민','region_id':region.id,
+        'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'}).status_code==401
+
     state=begin(client,monkeypatch,provider)
     mock_provider(monkeypatch,provider)
     callback=client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False)
@@ -63,6 +66,7 @@ def test_social_signup_requires_verified_browser_proof(client, db_session, regio
     assert forged.status_code==422
     ticket=parse_qs(urlsplit(callback.headers['location']).query)['ticket'][0]
     payload={'ticket':ticket,'nickname':'소셜주민','region_id':region.id,'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'}
+
     created=client.post('/auth/social/signup',json=payload)
     assert created.status_code==200 and created.json()['access_token']
     saved=db_session.query(models.User).filter_by(login_provider=provider.upper(),social_id='12345').one()
@@ -92,10 +96,14 @@ def test_existing_social_login_exchanges_browser_bound_code_once(client, db_sess
 
 def test_state_is_required_expires_and_cannot_cross_providers(client, db_session, monkeypatch):
     state=begin(client,monkeypatch,'naver')
+    browser=client.cookies.get(BROWSER_COOKIE)
     assert_oauth_failure(client.get('/auth/naver/callback',params={'code':'x','state':'TEST'},follow_redirects=False))
+    client.cookies.set(BROWSER_COOKIE,browser,domain='testserver.local',path='/auth')
     assert_oauth_failure(client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False))
+
     grant=db_session.get(models.AuthGrant,digest(state))
     grant.expires_at=datetime.utcnow()-timedelta(seconds=1);db_session.flush()
+    client.cookies.set(BROWSER_COOKIE,browser,domain='testserver.local',path='/auth')
     assert_oauth_failure(client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False))
 
 
@@ -111,6 +119,7 @@ def test_invalid_provider_identity_never_issues_local_credentials(client, monkey
     mock_provider(monkeypatch,'naver',identity)
     result=client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False)
     assert_oauth_failure(result)
+
 
 
 def test_provider_timeout_has_safe_error_and_consumes_state(client, monkeypatch):
@@ -262,3 +271,4 @@ def test_offline_social_reset_allows_immediate_verified_signup(client, db_sessio
     result=client.post('/auth/social/signup',json={'ticket':ticket,'region_id':region.id,'nickname':'새소셜주민',
         'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'})
     assert result.status_code==200 and result.json()['access_token']
+

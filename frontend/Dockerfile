@@ -1,7 +1,8 @@
 FROM node:22-alpine AS dependencies
 WORKDIR /app
+ENV CYPRESS_INSTALL_BINARY=0
 COPY package.json package-lock.json ./
-RUN CYPRESS_INSTALL_BINARY=0 npm ci
+RUN npm ci
 
 FROM dependencies AS development
 COPY . .

@@ -1,0 +1,47 @@
+# HTTP deployment for the existing EC2 DB. Does not create or replace PostgreSQL.
+services:
+  backend:
+    image: capstone-backend:${RELEASE_TAG:?Set an immutable release label}
+    build: ./backend
+    container_name: backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DB_AUTO_CREATE: '0'
+      FRONTEND_URL: ${FRONTEND_URL:?Set current frontend URL}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:?Set current API URL}
+    ports: ['8000:8000']
+    volumes:
+      - ${UPLOADS_PATH:?Set existing uploads path}:/app/uploads
+      - ${PRIVATE_PATH:?Set existing private report path}:/app/private
+    networks: [existing]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+  frontend:
+    image: capstone-frontend:${RELEASE_TAG:?Set an immutable release label}
+    build:
+      context: ./frontend
+      target: production
+      args:
+        NEXT_PUBLIC_API_URL: ${BACKEND_PUBLIC_URL:?Set current API URL}
+        NEXT_PUBLIC_KAKAO_MAP_KEY: ${NEXT_PUBLIC_KAKAO_MAP_KEY:?Set public map key}
+    container_name: frontend
+    restart: unless-stopped
+    ports: ['3000:3000']
+    networks: [existing]
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+networks:
+  existing:
+    external: true
+    name: ${DOCKER_NETWORK:-capstone_default}
