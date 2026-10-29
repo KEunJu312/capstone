@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
 from app.dependencies import get_current_admin
 from app.services.withdrawals import WithdrawalInput, refresh_report
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app import models, schemas
@@ -88,20 +88,16 @@ def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(ge
 
 # 5. 관리자 전용: 전체 대기 중인 인증 내역 조회
 @router.get("/admin/certifications")
-def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # 🌟 1. 하드코딩 완전 제거: DB의 is_admin 권한만 깔끔하게 검사
-    if not current_user.is_admin:
-        return []
+def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_admin)):
     
     # 🌟 2. 핵심 로직: 상태가 "PENDING"이거나, 상태값이 누락된(None) 보고서까지 모두 가져오도록 |(OR) 조건 추가
-    certs = db.query(VolunteerCertification).filter(
+    certs = db.query(VolunteerCertification).options(joinedload(VolunteerCertification.volunteer), joinedload(VolunteerCertification.user)).filter(
         (VolunteerCertification.status == "PENDING") | (VolunteerCertification.status == None)
     ).order_by(VolunteerCertification.created_at.desc()).all()
     
     result = []
     for c in certs:
-        vol = db.query(Volunteer).filter(Volunteer.id == c.volunteer_id).first()
-        user = db.query(User).filter(User.id == c.user_id).first()
+        vol, user = c.volunteer, c.user
         
         result.append({
             "cert_id": c.id, 

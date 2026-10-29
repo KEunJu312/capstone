@@ -34,6 +34,10 @@ def install_api_docs(app):
                         media['example'] = {'success':True,'status':200,'request_id':'example-request-id',
                             'data':{'total':10,'success':8,'failure':2,'success_rate':0.8,
                                 'failure_rate':0.2,'scope':'current_process_since_start',
+                                'endpoints':[{'method':'GET','route':'/regions','total':8,
+                                    'success':8,'failure':0,'success_rate':1.0,'failure_rate':0.0},
+                                    {'method':'GET','route':'/admin/api-metrics','total':2,
+                                     'success':0,'failure':2,'success_rate':0.0,'failure_rate':1.0}],
                                 'requests':[{'method':'GET','route':'/regions','status':200,'count':8},
                                             {'method':'GET','route':'/admin/api-metrics','status':401,'count':2}]}}
 

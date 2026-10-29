@@ -13,11 +13,11 @@ export default function NotificationsPage() {
   const [opening, setOpening] = useState<number | null>(null);
   const fetchNotifications = useCallback(async () => {
     const token = localStorage.getItem("token");
-    if (!token) { showToast("로그인이 필요합니다.", "info"); router.push("/login"); return; }
+    if (!token) { showToast("로그인이 필요합니다.", "info"); router.replace("/login"); return; }
     setError("");
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-      if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.push("/login"); return; }
+      if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.replace("/login"); return; }
       if (!response.ok) throw new Error();
       const rows = await response.json(); setNotifications(Array.isArray(rows) ? rows : []);
     } catch { setError("알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); } finally { setLoading(false); }
@@ -30,7 +30,7 @@ export default function NotificationsPage() {
     try {
       if (!notification.is_read) {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${notification.id}/read`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-        if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.push("/login"); return; }
+        if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.replace("/login"); return; }
         if (!response.ok) throw new Error();
         setNotifications(rows => rows.map(row => row.id === notification.id ? { ...row, is_read: true } : row));
       }

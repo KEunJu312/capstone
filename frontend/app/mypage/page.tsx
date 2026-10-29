@@ -168,7 +168,7 @@ export default function MyPage() {
     const token = localStorage.getItem("token");
     if (!token) {
       showToast("로그인이 필요합니다.", "info");
-      router.push("/login");
+      router.replace("/login");
       return;
     }
     const headers = { Authorization: `Bearer ${token}` };
@@ -183,7 +183,7 @@ export default function MyPage() {
         localStorage.removeItem("token");
         window.dispatchEvent(new Event("auth-changed"));
         showToast("로그인 정보가 만료되었어요. 다시 로그인해 주세요.", "info");
-        router.push("/login");
+        router.replace("/login");
         return;
       }
 
@@ -271,7 +271,7 @@ export default function MyPage() {
     }
 
     const token = localStorage.getItem("token");
-    if (!token) return router.push("/login");
+    if (!token) return router.replace("/login");
 
     setIsUpdatingNickname(true);
     try {
@@ -288,7 +288,7 @@ export default function MyPage() {
       if (res.status === 401) {
         localStorage.removeItem("token");
         showToast("로그인 정보가 만료되었어요. 다시 로그인해 주세요.", "info");
-        router.push("/login");
+        router.replace("/login");
         return;
       }
 

@@ -35,6 +35,7 @@ export default function AdminMissionPage() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [verifications, setVerifications] = useState<Verification[]>([]);
   const [loading, setLoading] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -44,10 +45,20 @@ export default function AdminMissionPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [rejectingId, setRejectingId] = useState<number | null>(null);
 
+  const handleLoadError = (error: unknown) => {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (status === 401 || status === 403) {
+      setAccessDenied(true);
+      router.replace(status === 401 ? "/login" : "/");
+      return;
+    }
+    showToast("관리자 목록을 불러오지 못했습니다. 다시 시도해주세요.", "error");
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) {
-      router.push('/login');
+      router.replace('/login');
       return;
     }
 
@@ -65,7 +76,7 @@ export default function AdminMissionPage() {
       });
       setMissions(res.data.items || res.data || []);
     } catch (err) {
-      console.error("미션 목록 불러오기 실패:", err);
+      handleLoadError(err);
     }
   };
 
@@ -81,7 +92,7 @@ export default function AdminMissionPage() {
         return items;
       }));
     } catch (err) {
-      console.error("심사 대기열 불러오기 실패:", err);
+      handleLoadError(err);
     }
   };
 
@@ -161,6 +172,8 @@ export default function AdminMissionPage() {
     
     return `${baseUrl}${cleanPath}`;
   };
+
+  if (accessDenied) return null;
 
   return (
     <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">

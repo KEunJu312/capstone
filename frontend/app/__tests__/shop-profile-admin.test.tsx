@@ -126,7 +126,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     const router = configureNavigation();
     renderWithToast(<MyPage />);
 
-    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(router.replace).toHaveBeenCalledWith("/login");
   });
 
   it("마이페이지에서 프로필과 포인트 내역을 불러온다", async () => {
@@ -264,6 +264,6 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     const router = configureNavigation();
     renderWithToast(<AdminDashboardPage />);
 
-    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(router.replace).toHaveBeenCalledWith("/login");
   });
 });

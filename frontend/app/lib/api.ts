@@ -13,6 +13,21 @@ export async function readApiError(response: Response, fallback?: string): Promi
   return apiErrorMessage(await response.json().catch(() => null), fallback, response.status);
 }
 
+let pendingCurrentUser: { token: string; request: Promise<Response> } | undefined;
+
+// Share only simultaneous reads for the same token; never cache a role/identity result.
+export function fetchCurrentUser(token: string): Promise<Response> {
+  if (!pendingCurrentUser || pendingCurrentUser.token !== token) {
+    const request = fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000),
+    }).finally(() => {
+      if (pendingCurrentUser?.request === request) pendingCurrentUser = undefined;
+    });
+    pendingCurrentUser = { token, request };
+  }
+  return pendingCurrentUser.request.then(response => response.clone());
+}
+
 export async function accountRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   const token = localStorage.getItem("token");
@@ -20,12 +35,14 @@ export async function accountRequest<T>(path: string, options: RequestInit = {})
   if (typeof options.body === "string") headers.set("Content-Type", "application/json");
   let response: Response;
   try {
-    response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, { ...options, headers, signal: options.signal || AbortSignal.timeout(12000) });
+    response = path === "/users/me" && token && Object.keys(options).length === 0
+      ? await fetchCurrentUser(token)
+      : await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, { ...options, headers, signal: options.signal || AbortSignal.timeout(12000) });
   } catch { throw new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
   const data = await response.json().catch(() => ({}));
-  if (response.status === 401) {
+  if (response.status === 401 && localStorage.getItem("token") === token) {
     localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed"));
-    window.location.assign("/login");
+    if (window.location.pathname !== "/login") window.location.replace("/login");
   }
   if (!response.ok) throw new Error(apiErrorMessage(data, undefined, response.status));
   return data as T;

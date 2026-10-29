@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-29",
+  "base_commit": "7f84ec149b6f9e947184ad9cb9334373d0b16f46",
+  "application_fingerprint": "af4c8331258679630a1cb9d52e335f345c7617b2e9dbc0e87923b91e24d0e171",
+  "scope": "Local working tree; not deployed; isolated PostgreSQL + mocked browser/provider tests",
+  "backend_passed": 185,
+  "jest_passed": 71,
+  "select_counts_one_and_twelve_rows": {
+    "public_comments": [
+      1,
+      1
+    ],
+    "admin_reports": [
+      2,
+      2
+    ],
+    "admin_certifications": [
+      2,
+      2
+    ]
+  },
+  "simultaneous_current_user_reads": {
+    "consumers": 2,
+    "network_requests": 1,
+    "resolved_identity_cached": false
+  },
+  "new_migration": "l912_issue_follow_unique",
+  "production_migration_applied": false,
+  "catalog": {
+    "source_cases": 270,
+    "passed": 256,
+    "unrun": 14,
+    "planned": 7
+  },
+  "production_build": "passed: standalone TypeScript check and Webpack production build, 26 generated pages",
+  "follow_lock": "PostgreSQL advisory transaction lock per user/post pair; same-user toggles serialized, distinct users commit concurrently"
+}

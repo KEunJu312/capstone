@@ -3,6 +3,7 @@ import { useState } from "react";
 import { accountRequest } from "../lib/api";
 import { POLICY_VERSION } from "../lib/policies";
 import PolicyDialog from "./PolicyDialog";
+import { currentPosition } from "../lib/location";
 
 export type ResidenceInfo = { region_name?: string; residence_verified_at?: string | null; residence_expires_at?: string | null; residence_valid?: boolean };
 export default function ResidenceVerification({ info, onUpdate }: { info: ResidenceInfo; onUpdate: () => void }) {
@@ -11,9 +12,7 @@ export default function ResidenceVerification({ info, onUpdate }: { info: Reside
   async function verify() {
     setBusy(true); setError(""); setMessage("");
     try {
-      if (!navigator.geolocation || !window.isSecureContext) throw new Error("현재 위치 인증은 HTTPS 또는 localhost에서 이용할 수 있습니다.");
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }));
-      if (position.coords.accuracy > 500) throw new Error("현재 위치 오차가 큽니다. 위치 기능을 켜고 창가나 실외에서 다시 시도해 주세요.");
+      const position = await currentPosition();
       const result = await accountRequest<{ message: string }>("/account/residence-verification", { method: "POST", body: JSON.stringify({ latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy, collected_at: position.timestamp, location_accepted: agreed, policy_version: POLICY_VERSION }) });
       setMessage(result.message); onUpdate();
     } catch (error) {

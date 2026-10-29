@@ -125,7 +125,7 @@ def test_unhandled_error_contract_and_safe_request_log(monkeypatch):
     from fastapi.testclient import TestClient
     from app.observability import install_observability, logger
     records=[]
-    monkeypatch.setattr(logger,'info',lambda message:records.append(json.loads(message)))
+    monkeypatch.setattr(logger,'error',lambda message:records.append(json.loads(message)))
     app=FastAPI()
     install_observability(app)
     @app.get('/broken')

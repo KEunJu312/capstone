@@ -84,6 +84,17 @@ def client(db_session):
 
 
 @pytest.fixture
+def signup_consent(db_session):
+    """Seed an already verified email; delivery/confirmation have separate API tests."""
+    from types import SimpleNamespace
+    from app.account_flows import issue_flow, digest, POLICY_VERSION
+    def verified(email):
+        _, ticket = issue_flow(db_session, SimpleNamespace(client=None), 'SIGNUP_READY', digest(email.strip().lower()))
+        return dict(email_ticket=ticket, terms_accepted=True, privacy_accepted=True, policy_version=POLICY_VERSION)
+    return verified
+
+
+@pytest.fixture
 def region(db_session):
     region = db_session.query(models.Region).filter_by(name="경기도 용인시 기흥구").first()
     if region:

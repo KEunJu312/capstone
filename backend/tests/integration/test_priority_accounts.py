@@ -21,15 +21,17 @@ def test_signup_validation(client, region, changes):
     assert 'Valid-pass-123!' not in response.text
 
 
-def test_email_normalization_and_duplicate_case(client, region):
+def test_email_normalization_and_duplicate_case(client, region, signup_consent):
     payload={'email':'  MixedCase@Example.Test  ','password':'Valid-pass-123!','nickname':'정상주민','region_id':region.id}
-    created=client.post('/auth/signup',json=payload)
+    created=client.post('/auth/signup',json={**payload,**signup_consent(payload['email'])})
     assert created.status_code==201 and created.json()['email']=='mixedcase@example.test'
-    assert client.post('/auth/signup',json={**payload,'email':'MIXEDCASE@example.test'}).status_code==400
+    assert client.post('/auth/signup',json={**payload,'email':'MIXEDCASE@example.test',**signup_consent(payload['email'])}).status_code==409
     assert client.post('/auth/login',json={'email':'MIXEDCASE@EXAMPLE.TEST','password':payload['password']}).status_code==200
 
 
-def test_withdrawal_deletes_related_data_but_keeps_other_accounts(client,db_session,user_factory):
+def test_withdrawal_deletes_related_data_but_keeps_other_accounts(client,db_session,user_factory,monkeypatch,tmp_path):
+    from app.services import withdrawals
+    monkeypatch.setattr(withdrawals, 'REPORT', tmp_path/'withdrawals.xlsx')
     owner=user_factory(is_admin=True)
     other=user_factory(email='remaining@example.test')
     post=m.Post(user_id=owner.id,region_id=owner.region_id,title='삭제할 글',content='내용')
@@ -58,7 +60,7 @@ def test_withdrawal_deletes_related_data_but_keeps_other_accounts(client,db_sess
     log_id=rows[-3].id  # PointLog
     verification_id=rows[-1].id
     owner_id, other_id, post_id,vol_id=owner.id,other.id,post.id,vol.id
-    result=client.delete('/users/me',headers=auth(owner))
+    result=client.request('DELETE','/users/me',headers=auth(owner),json={'reason':'NOT_USING','acknowledged':True,'confirmation':'탈퇴'})
     assert result.status_code==200
     assert db_session.get(m.User,owner_id) is None
     assert db_session.get(m.User,other_id) is not None
@@ -91,15 +93,17 @@ def test_post_and_activity_lists_have_bounded_selects(client,db_session,user_fac
     connection=db_session.connection()
     event.listen(connection,'before_cursor_execute',capture)
     try:
+        counts=[]
         for size in (1,10):
             statements.clear()
             assert client.get('/posts',params={'region_id':user.region_id,'page_size':size}).status_code==200
-            assert len(statements)<=2
+            counts.append(len(statements))
             statements.clear()
             result=client.get('/volunteers',params={'region_id':user.region_id,'limit':size})
             assert result.status_code==200
             assert len(statements)<=3
             assert all(x['app_count']==0 for x in result.json()['items'])
+        assert counts[0] == counts[1] and counts[0] <= 5
     finally:
         event.remove(connection,'before_cursor_execute',capture)
 

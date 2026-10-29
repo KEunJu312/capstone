@@ -113,7 +113,7 @@ describe("지역 참여", () => {
     const router = configureNavigation("/", "id=13");
     renderWithToast(<VolunteerDetailPage />);
 
-    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(router.replace).toHaveBeenCalledWith("/login");
   });
 
   it("로그인한 사용자는 활동을 확인하고 참여 신청을 전송한다", async () => {

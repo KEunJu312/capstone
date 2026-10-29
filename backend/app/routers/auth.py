@@ -1,5 +1,6 @@
 import os
 import secrets
+import logging
 from urllib.parse import urlencode, urlsplit
 from datetime import datetime
 from typing import Literal
@@ -105,14 +106,22 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
     return login_token(user)
 
 
+def oauth_setting(name):
+    value = os.getenv(name, '').strip()
+    # docker run --env-file preserves dotenv's surrounding quotes literally.
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+        value = value[1:-1].strip()
+    return value or None
+
+
 def config(provider):
     prefix = provider.upper()
-    client_id = os.getenv(prefix+'_CLIENT_ID')
+    client_id = oauth_setting(prefix+'_CLIENT_ID')
     if not client_id:
         raise HTTPException(503, '소셜 로그인 설정이 준비되지 않았습니다.')
-    redirect_uri = os.getenv(prefix+'_REDIRECT_URI')
+    redirect_uri = oauth_setting(prefix+'_REDIRECT_URI')
     if not redirect_uri:
-        base = os.getenv('BACKEND_PUBLIC_URL')
+        base = oauth_setting('BACKEND_PUBLIC_URL')
         if not base:
             frontend = urlsplit(FRONTEND_URL)
             if frontend.hostname not in ('localhost', '127.0.0.1'):
@@ -126,7 +135,7 @@ def config(provider):
         front = urlsplit(FRONTEND_URL)
         if front.scheme != 'https' or parsed.scheme != 'https':
             raise HTTPException(503, '운영 인증 주소에는 HTTPS가 필요합니다.')
-    secret = os.getenv(prefix+'_CLIENT_SECRET')
+    secret = oauth_setting(prefix+'_CLIENT_SECRET')
     if provider == 'naver' and not secret:
         raise HTTPException(503, '소셜 로그인 설정을 확인해 주세요.')
     return client_id, secret, redirect_uri
@@ -137,10 +146,10 @@ def cookie(response, name, value, seconds):
         secure=urlsplit(FRONTEND_URL).scheme == 'https', samesite='lax', path='/auth')
 
 
-def start_oauth(provider, db):
+def start_oauth(provider, db, intent='login'):
     client_id, _, redirect_uri = config(provider)
     browser = secrets.token_urlsafe(32)
-    state = issue_grant(db, 'state', browser, {'provider':provider})
+    state = issue_grant(db, 'state', browser, {'provider':provider, 'intent':intent})
     db.commit()
     host = 'https://kauth.kakao.com/oauth/authorize' if provider == 'kakao' else 'https://nid.naver.com/oauth2.0/authorize'
     response = RedirectResponse(host+'?'+urlencode({'client_id':client_id,
@@ -152,13 +161,13 @@ def start_oauth(provider, db):
 
 
 @router.get('/kakao/login')
-def kakao_login(db: Session = Depends(get_db)):
-    return start_oauth('kakao', db)
+def kakao_login(intent: Literal['login', 'signup'] = 'login', db: Session = Depends(get_db)):
+    return start_oauth('kakao', db, intent)
 
 
 @router.get('/naver/login')
-def naver_login(db: Session = Depends(get_db)):
-    return start_oauth('naver', db)
+def naver_login(intent: Literal['login', 'signup'] = 'login', db: Session = Depends(get_db)):
+    return start_oauth('naver', db, intent)
 
 
 def provider_identity(provider, code, state):
@@ -169,6 +178,11 @@ def provider_identity(provider, code, state):
         result = requests.post(url, data={'grant_type':'authorization_code',
             'client_id':client_id, 'client_secret':client_secret,
             'redirect_uri':redirect_uri, 'code':code, 'state':state}, timeout=(3, 10))
+        if kakao and result.status_code == 401:
+            failure = result.json()
+            if isinstance(failure, dict) and failure.get('error_code') == 'KOE010':
+                logging.getLogger(__name__).warning('oauth_client_configuration_error provider=kakao code=KOE010')
+                raise HTTPException(503, '카카오 로그인 설정을 확인 중입니다. 잠시 후 다시 시도해 주세요.')
         result.raise_for_status()
         access_token = result.json().get('access_token')
         if not isinstance(access_token, str) or not access_token:
@@ -195,13 +209,15 @@ def provider_identity(provider, code, state):
 
 def finish_oauth(provider, request, code, state, db):
     browser = request.cookies.get(BROWSER_COOKIE)
-    consume_grant(db, state, 'state', browser, expected={'provider': provider})
+    flow = consume_grant(db, state, 'state', browser, expected={'provider': provider})
     db.commit()
     social_id, nickname = provider_identity(provider, code, state)
     user = db.query(User).filter_by(login_provider=provider.upper(), social_id=social_id).first()
     if user:
-        ticket = issue_grant(db, 'login', browser, {'user_id': user.id, 'session_version': user.session_version})
-        destination = '/login#' + urlencode({'code': ticket})
+        intent = flow.get('intent', 'login')
+        ticket = issue_grant(db, 'login', browser, {'user_id': user.id, 'session_version': user.session_version, 'intent':intent})
+        destination = ('/signup#' + urlencode({'existing':ticket}) if intent == 'signup'
+            else '/login#' + urlencode({'code': ticket}))
     else:
         ticket = issue_grant(db, 'signup', browser, {'provider': provider.upper(), 'social_id': social_id, 'nickname': nickname[:15]})
         destination = '/signup?' + urlencode({'ticket': ticket})
@@ -218,9 +234,10 @@ def oauth_callback(provider: Literal['kakao', 'naver'], request: Request, code: 
         if error or not code:
             raise HTTPException(400, '소셜 로그인이 취소되었습니다.')
         return finish_oauth(provider, request, code, state, db)
-    except HTTPException:
+    except HTTPException as exc:
         db.rollback()
-        response = RedirectResponse(FRONTEND_URL + '/login?error=oauth_failed')
+        failure = 'oauth_configuration' if exc.status_code == 503 else 'oauth_failed'
+        response = RedirectResponse(FRONTEND_URL + '/login?' + urlencode({'error':failure}))
         response.delete_cookie(BROWSER_COOKIE, path='/auth')
         response.headers['Cache-Control'] = 'no-store'
         response.headers['Referrer-Policy'] = 'no-referrer'
@@ -229,6 +246,17 @@ def oauth_callback(provider: Literal['kakao', 'naver'], request: Request, code: 
 
 class OAuthTicketInput(BaseModel):
     ticket: str = Field(min_length=20, max_length=128)
+
+
+@router.post('/social/existing')
+def existing_social_account(payload: OAuthTicketInput, request: Request, response: Response, db: Session = Depends(get_db)):
+    _, proof = read_grant(db, payload.ticket, 'login', request.cookies.get(BROWSER_COOKIE), expected={'intent':'signup'})
+    user = db.get(User, proof['user_id'])
+    if not user or user.session_version != proof.get('session_version', 0):
+        raise HTTPException(401, '로그인을 다시 진행해 주세요.')
+    region = db.get(Region, user.region_id) if user.region_id else None
+    response.headers['Cache-Control'] = 'no-store'
+    return {'provider':user.login_provider, 'nickname':user.nickname, 'region':region.name if region else None}
 
 
 class LoginCode(BaseModel):

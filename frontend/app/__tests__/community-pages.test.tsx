@@ -124,7 +124,7 @@ describe("동네 소식 및 게시글", () => {
     const router = configureNavigation("/", "id=12");
     renderWithToast(<PostDetailPage />);
 
-    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(router.replace).toHaveBeenCalledWith("/login");
     expect(screen.getByText("상세 내용을 보려면 로그인이 필요합니다.")).toBeInTheDocument();
   });
 

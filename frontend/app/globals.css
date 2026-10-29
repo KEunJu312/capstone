@@ -242,6 +242,8 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .account-separator { display: grid; gap: 16px; padding-top: 20px; border-top: 1px solid #edf0f3; }
 .account-text-link { color: #1d52c9; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .account-success { color: #1d52c9; background: #e8f3ff; }
+.identity-result-page { width: min(100%, 600px); margin-inline: auto; padding: 32px 16px; }
+.seed-callout.account-success { width: fit-content; max-width: min(100%, 560px); }
 .account-search { display: flex !important; flex-wrap: wrap; align-items: end; gap: 12px; }
 .account-search label { flex: 1; min-width: 160px; }
 .account-user-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #edf0f3; }

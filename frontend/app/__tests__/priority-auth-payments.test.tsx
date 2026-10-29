@@ -56,6 +56,44 @@ it('submits social signup with the HttpOnly proof cookies', async () => {
   expect(await screen.findByText('가입을 완료했습니다')).toBeInTheDocument();
 });
 
+it.each(['NAVER', 'KAKAO'])('shows the existing %s account and exchanges only after confirmation', async provider => {
+  const router=configureNavigation();
+  window.history.replaceState({}, '', '/signup#existing=browser-bound-existing-code');
+  const fetchMock=jest.spyOn(globalThis,'fetch').mockImplementation(input => Promise.resolve(
+    String(input).endsWith('/regions') ? jsonResponse([]) :
+    String(input).endsWith('/auth/social/existing') ? jsonResponse({provider,nickname:'기존이웃',region:'경기도 용인시 기흥구'}) :
+    jsonResponse({access_token:'confirmed-existing-session'}),
+  ));
+  renderWithToast(<SignupPage />);
+  expect(await screen.findByRole('heading',{name:'이미 가입된 계정'})).toBeInTheDocument();
+  expect(screen.getByText(/기존이웃/)).toBeInTheDocument();
+  expect(window.location.hash).toBe('');
+  expect(localStorage.getItem('token')).toBeNull();
+  expect(fetchMock.mock.calls.some(([url])=>String(url).endsWith('/auth/social/exchange'))).toBe(false);
+  fireEvent.click(screen.getByRole('button',{name:'이 계정으로 로그인'}));
+  await waitFor(()=>expect(localStorage.getItem('token')).toBe('confirmed-existing-session'));
+  expect(router.replace).toHaveBeenCalledWith('/');
+});
+
+it('cancels an existing account login without creating a session', async () => {
+  window.history.replaceState({}, '', '/signup#existing=browser-bound-existing-code');
+  const fetchMock=jest.spyOn(globalThis,'fetch').mockImplementation(input=>Promise.resolve(
+    String(input).endsWith('/regions') ? jsonResponse([]) : jsonResponse({provider:'NAVER',nickname:'기존이웃',region:null}),
+  ));
+  renderWithToast(<SignupPage />);
+  fireEvent.click(await screen.findByRole('button',{name:'취소'}));
+  expect(await screen.findByText(/로그인을 취소했습니다/)).toBeInTheDocument();
+  expect(fetchMock.mock.calls.some(([url])=>String(url).endsWith('/auth/social/exchange'))).toBe(false);
+  expect(localStorage.getItem('token')).toBeNull();
+  expect(screen.getByRole('link',{name:'네이버로 시작하기'})).toHaveAttribute('href',expect.stringContaining('intent=signup'));
+});
+
+it('distinguishes provider configuration failure from a cancelled login', async () => {
+  window.history.replaceState({}, '', '/login?error=oauth_configuration');
+  renderWithToast(<LoginPage />);
+  expect(await screen.findByText('소셜 로그인 설정을 확인 중입니다. 잠시 후 다시 시도해 주세요.')).toBeInTheDocument();
+});
+
 it('reuses the purchase key after a lost response and blocks an in-flight double click', async () => {
   setUserToken();
   jest.spyOn(window, 'confirm').mockReturnValue(true);

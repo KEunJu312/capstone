@@ -35,11 +35,20 @@ describe("데일리 미션", () => {
     jest.restoreAllMocks();
   });
 
+  it.each([401, 403])("관리 미션 API가 %i이면 화면을 숨기고 안전한 경로로 이동한다", async status => {
+    setUserToken();
+    const router = configureNavigation();
+    jest.spyOn(axios, "get").mockRejectedValue({ isAxiosError: true, response: { status } });
+    renderWithToast(<AdminMissionPage />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(status === 401 ? "/login" : "/"));
+    expect(screen.queryByText("데일리 미션 관리")).not.toBeInTheDocument();
+  });
+
   it("비로그인 사용자를 미션 페이지에서 로그인으로 안내한다", () => {
     const router = configureNavigation();
     renderWithToast(<DailyMissionPage />);
 
-    expect(router.push).toHaveBeenCalledWith("/login");
+    expect(router.replace).toHaveBeenCalledWith("/login");
   });
 
   it("미션이 없으면 빈 상태와 홈 이동 기능을 표시한다", async () => {

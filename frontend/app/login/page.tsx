@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { accountRequest } from "../lib/api";
+import { prepareLoginHistory } from "../lib/loginHistory";
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
 
@@ -56,8 +57,10 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     const ticket = params.get("ticket");
     const code = new URLSearchParams(window.location.hash.slice(1)).get("code");
-    window.history.replaceState(null, "", "/login");
-    if (params.has("error")) showToast("소셜 로그인이 취소되었거나 만료되었습니다. 다시 시도해 주세요.", "error");
+    window.history.replaceState(window.history.state, "", "/login");
+    if (params.has("error")) showToast(params.get("error") === "oauth_configuration"
+      ? "소셜 로그인 설정을 확인 중입니다. 잠시 후 다시 시도해 주세요."
+      : "소셜 로그인이 취소되었거나 만료되었습니다. 다시 시도해 주세요.", "error");
     if (code || ticket) {
       setLoading(true);
       accountRequest<{ access_token: string }>(code ? "/auth/social/exchange" : "/auth/social/session", { method: "POST", credentials: "include", body: JSON.stringify(code ? { code } : { ticket }) })
@@ -65,6 +68,8 @@ export default function LoginPage() {
         .catch(error => showToast(error.message, "error")).finally(() => setLoading(false));
     }
   }, [showToast]);
+
+  useEffect(() => prepareLoginHistory(() => window.location.replace("/")), []);
 
   return (
     <div className="auth-login min-h-screen bg-[#F2F8FF] flex items-center justify-center font-sans">

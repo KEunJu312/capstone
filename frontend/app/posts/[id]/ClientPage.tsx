@@ -109,7 +109,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
     //  [핵심 로직] 로그인 안 되어있으면 상세 페이지를 보여주지 않고 즉시 로그인 창으로 튕겨냅니다.
     if (!token) {
       showToast("상세 내용을 보려면 로그인이 필요합니다.", "info");
-      router.push("/login");
+      router.replace("/login");
       return;
     }
 
@@ -209,7 +209,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
   const handleReaction = async (kind: "like" | "follow") => {
     const token = localStorage.getItem("token");
-    if (!token) return router.push("/login");
+    if (!token) return router.replace("/login");
     setReactionPending(true);
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/${kind}`, {
@@ -218,7 +218,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       if (response.status === 401) {
         localStorage.removeItem("token");
         window.dispatchEvent(new Event("auth-changed"));
-        router.push("/login");
+        router.replace("/login");
         return;
       }
       if (!response.ok) throw new Error(await readApiError(response, "반영하지 못했습니다. 다시 시도해주세요."));
@@ -279,7 +279,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const handleReportSubmit = async () => {
     if (reporting) return;
     const token = localStorage.getItem("token");
-    if (!token) return router.push("/login");
+    if (!token) return router.replace("/login");
     let finalReason = reportReason;
     if (reportReason === "기타") {
       if (!customReason.trim()) {

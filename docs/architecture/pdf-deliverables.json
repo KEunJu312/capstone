@@ -1,0 +1,10 @@
+{
+  "review_pages": 18,
+  "erd_pages": 7,
+  "format": "vector PDF + embedded Korean fonts",
+  "files": [
+    "output/pdf/모여용_ERD_2026-10-29.pdf",
+    "output/pdf/모여용_아키텍처_API_보안_점검_2026-10-29.pdf"
+  ],
+  "application_fingerprint": "af4c8331258679630a1cb9d52e335f345c7617b2e9dbc0e87923b91e24d0e171"
+}

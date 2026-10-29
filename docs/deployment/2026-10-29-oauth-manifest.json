@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-29",
+  "base_image": "sha256:15ec47aa156aa74f3300b9b3c450ebe36cdaad25600d2ca416168f30e1abff97",
+  "image": "sha256:e80a2f5cc29c4c394783bf6f5e386446d9a17c744291015c5f82b42f9df817ae",
+  "tag": "capstone-backend:oauth-20261029-9416ce8fd597",
+  "base_commit": "7f84ec149b6f9e947184ad9cb9334373d0b16f46",
+  "patch_source_sha256": "9416ce8fd5975568cb9a721ce443210d29a38cf37fc4ec2af0119814d6b073a2",
+  "patch_files": [
+    "backend/app/routers/auth.py"
+  ],
+  "rollback_container": "backend-rollback-oauth-20261029",
+  "project": "capstone-oauth-20261029",
+  "compose": "/home/ubuntu/capstone-oauth-20261029/compose.runtime.json",
+  "db_migration_applied": false,
+  "backup_sha256": {
+    "database.dump": "8e0e5248d339cb79d627fc712d75bd014038804b556a539fb1d869952980c5f3",
+    "files.tar.gz": "7b31d93be3762141aa650c495765f3d8f9b02d5e152f64dd32c1ec699f7ed95a"
+  }
+}

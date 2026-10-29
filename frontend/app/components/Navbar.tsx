@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
+import { fetchCurrentUser } from "../lib/api";
 interface Notification {
   id: number;
   message: string;
@@ -60,9 +61,8 @@ export default function Navbar() {
       }
 
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
-        });
+        const res = await fetchCurrentUser(token);
+        if (localStorage.getItem("token") !== token) return;
 
         //  만료되거나 잘못된 토큰(401)인 경우: 즉시 토큰 삭제 후 비회원 상태로 전환 (홈 화면 유지)
         if (res.status === 401) {
@@ -72,6 +72,7 @@ export default function Navbar() {
 
         if (res.ok) {
           const data = await res.json();
+          if (localStorage.getItem("token") !== token) return;
           setIsLoggedIn(true);
           setIsAdmin(data?.is_admin === true);
           await fetchNotifications(token);
@@ -101,7 +102,7 @@ export default function Navbar() {
         });
         if (res.status === 401) {
           clearAuthState();
-          router.push("/login");
+          router.replace("/login");
           return;
         }
         fetchNotifications(token);

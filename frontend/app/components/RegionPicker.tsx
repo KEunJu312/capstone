@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { currentPosition } from "../lib/location";
 import Modal from "./Modal";
 
 export default function RegionPicker({ currentName, onSelect }: {
@@ -12,24 +13,18 @@ export default function RegionPicker({ currentName, onSelect }: {
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
 
-  const locate = () => {
-    setError("");
-    if (!navigator.geolocation) return setError("현재 위치를 지원하지 않는 브라우저입니다. 지역을 직접 선택해 주세요.");
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-      try {
-        const query = new URLSearchParams({ latitude: String(coords.latitude), longitude: String(coords.longitude) });
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions/location?${query}`);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "현재 위치를 확인하지 못했습니다.");
-        onSelect({ district: data.district });
-      } catch (error) {
-        setError(error instanceof Error ? error.message : "지역을 직접 선택해 주세요.");
-      } finally { setLocating(false); }
-    }, () => {
-      setLocating(false);
-      setError("위치 권한이나 수신 상태를 확인하거나 지역을 직접 선택해 주세요.");
-    }, { timeout: 10000, maximumAge: 60000 });
+  const locate = async () => {
+    setError(""); setLocating(true);
+    try {
+      const { coords } = await currentPosition();
+      const query = new URLSearchParams({ latitude: String(coords.latitude), longitude: String(coords.longitude) });
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions/location?${query}`, { signal: AbortSignal.timeout(10000) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "현재 위치를 확인하지 못했습니다.");
+      onSelect({ district: data.district });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "지역을 직접 선택해 주세요.");
+    } finally { setLocating(false); }
   };
 
   return (

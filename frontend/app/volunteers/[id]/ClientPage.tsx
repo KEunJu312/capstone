@@ -88,7 +88,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
     const token = localStorage.getItem("token");
     if (!token) {
       showToast("활동 상세 내용을 보려면 로그인이 필요합니다.", "info");
-      router.push("/login");
+      router.replace("/login");
       return;
     }
 

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useToast } from "../components/ToastContext";
 import { accountRequest } from "../lib/api";
 import { PASSWORD_HELP, PASSWORD_PATTERN } from "../lib/password";
 import { POLICY_VERSION } from "../lib/policies";
@@ -8,6 +10,8 @@ import SignupConsent from "../components/SignupConsent";
 
 type Region = { id: number; name: string };
 export default function SignupPage() {
+  const router = useRouter();
+  const { confirmAction } = useToast();
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [confirmation, setConfirmation] = useState("");
   const [nickname, setNickname] = useState(""), [region, setRegion] = useState("");
   const [regions, setRegions] = useState<Region[]>([]), [social, setSocial] = useState<{ provider: string; ticket: string } | null>(null);
@@ -20,12 +24,24 @@ export default function SignupPage() {
     if (initialized.current) return;
     initialized.current = true;
     const ticket = new URLSearchParams(window.location.search).get("ticket");
+    const existing = new URLSearchParams(window.location.hash.slice(1)).get("existing");
     window.history.replaceState(null, "", "/signup");
     Promise.all([
       accountRequest<Region[]>("/regions").then(rows => setRegions(rows.filter(row => /^경기도 용인시 (기흥구|수지구|처인구)$/.test(row.name)))),
       ticket ? accountRequest<{ provider: string; nickname: string }>("/auth/social/info", { method: "POST", credentials: "include", body: JSON.stringify({ ticket }) }).then(data => { setSocial({ provider: data.provider, ticket }); setNickname(data.nickname); }) : Promise.resolve(),
+      existing ? accountRequest<{ provider: string; nickname: string; region: string | null }>("/auth/social/existing", { method: "POST", credentials: "include", body: JSON.stringify({ ticket: existing }) }).then(async data => {
+        const provider = data.provider === "KAKAO" ? "카카오" : "네이버";
+        const summary = `${provider} · ${data.nickname}${data.region ? ` · ${data.region}` : ""}`;
+        if (!(await confirmAction(`${summary}\n이미 가입된 계정이 있습니다. 해당 계정으로 로그인할까요?`, { title: "이미 가입된 계정", confirmLabel: "이 계정으로 로그인" }))) {
+          setMessage("로그인을 취소했습니다. 다른 계정으로 가입하려면 소셜 로그인을 다시 시작해 주세요.");
+          return;
+        }
+        const session = await accountRequest<{ access_token: string }>("/auth/social/exchange", { method: "POST", credentials: "include", body: JSON.stringify({ code: existing }) });
+        localStorage.setItem("token", session.access_token); window.dispatchEvent(new Event("auth-changed"));
+        router.replace("/");
+      }) : Promise.resolve(),
     ]).catch(error => setError(error.message)).finally(() => setLoading(false));
-  }, []);
+  }, [confirmAction, router]);
   async function perform(action: () => Promise<void>) {
     setBusy(true); setError(""); setMessage("");
     try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
@@ -64,7 +80,7 @@ export default function SignupPage() {
         <button disabled={busy || !terms || !privacy || (!social && !emailTicket)} className="seed-button seed-button-primary w-full">{busy ? "처리 중…" : "가입 완료"}</button>
       </form>
       <p className="auth-footer">이미 가입하셨나요? <Link href="/login">로그인</Link></p>
-      {!social && <div className="auth-social-links"><a className="auth-naver" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/naver/login`}>네이버로 시작하기</a><a className="auth-kakao" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/kakao/login`}>카카오로 시작하기</a></div>}
+      {!social && <div className="auth-social-links"><a className="auth-naver" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/naver/login?intent=signup`}>네이버로 시작하기</a><a className="auth-kakao" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/kakao/login?intent=signup`}>카카오로 시작하기</a></div>}
     </>}
     {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}{message && <p role="status" className="seed-callout account-success">{message}</p>}
   </section></main>;

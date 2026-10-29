@@ -39,7 +39,7 @@ export default function DailyMissionPage() {
     
     if (!token) {
         showToast('로그인이 필요한 서비스입니다.', 'info');
-        router.push('/login'); 
+        router.replace('/login');
         return; 
     }
 

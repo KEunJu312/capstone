@@ -258,10 +258,11 @@ class Report(Base):
 
 class IssueFollow(Base):
     __tablename__ = "issue_follows"
+    __table_args__ = (UniqueConstraint("user_id", "post_id", name="uq_issue_follow_user_post"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, index=True)  # 팔로우한 유저
-    post_id = Column(Integer, index=True)  # 팔로우 대상 게시글(이슈)
+    user_id = Column(Integer, index=True, nullable=False)  # 팔로우한 유저
+    post_id = Column(Integer, index=True, nullable=False)  # 팔로우 대상 게시글(이슈)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 def get_kst_now():

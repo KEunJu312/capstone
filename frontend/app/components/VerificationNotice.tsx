@@ -9,9 +9,10 @@ export default function VerificationNotice() {
   useEffect(() => {
     let active = true;
     const update = () => {
-      if (!localStorage.getItem("token")) { if (active) setMissing([]); return; }
+      const token = localStorage.getItem("token");
+      if (!token) { if (active) setMissing([]); return; }
       accountRequest<{ phone_verified_at?: string; residence_valid?: boolean }>("/users/me").then(info => {
-        if (active) setMissing([...(!info.phone_verified_at ? ["본인확인을 진행해주세요."] : []), ...(!info.residence_valid ? ["거주 지역 인증을 진행해주세요."] : [])]);
+        if (active && localStorage.getItem("token") === token) setMissing([...(!info.phone_verified_at ? ["본인확인을 진행해주세요."] : []), ...(!info.residence_valid ? ["거주 지역 인증을 진행해주세요."] : [])]);
       }).catch(() => {});
     };
     update(); window.addEventListener("focus", update); window.addEventListener("auth-changed", update);

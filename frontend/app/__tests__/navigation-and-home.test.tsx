@@ -159,7 +159,7 @@ describe("홈, 알림, 내비게이션", () => {
     const router = configureNavigation();
     renderWithToast(<NotificationsPage />);
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
     expect(await screen.findByText("로그인이 필요합니다.")).toBeInTheDocument();
   });
 });

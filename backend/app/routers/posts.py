@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import List, Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, status, Query, File, Form, UploadFile
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import text
 from pydantic import BaseModel, ValidationError
 from pathlib import Path
 from uuid import uuid4
@@ -247,11 +248,11 @@ def delete_post(
 @router.get("/{post_id}/comments", response_model=List[CommentResponse])
 def get_comments(post_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
     # 🌟 return을 빼고 comments 변수에 담아야 아래 반복문이 실행됩니다.
-    comments = visible_authors(db.query(Comment), Comment, viewer, db).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
+    comments = visible_authors(db.query(Comment), Comment, viewer, db).options(joinedload(Comment.author)).filter(Comment.post_id == post_id).order_by(Comment.created_at.asc()).all()
 
     # 🌟 댓글마다 닉네임 매핑 (익명 처리 포함)
     for c in comments:
-        user = db.query(User).filter(User.id == c.user_id).first()
+        user = c.author
         if getattr(c, "is_anonymous", False):
             c.author_nickname = "익명 주민"
         else:
@@ -541,11 +542,10 @@ def get_admin_reports(
     admin: User = Depends(get_current_admin) # 🌟 여기도 똑같이 적용
 ):
 
-    reports = db.query(Report).filter(Report.status == "PENDING").order_by(Report.created_at.desc()).all()
+    reports = db.query(Report, Post).outerjoin(Post, Post.id == Report.post_id).filter(Report.status == "PENDING").order_by(Report.created_at.desc()).all()
     
     result = []
-    for r in reports:
-        post = db.query(Post).filter(Post.id == r.post_id).first()
+    for r, post in reports:
         result.append({
             "report_id": r.id,
             "reason": r.reason,
@@ -570,6 +570,10 @@ def get_related_volunteers(post_id: int, db: Session = Depends(get_db)):
 # 1. 이슈 팔로우 / 언팔로우 토글 API
 @router.post("/{post_id}/follow")
 def toggle_follow(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # Match the user/post pair; a Post row lock would also block unrelated followers and deletion.
+    if db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"issue-follow:{current_user.id}:{post_id}"})
     post = db.get(Post, post_id)
     if not post:
         raise HTTPException(404, "게시물을 찾을 수 없습니다.")

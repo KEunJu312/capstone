@@ -61,6 +61,52 @@ def race(operation):
         return sorted(executor.map(run,range(2)))
 
 
+def test_concurrent_follow_toggles_are_serialized(committed_rows):
+    from app.routers.posts import toggle_follow
+    user_id, _, _, _, region_id = committed_rows
+    with Session(engine) as db:
+        post = models.Post(user_id=user_id, region_id=region_id, title="동시 스크랩", content="내용")
+        db.add(post); db.commit(); post_id = post.id
+    try:
+        assert race(lambda db: toggle_follow(post_id, db, db.get(models.User, user_id))) == [200, 200]
+        with Session(engine) as db:
+            assert db.query(models.IssueFollow).filter_by(user_id=user_id, post_id=post_id).count() == 0
+    finally:
+        with Session(engine) as db:
+            db.query(models.IssueFollow).filter_by(post_id=post_id).delete()
+            db.query(models.Post).filter_by(id=post_id).delete()
+            db.commit()
+
+
+def test_different_followers_do_not_block_each_others_commit(committed_rows):
+    from app.routers.posts import toggle_follow
+    user_id, _, _, _, region_id = committed_rows
+    with Session(engine) as db:
+        other = models.User(email=uuid.uuid4().hex+'@example.test', region_id=region_id)
+        post = models.Post(user_id=user_id, region_id=region_id, title='서로 다른 스크랩', content='내용')
+        db.add_all([other, post]); db.commit(); other_id, post_id = other.id, post.id
+    barrier = Barrier(2)
+    def run(uid):
+        with Session(engine) as db:
+            commit = db.commit
+            def commit_together():
+                barrier.wait(timeout=10)
+                commit()
+            db.commit = commit_together
+            return toggle_follow(post_id, db, db.get(models.User, uid))['following']
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            assert list(executor.map(run, [user_id, other_id])) == [True, True]
+        with Session(engine) as db:
+            assert db.query(models.IssueFollow).filter_by(post_id=post_id).count() == 2
+    finally:
+        with Session(engine) as db:
+            db.query(models.IssueFollow).filter_by(post_id=post_id).delete()
+            db.query(models.Post).filter_by(id=post_id).delete()
+            db.query(models.User).filter_by(id=other_id).delete()
+            db.commit()
+
+
 def test_concurrent_purchase_cannot_overspend(committed_rows):
     user_id, product_id, *_ = committed_rows
     assert race(lambda db: buy_product(product_id,db,db.get(models.User,user_id))) == [200,400]

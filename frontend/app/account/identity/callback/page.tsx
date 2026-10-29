@@ -24,7 +24,7 @@ export default function IdentityCallback() {
       .then(data => { sessionStorage.removeItem("portone-identity"); setMessage(data.message); if (pending.purpose !== "LINK") window.location.replace(saveRecoveryResult(data, pending.purpose)); })
       .catch(error => fail(error.message));
   }, []);
-  return <main className="seed-page"><section className="seed-panel account-form"><h1 className="text-xl font-bold">본인확인</h1>
+  return <main className="seed-page identity-result-page"><section className="seed-panel account-form"><h1 className="text-xl font-bold">본인확인</h1>
     <p role={error ? "alert" : "status"}>{message}</p><Link href="/mypage?tab=ACCOUNT" className="seed-button seed-button-secondary">계정 정보로 돌아가기</Link>
   </section></main>;
 }

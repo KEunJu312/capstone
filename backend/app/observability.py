@@ -4,6 +4,7 @@ import logging
 import time
 import uuid
 import traceback
+import os
 from collections import Counter
 from threading import Lock
 from fastapi import Depends
@@ -13,7 +14,7 @@ from starlette.responses import JSONResponse
 from app.dependencies import get_current_admin
 
 logger = logging.getLogger('app.requests')
-logger.setLevel(logging.INFO)
+logger.setLevel(logging.DEBUG if os.getenv("API_LOG_LEVEL", "INFO").upper() == "DEBUG" else logging.INFO)
 if not logger.handlers:
     logger.addHandler(logging.StreamHandler())
 logger.propagate = False
@@ -82,9 +83,12 @@ class APIMiddleware:
             route = getattr(scope.get('route'), 'path', 'unmatched')
             with self.lock:
                 self.counts[(scope['method'], route, status)] += 1
-            logger.info(json.dumps({'event':'http_request','request_id':request_id,
-                'method':scope['method'],'route':route,'status':status,
-                'duration_ms':round((time.perf_counter()-started)*1000, 2)}, ensure_ascii=False))
+            if status >= 400 or logger.isEnabledFor(logging.DEBUG):
+                log = logger.error if status >= 500 else logger.warning if status >= 400 else logger.debug
+                log(json.dumps({'event':'http_request','request_id':request_id,
+                    'method':scope['method'],'route':route,'status':status,
+                    'message':'request_completed',
+                    'duration_ms':round((time.perf_counter()-started)*1000, 2)}, ensure_ascii=False))
 
 
 def install_observability(app):
@@ -113,8 +117,18 @@ def install_observability(app):
             rows = list(counts.items())
         total = sum(count for _,count in rows)
         success = sum(count for (_,_,status),count in rows if status < 400)
+        endpoints = {}
+        for (method, route, status), count in rows:
+            item = endpoints.setdefault((method, route), {'method':method, 'route':route,
+                'total':0, 'success':0, 'failure':0})
+            item['total'] += count
+            item['success' if status < 400 else 'failure'] += count
+        for item in endpoints.values():
+            item['success_rate'] = item['success'] / item['total']
+            item['failure_rate'] = item['failure'] / item['total']
         return {'total':total,'success':success,'failure':total-success,
             'success_rate':success/total if total else 0,
             'failure_rate':(total-success)/total if total else 0,
             'scope':'current_process_since_start',
+            'endpoints':[endpoints[key] for key in sorted(endpoints)],
             'requests':[{'method':m,'route':r,'status':s,'count':n} for (m,r,s),n in rows]}

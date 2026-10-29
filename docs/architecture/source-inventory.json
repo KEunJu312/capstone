@@ -1,0 +1,5673 @@
+{
+  "date": "2026-10-29",
+  "base_commit": "7f84ec149b6f9e947184ad9cb9334373d0b16f46",
+  "basis": "working tree including existing uncommitted changes; model declarations, not a live DB inspection",
+  "source_sha256": {
+    "backend/Dockerfile": "64c4d3bd1fc474f3e4649f343a5b477c0b50a8d12c72b92cf8fb0d1be99eed86",
+    "backend/alembic/versions/2686135e26cd_init_tables.py": "a53f97b8bdeb8c1b0e1668c8bbe77077b18519faac53a563dfb033dd3af22ed3",
+    "backend/alembic/versions/42c5015c79f0_설명.py": "7a1f8f40cd06b68a386643d7b88ae77491ef5e7e5353b0e52ca451cb3cae0778",
+    "backend/alembic/versions/a0e73e87690c_초기_db_세팅.py": "9c3c2b27e9ec68f9e6ee1ab9f1a28d1bbe7315f2c93ae62f68bdf180f597bc6e",
+    "backend/alembic/versions/b7d1f2c4a601_add_nickname_updated_at.py": "b890f03235e4d7c3843c87b25f4bc6844491e4fb4f7b8359157ffb33ace68309",
+    "backend/alembic/versions/c9214f_news_cache.py": "303ad7e3d0cfdbe6935575347bbfd1f9fd8d62d545b3d1216a8263e622a6ca90",
+    "backend/alembic/versions/d104_activity_place.py": "1268ec8dc65e2afed18cc0235c4292b9c6ee63ca8be1269e1e2fe008d9ca60fa",
+    "backend/alembic/versions/d172b_priority_hardening.py": "9914d67c0c9e161a78bb7d86b41f3a973d9630040d79c39c71cab260f88d4f01",
+    "backend/alembic/versions/e205_account_support.py": "20160bbecbd3828fdac825ecc481b4c6bbc6dd1a39a8162504a50a9ded6e4f4a",
+    "backend/alembic/versions/f306_post_image.py": "090d96be9a8dc474e353ef8627a0a192025fdfdc1ae44b61e6357b2eb5d7f684",
+    "backend/alembic/versions/g407_profile_photo.py": "9f0e6a617626e2d806864a29b90af663e9e237090a41351c1a14b08d4cb46ed8",
+    "backend/alembic/versions/h508_account_verification.py": "a899f54c8f6bf3607cd597a85fa5ae7a00379eab942955a6eb5ecefb07594b8f",
+    "backend/alembic/versions/i609_merge_account_priority.py": "6ae1f321410ac47e6152ba7f0e551f9e12549f2d8153c60b731d13e5f15befd3",
+    "backend/alembic/versions/j710_mission_date_unique.py": "18d6870e54b052aba870186c0ea4837a444bb0fdb08af65e5c690ec9b4fe3441",
+    "backend/alembic/versions/k811_withdrawal_ledger.py": "df1e47a70d70bffc4005a71e9f6fa1c9ba59d65bdf51163af45c62b6bc0be8b5",
+    "backend/alembic/versions/l912_issue_follow_unique.py": "24c4da16b1b87f2b2bf516f7a158fb62e375c067457f7f1556d22e8b8ec7e17a",
+    "backend/app/account_flows.py": "e51596f1c438eabe07c334beb16a54b2c9c7d78a1ba5c94a6bb3e0a367e5ba0d",
+    "backend/app/api_docs.py": "e9aef6ef22b38b0684cbe47124091116ed5611686e32deee42e75a4fea4b15d4",
+    "backend/app/database.py": "ec55b057f0ac93bc09590da788c834f2cdb794d1a47e77b330f3ac043558c482",
+    "backend/app/dependencies.py": "ada0dae4e228352804bc2f2a1c21bf9a599116d8bf13673e3b4f55883cadabde",
+    "backend/app/identity.py": "80221813e0fd238b384378239c8916186385d3c6b296904d3d4ddcd09889b8a7",
+    "backend/app/main.py": "ba042632786120a037f74bba34290cce74a1f7c3258af3f88a42de42b900f1ad",
+    "backend/app/models.py": "6bff673c6ec9e7b0ff725e0206c6c1b0ccbe421c99a8a993e4a01700361bc9ae",
+    "backend/app/observability.py": "7e9bb8b977992417d55825ae22398fa653e846d90919bdded4464d25aac1da34",
+    "backend/app/passwords.py": "5bcf22ff68c019dc9d732e3c6c583477779f68755f73fe6bae5cffdfad19e3e0",
+    "backend/app/request_limits.py": "9a1b993a32103be5dfc05c480069221bbdecee857134c6949db958b30a164e4d",
+    "backend/app/routers/account.py": "859cc83842c39bfabc25dd7f04cb90d69dac00421bc3297cfc7a31aec89397f5",
+    "backend/app/routers/auth.py": "256ac2212a4bb8d1893789e9b60016a6aeeba3277d9cdc710fe60b20a53dbe22",
+    "backend/app/routers/media.py": "6bade632cd663b45e6a1d4ddeb42b6ec437c2ad407c5aa4967741c8c85665765",
+    "backend/app/routers/missions.py": "d0b944c85570070ec343ff3c6cd8e531b6b9c592dfbec9eeea3ea938e40fe8c9",
+    "backend/app/routers/posts.py": "2400d1311a2cafc79b18fb40769e0177d55637724d5d5f5c552d457d57d71239",
+    "backend/app/routers/recovery.py": "6e355da40ef50a7f8bf1cadb31cd57b7d0000c44ab2ea351b944d2f62783d586",
+    "backend/app/routers/regions.py": "d03d5c5a6b8de7a1330ce63a32a1fff4a347af575b5665c1b34e5688aeae890f",
+    "backend/app/routers/shop.py": "7bb8228fca53d56772c5505be6f475bee38bc71f81fff4c0cbefa286c5592ccf",
+    "backend/app/routers/support.py": "251b02ebd165e014e38536b6796a197c698a04113ed7b6fcd7e601179a220a21",
+    "backend/app/routers/users.py": "f9b0371eae1dcd40d0dcf708dfab5e624297b18946140a05416fce350654ea7c",
+    "backend/app/routers/volunteers.py": "f5a50861c2fb6c53c9daf7e33f37c81cca5a8ed77666b654e7bcaae8bd753af7",
+    "backend/app/scheduler.py": "5c17afedd74d3d00b5b9852a06b7cdda9750c71072aa748c5ffe537d382e6241",
+    "backend/app/schemas.py": "24c42f1642e4f7fdb058537c96cf401ec2124623430ee5df3195eb93b58949a3",
+    "backend/app/security.py": "24bfdd9827ed44c10465de857ed7b3233e6898d559a7549d14d051e9e802990a",
+    "backend/app/services/accounts.py": "0446256c8c14d84a5c72c73374e086d75b99da6bd762344cc5683a0f8b091b33",
+    "backend/app/services/idempotency.py": "4a8312abbf8b357ccd8f6f42f17aec7929898d9fe8407c9449307bc01a0484ab",
+    "backend/app/services/news.py": "1ac766ed3afed9a130216ec64caeec17ab484215e9aa482508109b59b0f1cc36",
+    "backend/app/services/oauth.py": "a6599c9c1c1ceef7d443288399549ecfba3db3a813b1744ec2486493957a29b5",
+    "backend/app/services/withdrawals.py": "8f10cebb2eda6a12b51538246ffa273981c75540b8dbe81e960d7084c3de5fe2",
+    "backend/app/uploads.py": "a323aebaa8ca0fa8e0c4c327eab2a87aee98c68a5cea92a99e13a7f7e385be5f",
+    "backend/tests/conftest.py": "6cfb06b9755050fd2659fe7b2f66f57be9184ad4163a8735915542aa250fbdfb",
+    "backend/tests/e2e_cleanup.py": "e7d095baf6090532e26186e199414117f1616f8eb0716312738800d7db10f72b",
+    "backend/tests/e2e_prepare_presentation.py": "08dccec9b5060b6c510426d40fd6ca1f8c35ddedb5afb45336f26764bf10e413",
+    "backend/tests/integration/test_api_database.py": "86ef853a6588cee51fdf1be477a38df2ff42d6f356d2b3cb36b908ceab11ca06",
+    "backend/tests/integration/test_architecture_improvements.py": "ae2aaf7d41d02bd5e8c8e55eb88adc7a8e256f49a03837d01ff85976971df0ca",
+    "backend/tests/integration/test_backend_hardening.py": "155925847e73663b15f920d5cb47704048011ddadca9ab730aba7f9b4945d97c",
+    "backend/tests/integration/test_concurrent_points.py": "92f2a7fbb60d36858f4a105ae39a7d1819a6f239020142ab36c6c51ce931e1c0",
+    "backend/tests/integration/test_feedback_migration.py": "832bf8b87bdefe0e5e26c6fc2cb93a5b635dde77a203845436cbe7c726734bd8",
+    "backend/tests/integration/test_operational_hardening.py": "c06ee59837e9e134ece750b863e31279b7d1f13595038c99ef100d8407c22218",
+    "backend/tests/integration/test_priority_accounts.py": "18200d501fcb5dbc5120192c08f06fe2145a8a4242b693e4f093771c3f8ccf83",
+    "backend/tests/integration/test_priority_idempotency.py": "061e2c111427b7a56ffdef319c83f82eefef5a650b83ded515670e540338beed",
+    "backend/tests/integration/test_priority_oauth.py": "853fc98e3626d5eb0ca6cd28613314a2837797fabd3692fe561320b892109473",
+    "backend/tests/system/test_service_workflows.py": "c5fb901213b90c0da0286abad0ddbc3580fa627f594b0887ad0b1df0fc292150",
+    "backend/tests/test_account_support_flow.py": "24fc0b4deb298ad4670e339b583909fbaa2845745faf63cb60d2f17bf488ef06",
+    "backend/tests/test_api_smoke.py": "be1f08e1f2603cce867c64be84b2a3bfa7fd47f8dd6832250d6ebf1c3c8ca8f4",
+    "backend/tests/test_feedback_regressions.py": "b741cd37b1d60abf4d7e2bdf04c022bccd994a54a8c667d2c48be10756c801bc",
+    "backend/tests/test_issue_regressions.py": "4cdf2ab1f7d13b8aa033d60fc3b4479485f8cc0c6b449f25415f7716306a585e",
+    "backend/tests/test_post_images_and_passwords.py": "4f8644ead646d222c87d88c25e05a9da9bcecc087b68d888138651b9be2112e2",
+    "backend/tests/test_withdrawal_flow.py": "50442ce0014f1abf747722a158888f833cc30232ba02225884c4e48ece803d3b",
+    "backend/tests/unit/test_login_location_logs.py": "3d687a654f18728dc65ec3534a60413ed38d70203e3847212942724e36a5f264",
+    "backend/tests/unit/test_operational_guards.py": "82f6b50018299bbe00567de92daeeb1ba782a974998f7d8b4013646a54aacafd",
+    "backend/tests/unit/test_security.py": "37e8b3c2d5abad2adec686d6649f788a7d8743b1d3c85d256db09131860ec31c",
+    "docker-compose.production.yml": "d3161ccde84eb64f6246d2a07e7d23ca0ad54b8c56b1c883350f5d44b3ac3f4e",
+    "docker-compose.yml": "4b68030a0b981f15d427420a74a41df46404721e4975f8900f5e6101c7f7ac4f",
+    "frontend/Dockerfile": "bfcb82446934bacf71206a085ef37c7e77124d23bc2151ddfd0a153a025b7669",
+    "frontend/app/__tests__/auth-pages.test.tsx": "5b0e4dc749aaf213282dae10bbaa08c53a2d89f5690e246463eed342e08d2b2f",
+    "frontend/app/__tests__/community-pages.test.tsx": "0ba22c29e6a366a243cc1316a6a286295d93b69b2dab1b99711bf6f3d92bd063",
+    "frontend/app/__tests__/feedback-regressions.test.tsx": "2ecb1cede0e2b40bee8521b3ff614d1b7ae8dc11fa4ddd58094adecb6f7a48d9",
+    "frontend/app/__tests__/feedback.test.tsx": "0e43f9224a995e6bf06d41cde07a8f44c9897fd78f1e383e4a8b1f51b05a226e",
+    "frontend/app/__tests__/login-location.test.tsx": "5f7911b0ac3ffe4d7530124674f1f54ba37ed458ef1fd600fac8780ab686cb97",
+    "frontend/app/__tests__/mission-pages.test.tsx": "38d2d555ed857654d3f96d467a5b6d1206c28f278b8f73bb8ef46882582bd517",
+    "frontend/app/__tests__/navigation-and-home.test.tsx": "67820decd9f6c209844e51bb8fb032fd0fca955dffef8698a28ebc0a6233ae1d",
+    "frontend/app/__tests__/priority-auth-payments.test.tsx": "8e094ac0b217b236a50257139115739641a7a444c355d392a7361aaf15bd8fbc",
+    "frontend/app/__tests__/request-deduplication.test.tsx": "2c257abf824554ad5331105acea3cb62e9f2caeae53dc867e8179334af456f89",
+    "frontend/app/__tests__/search-page.test.tsx": "704b36e13a62ebcbf5b4e4f9529bda33016226995e0f70f6e82c7a55fcd6da01",
+    "frontend/app/__tests__/shared-components.test.tsx": "afa64055ac187d14cfe38b4c741dbe137918d5cfefec10c699ac79e268b111d0",
+    "frontend/app/__tests__/shop-profile-admin.test.tsx": "ccde6cf5cc527231c13d9a9d1f1af57e18a08222708e37babc8f16920d390ff8",
+    "frontend/app/__tests__/volunteer-pages.test.tsx": "1fd83a9186c7d551f0a91aee596ecbb413b477369126e22b86797a00a445723e",
+    "frontend/app/account/find-id/page.tsx": "3851685edd50b8319dc4809e7c766bf244df166cb23a75aeb674be9d8b2e2817",
+    "frontend/app/account/identity/callback/page.tsx": "be173ab42fb8b2592ca43191e305c2f4ef4f2411659df6246028fcc2d2fe83c8",
+    "frontend/app/account/recovery/page.tsx": "2eea7a1ab35caee843539093447d34b8ed4f45245c4f0a11f76b4da79ed63dfd",
+    "frontend/app/admin/missions/page.tsx": "7d558b198aad73785d00e7eb82950d2f613bc447f012a64ec7493001da60e5a6",
+    "frontend/app/admin/page.tsx": "ceb8285a0ba102e705324f348c188ca6eedea1ab694e103f102cba4dbaa9d89b",
+    "frontend/app/admin/support/page.tsx": "1e888d959922621da8daf6a2568890b1bc79f8319d97d74ca0e06519453433d8",
+    "frontend/app/components/AccountSettings.tsx": "316fd91bbb6df45216ab2468ba19915fbf6c391fde17e49e992dc3706527613b",
+    "frontend/app/components/ActivityCategory.tsx": "78db466f3bd3e0932af7fd2b0d7d6d4ce679bc618251bb1283fc687dc01a8c8e",
+    "frontend/app/components/ActivityPlacePicker.tsx": "84b902c2ccc36d8ac762e8f195230f3259e1b5c8e49364db8fd9dcd86c4d1685",
+    "frontend/app/components/BackButton.tsx": "d9e0bde12257a5643123b8509f9173b45d7b33eb95260843336d9147252b6e0b",
+    "frontend/app/components/Callout.tsx": "6f8f7048fe009d4b82b9b7076ff9fff2990692c3ff10a4df5e4ba4fd414d6e29",
+    "frontend/app/components/CertificationImage.tsx": "1d3376b2f167045fe7bcb12eb1c04bd00285cc447458367a6c4e6b65358a772e",
+    "frontend/app/components/CommunityDragon.tsx": "d9848d8b5bdc42df44fef70b6268f523373e95668a657ed8ca8474bcc3b23e6f",
+    "frontend/app/components/FeedbackIcon.tsx": "b328f089b6cd3cb5fb94ac21eac9ca08c99b337317171437c42204b11c082f61",
+    "frontend/app/components/FoundAccount.tsx": "f68515070b8baee62277916fb96066d6c2818f9b698c516b9f0764216fcfcfee",
+    "frontend/app/components/HomeMissionWidget.tsx": "3d6affa85615cca918f1535d1ab94d5048bd295ae04c136ff67cdde0f814c8e4",
+    "frontend/app/components/IdentityVerification.tsx": "97b39b7a299d7f123c3225ceed7786d4ded1cb157c023dc7a0b86aefa2d19b08",
+    "frontend/app/components/Modal.tsx": "93f7d4c4e5d7812256691385f38e9defc4ea4456d9278aa97aeabdd60074d08d",
+    "frontend/app/components/Navbar.tsx": "263faf0e3909ef0bf40aa8abab1c62d0b5da0eea0270cbf4f88891ad4484c5ba",
+    "frontend/app/components/PolicyContent.tsx": "734e4d46676329606549bdbc48e0f030f3c2b8bcc7848782dd99333b0d5a0b20",
+    "frontend/app/components/PolicyDialog.tsx": "286c12c6c21e21e11792f2fb33663dd43d9e6d83a3da938b8ff2f5bed16d924b",
+    "frontend/app/components/PostPreview.tsx": "6dbc44ad44be36302daa8a107a187e3ace369610d276d658d51466b5b83c9444",
+    "frontend/app/components/PostReactions.tsx": "90a2f2191db779f3b1a77fb318d899ee1a46b8f8daa33a95916a0b8063a81c73",
+    "frontend/app/components/ProfilePhoto.tsx": "f040207ac18dfe90ac6c3b76a28920641decc2b6630317485b6b0aac5225872c",
+    "frontend/app/components/RegionPicker.tsx": "a46df389264d0d44389e152ed965a8f42a96c713418b40babdd2f50b3a6574b3",
+    "frontend/app/components/ResidenceVerification.tsx": "07d1baf3d9691b23e615e9a488d5dbb0ffd2c5e295aa9f9f4225a0c59eaf20c2",
+    "frontend/app/components/SeedIcon.tsx": "b5ef3af286b9b46cc29531f0c04d333f9a6f42d1a5835d5d46c5573e0d15d9aa",
+    "frontend/app/components/ServiceTitle.tsx": "ffd7fc9165929c52e7e80283fe437612996775c40a36d812cfa66d1eaf33a5db",
+    "frontend/app/components/SignupConsent.tsx": "7acec63b8b887a776b26277e0a2209ba6471b8f128c1155b032cc13e4cea3196",
+    "frontend/app/components/SupportFrame.tsx": "49ab5c0912debbfcda7239406c88e53303d60946866de1d36b8fc66b61c449b8",
+    "frontend/app/components/ToastContext.tsx": "d55d99f54be0975676d20314a0ae520800068985b2ace1e857eb7f0c6750564e",
+    "frontend/app/components/VerificationNotice.tsx": "aed5830d4104947d11301bd5a203d29b45c97e96a9a7f3786e4db2dac99a9cb0",
+    "frontend/app/components/__tests__/HomeMissionWidget.test.tsx": "2ce3494e6b5abccc8c8ba220c06b14d42cc488b8a682241f88866a079382c20e",
+    "frontend/app/layout.tsx": "941e32bdcde278248815d411c7726f86274b28e755d971aa14f4b4a8c16ecac3",
+    "frontend/app/lib/activity.ts": "cef783b859e4b05f2ba7e6082374faa315b4a90c46b145ff3136284afbf3e59a",
+    "frontend/app/lib/api.ts": "2b83842b07731091031ee223086a1766cfb7bb8e786ad194638309bef5c7f703",
+    "frontend/app/lib/identity.ts": "9ec196a5e5c2f23c335b50acc1045042f1e8611ed9a1da946bca1a602a8251be",
+    "frontend/app/lib/location.ts": "84644b70782b5b2480b4be105aa77c0fd609885d826fc34112296091e5cfe3a6",
+    "frontend/app/lib/loginHistory.ts": "ac29a2c9f500e0abfbca90053cdc220ac89b114a02a492cb846af59cb9b52577",
+    "frontend/app/lib/password.ts": "06d32f73126895bf192ed38d730341ca158b75b2e5ebf80660596a84bff8c252",
+    "frontend/app/lib/policies.ts": "917448ff7505d2723f4a3706f8ab1db3fd2ce6b2dfb4ef1a7ec21a71dc5f1d43",
+    "frontend/app/lib/region.ts": "481315e0a16e0b174847d9489104a1d1919cc5c846ad019dad244e21357c0b62",
+    "frontend/app/lib/support.ts": "e129fea069153e9211066c96f878328da7e1a0246a5aa939568d9015c9d32186",
+    "frontend/app/login/page.tsx": "884c3473b8374dfa8ec839c3f0665cdaf1a75c71323d3155d1a47e1ca8d440b9",
+    "frontend/app/missions/page.tsx": "7b75690d0569f403f04563978b35b8847b2396237fad09b542196fcb2a0fea96",
+    "frontend/app/mypage/page.tsx": "767cafae8489083d74e86eb39201d481545d2579b86a8fb550e4555279162b07",
+    "frontend/app/notifications/page.tsx": "65e6d9d0eaff26ebd96d0760331f85cb88022eef6de4909aaebcba51a71ff79d",
+    "frontend/app/page.tsx": "22549698487a92d596dda82040b8f23e92ae08647e761abbd227a5fad0149bbb",
+    "frontend/app/posts/[id]/ClientPage.tsx": "ce02d3398a9d7eb1e8bef9ee52dadbde76908eaff7ef9459a51afea6f774cb12",
+    "frontend/app/posts/[id]/ClientWrapper.tsx": "9c95d94f9b4623236450fdfddcabec7cb1b0b1bd01a815ce77e2b2d9838ef3d4",
+    "frontend/app/posts/[id]/page.tsx": "735aea84e81627cf527a5af1c7371799dcd8106d9cc6833cad878838c3441382",
+    "frontend/app/posts/page.tsx": "d3ff2265d9b79801380538c79e2dbaf92c76d05be89b4a880ef137fc90285150",
+    "frontend/app/search/SearchResults.tsx": "8a615f9c0b5b0b424ee5e312e93a6abaa79d696d9dff23a1940392e04bd49a49",
+    "frontend/app/search/page.tsx": "88ce21adc4b1b098c6d47a4388651a15e17374f683ab3ed0098efeab4f1ddc55",
+    "frontend/app/shop/page.tsx": "94d13a07d4a1a6de6b533d8e5c1fee7b60435f30cb5072da25140f4163217646",
+    "frontend/app/signup/page.tsx": "87b2246c171011d01b359872e5c850d6921f6268abd4899aa7bfd5d8d642208b",
+    "frontend/app/support/contact/page.tsx": "516cf089eef15c6c969c503db5de7034b948aacb801838996e47f3ce96a237cf",
+    "frontend/app/support/notices/page.tsx": "782ad927bfbde91231aa8731b629f18906cc13e2c9a16c9dbc2119a4fa16541e",
+    "frontend/app/support/page.tsx": "d0f88266dd0d31e9d23b7058e7e7295a052af7404464648f8f318627ef8d3cd4",
+    "frontend/app/support/policies/page.tsx": "09a824cbac6db12b40f8bb64ad58d7a2b98ed058c9514f6ed9d3ee01db6a1a00",
+    "frontend/app/support/withdraw/page.tsx": "a4c4adad8956bf9d2fc4ee1fdb82bdbc733ac0112d694f94e7c14f01396a5f63",
+    "frontend/app/testUtils.tsx": "35052d41ec91c28ad82383eb539dd762cd3b079c69816ccc720fe8c2438a62fe",
+    "frontend/app/volunteers/[id]/ClientPage.tsx": "b7f49d453512a035e6734db4d19873cadd72e67f23beda0efe5b14d548f9002e",
+    "frontend/app/volunteers/[id]/ClientWrapper.tsx": "9c95d94f9b4623236450fdfddcabec7cb1b0b1bd01a815ce77e2b2d9838ef3d4",
+    "frontend/app/volunteers/[id]/page.tsx": "2826c9948e7758f8e1f956c915b50e13de6fa90c742cce740a5977f230117b8e",
+    "frontend/app/volunteers/page.tsx": "c237d5d1e54e12f3dc1580523c27976bd63903742d674d1ce5aefe0fa504b907"
+  },
+  "tables": [
+    {
+      "name": "auth_grants",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "purpose",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "browser_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_auth_grants_expires_at",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "daily_missions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "reward_points",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "mission_date",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uq_daily_mission_date",
+          "columns": [
+            "mission_date"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_daily_missions_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_daily_missions_mission_date",
+          "columns": [
+            "mission_date"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "issue_follows",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uq_issue_follow_user_post",
+          "columns": [
+            "user_id",
+            "post_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_follows_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_issue_follows_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_issue_follows_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "issue_histories",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_issue_histories_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_issue_histories_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "news_articles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "query",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "link",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "link_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "published_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": true,
+          "fk": []
+        },
+        {
+          "name": "fetched_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": true,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uq_news_query_link",
+          "columns": [
+            "query",
+            "link_hash"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_news_articles_query",
+          "columns": [
+            "query"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "news_sync_runs",
+      "columns": [
+        {
+          "name": "run_date",
+          "type": "VARCHAR(10)",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "completed_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": true,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": []
+    },
+    {
+      "name": "notifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "message",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "is_read",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "link",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_notifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_notifications_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "price",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_products_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_products_name",
+          "columns": [
+            "name"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "name"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_regions_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "reports",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "processed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_reports_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_reports_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_reports_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "withdrawals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "account_label",
+          "type": "VARCHAR(300)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "login_provider",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "email_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "social_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "identity_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "detail",
+          "type": "VARCHAR(500)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "rejoin_available_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_withdrawals_email_hash",
+          "columns": [
+            "email_hash"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_withdrawals_identity_hash",
+          "columns": [
+            "identity_hash"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_withdrawals_rejoin_available_at",
+          "columns": [
+            "rejoin_available_at"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_withdrawals_social_hash",
+          "columns": [
+            "social_hash"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "password",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "regions.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "total_point",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "nickname",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "profile_image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "nickname_updated_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "phone_number",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR(2)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "phone_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "email_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "identity_reference_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "session_version",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "residence_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "residence_region_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "consented_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "consent_version",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "location_consent_version",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "login_provider",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "social_id",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "is_admin",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_users_email",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "where": null
+        },
+        {
+          "name": "ix_users_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_users_social_id",
+          "columns": [
+            "social_id"
+          ],
+          "unique": true,
+          "where": null
+        },
+        {
+          "name": "uq_users_identity_reference_hash",
+          "columns": [
+            "identity_reference_hash"
+          ],
+          "unique": true,
+          "where": null
+        },
+        {
+          "name": "uq_users_verified_phone",
+          "columns": [
+            "phone_number"
+          ],
+          "unique": true,
+          "where": "users.phone_verified_at IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "account_challenges",
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "target_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "purpose",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "code_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "consumed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "context",
+          "type": "JSON",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_account_challenges_request_hash",
+          "columns": [
+            "request_hash"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "ix_account_challenges_target_hash",
+          "columns": [
+            "target_hash"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "idempotency_records",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "key",
+          "type": "VARCHAR(128)",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "response_json",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": []
+    },
+    {
+      "name": "mission_verifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "mission_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "daily_missions.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "photo_url",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "mission_date",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "submitted_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "reviewed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "reviewed_by",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "reject_reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uq_user_mission_date",
+          "columns": [
+            "user_id",
+            "mission_id",
+            "mission_date"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_mission_verifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "platform_notices",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "pinned",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "SET NULL"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": []
+    },
+    {
+      "name": "point_histories",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_point_histories_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "point_logs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_point_logs_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "posts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "regions.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_type",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "issue_status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "is_notice",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "is_anonymous",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_posts_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "purchases",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "products.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "is_used",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "total_amount",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "remaining_balance",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_purchases_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "support_tickets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(32)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_read_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_support_tickets_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "user_preferences",
+      "columns": [
+        {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "target_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "blocked",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "hidden",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": []
+    },
+    {
+      "name": "volunteers",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "service_category",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "location_address",
+          "type": "VARCHAR(300)",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "latitude",
+          "type": "FLOAT",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "longitude",
+          "type": "FLOAT",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "capacity",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "start_date",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "end_date",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "activity_type",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "reward_point",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "regions.id",
+              "ondelete": "NO ACTION"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "issue_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_volunteers_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "posts.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "is_anonymous",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_comments_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "post_likes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "posts.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        }
+      ],
+      "unique": [
+        {
+          "name": "uix_post_user_like",
+          "columns": [
+            "post_id",
+            "user_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_post_likes_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "support_replies",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "ticket_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "support_tickets.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "SET NULL"
+            }
+          ]
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "name": "ix_support_replies_ticket_id",
+          "columns": [
+            "ticket_id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "volunteer_applications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "volunteer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "volunteers.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uix_vol_user_app",
+          "columns": [
+            "volunteer_id",
+            "user_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_volunteer_applications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "volunteer_certifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "volunteer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "volunteers.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": [
+            {
+              "target": "users.id",
+              "ondelete": "CASCADE"
+            }
+          ]
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "timezone": false,
+          "fk": []
+        },
+        {
+          "name": "reject_reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "pk": false,
+          "timezone": null,
+          "fk": []
+        }
+      ],
+      "unique": [
+        {
+          "name": "uix_vol_user_cert",
+          "columns": [
+            "volunteer_id",
+            "user_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_volunteer_certifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "function": "read_root",
+      "source": "backend/app/main.py",
+      "line": 137,
+      "dependencies": [],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/account/email-verification/confirm",
+      "function": "confirm_email",
+      "source": "backend/app/routers/account.py",
+      "line": 318,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_rate_limit_attempt_limit_phone_scaffold_and_email_ownership",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/email-verification/request",
+      "function": "request_email_verification",
+      "source": "backend/app/routers/account.py",
+      "line": 311,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_rate_limit_attempt_limit_phone_scaffold_and_email_ownership",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/password",
+      "function": "change_password",
+      "source": "backend/app/routers/account.py",
+      "line": 297,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/password-reset/confirm",
+      "function": "confirm_reset",
+      "source": "backend/app/routers/account.py",
+      "line": 332,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/password-reset/request",
+      "function": "request_reset",
+      "source": "backend/app/routers/account.py",
+      "line": 326,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/phone-verification",
+      "function": "phone_verification",
+      "source": "backend/app/routers/account.py",
+      "line": 238,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름. LOCAL 이메일 인증 선행; production HTTPS/외부 본인확인 설정 및 횟수 제한."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_portone_owner_server_validation_replay_and_duplicate_identity",
+          "line": 184
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_portone_test_mode_wrong_channel_expiry_and_provider_failure",
+          "line": 214
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_rate_limit_attempt_limit_phone_scaffold_and_email_ownership",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/phone-verification/confirm",
+      "function": "confirm_phone",
+      "source": "backend/app/routers/account.py",
+      "line": 263,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_portone_owner_server_validation_replay_and_duplicate_identity",
+          "line": 184
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_portone_test_mode_wrong_channel_expiry_and_provider_failure",
+          "line": 214
+        }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/account/profile",
+      "function": "update_profile",
+      "source": "backend/app/routers/account.py",
+      "line": 229,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_number_can_only_change_through_identity_verification",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/account/profile-photo",
+      "function": "remove_profile_photo",
+      "source": "backend/app/routers/account.py",
+      "line": 219,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/account/profile-photo",
+      "function": "upload_profile_photo",
+      "source": "backend/app/routers/account.py",
+      "line": 197,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/account/recovery/email/confirm",
+      "function": "confirm_email",
+      "source": "backend/app/routers/recovery.py",
+      "line": 35,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_email_lookup_is_private_until_code_confirmation",
+          "line": 125
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/recovery/email/request",
+      "function": "find_email",
+      "source": "backend/app/routers/recovery.py",
+      "line": 29,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_email_lookup_is_private_until_code_confirmation",
+          "line": 125
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/recovery/phone/confirm",
+      "function": "confirm_phone",
+      "source": "backend/app/routers/recovery.py",
+      "line": 56,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_lookup_reset_and_test_mode_do_not_bypass_identity",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/recovery/phone/request",
+      "function": "request_phone",
+      "source": "backend/app/routers/recovery.py",
+      "line": 47,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_lookup_reset_and_test_mode_do_not_bypass_identity",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/recovery/phone/reset",
+      "function": "reset_phone",
+      "source": "backend/app/routers/recovery.py",
+      "line": 88,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_lookup_reset_and_test_mode_do_not_bypass_identity",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/account/residence-verification",
+      "function": "verify_residence",
+      "source": "backend/app/routers/account.py",
+      "line": 166,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름. 좌표/정확도/채집 시각·동의·서버 역지오코딩 검사. 실제 본인확인은 이 요청의 선행 조건으로 강제하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_residence_expiry_and_protected_actions_keep_public_browsing",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/account/user-preferences",
+      "function": "preferences",
+      "source": "backend/app/routers/account.py",
+      "line": 346,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PUT",
+      "path": "/account/user-preferences/{target_id}",
+      "function": "set_preference",
+      "source": "backend/app/routers/account.py",
+      "line": 360,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_preferences_hide_lists_and_block_interactions",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/account/user-search",
+      "function": "search_users",
+      "source": "backend/app/routers/account.py",
+      "line": 352,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 필요. 다른 회원의 닉네임 검색이며 본인 데이터만 반환하는 API가 아님. 검색어 길이/반환 범위는 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/account/verification-options",
+      "function": "verification_options",
+      "source": "backend/app/routers/account.py",
+      "line": 191,
+      "dependencies": [],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_rate_limit_attempt_limit_phone_scaffold_and_email_ownership",
+          "line": 304
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_signup_email_failure_is_not_reported_as_sent",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/api-metrics",
+      "function": "metrics",
+      "source": "backend/app/observability.py",
+      "line": 115,
+      "dependencies": [
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_envelope_legacy_204_errors_and_metrics",
+          "line": 42
+        },
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_owner_and_admin_permissions",
+          "line": 25
+        },
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_swagger_single_bearer_and_envelope_controls",
+          "line": 188
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_signed_token_without_expiry_is_rejected",
+          "line": 147
+        },
+        {
+          "source": "backend/tests/unit/test_login_location_logs.py",
+          "function": "test_success_and_redirect_are_silent_but_errors_and_metrics_remain",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/kakao/login",
+      "function": "kakao_login",
+      "source": "backend/app/routers/auth.py",
+      "line": 155,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_oauth_state_new_signup_and_existing_login_use_single_use_tickets",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "function": "login",
+      "source": "backend/app/routers/auth.py",
+      "line": 98,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "TokenResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_invalid_email",
+          "line": 33
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_legacy_unicode_password_login_and_current_signup_policy",
+          "line": 12
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_login_limit_and_no_forwarded_header_bypass",
+          "line": 61
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_upload_limit_is_separate_from_login",
+          "line": 135
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_email_normalization_and_duplicate_case",
+          "line": 24
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_legacy_case_collisions_are_not_silently_merged",
+          "line": 150
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_existing_social_login_exchanges_browser_bound_code_once",
+          "line": 74
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/naver/login",
+      "function": "naver_login",
+      "source": "backend/app/routers/auth.py",
+      "line": 160,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_production_requires_callback_config_and_sets_secure_cookies",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/signup",
+      "function": "signup",
+      "source": "backend/app/routers/auth.py",
+      "line": 77,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "UserResponse",
+      "declared_status": "201",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_signup_login_and_current_user_read_persist_password_hash",
+          "line": 16
+        },
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_signup_rejects_duplicate_email_and_unknown_region",
+          "line": 40
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_legacy_unicode_password_login_and_current_signup_policy",
+          "line": 12
+        },
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_unsupported_birth_field_not_silently_accepted",
+          "line": 37
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_email_normalization_and_duplicate_case",
+          "line": 24
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_signup_validation",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_signup_requires_verified_email_matching_grant_and_consent",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/signup/email/confirm",
+      "function": "confirm_signup_email",
+      "source": "backend/app/routers/auth.py",
+      "line": 70,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_signup_requires_verified_email_matching_grant_and_consent",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/signup/email/request",
+      "function": "signup_email",
+      "source": "backend/app/routers/auth.py",
+      "line": 65,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_signup_email_failure_is_not_reported_as_sent",
+          "line": 68
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_signup_requires_verified_email_matching_grant_and_consent",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/social/exchange",
+      "function": "exchange_login_code",
+      "source": "backend/app/routers/auth.py",
+      "line": 251,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "TokenResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_existing_social_login_exchanges_browser_bound_code_once",
+          "line": 74
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/social/info",
+      "function": "social_info",
+      "source": "backend/app/routers/auth.py",
+      "line": 261,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_oauth_state_new_signup_and_existing_login_use_single_use_tickets",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/social/session",
+      "function": "social_session",
+      "source": "backend/app/routers/auth.py",
+      "line": 256,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "TokenResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_oauth_state_new_signup_and_existing_login_use_single_use_tickets",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/social/signup",
+      "function": "social_signup",
+      "source": "backend/app/routers/auth.py",
+      "line": 272,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "TokenResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_social_signup_requires_verified_browser_proof",
+          "line": 54
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_oauth_state_new_signup_and_existing_login_use_single_use_tickets",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/{provider}/callback",
+      "function": "oauth_callback",
+      "source": "backend/app/routers/auth.py",
+      "line": 216,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer 자체는 요구하지 않음. 이메일 코드/티켓·OAuth state/브라우저 쿠키·동의·만료/횟수·가입 중복 등 흐름별 증명 필요. 로그인 상태만으로 증명을 대체하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_existing_social_login_exchanges_browser_bound_code_once",
+          "line": 74
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_invalid_provider_identity_never_issues_local_credentials",
+          "line": 109
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_provider_timeout_has_safe_error_and_consumes_state",
+          "line": 116
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_social_signup_requires_verified_browser_proof",
+          "line": 54
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_state_from_another_browser_is_rejected",
+          "line": 102
+        },
+        {
+          "source": "backend/tests/integration/test_priority_oauth.py",
+          "function": "test_state_is_required_expires_and_cannot_cross_providers",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/community/dragon-status",
+      "function": "get_community_dragon_status",
+      "source": "backend/app/main.py",
+      "line": 148,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "function": "live",
+      "source": "backend/app/main.py",
+      "line": 109,
+      "dependencies": [],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_login_limit_and_no_forwarded_header_bypass",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "function": "ready",
+      "source": "backend/app/main.py",
+      "line": 114,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_readiness_db_failure_sanitized",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/missions/admin/create",
+      "function": "create_mission_admin",
+      "source": "backend/app/routers/missions.py",
+      "line": 226,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/missions/admin/list",
+      "function": "get_admin_mission_list",
+      "source": "backend/app/routers/missions.py",
+      "line": 281,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/missions/daily",
+      "function": "get_daily_mission",
+      "source": "backend/app/routers/missions.py",
+      "line": 51,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer로 오늘 미션 및 본인 인증 내역 조회. require_community_access 없음."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/missions/verifications",
+      "function": "get_pending_verifications",
+      "source": "backend/app/routers/missions.py",
+      "line": 254,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/missions/verifications/{verify_id}/approve",
+      "function": "approve_mission",
+      "source": "backend/app/routers/missions.py",
+      "line": 143,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨. 승인 대상 회원의 커뮤니티 인증을 검사하며 승인 중복 차단·행 잠금·같은 트랜잭션 지급. 승인 행위자의 인증 검사와 혼동하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_mission_approval_awards_points_and_records_side_effects",
+          "line": 137
+        },
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/missions/verifications/{verify_id}/reject",
+      "function": "reject_mission",
+      "source": "backend/app/routers/missions.py",
+      "line": 201,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/missions/{mission_id}/verify",
+      "function": "verify_mission",
+      "source": "backend/app/routers/missions.py",
+      "line": 82,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 오늘의 활성 미션과 중복/재제출 상태 검사."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/news",
+      "function": "get_local_news",
+      "source": "backend/app/main.py",
+      "line": 167,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_news_reads_db_only_and_normalizes_provider",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/posts",
+      "function": "get_posts",
+      "source": "backend/app/routers/posts.py",
+      "line": 119,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": "PostListResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_issue_post_is_saved_searchable_and_notice_is_admin_only",
+          "line": 58
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_post_and_activity_lists_have_bounded_selects",
+          "line": 83
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_preferences_hide_lists_and_block_interactions",
+          "line": 279
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_residence_expiry_and_protected_actions_keep_public_browsing",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/posts",
+      "function": "create_post",
+      "source": "backend/app/routers/posts.py",
+      "line": 55,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "PostResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 공지 is_notice=true는 관리자만 가능."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_issue_post_is_saved_searchable_and_notice_is_admin_only",
+          "line": 58
+        },
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_envelope_legacy_204_errors_and_metrics",
+          "line": 42
+        },
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_plain_text_rejects_executable_markup",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_residence_expiry_and_protected_actions_keep_public_browsing",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/posts/admin/reports",
+      "function": "get_admin_reports",
+      "source": "backend/app/routers/posts.py",
+      "line": 540,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/posts/admin/reports/{report_id}",
+      "function": "process_report",
+      "source": "backend/app/routers/posts.py",
+      "line": 605,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/admin/stats",
+      "function": "get_admin_stats",
+      "source": "backend/app/routers/posts.py",
+      "line": 445,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/posts/comments/{comment_id}",
+      "function": "delete_comment",
+      "source": "backend/app/routers/posts.py",
+      "line": 301,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "status.HTTP_204_NO_CONTENT",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인 작성",
+        "verified": "조건: 본인 작성",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "작성자/관리자. 이 삭제 경로에는 require_community_access가 없어 인증 만료 후에도 삭제 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/hot",
+      "function": "get_hot_issues",
+      "source": "backend/app/routers/posts.py",
+      "line": 168,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": "List[PostResponse]",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/my/notifications",
+      "function": "get_my_notifications",
+      "source": "backend/app/routers/posts.py",
+      "line": 472,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/posts/my/notifications/{noti_id}/read",
+      "function": "read_notification",
+      "source": "backend/app/routers/posts.py",
+      "line": 490,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/posts/with-image",
+      "function": "create_post_with_image",
+      "source": "backend/app/routers/posts.py",
+      "line": 64,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "PostResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 공지 is_notice=true는 관리자만 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/posts/{post_id}",
+      "function": "delete_post",
+      "source": "backend/app/routers/posts.py",
+      "line": 217,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "status.HTTP_204_NO_CONTENT",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인 작성",
+        "verified": "조건: 본인 작성",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "작성자/관리자. 이 삭제 경로에는 require_community_access가 없어 인증 만료 후에도 삭제 가능."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_envelope_legacy_204_errors_and_metrics",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}",
+      "function": "get_post",
+      "source": "backend/app/routers/posts.py",
+      "line": 180,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "PostResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/posts/{post_id}",
+      "function": "update_post",
+      "source": "backend/app/routers/posts.py",
+      "line": 189,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "PostResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 본인 작성",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "행위자 커뮤니티 인증 + 작성자/관리자. 공식 활동 마감은 관리자만 가능."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_owner_and_admin_permissions",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}/comments",
+      "function": "get_comments",
+      "source": "backend/app/routers/posts.py",
+      "line": 249,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": "List[CommentResponse]",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/posts/{post_id}/comments",
+      "function": "create_comment",
+      "source": "backend/app/routers/posts.py",
+      "line": 265,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "CommentResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_preferences_hide_lists_and_block_interactions",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/posts/{post_id}/follow",
+      "function": "toggle_follow",
+      "source": "backend/app/routers/posts.py",
+      "line": 572,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer만 필요; 거주/본인 인증 게이트 없음. 좋아요·스크랩은 대상 존재·상호 차단 검사. 신고는 기존 신고 검사; 스크랩은 GENERAL도 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}/follow/status",
+      "function": "get_follow_status",
+      "source": "backend/app/routers/posts.py",
+      "line": 595,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}/history",
+      "function": "get_issue_history",
+      "source": "backend/app/routers/posts.py",
+      "line": 499,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/posts/{post_id}/like",
+      "function": "toggle_like",
+      "source": "backend/app/routers/posts.py",
+      "line": 329,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer만 필요; 거주/본인 인증 게이트 없음. 좋아요·스크랩은 대상 존재·상호 차단 검사. 신고는 기존 신고 검사; 스크랩은 GENERAL도 가능."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_preferences_hide_lists_and_block_interactions",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}/like/status",
+      "function": "get_like_status",
+      "source": "backend/app/routers/posts.py",
+      "line": 363,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/posts/{post_id}/report",
+      "function": "report_post",
+      "source": "backend/app/routers/posts.py",
+      "line": 514,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "Bearer만 필요; 거주/본인 인증 게이트 없음. 좋아요·스크랩은 대상 존재·상호 차단 검사. 신고는 기존 신고 검사; 스크랩은 GENERAL도 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/posts/{post_id}/status",
+      "function": "update_issue_status",
+      "source": "backend/app/routers/posts.py",
+      "line": 374,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "PostResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/posts/{post_id}/volunteers",
+      "function": "get_related_volunteers",
+      "source": "backend/app/routers/posts.py",
+      "line": 565,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/regions",
+      "function": "get_regions",
+      "source": "backend/app/main.py",
+      "line": 142,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_envelope_legacy_204_errors_and_metrics",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/regions/location",
+      "function": "locate_region",
+      "source": "backend/app/routers/regions.py",
+      "line": 10,
+      "dependencies": [],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/shop/coupons/barcode/{barcode_value}/deduct",
+      "function": "deduct_coupon_balance_api",
+      "source": "backend/app/routers/shop.py",
+      "line": 245,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨. 쿠폰 소유자의 커뮤니티 인증 및 Idempotency-Key 필요. 관리자의 거주 인증 검사와 별개."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_coupon_deduction_validates_amount_and_authority",
+          "line": 36
+        },
+        {
+          "source": "backend/tests/integration/test_backend_hardening.py",
+          "function": "test_owner_and_admin_permissions",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/shop/my-coupons",
+      "function": "get_my_coupons",
+      "source": "backend/app/routers/shop.py",
+      "line": 84,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_product_redemption_updates_points_purchase_and_coupon",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/shop/my-coupons/{coupon_id}",
+      "function": "get_single_my_coupon",
+      "source": "backend/app/routers/shop.py",
+      "line": 227,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "쿠폰 user_id == 현재 회원. 관리자도 이 경로로 다른 회원 쿠폰을 읽는 우회 없음(404)."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/shop/my/activity",
+      "function": "get_my_activity",
+      "source": "backend/app/routers/shop.py",
+      "line": 204,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/shop/products",
+      "function": "get_products",
+      "source": "backend/app/routers/shop.py",
+      "line": 25,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "List[ProductResponse]",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/shop/products",
+      "function": "create_product",
+      "source": "backend/app/routers/shop.py",
+      "line": 30,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "ProductResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/shop/products/sync/coupons",
+      "function": "sync_coupons_api",
+      "source": "backend/app/routers/shop.py",
+      "line": 191,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/shop/products/sync/locals",
+      "function": "sync_locals_api",
+      "source": "backend/app/routers/shop.py",
+      "line": 197,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PUT",
+      "path": "/shop/products/{product_id}",
+      "function": "update_product",
+      "source": "backend/app/routers/shop.py",
+      "line": 106,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "ProductResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/shop/products/{product_id}/buy",
+      "function": "buy_product_api",
+      "source": "backend/app/routers/shop.py",
+      "line": 40,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. Idempotency-Key 필수; 본인 잔액·활성 상품·가격·행 잠금 검사."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_product_redemption_updates_points_purchase_and_coupon",
+          "line": 183
+        },
+        {
+          "source": "backend/tests/integration/test_priority_idempotency.py",
+          "function": "test_buy_requires_key_replays_and_rejects_reuse",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/integration/test_priority_idempotency.py",
+          "function": "test_replay_keys_are_scoped_to_authenticated_actor",
+          "line": 54
+        },
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/support/admin/notices",
+      "function": "create_notice",
+      "source": "backend/app/routers/support.py",
+      "line": 67,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/support/admin/notices/{notice_id}",
+      "function": "delete_notice",
+      "source": "backend/app/routers/support.py",
+      "line": 85,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PUT",
+      "path": "/support/admin/notices/{notice_id}",
+      "function": "update_notice",
+      "source": "backend/app/routers/support.py",
+      "line": 74,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/support/admin/tickets",
+      "function": "all_tickets",
+      "source": "backend/app/routers/support.py",
+      "line": 124,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/support/admin/tickets/{ticket_id}/replies",
+      "function": "reply",
+      "source": "backend/app/routers/support.py",
+      "line": 130,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/support/notices",
+      "function": "notices",
+      "source": "backend/app/routers/support.py",
+      "line": 61,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/support/tickets",
+      "function": "my_tickets",
+      "source": "backend/app/routers/support.py",
+      "line": 94,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/support/tickets",
+      "function": "create_ticket",
+      "source": "backend/app/routers/support.py",
+      "line": 100,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/support/tickets/{ticket_id}",
+      "function": "ticket_detail",
+      "source": "backend/app/routers/support.py",
+      "line": 110,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "문의 작성자/관리자만. 다른 회원/미존재는 404. 조회 시 읽음/검토 상태가 갱신됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_private_tickets_admin_reply_and_notice_permissions",
+          "line": 263
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/{name:path}",
+      "function": "get_image",
+      "source": "backend/app/routers/media.py",
+      "line": 15,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "공개 사진만",
+        "member": "공개/자기 인증",
+        "verified": "공개/자기 인증",
+        "owner": "공개/자기 인증",
+        "admin": "공개/인증",
+        "conditions": "post_/profile_ 이름 규칙은 공개; 인증 사진은 비로그인401, 다른 회원404, 소유자/관리자200(실파일 존재 필요). 게시글/활동 주최자와 사진 소유자는 별개."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/admin/certifications",
+      "function": "get_pending_certifications",
+      "source": "backend/app/routers/users.py",
+      "line": 91,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부401",
+        "member": "거부403",
+        "verified": "거부403",
+        "owner": "거부403",
+        "admin": "허용",
+        "conditions": "공통 get_current_admin 사용. 일반 회원에게 빈 배열을 돌려주던 예외를 403으로 통일. 사용자·활동은 eager JOIN으로 조회."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_architecture_improvements.py",
+          "function": "test_admin_certifications_reject_anonymous_and_non_admin",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/admin/withdrawals/export",
+      "function": "export_withdrawals",
+      "source": "backend/app/routers/users.py",
+      "line": 262,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/test_withdrawal_flow.py",
+          "function": "test_withdrawal_requires_reason_confirmation_and_other_detail",
+          "line": 46
+        },
+        {
+          "source": "backend/tests/test_withdrawal_flow.py",
+          "function": "test_withdrawal_writes_private_excel_and_blocks_email_and_social_signup",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/me",
+      "function": "withdraw_my_account",
+      "source": "backend/app/routers/users.py",
+      "line": 244,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름. 사유/기타 상세/명시 확인 필요. DB 원장 커밋 후 Excel 실패여도 탈퇴 자체는 유지."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me",
+      "function": "get_my_info",
+      "source": "backend/app/routers/users.py",
+      "line": 26,
+      "dependencies": [
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_protected_endpoint_rejects_missing_and_invalid_tokens",
+          "line": 215
+        },
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_signup_login_and_current_user_read_persist_password_hash",
+          "line": 16
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_password_reset_single_use_and_session_revocation",
+          "line": 292
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_lookup_reset_and_test_mode_do_not_bypass_identity",
+          "line": 134
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_phone_number_can_only_change_through_identity_verification",
+          "line": 55
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_residence_expiry_and_protected_actions_keep_public_browsing",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/applications",
+      "function": "get_my_applications_detail",
+      "source": "backend/app/routers/users.py",
+      "line": 57,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/comments",
+      "function": "get_my_comments",
+      "source": "backend/app/routers/users.py",
+      "line": 118,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/followed-issues",
+      "function": "get_my_followed_issues",
+      "source": "backend/app/routers/users.py",
+      "line": 178,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/hosted-volunteers",
+      "function": "get_my_hosted_volunteers",
+      "source": "backend/app/routers/users.py",
+      "line": 140,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/me/nickname",
+      "function": "update_my_nickname",
+      "source": "backend/app/routers/users.py",
+      "line": 196,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/points",
+      "function": "get_my_points",
+      "source": "backend/app/routers/users.py",
+      "line": 85,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/posts",
+      "function": "get_my_posts",
+      "source": "backend/app/routers/users.py",
+      "line": 52,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "List[PostResponse]",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/volunteers",
+      "function": "get_volunteers",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 32,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": "VolunteerListResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_activity_aggregate_counts_each_application",
+          "line": 139
+        },
+        {
+          "source": "backend/tests/integration/test_priority_accounts.py",
+          "function": "test_post_and_activity_lists_have_bounded_selects",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers",
+      "function": "create_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 81,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "VolunteerResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 일반 회원의 OFFICIAL/보상 요청은 COMMUNITY/0으로 강제."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/volunteers/",
+      "function": "get_volunteers",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 32,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": "VolunteerListResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/",
+      "function": "create_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 81,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "VolunteerResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 일반 회원의 OFFICIAL/보상 요청은 COMMUNITY/0으로 강제."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/certifications/{cert_id}/approve",
+      "function": "approve_certification",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 349,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨. 승인 대상 회원의 커뮤니티 인증을 검사하며 승인 중복 차단·행 잠금·같은 트랜잭션 지급. 승인 행위자의 인증 검사와 혼동하지 않음."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/certifications/{cert_id}/reject",
+      "function": "reject_certification",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 371,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/volunteers/{volunteer_id}",
+      "function": "delete_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 224,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "status.HTTP_204_NO_CONTENT",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인 작성",
+        "verified": "조건: 본인 작성",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "작성자/관리자. 이 삭제 경로에는 require_community_access가 없어 인증 만료 후에도 삭제 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/volunteers/{volunteer_id}",
+      "function": "get_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 198,
+      "dependencies": [
+        "get_db"
+      ],
+      "response_model": "VolunteerResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/volunteers/{volunteer_id}",
+      "function": "update_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 239,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "VolunteerResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 본인 작성",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "행위자 커뮤니티 인증 + 작성자/관리자. 공식 활동 마감은 관리자만 가능."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_operational_hardening.py",
+          "function": "test_partial_activity_date_update_cannot_reverse_period",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/volunteers/{volunteer_id}/apply",
+      "function": "cancel_volunteer_application",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 171,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "조건: 본인",
+        "conditions": "Bearer 필요. 본인 데이터/요청 범위. 세부 입력·상태 조건은 구현에 따름."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/{volunteer_id}/apply",
+      "function": "apply_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 132,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "VolunteerApplicationResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 인증",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "require_community_access: LOCAL 이메일 인증 + 실제 본인확인 + 현재 지역과 일치하는 30일 거주 인증. 관리자도 이 조건 적용. 모집 기간·정원·기존 신청·상호 차단 검사."
+      },
+      "test_source_matches": [
+        {
+          "source": "backend/tests/integration/test_api_database.py",
+          "function": "test_volunteer_application_enforces_capacity_and_duplicate_rules",
+          "line": 100
+        },
+        {
+          "source": "backend/tests/system/test_service_workflows.py",
+          "function": "test_resident_and_administrator_complete_rewards_and_redemption_workflow",
+          "line": 17
+        },
+        {
+          "source": "backend/tests/test_account_support_flow.py",
+          "function": "test_preferences_hide_lists_and_block_interactions",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/volunteers/{volunteer_id}/certifications",
+      "function": "get_certifications",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 341,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": "List[VolunteerCertificationResponse]",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "조건: 본인",
+        "verified": "조건: 본인",
+        "owner": "조건: 본인",
+        "admin": "전체",
+        "conditions": "활동 인증: 일반 회원은 자신의 인증만, 관리자만 전체. 주최자도 다른 회원 인증을 자동 열람하지 못함."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/{volunteer_id}/certifications",
+      "function": "create_certification_with_file",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 298,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "인증+주최/신청",
+        "owner": "인증+주최/신청",
+        "admin": "인증+주최/신청",
+        "conditions": "커뮤니티 인증 AND 주최자 또는 신청자. 관리자라는 이유만으로 참여 자격을 우회하지 않음. 반려 재제출/사진 조건 별도."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "POST",
+      "path": "/volunteers/{volunteer_id}/complete",
+      "function": "complete_volunteer_and_give_points",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 273,
+      "dependencies": [
+        "get_db",
+        "get_current_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "조건: 본인 작성",
+        "owner": "조건: 인증",
+        "admin": "조건: 인증",
+        "conditions": "행위자 커뮤니티 인증 + 작성자/관리자. 공식 활동 마감은 관리자만 가능."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/volunteers/{volunteer_id}/promote",
+      "function": "promote_volunteer",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 106,
+      "dependencies": [
+        "get_db",
+        "get_current_admin"
+      ],
+      "response_model": "VolunteerResponse",
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "거부",
+        "member": "거부",
+        "verified": "거부",
+        "owner": "거부",
+        "admin": "허용",
+        "conditions": "users.is_admin 검사. 소유자라는 이유만으로 관리 기능 허용 안 됨. 모집 인원 10명 이상이며 이미 OFFICIAL이면 거부."
+      },
+      "test_source_matches": []
+    },
+    {
+      "method": "GET",
+      "path": "/volunteers/{volunteer_id}/status",
+      "function": "get_volunteer_status",
+      "source": "backend/app/routers/volunteers.py",
+      "line": 206,
+      "dependencies": [
+        "get_db",
+        "get_optional_user"
+      ],
+      "response_model": null,
+      "declared_status": "200",
+      "permission": {
+        "anonymous": "허용",
+        "member": "허용",
+        "verified": "허용",
+        "owner": "허용",
+        "admin": "허용",
+        "conditions": "공개 조회. 선택 인증 목록은 차단/숨김 필터를 반영. 존재/입력/외부 설정 오류는 별도."
+      },
+      "test_source_matches": []
+    }
+  ],
+  "review_update": "2026-10-29: JOIN optimization, endpoint metrics/debug logging, guarded follow uniqueness migration, simultaneous current-user read deduplication; local only, not deployed"
+}

@@ -105,7 +105,9 @@ def pytest_cases(report):
             name=test.attrib['name']
             path,line,checks=python_source(test.attrib['classname'],name)
             if '/tests/unit/' in path: category,level='백엔드','단위'
-            elif path.endswith(('test_issue_regressions.py', 'test_feedback_regressions.py')): category,level='백엔드','회귀(SQLite·API)'
+            elif path.endswith(('test_issue_regressions.py', 'test_feedback_regressions.py',
+                                'test_account_support_flow.py', 'test_withdrawal_flow.py',
+                                'test_post_images_and_passwords.py')): category,level='백엔드','회귀(SQLite·API)'
             elif '/tests/system/' in path: category,level='시스템','업무 흐름(API·DB)'
             elif '/tests/integration/' in path: category,level='통합','API·PostgreSQL'
             elif path.endswith('test_api_smoke.py'): category,level='통합','실행 서버 스모크'
