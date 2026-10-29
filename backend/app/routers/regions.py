@@ -20,10 +20,13 @@ def locate_region(latitude: float = Query(ge=-90, le=90), longitude: float = Que
         if not isinstance(documents, list):
             raise ValueError("Invalid location response")
         address = next(item for item in documents if isinstance(item, dict) and item.get("region_type") == "H")
-        city, district = address["region_2depth_name"].split(maxsplit=1)
-        if city != "용인시" or district not in ("기흥구", "수지구", "처인구"):
+        region_name = address["region_2depth_name"]
+        if not isinstance(region_name, str) or not region_name.strip():
+            raise ValueError("Invalid region name")
+        parts = region_name.split()
+        if len(parts) != 2 or parts[0] != "용인시" or parts[1] not in ("기흥구", "수지구", "처인구"):
             raise HTTPException(400, "현재 용인시 지역만 지원합니다. 지역을 직접 선택해 주세요.")
-        return {"district": district}
+        return {"district": parts[1]}
     except HTTPException:
         raise
     except (requests.RequestException, ValueError, KeyError, TypeError, StopIteration):
