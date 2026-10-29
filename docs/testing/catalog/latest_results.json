@@ -33,6 +33,13 @@
       "report": "scripts/tests/test_backup_ec2.py",
       "count": 4,
       "note": "로컬 실행 4건 통과: 보존 정책·심볼릭 링크 제외, 원격 크기 불일치 실패, 업로드 실패 시 로컬 보존/정리 미실행, 체크섬·암호화 요청 확인. Docker/AWS 모의 처리. 실제 S3 미실행. 기존 앱 테스트 255건과 별도 집계."
+    },
+    {
+      "observed_at": "2026-10-29 (KST, 사용자 EC2 실행 결과)",
+      "runner": "EC2/S3 현장 수동 검증",
+      "report": "사용자 제공 systemd 로그 및 복원 출력 / 1779de3 도구",
+      "count": 1,
+      "note": "백업 업로드 성공 → S3 다운로드 SHA256 일치 → 임시 PostgreSQL 복원 성공(k811_withdrawal_ledger, 29개 테이블) → 임시 DB 삭제. 타이머 enabled/active, 다음 2026-10-30 04:01:11 KST. 전체 사용자 행 내용 비교·파일 실제 복구·예약 최초 실행은 미검증. 앱 자동 테스트 집계와 별도."
     }
   ],
   "cases": [
