@@ -44,14 +44,16 @@ def mock_provider(monkeypatch, provider, identity='12345'):
 
 @pytest.mark.parametrize('provider',['kakao','naver'])
 def test_social_signup_requires_verified_browser_proof(client, db_session, region, monkeypatch, provider):
-    payload={'login_provider':provider.upper(),'social_id':'12345','nickname':'소셜주민','region_id':region.id}
+    payload={'ticket':'x'*32,'nickname':'소셜주민','region_id':region.id,
+             'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'}
     assert client.post('/auth/social/signup',json=payload).status_code==401
     state=begin(client,monkeypatch,provider)
     mock_provider(monkeypatch,provider)
     callback=client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False)
     assert callback.status_code==307 and '/signup?' in callback.headers['location']
     assert 'access_token' not in callback.headers['location']
-    forged=client.post('/auth/social/signup',json={**payload,'social_id':'forged-identity'})
+    payload['ticket']=parse_qs(urlsplit(callback.headers['location']).query)['ticket'][0]
+    forged=client.post('/auth/social/signup',json={**payload,'ticket':'x'*32})
     assert forged.status_code==401
     created=client.post('/auth/social/signup',json=payload)
     assert created.status_code==200 and created.json()['access_token']
@@ -75,24 +77,27 @@ def test_existing_social_login_exchanges_browser_bound_code_once(client, db_sess
     assert exchange.status_code==200 and 'access_token' in exchange.json()
     assert exchange.headers['cache-control']=='no-store'
     assert client.post('/auth/social/exchange',json={'code':code}).status_code==401
-    assert client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False).status_code==401
+    assert_oauth_failure(client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False))
     # A social-only account must not cause a bcrypt exception on local login.
     assert client.post('/auth/login',json={'email':user.email,'password':'incorrect-password'}).status_code==400
 
 
 def test_state_is_required_expires_and_cannot_cross_providers(client, db_session, monkeypatch):
     state=begin(client,monkeypatch,'naver')
-    assert client.get('/auth/naver/callback',params={'code':'x','state':'TEST'},follow_redirects=False).status_code==401
-    assert client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False).status_code==401
+    browser = client.cookies.get(BROWSER_COOKIE)
+    assert_oauth_failure(client.get('/auth/naver/callback',params={'code':'x','state':'TEST'},follow_redirects=False))
+    client.cookies.set(BROWSER_COOKIE, browser, domain='testserver.local', path='/auth')
+    assert_oauth_failure(client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False))
+    client.cookies.set(BROWSER_COOKIE, browser, domain='testserver.local', path='/auth')
     grant=db_session.get(models.AuthGrant,digest(state))
     grant.expires_at=datetime.utcnow()-timedelta(seconds=1);db_session.flush()
-    assert client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False).status_code==401
+    assert_oauth_failure(client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False))
 
 
 def test_state_from_another_browser_is_rejected(client, monkeypatch):
     state=begin(client,monkeypatch,'naver')
     client.cookies.clear()
-    assert client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False).status_code==401
+    assert_oauth_failure(client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False))
 
 
 @pytest.mark.parametrize('identity',[None,'',False])
@@ -100,7 +105,8 @@ def test_invalid_provider_identity_never_issues_local_credentials(client, monkey
     state=begin(client,monkeypatch,'naver')
     mock_provider(monkeypatch,'naver',identity)
     result=client.get('/auth/naver/callback',params={'code':'x','state':state},follow_redirects=False)
-    assert result.status_code==502 and 'access_token' not in result.text
+    assert_oauth_failure(result)
+    assert 'access_token' not in result.text
 
 
 def test_provider_timeout_has_safe_error_and_consumes_state(client, monkeypatch):
@@ -108,8 +114,9 @@ def test_provider_timeout_has_safe_error_and_consumes_state(client, monkeypatch)
     def fail(*a,**k): raise requests.Timeout('private-provider-details')
     monkeypatch.setattr(requests,'post',fail)
     result=client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False)
-    assert result.status_code==502 and 'private-provider-details' not in result.text
-    assert client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False).status_code==401
+    assert_oauth_failure(result)
+    assert 'private-provider-details' not in result.text
+    assert_oauth_failure(client.get('/auth/kakao/callback',params={'code':'x','state':state},follow_redirects=False))
 
 
 def test_production_requires_callback_config_and_sets_secure_cookies(client,monkeypatch):
@@ -125,3 +132,12 @@ def test_production_requires_callback_config_and_sets_secure_cookies(client,monk
     assert 'secure' in result.headers['set-cookie'].lower()
     assert parse_qs(urlsplit(result.headers['location']).query)['redirect_uri']==[
         'https://api.community.example.test/auth/naver/callback']
+
+
+def assert_oauth_failure(response):
+    assert response.status_code == 307
+    location = urlsplit(response.headers['location'])
+    assert location.path == '/login'
+    assert parse_qs(location.query) == {'error': ['oauth_failed']}
+    assert not location.fragment
+    assert response.headers['cache-control'] == 'no-store'

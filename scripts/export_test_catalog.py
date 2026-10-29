@@ -109,6 +109,7 @@ def pytest_cases(report):
             elif '/tests/system/' in path: category,level='시스템','업무 흐름(API·DB)'
             elif '/tests/integration/' in path: category,level='통합','API·PostgreSQL'
             elif path.endswith('test_api_smoke.py'): category,level='통합','실행 서버 스모크'
+            elif '/tests/test_' in path: category,level='통합','격리 SQLite·API 계약'
             else: raise ValueError('Unclassified test: '+path)
             state='실패' if test.find('failure') is not None or test.find('error') is not None else (
                 '건너뜀' if test.find('skipped') is not None else '통과')

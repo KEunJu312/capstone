@@ -32,7 +32,9 @@ try:
     from app import models
     Base.metadata.create_all(engine)
     import pytest
-    code = pytest.main(sys.argv[1:] or [str(root / "backend/tests"), "-q"])
+    code = pytest.main(sys.argv[1:] or [str(root / "backend/tests"), "-q",
+        "--ignore=" + str(root / "backend/tests/test_api_smoke.py"),
+        "--ignore=" + str(root / "backend/tests/test_issue_regressions.py")])
 finally:
     with admin_engine.begin() as connection:
         connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
