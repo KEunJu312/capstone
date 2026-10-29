@@ -35,18 +35,20 @@ export default function Navbar() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, {
         headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
       });
+      if (localStorage.getItem("token") !== token) return;
       if (res.status === 401) {
         clearAuthState();
         return;
       }
       if (res.ok) {
         const data = await res.json();
+        if (localStorage.getItem("token") !== token) return;
         setNotifications(Array.isArray(data) ? data : []); setNotificationError("");
       } else {
         setNotificationError("알림을 불러오지 못했습니다.");
       }
     } catch (e) {
-      setNotificationError("알림을 불러오지 못했습니다.");
+      if (localStorage.getItem("token") === token) setNotificationError("알림을 불러오지 못했습니다.");
     }
   }, [clearAuthState]);
 
@@ -79,8 +81,10 @@ export default function Navbar() {
         }
       } catch (e) {
         // 백엔드 서버가 꺼져 있을 때 콘솔 빨간줄 에러 방지
-        setIsLoggedIn(false);
-        setIsAdmin(false);
+        if (localStorage.getItem("token") === token) {
+          setIsLoggedIn(false);
+          setIsAdmin(false);
+        }
       }
     };
 
@@ -100,6 +104,7 @@ export default function Navbar() {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications/${noti.id}/read`, {
           method: "PATCH", headers: { Authorization: `Bearer ${token}` }
         });
+        if (localStorage.getItem("token") !== token) return;
         if (res.status === 401) {
           clearAuthState();
           router.replace("/login");
@@ -109,6 +114,7 @@ export default function Navbar() {
       } catch (e) {}
     }
     
+    if (localStorage.getItem("token") !== token) return;
     setShowNoti(false);
     
     let targetLink = noti.link;

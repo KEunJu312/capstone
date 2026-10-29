@@ -119,11 +119,12 @@ def pytest_cases(report):
                 '건너뜀' if test.find('skipped') is not None else '통과')
             command='python scripts/run_backend_tests.py '+path+' -q'
             if path.startswith('scripts/tests/'):
-                command='python -m pytest '+path+' -q'
+                command='python -m unittest '+path.removesuffix('.py').replace('/', '.')+' -v'
             if path.endswith('test_api_smoke.py'):
                 command='cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q'
             cases.append(record(path,name,category,level,command,state,at,float(test.get('time','0')),
-                                line,checks,'pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.'))
+                                line,checks,('Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함.'
+                                    if path.startswith('scripts/tests/') else 'pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.')))
     if not cases: raise ValueError('Empty pytest report: '+str(report))
     return cases
 
@@ -347,7 +348,8 @@ def main():
         cases=[];runs=[]
         for report in args.pytest_report:
             imported=pytest_cases(report);cases+=imported
-            runs.append({'runner':'pytest','report':report.name,'count':len(imported)})
+            runner='unittest (Linux)' if all(case['path'].startswith('scripts/tests/') for case in imported) else 'pytest'
+            runs.append({'runner':runner,'report':report.name,'count':len(imported)})
         if args.jest_report:
             imported=jest_cases(args.jest_report);cases+=imported
             runs.append({'runner':'Jest','report':args.jest_report.name,'count':len(imported)})

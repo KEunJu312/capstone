@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import HomePage from "../page";
 import Navbar from "../components/Navbar";
 import NotificationsPage from "../notifications/page";
@@ -27,6 +27,30 @@ describe("홈, 알림, 내비게이션", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it.each([200, 401])("이전 계정의 늦은 알림 응답 %s가 새 로그인과 알림을 덮어쓰지 않는다", async status => {
+    configureNavigation('/posts');
+    localStorage.setItem("token", "old-session");
+    let resolveOld!: (response: Response) => void;
+    jest.spyOn(globalThis,"fetch").mockImplementation((input,options) => {
+      const token=(options?.headers as {Authorization?:string})?.Authorization;
+      if (String(input).endsWith('/users/me')) return Promise.resolve(jsonResponse({is_admin:token==='Bearer new-session'}));
+      if (token==='Bearer old-session') return new Promise(done=>{resolveOld=done;});
+      return Promise.resolve(jsonResponse([{id:2,message:'새 계정 알림',is_read:false,created_at:'2026-10-29'},
+        {id:3,message:'두 번째 새 알림',is_read:false,created_at:'2026-10-29'}]));
+    });
+    renderWithToast(<Navbar />);
+    await waitFor(()=>expect(resolveOld).toBeDefined());
+    act(()=>{localStorage.setItem('token','new-session');window.dispatchEvent(new Event('auth-changed'));});
+    expect(await screen.findByRole('link',{name:'관리자'})).toBeInTheDocument();
+    await act(async()=>{resolveOld(jsonResponse([{id:1,message:'이전 계정 알림',is_read:false}],status));});
+    expect(localStorage.getItem('token')).toBe('new-session');
+    expect(screen.getByRole('link',{name:'관리자'})).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'알림',exact:true})).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('button',{name:/알림/}));
+    expect(await screen.findByText('새 계정 알림')).toBeInTheDocument();
+    expect(screen.queryByText('이전 계정 알림')).not.toBeInTheDocument();
   });
 
   it("홈에서 주요 기능으로 가는 빠른 이동 메뉴를 제공한다", async () => {
