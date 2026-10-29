@@ -1,0 +1,17 @@
+[Unit]
+Description=Capstone database and files backup to S3
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+EnvironmentFile=/etc/capstone-backup.env
+Environment=AWS_PAGER=
+ExecStart=/usr/bin/python3 /opt/capstone-backup/backup_ec2.py
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
