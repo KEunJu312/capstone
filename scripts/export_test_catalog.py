@@ -109,6 +109,7 @@ def pytest_cases(report):
             elif '/tests/system/' in path: category,level='시스템','업무 흐름(API·DB)'
             elif '/tests/integration/' in path: category,level='통합','API·PostgreSQL'
             elif path.endswith('test_api_smoke.py'): category,level='통합','실행 서버 스모크'
+            elif '/tests/test_' in path: category,level='통합','격리 SQLite·API 계약'
             else: raise ValueError('Unclassified test: '+path)
             state='실패' if test.find('failure') is not None or test.find('error') is not None else (
                 '건너뜀' if test.find('skipped') is not None else '통과')
@@ -285,7 +286,7 @@ def export(snapshot, output):
     evidence=wb.create_sheet('실행기록')
     evidence.append(['검증 시각(KST)','러너','입력 보고서','실행 건수','정제된 근거'])
     for run in snapshot['runs']:
-        evidence.append([snapshot['observed_at'],run['runner'],run['report'],run['count'],'latest_results.json; 로그 원문·자격증명 미포함'])
+        evidence.append([run.get('observed_at', snapshot['observed_at']),run['runner'],run['report'],run['count'],run.get('note', 'latest_results.json; 로그 원문·자격증명 미포함')])
     evidence.append([generated,'목록 수집','브라우저 테스트 소스',len(browser_cases()),'목록만 수집: 이번 실행하지 않음'])
     for col,width in zip('ABCDE',[28,24,35,18,75]): evidence.column_dimensions[col].width=width
     evidence.freeze_panes='A2';evidence.auto_filter.ref=evidence.dimensions

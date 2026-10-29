@@ -9,9 +9,12 @@ from app.security import create_access_token
 from app import models
 
 @pytest.mark.parametrize('password', ['안전한비밀번호🔐', '😀'*18, 'a'*72, ' spaces preserved '])
-def test_unicode_password_roundtrip(client, region, password):
+def test_unicode_password_roundtrip(client, region, password, db_session):
     payload=dict(email='edge@example.test', password=password, nickname='입력검증', region_id=region.id)
-    assert client.post('/auth/signup', json=payload).status_code==201
+    # Existing passwords remain usable; new signup has a separate stronger policy.
+    from app.security import hash_password
+    db_session.add(models.User(email=payload['email'], password=hash_password(password), nickname=payload['nickname'], region_id=region.id, login_provider='LOCAL'))
+    db_session.commit()
     assert client.post('/auth/login', json={k:payload[k] for k in ('email','password')}).status_code==200
     assert client.post('/auth/login', json={'email':payload['email'],'password':'wrong🔐password'}).status_code==400
 
@@ -114,15 +117,14 @@ def test_all_migrations_build_current_model_columns(db_session):
     schema='migration_check_'+uuid.uuid4().hex
     connection.execute(text(f'CREATE SCHEMA {schema}'))
     connection.execute(text(f'SET LOCAL search_path TO {schema}'))
-    revisions={}
-    for path in (Path(__file__).resolve().parents[2]/'alembic/versions').glob('*.py'):
-        spec=importlib.util.spec_from_file_location('migration_check',path)
-        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        revisions[module.down_revision]=module
-    previous=None
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    config = Config()
+    config.set_main_option('script_location', str(Path(__file__).resolve().parents[2]/'alembic'))
+    script = ScriptDirectory.from_config(config)
     with Operations.context(MigrationContext.configure(connection)):
-        while previous in revisions:
-            migration=revisions[previous];migration.upgrade();previous=migration.revision
+        for revision in reversed(list(script.walk_revisions())):
+            revision.module.upgrade()
     inspector=inspect(connection)
     for table in Base.metadata.sorted_tables:
         assert inspector.has_table(table.name), table.name
