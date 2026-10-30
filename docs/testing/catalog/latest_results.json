@@ -3,12 +3,17 @@
   "tested_commit": "3b56e2b80324573dd23fac8a17c242b07a7e4a0e",
   "application_fingerprint": "aca3351325819929595e16e1a64e66db2505cec41e71f2f47e707ad5f47aee12",
   "run_started_at": "2026-10-30T00:37:57.099404+00:00",
-  "observed_at": "2026-10-30 09:38:52",
+  "observed_at": "2026-10-30 09:49:37",
   "runs": [
     {
       "runner": "pytest",
       "report": "backend.xml",
       "count": 227
+    },
+    {
+      "runner": "pytest",
+      "report": "smoke.xml",
+      "count": 3
     },
     {
       "runner": "Jest",
@@ -3193,6 +3198,48 @@
       "seconds": 0.0,
       "line": 68,
       "checks": "post.post_type == 'GENERAL'\npost.is_notice is False\npost.is_anonymous is False",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "IT-DA6692ADBF",
+      "path": "backend/tests/test_api_smoke.py",
+      "name": "test_root_endpoint_returns_success",
+      "category": "통합",
+      "level": "실행 서버 스모크",
+      "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
+      "status": "통과",
+      "at": "2026-10-30 09:49:16",
+      "seconds": 0.495,
+      "line": 10,
+      "checks": "response.status_code == 200\nisinstance(data, dict)\n'message' in data",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "IT-145BF77B31",
+      "path": "backend/tests/test_api_smoke.py",
+      "name": "test_regions_endpoint_returns_a_list",
+      "category": "통합",
+      "level": "실행 서버 스모크",
+      "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
+      "status": "통과",
+      "at": "2026-10-30 09:49:16",
+      "seconds": 0.437,
+      "line": 21,
+      "checks": "response.status_code == 200\nisinstance(data, list)",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
+    },
+    {
+      "id": "IT-BBD30783CF",
+      "path": "backend/tests/test_api_smoke.py",
+      "name": "test_giheung_gu_is_registered",
+      "category": "통합",
+      "level": "실행 서버 스모크",
+      "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
+      "status": "통과",
+      "at": "2026-10-30 09:49:16",
+      "seconds": 0.431,
+      "line": 31,
+      "checks": "response.status_code == 200\nany(('기흥구' in region.get('name', '') for region in data))",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
     },
     {

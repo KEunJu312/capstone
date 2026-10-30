@@ -1,0 +1,46 @@
+{
+  "source_commit": "421e5a34123417a759030b84d48d353b18db6ac3",
+  "source_archive_sha256": "6d26c934d176f3908b77461783b0902f2f28a397baecb6df31bd0382889c2219",
+  "backend_tag": "capstone-backend:profile-admin-421e5a3",
+  "frontend_tag": "capstone-frontend:profile-admin-421e5a3",
+  "backend_image": "sha256:2246d09abe7e712223bda2e2c7c459695e4b3886a8b27ab243dc37dfdd011684",
+  "frontend_image": "sha256:2816e2ecddd2a13e154784053c6ab767685d915ed3f1c8076baa3f7bfd2830fc",
+  "production_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "project": "capstone-profile-admin-20261030",
+  "db_revision": "l912_issue_follow_unique",
+  "data_counts_unchanged": true,
+  "rollback_containers": [
+    "backend-rollback-profile-admin-20261030",
+    "frontend-rollback-profile-admin-20261030"
+  ],
+  "artifacts_sha256": {
+    "database.dump": "4c84b6562065afd99695db5d5f8e1b9781156766628d4610035ea0c835750132",
+    "files.tar.gz": "f714ed76d5bef520e1234802bfc704340591a3dfe5412706be68195d4763b29f",
+    "source.tar": "6d26c934d176f3908b77461783b0902f2f28a397baecb6df31bd0382889c2219"
+  },
+  "backend_python_files_verified": 46,
+  "tests": {
+    "backend": 227,
+    "jest": 83,
+    "live_http": 3
+  },
+  "remaining_disk": "2.7GB / 86% used",
+  "live_profile_check": {
+    "posts": "no_public_fixture",
+    "volunteers": {
+      "detail_contract": true,
+      "list_excludes_photo": true,
+      "photo_present": false,
+      "photo_get_ok": false
+    }
+  },
+  "off_host_backup_hash_verified": true,
+  "restore_rehearsal_performed": false
+}
