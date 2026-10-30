@@ -142,6 +142,8 @@ describe("동네 소식 및 게시글", () => {
           user_id: 8, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW",
           admin_memo: null, created_at: "2026-10-13T00:00:00", updated_at: null,
           is_notice: false, author_nickname: "주민",
+          author_profile_image_url: "/uploads/profile_" + "a".repeat(32) + ".png",
+          email: "must-not-show@example.test",
         }));
       }
       if (url.endsWith("/comments")) {
@@ -171,6 +173,10 @@ describe("동네 소식 및 게시글", () => {
     renderWithToast(<PostDetailPage />);
 
     expect(await screen.findByRole("heading", { name: "생활 소음 개선 제안" })).toBeInTheDocument();
+    expect(screen.getByRole('group',{name:'작성자'})).toHaveTextContent('주민');
+    expect(screen.getByRole('img',{name:'프로필 사진'})).toHaveAttribute('src',expect.stringContaining('/uploads/profile_'));
+    expect(screen.queryByText('must-not-show@example.test')).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url])=>/\/users\/\d+(?:\/|$)/.test(String(url)))).toBe(false);
     expect(screen.getByText("함께 의견을 모아요.")).toBeInTheDocument();
     const likeButton = screen.getByRole("button", { name: /좋아요/ });
     fireEvent.click(likeButton);

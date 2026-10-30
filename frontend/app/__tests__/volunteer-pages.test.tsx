@@ -141,6 +141,9 @@ describe("지역 참여", () => {
           end_date: new Date(Date.now() + 86400000).toISOString().replace(/Z$/, ""),
           user_id: 9,
           created_at: "2026-10-13T00:00:00",
+          author_nickname: "산책주최자",
+          author_profile_image_url: "/uploads/profile_" + "b".repeat(32) + ".jpg",
+          email: "host-private@example.test",
         }));
       }
       return Promise.resolve(jsonResponse({}));
@@ -148,6 +151,10 @@ describe("지역 참여", () => {
     renderWithToast(<VolunteerDetailPage />);
 
     expect(await screen.findByRole("heading", { name: "공원 정화 활동" })).toBeInTheDocument();
+    expect(screen.getByRole('group',{name:'주최자'})).toHaveTextContent('산책주최자');
+    expect(screen.getByRole('img',{name:'프로필 사진'})).toHaveAttribute('src',expect.stringContaining('/uploads/profile_'));
+    expect(screen.queryByText('host-private@example.test')).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url])=>/\/users\/\d+(?:\/|$)/.test(String(url)))).toBe(false);
     expect(screen.getByText("기흥 호수공원")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /참여 신청하기/ }));
     fireEvent.click(await screen.findByRole("button", { name: "확인" }));

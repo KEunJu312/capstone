@@ -71,6 +71,7 @@ export default function SignupPage() {
           const data = await accountRequest<{ email_ticket: string; message: string }>("/auth/signup/email/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
           setEmailTicket(data.email_ticket); setCode(""); setMessage(data.message);
         }); }}><label>이메일 인증번호<input required pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" inputMode="numeric" value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-secondary">이메일 확인</button></form>}
+        {message && <p role="status" className="seed-callout account-success">{message}</p>}
       </section>}
       <form onSubmit={event => { event.preventDefault(); void perform(signup); }}>
         {!social && <><label>비밀번호<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} pattern={PASSWORD_PATTERN} title={PASSWORD_HELP} value={password} onChange={event => setPassword(event.target.value)} /></label><p className="seed-description">{PASSWORD_HELP}</p><label>비밀번호 확인<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label></>}
@@ -82,6 +83,6 @@ export default function SignupPage() {
       <p className="auth-footer">이미 가입하셨나요? <Link href="/login">로그인</Link></p>
       {!social && <div className="auth-social-links"><a className="auth-naver" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/naver/login?intent=signup`}>네이버로 시작하기</a><a className="auth-kakao" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/kakao/login?intent=signup`}>카카오로 시작하기</a></div>}
     </>}
-    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}{message && <p role="status" className="seed-callout account-success">{message}</p>}
+    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}{social && message && <p role="status" className="seed-callout account-success">{message}</p>}
   </section></main>;
 }

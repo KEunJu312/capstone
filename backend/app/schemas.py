@@ -119,6 +119,10 @@ class PostResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class PostDetailResponse(PostResponse):
+    author_profile_image_url: Optional[str] = None
+
+
 # 기존 PostResponse 모델 아래에 추가하세요.
 
 class CommentCreate(PlainTextInput):
@@ -219,6 +223,11 @@ class VolunteerResponse(ActivityPlace):
 
     class Config:
         from_attributes = True
+
+class VolunteerDetailResponse(VolunteerResponse):
+    author_nickname: str = "동네 이웃"
+    author_profile_image_url: Optional[str] = None
+
 
 class VolunteerApplicationResponse(BaseModel):
     id: int

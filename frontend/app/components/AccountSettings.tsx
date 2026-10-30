@@ -8,7 +8,7 @@ import { useToast } from "./ToastContext";
 import IdentityVerification from "./IdentityVerification";
 import ResidenceVerification, { type ResidenceInfo } from "./ResidenceVerification";
 
-type Info = ResidenceInfo & { email: string | null; phone_number?: string | null; country?: string; phone_verified_at?: string | null; email_verified_at?: string | null; created_at?: string; login_provider?: string; has_password?: boolean };
+type Info = ResidenceInfo & { is_admin?: boolean; email: string | null; phone_number?: string | null; country?: string; phone_verified_at?: string | null; email_verified_at?: string | null; created_at?: string; login_provider?: string; has_password?: boolean };
 type Options = { email_enabled: boolean; phone_enabled: boolean; phone_message: string };
 
 export default function AccountSettings({ info, onUpdate, onLogout }: { info: Info; onUpdate: () => void; onLogout: () => void }) {
@@ -22,41 +22,45 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [emailMessage, setEmailMessage] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
   useEffect(() => { accountRequest<Options>("/account/verification-options").then(setOptions).catch(error => setError(error.message)); }, []);
-  const perform = async (action: () => Promise<void>) => {
-    setBusy(true); setError(""); setMessage("");
-    try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
+  const perform = async (action: () => Promise<void>, email = false) => {
+    setBusy(true); setError(""); setMessage(""); setEmailMessage(""); setEmailError("");
+    try { await action(); } catch (error) { (email ? setEmailError : setError)((error as Error).message); } finally { setBusy(false); }
   };
   return <div className="space-y-6">
     <section className="seed-panel account-form">
       <h2>계정 정보</h2>
       <dl className="account-info-list">
-        <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
+        <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
         <div><dt>가입일</dt><dd>{info.created_at ? new Date(info.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</dd></div>
         <div><dt>로그인 방식</dt><dd>{info.login_provider === "KAKAO" ? "카카오" : info.login_provider === "NAVER" ? "네이버" : "이메일"}</dd></div>
-        <div><dt>본인인증</dt><dd>{info.phone_verified_at ? "휴대폰 본인확인 완료" : "미인증"}</dd></div>
+        <div><dt>본인인증</dt><dd>{info.is_admin ? "관리자 인증 면제" : info.phone_verified_at ? "휴대폰 본인확인 완료" : "미인증"}</dd></div>
         <div><dt>전화번호</dt><dd>{info.phone_verified_at && info.phone_number ? info.phone_number.replace(/^(010)(\d{4})(\d{4})$/, "$1-$2-$3") : "본인확인 후 자동 등록"}</dd></div>
         <div><dt>국가</dt><dd>대한민국 (+82)</dd></div>
       </dl>
-      <div>
+      {!info.is_admin && <div>
         <p className="seed-description mb-3">전화번호는 휴대폰 본인확인 결과로 자동 등록됩니다. 번호가 변경되었다면 다시 본인확인해 주세요.</p>
         <IdentityVerification disabled={!options?.phone_enabled || (info.login_provider === "LOCAL" && !info.email_verified_at)} onComplete={data => { setMessage(data.message); onUpdate(); }} />
         {info.login_provider === "LOCAL" && !info.email_verified_at && <p className="seed-description">아래에서 가입 이메일을 먼저 인증해 주세요.</p>}
         {options?.phone_enabled && <p className="seed-description">{options.phone_message}</p>}
         {!options?.phone_enabled && <p className="seed-description">휴대폰 본인확인 서비스 준비 중입니다. 소셜 로그인만으로 본인확인 완료 처리하지 않습니다.</p>}
-      </div>
-      <div className="account-separator">
+      </div>}
+      {!info.is_admin && <div className="account-separator" role="group" aria-label="이메일 인증">
         <h3>이메일 인증</h3>
         <button type="button" disabled={busy || !info.email || !!info.email_verified_at} className="seed-button seed-button-secondary" onClick={() => void perform(async () => {
           const data = await accountRequest<{ challenge_id: string; message: string }>("/account/email-verification/request", { method: "POST", signal: AbortSignal.timeout(30000) });
-          setChallenge(data.challenge_id); setMessage(data.message);
-        })}>{info.email_verified_at ? "인증 완료" : "인증번호 받기"}</button>
+          setChallenge(data.challenge_id); setEmailMessage(data.message);
+        }, true)}>{info.email_verified_at ? "인증 완료" : "인증번호 받기"}</button>
         {challenge && <form onSubmit={event => { event.preventDefault(); void perform(async () => {
           const data = await accountRequest<{ message: string }>("/account/email-verification/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
-          setChallenge(""); setCode(""); setMessage(data.message); onUpdate();
-        }); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-primary">이메일 인증하기</button></form>}
-      </div>
+          setChallenge(""); setCode(""); setEmailMessage(data.message); onUpdate();
+        }, true); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-primary">이메일 인증하기</button></form>}
+        {emailError && <p role="alert" className="seed-callout seed-callout-danger">{emailError}</p>}
+        {emailMessage && <p role="status" className="seed-callout account-success">{emailMessage}</p>}
+      </div>}
     </section>
     <ResidenceVerification info={info} onUpdate={onUpdate} />
     <section className="seed-panel account-form">

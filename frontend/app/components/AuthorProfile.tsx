@@ -1,0 +1,22 @@
+"use client";
+import { useState } from "react";
+import SeedIcon from "./SeedIcon";
+
+export default function AuthorProfile({ nickname, photo, label = "작성자" }: {
+  nickname?: string | null; photo?: string | null; label?: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState("");
+  const name = nickname?.trim() || "동네 이웃";
+  const path = photo && /^\/uploads\/profile_[a-f0-9]{32}\.(jpg|png)$/.test(photo) ? photo : "";
+  const src = path ? `${(process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "")}${path}` : "";
+  return <div className="detail-author-profile" role="group" aria-label={label}>
+    <span className="mypage-avatar detail-author-avatar">
+      {src && src !== failedSrc
+        ? <img src={src} alt="프로필 사진" width={40} height={40} onError={() => setFailedSrc(src)} />
+        : <SeedIcon name="profile" />}
+    </span>
+    <span className="detail-author-copy">{label === "주최자" && <span className="detail-author-label">주최자</span>}
+      <span className="detail-author-name">{name}</span>
+    </span>
+  </div>;
+}

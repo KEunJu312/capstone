@@ -11,6 +11,7 @@ import Script from "next/script"; //  Next.js 공식 Script 컴포넌트 추가
 import { useToast } from "@/app/components/ToastContext";
 import { ActivityCategorySelect, ActivityTypeIcon } from "../../components/ActivityCategory";
 import ActivityPlacePicker from "../../components/ActivityPlacePicker";
+import AuthorProfile from "../../components/AuthorProfile";
 import { activityCategory, emptyPlace, type ServiceCategory, type ActivityPlace } from "../../lib/activity";
 
 interface Volunteer {
@@ -30,6 +31,8 @@ interface Volunteer {
   end_date: string;
   user_id: number;
   created_at: string;
+  author_nickname?: string | null;
+  author_profile_image_url?: string | null;
 }
 
 export default function VolunteerDetailPage({ params }: { params?: { id: string } } = {}) {
@@ -326,6 +329,9 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           )}
             </div>
             <ActivityTypeIcon value={volunteer.service_category} />
+          </div>
+          <div className="activity-detail-author">
+            <AuthorProfile label="주최자" nickname={volunteer.author_nickname} photo={volunteer.author_profile_image_url} />
           </div>
           {isEditing && <div className="space-y-5 mb-6">
             <ActivityCategorySelect value={editCategory} onChange={setEditCategory} />

@@ -3,7 +3,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional, Literal
 from pydantic import BaseModel, Field
 from app.uploads import read_image, commit_submission
@@ -14,7 +14,7 @@ import uuid
 import math
 from app.database import get_db
 from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory, Region
-from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
+from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerDetailResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 from app.dependencies import get_current_admin
 from app.models import PointHistory, PointLog
@@ -194,11 +194,13 @@ def cancel_volunteer_application(volunteer_id: int, db: Session = Depends(get_db
 # --- [상세 페이지용 API 추가] ---
 
 # 5. 특정 참여/봉사 활동 상세 조회
-@router.get("/{volunteer_id}", response_model=VolunteerResponse)
+@router.get("/{volunteer_id}", response_model=VolunteerDetailResponse)
 def get_volunteer(volunteer_id: int, db: Session = Depends(get_db)):
-    vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).first()
+    vol = db.query(Volunteer).options(joinedload(Volunteer.author)).filter(Volunteer.id == volunteer_id).first()
     if not vol:
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
+    vol.author_nickname = vol.author.nickname if vol.author and vol.author.nickname else "동네 이웃"
+    vol.author_profile_image_url = vol.author.profile_image_url if vol.author else None
     return vol
 
 # 6. 현재 신청 현황 및 내 신청 여부 조회

@@ -20,7 +20,7 @@ from datetime import timedelta
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
 from app.models import Post, User, Comment, PostLike, Region
-from app.schemas import PostCreate, PostResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
+from app.schemas import PostCreate, PostResponse, PostDetailResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
 from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 # 기존 get_current_user 옆에 get_current_admin을 추가하세요.
 from app.dependencies import get_current_user, get_current_admin
@@ -176,12 +176,13 @@ def get_hot_issues(db: Session = Depends(get_db), viewer: Optional[User] = Depen
 # 기존 코드 시작: @router.get("/{post_id}", response_model=PostResponse)
 
 # 3. 게시글 상세 조회
-@router.get("/{post_id}", response_model=PostResponse)
+@router.get("/{post_id}", response_model=PostDetailResponse)
 def get_post(post_id: int, db: Session = Depends(get_db)):
-    post = db.query(Post).filter(Post.id == post_id).first()
+    post = db.query(Post).options(joinedload(Post.author), joinedload(Post.region)).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
 
+    post.author_profile_image_url = post.author.profile_image_url if post.author and not post.is_anonymous else None
     return with_reaction_counts(db, [post])[0]
 
 # 게시글 수정 (작성자 또는 관리자 전용)

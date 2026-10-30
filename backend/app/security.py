@@ -103,7 +103,7 @@ def ensure_not_blocked(db, actor_id, owner_id):
 
 
 def require_email_verified(user):
-    if user.login_provider == "LOCAL" and not user.email_verified_at:
+    if not user.is_admin and user.login_provider == "LOCAL" and not user.email_verified_at:
         raise HTTPException(403, "계정 정보에서 가입 이메일을 인증해 주세요.")
 
 
@@ -114,7 +114,7 @@ def residence_valid(user):
 
 def require_community_access(user):
     require_email_verified(user)
-    if not user.phone_verified_at or not user.identity_reference_hash:
+    if not user.is_admin and (not user.phone_verified_at or not user.identity_reference_hash):
         raise HTTPException(403, "본인확인을 진행해주세요.")
     if not residence_valid(user):
         raise HTTPException(403, "거주 지역 인증을 진행해주세요.")

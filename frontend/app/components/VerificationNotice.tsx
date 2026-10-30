@@ -11,8 +11,8 @@ export default function VerificationNotice() {
     const update = () => {
       const token = localStorage.getItem("token");
       if (!token) { if (active) setMissing([]); return; }
-      accountRequest<{ phone_verified_at?: string; residence_valid?: boolean }>("/users/me").then(info => {
-        if (active && localStorage.getItem("token") === token) setMissing([...(!info.phone_verified_at ? ["본인확인을 진행해주세요."] : []), ...(!info.residence_valid ? ["거주 지역 인증을 진행해주세요."] : [])]);
+      accountRequest<{ phone_verified_at?: string; residence_valid?: boolean; is_admin?: boolean }>("/users/me").then(info => {
+        if (active && localStorage.getItem("token") === token) setMissing([...(!info.is_admin && !info.phone_verified_at ? ["본인확인을 진행해주세요."] : []), ...(!info.residence_valid ? ["거주 지역 인증을 진행해주세요."] : [])]);
       }).catch(() => {});
     };
     update(); window.addEventListener("focus", update); window.addEventListener("auth-changed", update);
