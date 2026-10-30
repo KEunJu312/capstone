@@ -21,7 +21,7 @@ from app.security import get_current_user, hash_password, verify_password, requi
 from app.account_flows import digest, POLICY_VERSION
 from app.passwords import validate_password
 from app.uploads import read_image, commit_submission, delete_profile_image
-from app.identity import identity_ready, identity_config, identity_fingerprint, fetch_identity
+from app.identity import identity_ready, identity_config, identity_fingerprint, fetch_identity, signup_identity_ready
 
 router = APIRouter(prefix="/account", tags=["Account"])
 
@@ -189,7 +189,7 @@ def verify_residence(payload: ResidenceInput, db: Session = Depends(get_db), use
 
 @router.get("/verification-options")
 def verification_options():
-    return {"email_enabled": email_ready(), "phone_enabled": identity_ready(),
+    return {"email_enabled": email_ready(), "phone_enabled": identity_ready(), "signup_enabled": signup_identity_ready(),
         "phone_message": "테스트 인증은 실제 본인확인으로 저장하지 않습니다." if os.getenv("PORTONE_IDENTITY_MODE", "test") == "test" else "포트원 통합인증으로 본인확인합니다."}
 
 

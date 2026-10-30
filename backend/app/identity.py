@@ -25,6 +25,13 @@ def identity_config():
     return {"store": os.environ["PORTONE_STORE_ID"].strip(), "channel": os.environ["PORTONE_IDENTITY_CHANNEL_KEY"].strip(), "mode": mode, "frontend": frontend}
 
 
+def signup_identity_ready():
+    try:
+        return identity_config()["mode"] == "live"
+    except HTTPException:
+        return False
+
+
 def identity_fingerprint(user, config):
     return f"portone:{user.id}:{user.session_version}:{config['store']}:{config['channel']}:{config['mode']}"
 

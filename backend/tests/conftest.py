@@ -84,13 +84,13 @@ def client(db_session):
 
 
 @pytest.fixture
-def signup_consent(db_session):
+def signup_consent(db_session, signup_identity_ticket):
     """Seed an already verified email; delivery/confirmation have separate API tests."""
     from types import SimpleNamespace
     from app.account_flows import issue_flow, digest, POLICY_VERSION
     def verified(email):
         _, ticket = issue_flow(db_session, SimpleNamespace(client=None), 'SIGNUP_READY', digest(email.strip().lower()))
-        return dict(email_ticket=ticket, terms_accepted=True, privacy_accepted=True, policy_version=POLICY_VERSION)
+        return dict(email_ticket=ticket, identity_ticket=signup_identity_ticket(ticket), terms_accepted=True, privacy_accepted=True, policy_version=POLICY_VERSION)
     return verified
 
 
@@ -132,7 +132,7 @@ def user_factory(db_session, region):
 
 
 @pytest.fixture
-def verified_signup_payload(db_session, region):
+def verified_signup_payload(db_session, region, signup_identity_ticket):
     from app.account_flows import digest
     def payload(email, **overrides):
         flow_id, nonce = secrets.token_hex(16), secrets.token_hex(32)
@@ -140,5 +140,19 @@ def verified_signup_payload(db_session, region):
             request_hash=digest("test-fixture"), code_hash=digest(flow_id + nonce), expires_at=datetime.utcnow() + timedelta(minutes=10)))
         db_session.flush()
         return {"email": email, "password": "Test-password-123!", "nickname": "테스트이웃", "region_id": region.id,
-            "email_ticket": flow_id + "." + nonce, "terms_accepted": True, "privacy_accepted": True, "policy_version": "2026-10-27", **overrides}
+            "email_ticket": flow_id + "." + nonce, "identity_ticket": signup_identity_ticket(flow_id + "." + nonce), "terms_accepted": True, "privacy_accepted": True, "policy_version": "2026-10-27", **overrides}
     return payload
+
+
+@pytest.fixture
+def signup_identity_ticket(db_session):
+    """Server-only fixture: model a successfully verified LIVE identity, not SDK input."""
+    from types import SimpleNamespace
+    from app.account_flows import issue_flow, digest
+    def create(credential, reference=None, phone=None):
+        reference = reference or secrets.token_hex(32)
+        _, ticket = issue_flow(db_session, SimpleNamespace(client=None), "SIGNUP_IDENTITY_READY", reference,
+            context={"credential_hash": digest(credential), "reference": reference,
+                "phone": phone or "010" + str(secrets.randbelow(100000000)).zfill(8)})
+        return ticket
+    return create

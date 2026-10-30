@@ -171,22 +171,73 @@ def test_concurrent_normalized_email_signup_has_one_account(committed_rows):
     *_,region_id=committed_rows
     email='race-'+uuid.uuid4().hex+'@example.test'
     flow_id, nonce = uuid.uuid4().hex, uuid.uuid4().hex + uuid.uuid4().hex
+    identity_id, identity_nonce = uuid.uuid4().hex, uuid.uuid4().hex + uuid.uuid4().hex
     with Session(engine) as db:
         db.get(models.Region, region_id).name = '경기도 용인시 기흥구'
         db.add(models.AccountChallenge(id=flow_id, purpose='SIGNUP_READY', target_hash=digest(digest(email)),
             request_hash=digest('test'), code_hash=digest(flow_id + nonce), expires_at=datetime.utcnow()+timedelta(minutes=5)))
+        db.add(models.AccountChallenge(id=identity_id, purpose='SIGNUP_IDENTITY_READY', target_hash=digest(email),
+            request_hash=digest('test'), code_hash=digest(identity_id + identity_nonce), expires_at=datetime.utcnow()+timedelta(minutes=5),
+            context={'credential_hash':digest(flow_id+'.'+nonce),'reference':digest(email),'phone':'010'+str(int(uuid.uuid4().hex[:8],16)%100000000).zfill(8)}))
         db.commit()
     try:
         results=race(lambda db: signup(SignupInput(email=email.upper(),password='Test-password-123!',
-            nickname='중복가입',region_id=region_id, email_ticket=flow_id+'.'+nonce,
+            nickname='중복가입',region_id=region_id, email_ticket=flow_id+'.'+nonce, identity_ticket=identity_id+'.'+identity_nonce,
             terms_accepted=True, privacy_accepted=True, policy_version=POLICY_VERSION),db))
         assert results[0]==200 and results[1] in (400,409)
         with Session(engine) as db:
             assert db.query(models.User).filter_by(email=email).count()==1
     finally:
         with Session(engine) as db:
-            db.query(models.AccountChallenge).filter_by(id=flow_id).delete(synchronize_session=False)
+            db.query(models.AccountChallenge).filter(models.AccountChallenge.id.in_([flow_id,identity_id])).delete(synchronize_session=False)
             db.query(models.User).filter_by(email=email).delete(synchronize_session=False)
+            db.commit()
+
+
+def test_concurrent_different_email_signup_for_same_person_creates_one_account(committed_rows):
+    from app.routers.auth import signup, SignupInput
+    from app.account_flows import digest, POLICY_VERSION
+    *_, region_id = committed_rows
+    reference = uuid.uuid4().hex + uuid.uuid4().hex
+    phone = '010' + str(int(uuid.uuid4().hex[:8], 16) % 100000000).zfill(8)
+    payloads, flow_ids = [], []
+    with Session(engine) as db:
+        db.get(models.Region, region_id).name = '경기도 용인시 기흥구'
+        for _ in range(2):
+            email = uuid.uuid4().hex + '@example.test'
+            email_id, identity_id = uuid.uuid4().hex, uuid.uuid4().hex
+            email_nonce, identity_nonce = uuid.uuid4().hex * 2, uuid.uuid4().hex * 2
+            email_ticket, identity_ticket = email_id+'.'+email_nonce, identity_id+'.'+identity_nonce
+            for flow_id, nonce, purpose, target, context in [
+                (email_id, email_nonce, 'SIGNUP_READY', digest(email), None),
+                (identity_id, identity_nonce, 'SIGNUP_IDENTITY_READY', reference,
+                    {'credential_hash':digest(email_ticket),'reference':reference,'phone':phone})]:
+                db.add(models.AccountChallenge(id=flow_id, purpose=purpose, target_hash=digest(target),
+                    request_hash=digest('concurrency-fixture'), code_hash=digest(flow_id+nonce), context=context,
+                    expires_at=datetime.utcnow()+timedelta(minutes=5)))
+                flow_ids.append(flow_id)
+            payloads.append(SignupInput(email=email,password='Test-password-123!',nickname='한사람',region_id=region_id,
+                email_ticket=email_ticket,identity_ticket=identity_ticket,terms_accepted=True,privacy_accepted=True,policy_version=POLICY_VERSION))
+        db.commit()
+    barrier = Barrier(2)
+    def run(payload):
+        with Session(engine) as db:
+            barrier.wait(timeout=10)
+            try:
+                signup(payload, db)
+                return 200
+            except HTTPException as error:
+                db.rollback()
+                return error.status_code
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            assert sorted(executor.map(run,payloads)) == [200,409]
+        with Session(engine) as db:
+            assert db.query(models.User).filter_by(identity_reference_hash=reference).count() == 1
+    finally:
+        with Session(engine) as db:
+            db.query(models.AccountChallenge).filter(models.AccountChallenge.id.in_(flow_ids)).delete(synchronize_session=False)
+            db.query(models.User).filter_by(identity_reference_hash=reference).delete(synchronize_session=False)
             db.commit()
 
 

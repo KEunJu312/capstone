@@ -6,6 +6,7 @@ import { configureNavigation, jsonResponse, renderWithToast } from "../testUtils
 
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
+jest.mock("../components/IdentityVerification", () => ({ __esModule: true, default: ({ disabled, onComplete }: { disabled: boolean; onComplete: (data: { verified: boolean; message: string; signup_identity_ticket: string }) => void }) => <button disabled={disabled} onClick={() => onComplete({ verified: true, message: "본인확인 완료", signup_identity_ticket: "mock-identity-ticket" })}>휴대폰 본인확인</button> }));
 const request = jest.mocked(accountRequest);
 
 describe("인증 페이지", () => {
@@ -14,7 +15,7 @@ describe("인증 페이지", () => {
     window.history.replaceState({}, "", "/");
     request.mockImplementation(async path => {
       if (path === "/regions") return [{ id: 3, name: "경기도 용인시 기흥구" }];
-      if (path === "/account/verification-options") return { email_enabled: true, phone_enabled: false };
+      if (path === "/account/verification-options") return { email_enabled: true, phone_enabled: false, signup_enabled: true };
       if (path === "/auth/signup/email/request") return { challenge_id: "a".repeat(32), message: "인증번호를 요청했습니다." };
       if (path === "/auth/signup/email/confirm") return { email_ticket: "verified-ticket", message: "이메일을 확인했습니다." };
       return { id: 1 };
@@ -70,6 +71,8 @@ describe("인증 페이지", () => {
     fireEvent.change(await screen.findByLabelText("이메일 인증번호"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "이메일 확인" }));
     await screen.findByRole("button", { name: "이메일 확인 완료" });
+    expect(screen.getByRole("button", { name: "가입 완료" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "휴대폰 본인확인" }));
     fireEvent.change(screen.getByLabelText("비밀번호", { exact: true }), { target: { value: "Signup-test123!" } });
     fireEvent.change(screen.getByLabelText("비밀번호 확인"), { target: { value: "Signup-test123!" } });
     fireEvent.change(screen.getByLabelText("닉네임"), { target: { value: "기흥구 이웃" } });
@@ -77,7 +80,7 @@ describe("인증 페이지", () => {
     fireEvent.click(screen.getByRole("button", { name: "가입 완료" }));
     await screen.findByRole("heading", { name: "가입을 완료했습니다" });
     const call = request.mock.calls.find(([path]) => path === "/auth/signup");
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ email: "resident@example.com", password: "Signup-test123!", region_id: 3, nickname: "기흥구 이웃", email_ticket: "verified-ticket", terms_accepted: true, privacy_accepted: true, policy_version: "2026-10-27" });
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ email: "resident@example.com", password: "Signup-test123!", region_id: 3, nickname: "기흥구 이웃", email_ticket: "verified-ticket", identity_ticket: "mock-identity-ticket", terms_accepted: true, privacy_accepted: true, policy_version: "2026-10-27" });
     expect(localStorage.getItem("token")).toBeNull();
   });
 });

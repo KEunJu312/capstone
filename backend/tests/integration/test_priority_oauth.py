@@ -51,7 +51,7 @@ def mock_provider(monkeypatch, provider, identity='12345'):
 
 
 @pytest.mark.parametrize('provider',['kakao','naver'])
-def test_social_signup_requires_verified_browser_proof(client, db_session, region, monkeypatch, provider):
+def test_social_signup_requires_verified_browser_proof(client, db_session, region, monkeypatch, provider, signup_identity_ticket):
     payload={'login_provider':provider.upper(),'social_id':'12345','nickname':'소셜주민','region_id':region.id}
     assert client.post('/auth/social/signup',json=payload).status_code==422
     assert client.post('/auth/social/signup',json={'ticket':'x'*32,'nickname':'소셜주민','region_id':region.id,
@@ -66,6 +66,7 @@ def test_social_signup_requires_verified_browser_proof(client, db_session, regio
     assert forged.status_code==422
     ticket=parse_qs(urlsplit(callback.headers['location']).query)['ticket'][0]
     payload={'ticket':ticket,'nickname':'소셜주민','region_id':region.id,'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'}
+    payload['identity_ticket'] = signup_identity_ticket(ticket)
 
     created=client.post('/auth/social/signup',json=payload)
     assert created.status_code==200 and created.json()['access_token']
@@ -254,21 +255,21 @@ def test_kakao_secret_failure_has_safe_diagnostic_without_provider_body(client, 
 
 
 @pytest.mark.parametrize('provider', ['naver', 'kakao'])
-def test_offline_social_reset_allows_immediate_verified_signup(client, db_session, user_factory, region, monkeypatch, provider):
+def test_social_deletion_always_records_thirty_day_cooldown(client, db_session, user_factory, region, monkeypatch, provider):
     from app.services.accounts import delete_account
     from app.routers.auth import login_token
     user=user_factory();user.login_provider=provider.upper();user.social_id='12345';user.password=None
     db_session.flush()
     user_id=user.id;token=login_token(user)['access_token']
     count=db_session.query(models.Withdrawal).count()
-    delete_account(db_session,user_id,record_ledger=False)
+    delete_account(db_session,user_id)
     assert db_session.get(models.User,user_id) is None
-    assert db_session.query(models.Withdrawal).count()==count
+    assert db_session.query(models.Withdrawal).count()==count+1
     assert client.get('/users/me',headers={'Authorization':'Bearer '+token}).status_code==401
     state=begin(client,monkeypatch,provider);mock_provider(monkeypatch,provider)
     response=client.get(f'/auth/{provider}/callback',params={'code':'x','state':state},follow_redirects=False)
     ticket=parse_qs(urlsplit(response.headers['location']).query)['ticket'][0]
     result=client.post('/auth/social/signup',json={'ticket':ticket,'region_id':region.id,'nickname':'새소셜주민',
         'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'})
-    assert result.status_code==200 and result.json()['access_token']
+    assert result.status_code==403 and '30' in result.text
 

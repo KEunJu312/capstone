@@ -52,6 +52,14 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
         self.engine.dispose()
         self.mailer.stop(); self.secret.stop(); self.env.stop()
 
+    def verified_signup_identity(self, credential):
+        from types import SimpleNamespace
+        from app.account_flows import digest, issue_flow
+        with self.sessions() as db:
+            _, ticket = issue_flow(db, SimpleNamespace(client=None), "SIGNUP_IDENTITY_READY", credential,
+                context={"credential_hash":digest(credential),"phone":"01012345678","reference":"a"*64})
+            return ticket
+
     async def test_phone_number_can_only_change_through_identity_verification(self):
         self.assertEqual((await self.call("PATCH", "/account/profile", 1, {"phone_number": "01012345678", "country": "KR"}))[0], 400)
         self.assertIsNone((await self.call("GET", "/users/me", 1))[1]["phone_number"])
@@ -83,6 +91,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
         _, challenge = await self.call("POST", "/auth/signup/email/request", payload={"email": payload["email"]})
         _, confirmation = await self.call("POST", "/auth/signup/email/confirm", payload={"challenge_id": challenge["challenge_id"], "code": self.sent[payload["email"]]})
         payload.update(email_ticket=confirmation["email_ticket"], terms_accepted=True, privacy_accepted=True, policy_version="2026-10-27")
+        payload["identity_ticket"] = self.verified_signup_identity(payload["email_ticket"])
         self.assertEqual((await self.call("POST", "/auth/signup", payload={**payload, "email": "different@example.invalid"}))[0], 400)
         self.assertEqual((await self.call("POST", "/auth/signup", payload={**payload, "privacy_accepted": False}))[0], 422)
         status, created = await self.call("POST", "/auth/signup", payload=payload)
@@ -91,7 +100,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
         with self.sessions() as db:
             user = db.get(User, created["id"])
             self.assertIsNotNone(user.email_verified_at); self.assertIsNotNone(user.consented_at)
-            self.assertEqual(user.consent_version, "2026-10-27"); self.assertIsNone(user.phone_verified_at)
+            self.assertEqual(user.consent_version, "2026-10-27"); self.assertIsNotNone(user.phone_verified_at)
 
     async def test_residence_expiry_and_protected_actions_keep_public_browsing(self):
         import time
@@ -170,6 +179,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.call("POST", "/auth/social/info", payload={"ticket": ticket}))[0], 401)
             self.assertEqual((await self.call("POST", "/auth/social/info", payload={"ticket": ticket}, extra_headers={"cookie": browser_cookie}))[1]["provider"], "KAKAO")
             payload = {"ticket": ticket, "region_id": 1, "nickname": "소셜이웃", "terms_accepted": True, "privacy_accepted": True, "policy_version": "2026-10-27"}
+            payload["identity_ticket"] = self.verified_signup_identity(ticket)
             self.assertEqual((await self.call("POST", "/auth/social/signup", payload=payload, extra_headers={"cookie": browser_cookie}))[0], 200)
             self.assertEqual((await self.call("POST", "/auth/social/signup", payload=payload, extra_headers={"cookie": browser_cookie}))[0], 401)
             await self.call("GET", "/auth/kakao/login")

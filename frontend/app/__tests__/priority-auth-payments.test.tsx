@@ -7,6 +7,7 @@ import { configureNavigation, jsonResponse, renderWithToast, setUserToken } from
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn(),
 }));
+jest.mock('../components/IdentityVerification', () => ({ __esModule: true, default: ({ disabled, onComplete }: { disabled: boolean; onComplete: (data: { verified: boolean; message: string; signup_identity_ticket: string }) => void }) => <button disabled={disabled} onClick={() => onComplete({ verified: true, message: '본인확인 완료', signup_identity_ticket: 'mock-identity-ticket' })}>휴대폰 본인확인</button> }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -41,6 +42,7 @@ it('does not accept an access token supplied in the login query string', () => {
 it('submits social signup with the HttpOnly proof cookies', async () => {
   window.history.replaceState({}, '', '/signup?ticket=single-use-signup-ticket');
   const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
+    String(input).endsWith('/account/verification-options') ? jsonResponse({ signup_enabled: true }) :
     String(input).endsWith('/regions') ? jsonResponse([{ id: 3, name: '경기도 용인시 기흥구' }]) :
       String(input).endsWith('/auth/social/info') ? jsonResponse({ provider: 'NAVER', nickname: '사회주민' }) : jsonResponse({ access_token: 'verified-social-token' }),
   ));
@@ -50,6 +52,8 @@ it('submits social signup with the HttpOnly proof cookies', async () => {
   fireEvent.change(screen.getByRole('combobox'), { target: { value: '3' } });
   fireEvent.click(screen.getByLabelText('서비스 이용약관 동의'));
   fireEvent.click(screen.getByLabelText('개인정보 수집·이용 동의'));
+  expect(screen.getByRole('button', { name: '가입 완료' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: '휴대폰 본인확인' }));
   fireEvent.click(screen.getByRole('button', { name: '가입 완료' }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/social\/signup$/),
     expect.objectContaining({ credentials: 'include', method: 'POST' })));

@@ -54,7 +54,7 @@ def ensure_rejoin_allowed(db, **identity):
     lock_keys(db, keys)
     checks = [getattr(Withdrawal, key) == value for key, value in keys.items() if value]
     if checks and db.query(Withdrawal.id).filter(or_(*checks), Withdrawal.rejoin_available_at > datetime.utcnow()).first():
-        raise HTTPException(403, "회원 탈퇴 후 30일 동안은 같은 계정으로 재가입할 수 없습니다.")
+        raise HTTPException(403, "회원 탈퇴 후 30일 동안은 새 계정을 만들 수 없습니다.")
 
 
 def record_withdrawal(db, user, reason="OTHER", detail=""):
@@ -64,9 +64,10 @@ def record_withdrawal(db, user, reason="OTHER", detail=""):
     if user.email:
         local, _, domain = user.email.partition("@")
         label = local[:1] + "***@" + domain
+    now = datetime.utcnow()
     row = Withdrawal(user_id=user.id, account_label=label, login_provider=user.login_provider,
-        reason=reason, detail=detail, withdrawn_at=datetime.utcnow(),
-        rejoin_available_at=datetime.utcnow() + timedelta(days=30), **keys)
+        reason=reason, detail=detail, withdrawn_at=now,
+        rejoin_available_at=now + timedelta(days=30), **keys)
     db.add(row)
     return row
 

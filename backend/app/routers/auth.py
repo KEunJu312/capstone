@@ -20,13 +20,16 @@ from app.security import hash_password, verify_password, create_access_token
 from app.account_flows import ConsentInput, POLICY_VERSION, digest, issue_flow, read_flow
 from app.services.oauth import BROWSER_COOKIE, SIGNUP_COOKIE, issue_grant, consume_grant, read_grant
 from app.routers.account import ResetRequest, CodeInput, consume_code, issue_code
+from app.routers.signup_identity import router as signup_identity_router, verified_signup_identity, TICKET
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+router.include_router(signup_identity_router)
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 
 
 class SignupInput(UserCreate, ConsentInput):
     email_ticket: str = Field(pattern=r"^[a-f0-9]{32}\.[a-f0-9]{64}$")
+    identity_ticket: str | None = Field(default=None, pattern=TICKET)
 
     @field_validator("email")
     @classmethod
@@ -51,7 +54,8 @@ def valid_region(db, region_id):
 
 def save_signup(db, user):
     from app.services.withdrawals import ensure_rejoin_allowed
-    ensure_rejoin_allowed(db, email=user.email, provider=user.login_provider, social_id=user.social_id)
+    ensure_rejoin_allowed(db, email=user.email, provider=user.login_provider, social_id=user.social_id,
+        identity_hash=user.identity_reference_hash)
     db.add(user)
     try:
         db.commit()
@@ -85,10 +89,13 @@ def signup(user_in: SignupInput, db: Session = Depends(get_db)):
         db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:email, 0))'), {'email': user_in.email})
     if db.query(User.id).filter(func.lower(User.email) == user_in.email).first():
         raise HTTPException(409, "이미 가입한 이메일입니다. 로그인을 이용해 주세요.")
+    from app.services.withdrawals import ensure_rejoin_allowed
+    ensure_rejoin_allowed(db, email=user_in.email)
+    identity = verified_signup_identity(db, user_in.identity_ticket, user_in.email_ticket)
     flow.consumed_at = datetime.utcnow()
     return save_signup(db, User(email=user_in.email, password=hash_password(user_in.password),
         region_id=user_in.region_id, nickname=user_in.nickname, email_verified_at=datetime.utcnow(),
-        consented_at=datetime.utcnow(), consent_version=POLICY_VERSION))
+        consented_at=datetime.utcnow(), consent_version=POLICY_VERSION, **identity))
 
 
 def login_token(user):
@@ -292,6 +299,7 @@ def social_info(payload: OAuthTicketInput, request: Request, db: Session = Depen
 
 
 class SocialUserCreate(ConsentInput, OAuthTicketInput):
+    identity_ticket: str | None = Field(default=None, pattern=TICKET)
     region_id: int = Field(gt=0)
     nickname: str = Field(min_length=2, max_length=15, pattern=r'^[^<>]+$')
 
@@ -301,11 +309,15 @@ def social_signup(user_in: SocialUserCreate, request: Request, response: Respons
     if len(user_in.nickname.strip()) < 2:
         raise HTTPException(400, '닉네임은 2~15자로 입력해 주세요.')
     valid_region(db, user_in.region_id)
-    proof = consume_grant(db, user_in.ticket, 'signup', request.cookies.get(BROWSER_COOKIE))
+    grant, proof = read_grant(db, user_in.ticket, 'signup', request.cookies.get(BROWSER_COOKIE))
     if db.query(User.id).filter_by(login_provider=proof['provider'], social_id=proof['social_id']).first():
         raise HTTPException(409, '이미 가입한 소셜 계정입니다. 다시 로그인해 주세요.')
+    from app.services.withdrawals import ensure_rejoin_allowed
+    ensure_rejoin_allowed(db, provider=proof['provider'], social_id=proof['social_id'])
+    identity = verified_signup_identity(db, user_in.identity_ticket, user_in.ticket)
+    db.delete(grant)
     user = save_signup(db, User(login_provider=proof['provider'], social_id=proof['social_id'],
-        region_id=user_in.region_id, nickname=user_in.nickname.strip(), consented_at=datetime.utcnow(), consent_version=POLICY_VERSION))
+        region_id=user_in.region_id, nickname=user_in.nickname.strip(), consented_at=datetime.utcnow(), consent_version=POLICY_VERSION, **identity))
     response.delete_cookie(BROWSER_COOKIE, path='/auth')
     response.delete_cookie(SIGNUP_COOKIE, path='/auth')
     response.headers['Cache-Control'] = 'no-store'
