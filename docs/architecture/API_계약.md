@@ -1,3 +1,15 @@
+## 2026-10-30 — 가입 전 동일인 검증 계약
+
+- 일반 회원은 이메일·카카오·네이버를 통틀어 CI 기준 계정 하나만 생성한다. LOCAL은 이메일 확인 후, 소셜은 브라우저에 묶인 소셜 증명 발급 후 실서비스 휴대폰 본인확인을 진행한다. 관리자 인증 면제는 기존 계정의 이용 권한이며 공개 가입 우회 수단이 아니다.
+- `POST /auth/signup/identity/request`: `email_ticket` 또는 `social_ticket` 하나와 필수 동의/정책 버전. 실서비스/유효한 HTTPS 설정이 필요하며 소셜 증명은 동일 브라우저 쿠키 검사. 응답은 SDK 요청 정보와 가입용 일회용 `ticket`.
+- `POST /auth/signup/identity/confirm`: `{ticket}`. 서버가 인증기관 결과·채널·시각·CI를 검증하고 기존 회원/탈퇴 제한을 검사한다. 성공은 `{message, verified:true, signup_identity_ticket}`이며 CI/전화번호는 클라이언트에 반환하지 않는다.
+- `POST /auth/signup`, `/auth/social/signup`: 기존 입력에 `identity_ticket` 추가. 해당 이메일/소셜 가입 증명에 묶인 실제 본인확인만 허용한다. 누락403, 만료/재사용/다른 가입 증명400, 기존 동일인409, 탈퇴30일 이내403. 정상 가입 저장과 증명 소비는 같은 트랜잭션이다. 증명은10분 유효하며 기존 이메일/OAuth 증명의 별도 만료도 적용한다.
+- `GET /account/verification-options`의 `signup_enabled`가 false이면 가입 화면에서 준비 상태를 안내한다. 테스트 인증은 실제 계정 생성에 사용할 수 없다. 현재 운영의 테스트 모드/HTTP에서는 실제 신규 가입 완료가 불가능하다.
+- 모든 계정 삭제는 탈퇴 장부를 기록한다. 과거 `record_ledger=False` 예외는 제거됐다. 같은 CI는 이메일·소셜 제공자를 바꾸어도30일 동안 재가입 불가, 정확히30일 경과 후 허용한다.
+- 검증 연결: `test_signup_identity.py`, `test_concurrent_different_email_signup_for_same_person_creates_one_account`, `signup-identity.test.tsx`. 실제 외부 인증 완료와 모의 응답 통과는 구분한다. 기존 미인증 계정은 본인확인 전 동일인 여부를 판별할 수 없으며 자동 합병/삭제하지 않는다.
+
+---
+
 > 후속 구현: 동시 `/users/me` GET만 토큰별 병합하고 완료 결과는 캐시하지 않는다. 원래 raw/envelope 계약은 유지한다. API별 통계 endpoints 추가·권한 403 통일·JOIN 보완의 실제 검증은 review-evidence.json/PDF 참조.
 
 # API 계약: 현재 동작과 단계적 통일 결정

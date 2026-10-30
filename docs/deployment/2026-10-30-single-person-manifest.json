@@ -1,0 +1,83 @@
+{
+  "source_commit": "820941fe5ffdca001ad42d755de3f23f1aa3e5bd",
+  "source_archive_sha256": "42436f0aa1f83a63b7dd480425d4989c1f880a83b1b8c64c6c73a1a8d55f308e",
+  "backend_tag": "capstone-backend:single-person-820941f",
+  "frontend_tag": "capstone-frontend:single-person-820941f",
+  "backend_image": "sha256:2ab4191aa47b93c92c4fc116b4f64d8f5443f4805be52e518023d057ea75bb9b",
+  "frontend_image": "sha256:dc56f3862a1dcdf87620930bab4e461b078104d811d538fffaa8f626567a18e6",
+  "production_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "project": "capstone-single-person-20261030",
+  "db_revision": "l912_issue_follow_unique",
+  "data_counts_unchanged": true,
+  "rollback_containers": [
+    "backend-rollback-single-person-20261030",
+    "frontend-rollback-single-person-20261030"
+  ],
+  "artifacts_sha256": {
+    "database.dump": "589e207dbbff0cd08eb9374c33a2f4d237068729f58e673edb1ce7ecf3b43ae2",
+    "files.tar.gz": "aff65ab7ec967efa758f25f5728058bc112eaaeed6fd276bc56496ba6658b38c",
+    "source.tar": "42436f0aa1f83a63b7dd480425d4989c1f880a83b1b8c64c6c73a1a8d55f308e"
+  },
+  "backend_python_files_verified": 47,
+  "tests": {
+    "backend": 233,
+    "jest": 88,
+    "live_http": 3
+  },
+  "application_fingerprint": "f2d1284ff048b1fbd526f37fa718fd598d4affe1a8be50713f59806dc97174d8",
+  "runtime_check": {
+    "identity_unique_indexes": true,
+    "identity_required": true,
+    "deletion_optout_removed": true,
+    "admin_access_exemption_preserved": true,
+    "regular_accounts": 3,
+    "regular_without_identity": 3,
+    "live_signup_enabled": false,
+    "identity_request_unconfigured_status": 503,
+    "off_host_release_backup_hash_verified": true
+  },
+  "disk_after": "83% used / 3.2GB available",
+  "historical_cleanup": {
+    "removed_containers": [
+      "frontend-rollback-profile-admin-20261030",
+      "backend-rollback-profile-admin-20261030"
+    ],
+    "removed_tags": [
+      "capstone-history:20261030-frontend-rollback-profile-admin-20261030",
+      "capstone-history:20261030-backend-rollback-profile-admin-20261030",
+      "capstone-frontend:main-c536a77",
+      "capstone-backend:main-c536a77"
+    ],
+    "before_free": 3342155776,
+    "after_free": 3348627456,
+    "containers_kept": [
+      "frontend",
+      "backend",
+      "frontend-rollback-single-person-20261030",
+      "backend-rollback-single-person-20261030",
+      "frontend-rollback-admin-all-20261030",
+      "backend-rollback-admin-all-20261030",
+      "db"
+    ],
+    "off_host_archive_sha256": "19d45e418bd0d97691bd4a42b7431f16e93295cc0465300a14b88002acfc9ecd",
+    "off_host_archive_bytes": 293280171,
+    "verified_blobs": 26,
+    "actual_restore_performed": false
+  },
+  "rollback_source_commits": [
+    "83042a2bf30c60495cf04b9900de66e89100e79d",
+    "421e5a34123417a759030b84d48d353b18db6ac3"
+  ],
+  "actual_identity_provider_signup_verified": false,
+  "blockers": [
+    "LIVE identity service and HTTPS not configured",
+    "3 legacy regular accounts have no verified CI; identity reconciliation pending"
+  ]
+}
