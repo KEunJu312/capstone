@@ -62,7 +62,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         {emailMessage && <p role="status" className="seed-callout account-success">{emailMessage}</p>}
       </div>}
     </section>
-    <ResidenceVerification info={info} onUpdate={onUpdate} />
+    {info.is_admin ? <section className="seed-panel account-form"><h2>거주 지역 인증</h2><p className="seed-description">관리자는 이메일·본인확인·거주 지역 인증 없이 이용할 수 있습니다.</p></section> : <ResidenceVerification info={info} onUpdate={onUpdate} />}
     <section className="seed-panel account-form">
       <h2>비밀번호 변경</h2>
       {info.has_password && info.login_provider === "LOCAL" ? <form onSubmit={event => { event.preventDefault(); void perform(async () => {

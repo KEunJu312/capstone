@@ -113,8 +113,10 @@ def residence_valid(user):
 
 
 def require_community_access(user):
+    if user.is_admin:
+        return
     require_email_verified(user)
-    if not user.is_admin and (not user.phone_verified_at or not user.identity_reference_hash):
+    if not user.phone_verified_at or not user.identity_reference_hash:
         raise HTTPException(403, "본인확인을 진행해주세요.")
     if not residence_valid(user):
         raise HTTPException(403, "거주 지역 인증을 진행해주세요.")
