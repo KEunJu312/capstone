@@ -1,0 +1,90 @@
+{
+  "source_commit": "83042a2bf30c60495cf04b9900de66e89100e79d",
+  "source_archive_sha256": "2833efe0e33e95d4d8326c103c7d6b5c241acec5bd4444ab4ae527fd298aa8a3",
+  "backend_tag": "capstone-backend:admin-all-83042a2",
+  "frontend_tag": "capstone-frontend:admin-all-83042a2",
+  "backend_image": "sha256:f8585e9db8f92d3749c245e067c9d0d7e3a818ede3a40eb3bb3d901a29c2060c",
+  "frontend_image": "sha256:b76ec4fb525087300c9117a9f3767200a6794e6cc4fcbdb757508efdda1dff10",
+  "production_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "frontend_build_strategy": "Linux webpack output from exact source; unchanged production dependencies reused after standard build exhausted disk",
+  "frontend_base_image": "sha256:2816e2ecddd2a13e154784053c6ab767685d915ed3f1c8076baa3f7bfd2830fc",
+  "frontend_runtime_recipe": "FROM capstone-frontend:profile-admin-421e5a3\nUSER root\nRUN rm -rf /app/.next\nCOPY --chown=node:node .next /app/.next\nUSER node\n",
+  "frontend_compiled_tar_sha256": "05dda1d06117263b39a91273bb52d674bd35c535a04db844094f7a3ac3eca927",
+  "project": "capstone-admin-all-20261030",
+  "db_revision": "l912_issue_follow_unique",
+  "data_counts_unchanged": true,
+  "rollback_containers": [
+    "backend-rollback-admin-all-20261030",
+    "frontend-rollback-admin-all-20261030"
+  ],
+  "artifacts_sha256": {
+    "database.dump": "d62d0e8a98ad2b7bc0d8f45dff26f20246c64eb248d42411dae0fbcbbf07b6d2",
+    "files.tar.gz": "f3eb6552b81e9da204816b03beb4e0f9f3c09e6a71598a1fdfaf952632c25c7b",
+    "source.tar": "2833efe0e33e95d4d8326c103c7d6b5c241acec5bd4444ab4ae527fd298aa8a3"
+  },
+  "backend_python_files_verified": 46,
+  "tests": {
+    "backend": 227,
+    "jest": 83,
+    "live_http": 3
+  },
+  "application_fingerprint": "6f026ff80653f97a90b3478cc3e4a233208e13ccb6289f228778cf59605835bd",
+  "runtime_verification": {
+    "runtime_admin_all_exempt": true,
+    "regular_residence_still_required": true
+  },
+  "off_host_release_backup_hash_verified": true,
+  "disk_after": "78% used / 4.1GB available",
+  "historical_cleanup": {
+    "removed_containers": [
+      "frontend-rollback-main-20261029",
+      "backend-rollback-main-20261029",
+      "backend-rollback-social-20261029",
+      "frontend-rollback-social-20261029",
+      "backend-rollback-oauth-20261029",
+      "backend-before-e3fd4a5",
+      "frontend-before-e3fd4a5"
+    ],
+    "removed_tags": [
+      "capstone-history:20261030-frontend-rollback-main-20261029",
+      "capstone-history:20261030-backend-rollback-main-20261029",
+      "capstone-history:20261030-backend-rollback-social-20261029",
+      "capstone-history:20261030-frontend-rollback-social-20261029",
+      "capstone-history:20261030-backend-rollback-oauth-20261029",
+      "capstone-history:20261030-backend-before-e3fd4a5",
+      "capstone-history:20261030-frontend-before-e3fd4a5",
+      "capstone-frontend:social-20261029-sec",
+      "capstone-backend:social-20261029",
+      "capstone-backend:oauth-20261029-9416ce8fd597",
+      "capstone-frontend:e3fd4a5",
+      "capstone-backend:e3fd4a5",
+      "moyeoyong-backend:8a46bad",
+      "moyeoyong-backend:fe083e2",
+      "moyeoyong-frontend:8a46bad",
+      "moyeoyong-frontend:fe083e2-sec1"
+    ],
+    "before_free": 2573246464,
+    "after_free": 4324777984,
+    "containers_kept": [
+      "frontend",
+      "backend",
+      "frontend-rollback-admin-all-20261030",
+      "backend-rollback-admin-all-20261030",
+      "frontend-rollback-profile-admin-20261030",
+      "backend-rollback-profile-admin-20261030",
+      "db"
+    ],
+    "off_host_archive_sha256": "c43e2755826c0ea7a4159496514ace1ed74ed39ab837490466a041ff0ed4975c",
+    "off_host_archive_bytes": 671510688,
+    "verified_blobs": 74,
+    "actual_restore_performed": false
+  },
+  "actual_restore_rehearsal_performed": false
+}
