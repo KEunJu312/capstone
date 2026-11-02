@@ -198,6 +198,21 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     expect(router.replace).toHaveBeenCalledWith("/");
   });
 
+  it("서버 로그아웃 실패 시 토큰을 지우거나 성공 안내를 하지 않는다", async () => {
+    setUserToken();
+    const router = configureNavigation("/mypage");
+    jest.spyOn(globalThis, "fetch").mockImplementation(async input => {
+      if (String(input).endsWith("/auth/logout")) return jsonResponse({ message: "failed" }, 500);
+      return jsonResponse(String(input).endsWith("/users/me") ? { id: 7, nickname: "주민", total_point: 0, is_admin: false } : []);
+    });
+    renderWithToast(<MyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "로그아웃" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "로그아웃" }));
+    await screen.findByText("로그아웃을 완료하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.");
+    expect(localStorage.getItem("token")).not.toBeNull();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
   it("관리자 대시보드는 통계와 신고 자료를 불러온다", async () => {
     setUserToken();
     const router = configureNavigation();

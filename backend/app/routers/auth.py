@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Region
 from app.schemas import UserCreate, UserLogin, UserResponse, TokenResponse
-from app.security import hash_password, verify_password, create_access_token
+from app.security import hash_password, verify_password, create_access_token, get_current_user
 from app.account_flows import ConsentInput, POLICY_VERSION, digest, issue_flow, read_flow
 from app.services.oauth import BROWSER_COOKIE, SIGNUP_COOKIE, issue_grant, consume_grant, read_grant
 from app.routers.account import ResetRequest, CodeInput, consume_code, issue_code
@@ -322,3 +322,12 @@ def social_signup(user_in: SocialUserCreate, request: Request, response: Respons
     response.delete_cookie(SIGNUP_COOKIE, path='/auth')
     response.headers['Cache-Control'] = 'no-store'
     return login_token(user)
+
+
+@router.post("/logout", status_code=204)
+def logout(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Revoke all issued tokens for this account, including copied bearer tokens.
+    db.query(User).filter(User.id == user.id).update(
+        {User.session_version: User.session_version + 1}, synchronize_session=False)
+    db.commit()
+    return Response(status_code=204)

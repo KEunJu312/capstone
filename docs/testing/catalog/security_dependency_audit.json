@@ -1,0 +1,18 @@
+{
+  "date_kst": "2026-11-02",
+  "npm_command": "npm audit --omit=dev --json",
+  "npm_after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "python_command": "pip-audit -r backend/requirements.txt",
+  "python_after": {
+    "packages": 37,
+    "known_advisories": 0
+  },
+  "limits": "Known advisories only; production SDKs/infrastructure not tested."
+}

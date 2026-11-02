@@ -1,3 +1,15 @@
+## 2026-11-02 — 페이지·HTTP 경계 방어 확장
+
+- `POST /auth/logout`은 Bearer 인증 후 계정 session_version을 원자적으로 증가시키고 204 반환. 기존 모든 기기/복사 토큰이 무효화되며 새 로그인은 가능. 프론트는 서버 성공 또는 이미 무효인 토큰(401) 확인 후 로컬 토큰 삭제, 통신 실패 시 성공으로 표시하지 않는다.
+- API 요청은 파싱 전 JSON 등 1MiB, multipart 전체 6MiB 제한. Content-Length 초과/중복/부정확한 길이 및 chunked 실제 바이트 검증, 수신 전체 30초 제한. 실제 이미지 자체는 기존 5MiB 제한 유지. 413/400/408 및 no-store 응답. 동시 연결 수나 분산 DDoS 방어는 별도 인프라 영역이다.
+- 브라우저 변경 요청(POST/PUT/PATCH/DELETE)에 Origin이 있으면 FRONTEND_URL과 비교하고 외부/null Origin 거절. Origin 없는 Bearer 클라이언트는 기존대로 인증/권한 검사. OAuth GET 콜백은 기존 state/브라우저 증명 검사 유지.
+- APP_ENV=production에서 /docs, /redoc, /openapi.json 비공개. Host는 FRONTEND_URL/BACKEND_PUBLIC_URL의 hostname 및 localhost/127.0.0.1로 제한. API 응답에 nosniff, DENY, Referrer-Policy, 운영 HSTS 및 실행 차단 CSP 추가. 새 API 도메인은 BACKEND_PUBLIC_URL에 정확히 설정해야 한다.
+- 프론트 proxy.ts는 요청마다 nonce를 생성하고 caller x-nonce/CSP를 덮어쓴다. 운영 스크립트는 nonce/strict-dynamic, 이벤트 핸들러·object·base·iframe embedding 차단. 스크립트 unsafe-inline/unsafe-eval 미허용(개발 eval만 허용). React·지도 스타일을 위해 style unsafe-inline 유지, 지도·인증사의 HTTPS 연결/frame 허용은 호환성을 위한 잔여 범위다.
+- nonce가 정적 HTML에 고정되지 않도록 root layout connection()으로 동적 렌더링, HTML 응답 private/no-store. 정적 export 또는 HTML CDN 전체 캐시와 병용하지 않는다. Next.js 서버 실행이 필요하며 기존 SSG 대비 서버 부하 변화 확인 필요. 기존 앱 디자인은 유지.
+- 외부 뉴스 링크는 http/https만 허용하고 자격증명 URL 차단. 알림 이동은 내부 경로만 허용하며 역슬래시·프로토콜 상대주소·제어문자 및 인코딩 우회 거절.
+- 의존성: follow-redirects 1.16.2, PyJWT 2.15.1, urllib3 2.8.0, certifi 2026.10.23, Pillow 13.0.0. npm ci 및 backend requirements 재설치 필요. 기존 localStorage 토큰 저장은 유지하므로 XSS·브라우저/확장프로그램 침해 위험이 완전히 없어지는 것은 아니다.
+- CI/CD 전달: backend/frontend 함께 재빌드, production URL/APP_ENV 확인, CSP nonce를 CDN이 고정하지 않도록 HTML 캐시 비활성 유지. 운영 적용 후 지도/PortOne/소셜 로그인 SDK 실제 호환성 점검. 이번 작업에서 EC2·보안 그룹·Caddy·CI/CD 워크플로는 수정하지 않았다.
+
 ## 2026-11-02 — 익명 응답·민감 요청 제한·이미지 검증 강화
 
 - 익명 게시글/댓글 응답의 `user_id`는 `null`, `author_nickname`은 `익명 주민`이다. 익명 글의 프로필 이미지 및 관리자 작성자 표시도 숨긴다. 서버 DB 소유자 ID는 유지하며 쓰기 권한은 서버에서 검사한다. 기존 일반 글 작성자 ID는 유지한다.
