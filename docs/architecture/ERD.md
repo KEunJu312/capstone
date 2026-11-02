@@ -49,3 +49,34 @@
 ## 2026-11-02 예약 공개 필드 추가
 
 `DailyMission` / `daily_missions`에 `scheduled_publish_at TIMESTAMP NULL` 추가(migration `n114_mission_schedule`). UTC 저장, NULL은 일반/공개 완료 미션, 값이 있고 inactive면 예약이다. 기존 `mission_date` 고유 제약과 관계는 동일하다. 위 기존 렌더 이미지에는 이 새 필드가 아직 반영되지 않았으며 현재 차이는 이 항목과 ORM/migration을 기준으로 한다.
+
+## 2026-11-02 추가 관계: 생활 의견 공동 제안
+
+기존 그림/PDF의 생성 시점 이후 `o115_issue_workspace`에서 다음 두 테이블이 추가됐다. 기존 정적 그림을 이번에 재생성한 것은 아니다.
+
+```mermaid
+erDiagram
+    posts ||--o| issue_briefs : "문제 정리"
+    posts ||--o{ issue_contributions : "참여 의견"
+    users ||--o{ issue_contributions : "계정별 작성"
+    issue_briefs {
+        int post_id PK,FK
+        string location
+        date observed_on
+        text affected
+        text desired_change
+        int revision
+        datetime updated_at
+    }
+    issue_contributions {
+        int id PK
+        int post_id FK
+        int user_id FK
+        string kind
+        text content
+        date observed_on
+        datetime updated_at
+    }
+```
+
+`(post_id,user_id,kind)` UNIQUE, `issue_contributions.post_id` 인덱스. 세 외래 키 모두 ON DELETE CASCADE. 기존 `volunteers.issue_id → posts.id` 연결을 재사용하며 중복 봉사 연결 테이블을 만들지 않는다.

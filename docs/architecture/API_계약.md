@@ -148,3 +148,7 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 ## 2026-11-02 관리자 자신의 활동 지역 변경
 
 `PUT /account/admin-region`, body `{district:"기흥구"|"수지구"|"처인구"}`. DB 관리자 권한 필수이며 요청자 자신의 region_id만 변경한다. 다른 사용자 ID 입력/임의 지역은 지원하지 않는다. 일반 사용자403, 미지원 구422, 지역 기본 데이터 없음503. 성공은 message/region_id/region_name/access_token/token_type. 프론트는 토큰 교체와 auth-changed, 계정 정보 재조회를 수행한다. 기존 게시물 지역은 유지하고 이후 작성 글은 새 DB region_id를 사용한다.
+
+## 2026-11-02 생활 의견 공동 제안
+
+로그인 사용자용 `/posts/{post_id}/workspace`에 GET 목록, PUT `/brief`, PUT `/contributions/{kind}`, DELETE `/contributions/{id}`, GET `/proposal`을 추가했다. 일반 글/공지에는404, 비로그인401. 문제 정리는 작성자·관리자, 의견은 인증된 해당 구 계정(관리자 면제)만 저장한다. 충돌 revision409, 경험/근거 확인일 누락422. 초안은 자동 제출하지 않는 원문 텍스트이며 계정 개인정보 필드를 포함하지 않는다. 기존 API 응답 방식과 accountRequest를 유지한다. 상세 필드·한도·UI는 [사용법](../생활의견_공동제안_사용법.md)을 따른다.
