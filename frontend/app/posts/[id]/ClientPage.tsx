@@ -2,6 +2,7 @@
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
+import IssueWorkspace from "../../components/IssueWorkspace";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -496,6 +497,8 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             )}
           </div>
         </article>
+
+        {post.post_type === 'ISSUE' && !post.is_notice && <IssueWorkspace key={post.id} postId={post.id} />}
 
         {post.post_type === 'ISSUE' && histories.length > 0 && (
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">

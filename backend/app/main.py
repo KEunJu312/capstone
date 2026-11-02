@@ -127,6 +127,8 @@ def ready(db: Session = Depends(get_db)):
 # 라우터 연결
 app.include_router(auth.router)
 app.include_router(posts.router)
+from app.routers import issue_workspace
+app.include_router(issue_workspace.router)
 app.include_router(volunteers.router)
 app.include_router(users.router)
 app.include_router(shop.router)

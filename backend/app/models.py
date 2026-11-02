@@ -1,8 +1,31 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, UniqueConstraint, Float, Index, JSON
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, Date, UniqueConstraint, Float, Index, JSON
 from sqlalchemy.orm import relationship
 from app.database import Base
 import pytz
+
+
+class IssueBrief(Base):
+    __tablename__ = "issue_briefs"
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    location = Column(String(200), nullable=False)
+    observed_on = Column(Date, nullable=False)
+    affected = Column(Text, nullable=False)
+    desired_change = Column(Text, nullable=False)
+    revision = Column(Integer, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class IssueContribution(Base):
+    __tablename__ = "issue_contributions"
+    __table_args__ = (UniqueConstraint("post_id", "user_id", "kind", name="uq_issue_contribution_account_kind"),)
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    kind = Column(String(20), nullable=False)
+    content = Column(Text, nullable=False)
+    observed_on = Column(Date, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 # app/models.py 내 User 클래스 수정

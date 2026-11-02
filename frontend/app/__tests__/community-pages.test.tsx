@@ -146,6 +146,10 @@ describe("동네 소식 및 게시글", () => {
           email: "must-not-show@example.test",
         }));
       }
+      if (url.includes("/workspace?page=")) {
+        return Promise.resolve(jsonResponse({ brief: null, can_edit: false, can_contribute: false,
+          counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] }));
+      }
       if (url.endsWith("/comments")) {
         return Promise.resolve(jsonResponse([
           { id: 4, content: "함께 의견을 모아요.", user_id: 3, created_at: "2026-10-13T00:00:00" },
