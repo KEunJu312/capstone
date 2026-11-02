@@ -183,8 +183,8 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
         if review.candidate_ref not in candidates or review.candidate_ref in seen:
             raise HTTPException(422, "해결안 출처를 확인해 주세요.")
         seen.add(review.candidate_ref)
-        if review.volunteer_id is not None and (not review.resident_action or review.volunteer_id not in activities):
-            raise HTTPException(422, "주민 활동 내용을 작성하고 이 생활 문제에 연결된 봉사를 선택해 주세요.")
+        if review.volunteer_id is not None and review.volunteer_id not in activities:
+            raise HTTPException(422, "이 생활 문제에 연결된 봉사를 선택해 주세요.")
         for refs, allowed in ((review.support_refs, {"EXPERIENCE", "EVIDENCE"}), (review.concern_refs, {"CONCERN"})):
             if len(refs) != len(set(refs)) or any(sources.get(ref) not in allowed for ref in refs):
                 raise HTTPException(422, "연결한 의견의 출처와 종류를 확인해 주세요.")

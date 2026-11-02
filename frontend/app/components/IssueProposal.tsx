@@ -70,9 +70,9 @@ export default function IssueProposal({ postId, enabled }: { postId: number; ena
         <label>추가로 확인할 질문 (선택)<textarea rows={3} maxLength={1000} value={review.question} disabled={pending} onChange={e => update({ ...review, question: e.target.value })} placeholder="이 해결안을 판단하려면 무엇을 더 알아야 하나요?" /></label>
         <h4>실행 방향</h4>
         <p>주민 활동과 행정 요청 중 필요한 내용을 적어 주세요. 두 가지를 함께 계획해도 됩니다. 의견·초안 작성에는 포인트가 지급되지 않습니다.</p>
-        <label>주민이 할 일 (선택)<textarea rows={3} maxLength={1000} value={review.resident_action} disabled={pending} onChange={e => update({ ...review, resident_action: e.target.value, volunteer_id: e.target.value.trim() ? review.volunteer_id : null })} placeholder="예: 공원 주변 정리 활동을 모집하고 발생 상황을 기록합니다." /></label>
+        <label>주민이 할 일 (선택)<textarea rows={3} maxLength={1000} value={review.resident_action} disabled={pending} onChange={e => update({ ...review, resident_action: e.target.value })} placeholder="예: 공원 주변 정리 활동을 모집하고 발생 상황을 기록합니다." /></label>
         {Boolean(draft.document.activities?.length) ? <>
-          <label>관련 봉사 활동 (선택)<select value={review.volunteer_id ?? ""} disabled={pending || !review.resident_action.trim()} onChange={e => update({ ...review, volunteer_id: e.target.value ? Number(e.target.value) : null })}>
+          <label>관련 봉사 활동 (선택)<select value={review.volunteer_id ?? ""} disabled={pending} onChange={e => update({ ...review, volunteer_id: e.target.value ? Number(e.target.value) : null })}>
             <option value="">연결하지 않음</option>{draft.document.activities.map(activity => <option key={activity.id} value={activity.id}>{activity.title}</option>)}
           </select></label>
           {review.volunteer_id && <a className="account-text-link" href={`/volunteers/detail?id=${review.volunteer_id}`} target="_blank" rel="noopener noreferrer">선택한 봉사 상세 보기 (새 창)</a>}

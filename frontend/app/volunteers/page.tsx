@@ -327,11 +327,10 @@ const executePromote = async () => {
 
               <ActivityCategorySelect value={serviceCategory} onChange={setServiceCategory} />
 
-              {!isAdmin && (
-                <div className="flex flex-col gap-2 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <label className="text-sm font-extrabold text-gray-700"> 관련 생활 의견 연결 (선택사항)</label>
+              <div className="flex flex-col gap-2 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
+                  <label htmlFor="volunteer-issue" className="text-sm font-extrabold text-gray-700"> 관련 생활 의견 연결 (선택사항)</label>
                   <p className="text-[11px] text-gray-500 mb-1">우리 동네의 특정 문제를 해결하기 위한 활동이라면 의견을 연결해 보세요!</p>
-                  <select
+                  <select id="volunteer-issue"
                     value={selectedIssueId}
                     onChange={(e) => setSelectedIssueId(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-white font-medium text-gray-700"
@@ -343,8 +342,7 @@ const executePromote = async () => {
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
+              </div>
 
               <div className={`grid gap-5 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
                 <div className="flex flex-col gap-2">

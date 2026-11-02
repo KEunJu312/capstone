@@ -288,7 +288,7 @@ def test_proposal_volunteer_reference_stays_with_the_issue(client, scenario, db_
     elif mode == "relinked": activity.issue_id = post.id + 1000; db_session.flush()
     response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
         "reviews": [{"candidate_ref": f"brief:{post.id}", "resident_action": "" if mode == "missing_action" else "정리 활동 모집", "volunteer_id": activity_id}]})
-    if mode == "valid":
+    if mode in ("valid", "missing_action"):
         assert response.status_code == 200
         assert f"관련 봉사: #{activity_id} 공원 정리" in response.json()["text"]
         assert "참여 신청·모집 생성이 아닙니다" in response.json()["text"]

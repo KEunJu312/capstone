@@ -181,3 +181,8 @@ POST `/posts/{post_id}/workspace/proposal/export`의 각 reviews에 `resident_ac
 ### 활동 보상 조건·승인 결과 (2026-11-02)
 
 GET proposal의 document.activities에 `reward_points` 추가. 관리자 관리 활동(OFFICIAL)의 설정된 보상, 일반 활동은0. 잘못된 보상 설정은 초안409/승인400. POST `/volunteers/certifications/{id}/approve`는 기존 message와 함께 `awarded_points`를 반환하며0일 때 무보상을 명시한다. 기존 승인 권한/잠금/중복 금지 유지, 양수 지급에만 PointHistory/PointLog 기록을 생성하고 활동/인증 번호를 명시한다.
+
+
+### 봉사 먼저 선택하기 (2026-11-02 후속 수정)
+
+proposal/export의 volunteer_id는 resident_action이 공란이어도 허용한다. 같은 생활 문제의 봉사인지와 원문 지문 검증은 유지한다. 관리자 활동 등록 화면에도 기존 issue_id 선택 입력을 제공한다. 관리자 권한/활동 유형/보상 정책에는 변경이 없다.

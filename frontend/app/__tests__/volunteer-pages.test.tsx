@@ -25,6 +25,33 @@ describe("지역 참여", () => {
     jest.restoreAllMocks();
   });
 
+  it("관리자도 활동 등록 시 생활 의견을 선택하고 연결 ID를 전송한다", async () => {
+    setUserToken();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({ id: 7, is_admin: true }));
+      if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
+      if (url.endsWith("/posts")) return Promise.resolve(jsonResponse({ items: [{ id: 42, title: "공원 정리 문제", post_type: "ISSUE" }] }));
+      if (url.endsWith("/volunteers") && init?.method === "POST") return Promise.resolve(jsonResponse({ id: 20 }));
+      return Promise.resolve(jsonResponse({ items: [], total_pages: 1 }));
+    });
+    const { container } = renderWithToast(<VolunteerPage />);
+    fireEvent.click(await screen.findByText("공식 활동을 등록해 주세요."));
+    fireEvent.change(screen.getByLabelText(/관련 생활 의견 연결/), { target: { value: "42" } });
+    fireEvent.change(screen.getByPlaceholderText("공식 활동 제목을 입력해 주세요."), { target: { value: "공원 정리 활동" } });
+    fireEvent.change(screen.getByPlaceholderText("예: 기흥 호수공원"), { target: { value: "공원" } });
+    fireEvent.change(screen.getByPlaceholderText("예: 5"), { target: { value: "5" } });
+    fireEvent.change(screen.getByPlaceholderText("예: 50"), { target: { value: "30" } });
+    fireEvent.change(container.querySelectorAll('input[type="date"]')[0], { target: { value: "2026-11-02" } });
+    fireEvent.change(container.querySelectorAll('input[type="date"]')[1], { target: { value: "2026-11-03" } });
+    fireEvent.change(screen.getByPlaceholderText("활동 일시, 준비물 등 상세 내용을 적어주세요."), { target: { value: "주변 정리" } });
+    fireEvent.click(screen.getByRole("button", { name: "공식 활동 등록", exact: true }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/volunteers") && init?.method === "POST");
+      expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ issue_id: 42, activity_type: "OFFICIAL", reward_point: 30 });
+    });
+  });
+
   it("활동 목록의 공식 활동 필터로 조건을 바꿔 조회한다", async () => {
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);

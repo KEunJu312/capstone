@@ -66,24 +66,25 @@ it("연결을 변경하면 검토 확인을 초기화하고 다시 만들면 연
 });
 
 
-it("주민 활동과 행정 요청을 분리하며 활동 내용을 지우면 봉사 참조를 해제한다", async () => {
+it("주민 활동 공란에도 봉사를 먼저 선택하고 글을 지워도 선택을 유지한다", async () => {
   request.mockResolvedValue({ ...draft, document: { ...draft.document, activities: [{ id: 9, title: "공원 정리", reward_points: 50 }] } });
   render(<IssueProposal postId={1} enabled />);
   fireEvent.click(screen.getByRole("button", { name: "제안 초안 만들기" }));
   await screen.findByText("수거 일정 조정");
   const action = screen.getByLabelText("주민이 할 일 (선택)");
   const activity = screen.getByLabelText(/관련 봉사 활동/);
-  expect(activity).toBeDisabled();
-  fireEvent.change(action, { target: { value: "정리 활동 모집" } });
+  expect(activity).toBeEnabled();
   fireEvent.change(activity, { target: { value: "9" } });
+  expect(action).toHaveValue("");
+  fireEvent.change(action, { target: { value: "정리 활동 모집" } });
   expect(screen.getByText("활동 인증을 관리자가 승인하면 50P가 지급됩니다.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /선택한 봉사 상세/ })).toHaveAttribute("href", "/volunteers/detail?id=9");
   fireEvent.change(screen.getByLabelText("행정기관에 요청할 일 (선택)"), { target: { value: "수거함 관리 방안 검토" } });
   fireEvent.click(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다."));
   fireEvent.change(action, { target: { value: "  " } });
-  expect(activity).toBeDisabled();
-  expect(activity).toHaveValue("");
-  expect(screen.queryByRole("link", { name: /선택한 봉사 상세/ })).not.toBeInTheDocument();
+  expect(activity).toBeEnabled();
+  expect(activity).toHaveValue("9");
+  expect(screen.getByRole("link", { name: /선택한 봉사 상세/ })).toBeInTheDocument();
   expect(screen.getByLabelText("행정기관에 요청할 일 (선택)")).toHaveValue("수거함 관리 방안 검토");
   expect(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다.")).not.toBeChecked();
 });
