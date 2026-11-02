@@ -28,7 +28,7 @@ from app.dependencies import get_current_user, get_current_admin
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 
-def with_reaction_counts(db, posts):
+def with_reaction_counts(db, posts, viewer=None):
     from sqlalchemy import func
     ids = [post.id for post in posts]
     if not ids:
@@ -37,6 +37,7 @@ def with_reaction_counts(db, posts):
     scraps = dict(db.query(IssueFollow.post_id, func.count(IssueFollow.id)).filter(IssueFollow.post_id.in_(ids)).group_by(IssueFollow.post_id).all())
     comments = dict(db.query(Comment.post_id, func.count(Comment.id)).filter(Comment.post_id.in_(ids)).group_by(Comment.post_id).all())
     for post in posts:
+        post.is_owner = bool(viewer and viewer.id == post.user_id)
         post.like_count = likes.get(post.id, 0)
         post.scrap_count = scraps.get(post.id, 0)
         post.comment_count = comments.get(post.id, 0)
@@ -112,6 +113,7 @@ def save_post(post, db, current_user, image=None):
     commit_submission(db, image_path)
     db.refresh(db_post)
     
+    db_post.is_owner = True
     return db_post
 
 # 2. 지역별 게시글 목록 조회 (검색 기능 추가)
@@ -152,7 +154,7 @@ def get_posts(
     skip = (page - 1) * page_size
     
     # 4. 데이터 자르기
-    posts = with_reaction_counts(db, query.options(joinedload(Post.author), joinedload(Post.region)).offset(skip).limit(page_size).all())
+    posts = with_reaction_counts(db, query.options(joinedload(Post.author), joinedload(Post.region)).offset(skip).limit(page_size).all(), viewer)
     
     return {
         "total_count": total_count,
@@ -170,20 +172,20 @@ def get_hot_issues(db: Session = Depends(get_db), viewer: Optional[User] = Depen
     posts = visible_authors(db.query(Post), Post, viewer, db).outerjoin(PostLike, PostLike.post_id == Post.id).filter(
         Post.post_type.in_(("GENERAL", "ISSUE"))
     ).group_by(Post.id).order_by(func.count(PostLike.id).desc(), Post.created_at.desc(), Post.id.desc()).limit(3).all()
-    return with_reaction_counts(db, posts)
+    return with_reaction_counts(db, posts, viewer)
 
 # ---------------------------------------------------------------
 # 기존 코드 시작: @router.get("/{post_id}", response_model=PostResponse)
 
 # 3. 게시글 상세 조회
 @router.get("/{post_id}", response_model=PostDetailResponse)
-def get_post(post_id: int, db: Session = Depends(get_db)):
+def get_post(post_id: int, db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
     post = db.query(Post).options(joinedload(Post.author), joinedload(Post.region)).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
 
     post.author_profile_image_url = post.author.profile_image_url if post.author and not post.is_anonymous else None
-    return with_reaction_counts(db, [post])[0]
+    return with_reaction_counts(db, [post], viewer)[0]
 
 # 게시글 수정 (작성자 또는 관리자 전용)
 @router.patch("/{post_id}", response_model=PostResponse)
@@ -210,6 +212,7 @@ def update_post(
     
     db.commit()
     db.refresh(post)
+    post.is_owner = post.user_id == current_user.id
     return post
 
 # backend/app/routers/posts.py (기존 코드 맨 아래에 추가)
@@ -253,6 +256,7 @@ def get_comments(post_id: int, db: Session = Depends(get_db), viewer: Optional[U
 
     # 🌟 댓글마다 닉네임 매핑 (익명 처리 포함)
     for c in comments:
+        c.is_owner = bool(viewer and viewer.id == c.user_id)
         user = c.author
         if getattr(c, "is_anonymous", False):
             c.author_nickname = "익명 주민"
@@ -295,6 +299,7 @@ def create_comment(
 
     db.commit()
     db.refresh(new_comment)
+    new_comment.is_owner = True
     return new_comment
 
 # 3. 본인 댓글 삭제
@@ -439,6 +444,7 @@ def update_issue_status(
 
     db.commit()
     db.refresh(post)
+    post.is_owner = post.user_id == current_user.id
     return post
 
 # 관리자 대시보드 통계 API

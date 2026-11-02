@@ -412,9 +412,21 @@ export default function MyPage() {
 
   const handleLogout = async () => {
     if (!(await confirmAction("로그아웃하시겠습니까?", { title: "로그아웃", confirmLabel: "로그아웃" }))) return;
+    try {
+      const token = localStorage.getItem("token");
+      if (token) {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+          method: "POST", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok && response.status !== 401) throw new Error("logout failed");
+      }
+    } catch {
+      showToast("로그아웃을 완료하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.", "error");
+      return;
+    }
     localStorage.removeItem("token");
     window.dispatchEvent(new Event("auth-changed"));
-    showToast("로그아웃되었습니다.", "info");
+    showToast("모든 기기에서 로그아웃되었습니다.", "info");
     router.replace("/");
   };
 

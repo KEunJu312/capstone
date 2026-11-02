@@ -45,6 +45,10 @@ class RequestLimitMiddleware:
                 group, limit = 'auth', 20
             elif path.rstrip('/') in ('/auth/naver/login', '/auth/kakao/login'):
                 group, limit = 'auth', 20
+            elif path.rstrip('/') == '/account/password' and scope['method'] == 'POST':
+                group, limit = 'password-change', 5
+            elif path.rstrip('/') in ('/regions/location', '/account/residence-verification'):
+                group, limit = 'location', 30
             elif scope['method'] in ('POST', 'PUT', 'PATCH') and headers.get(b'content-type', b'').lower().startswith(b'multipart/form-data'):
                 group, limit = 'upload', 10
             if group:

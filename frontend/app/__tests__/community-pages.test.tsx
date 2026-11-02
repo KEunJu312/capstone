@@ -25,6 +25,25 @@ describe("동네 소식 및 게시글", () => {
     jest.restoreAllMocks();
   });
 
+  it.each([true, false])("익명 작성자 ID 없이 본인에게만 수정 버튼을 표시한다: %s", async (owner) => {
+    setUserToken();
+    configureNavigation("/posts/12", "id=12");
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({ id: 7, is_admin: false }));
+      if (url.endsWith("/posts/12")) return Promise.resolve(jsonResponse({
+        id: 12, title: "익명 글", content: "본문", user_id: null, is_owner: owner,
+        region_id: 1, post_type: "GENERAL", created_at: "2026-11-02T00:00:00", author_nickname: "익명 주민"
+      }));
+      return Promise.resolve(jsonResponse([]));
+    });
+    renderWithToast(<PostDetailPage />);
+    await screen.findByRole("heading", { name: "익명 글" });
+    expect(Boolean(screen.queryByRole("button", { name: "수정" }))).toBe(owner);
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/posts\/12$/),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer /) }) }));
+  });
+
   it("게시글 목록에서 유형 탭과 검색 조건으로 목록을 다시 요청한다", async () => {
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       if (String(input).endsWith("/regions")) {

@@ -1,6 +1,14 @@
 """Isolated SQLite/API regressions; not PostgreSQL concurrency evidence."""
 from datetime import datetime, timedelta
 from io import BytesIO
+from PIL import Image
+
+
+def valid_png():
+    stream = BytesIO()
+    Image.new("RGB", (2, 2), "red").save(stream, format="PNG")
+    return stream.getvalue()
+
 from pathlib import Path
 
 import pytest
@@ -144,7 +152,7 @@ def test_cancel_pending_and_rejected_resubmit_clean_files(isolated):
     volunteers.apply_volunteer(vol.id, db, owner)
     def submit():
         volunteers.create_certification_with_file(vol.id, "내용",
-            UploadFile(filename="photo.png", file=BytesIO(b"\x89PNG\r\n\x1a\nimage")), db, owner)
+            UploadFile(filename="photo.png", file=BytesIO(valid_png())), db, owner)
     submit()
     cert = db.query(m.VolunteerCertification).one()
     old = Path(cert.image_url.lstrip("/"))
@@ -161,7 +169,7 @@ def test_mission_resubmission_cleans_old_file(isolated):
     mission = m.DailyMission(title="미션", description="내용", mission_date=missions.get_kst_today_str())
     db.add(mission); db.commit()
     def submit():
-        missions.verify_mission(mission.id, UploadFile(filename="a.png", file=BytesIO(b"\x89PNG\r\n\x1a\nimage")), db, owner)
+        missions.verify_mission(mission.id, UploadFile(filename="a.png", file=BytesIO(valid_png())), db, owner)
     submit()
     row = db.query(m.MissionVerification).one()
     old = Path(row.photo_url.lstrip("/"))

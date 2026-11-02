@@ -61,9 +61,24 @@ async def lifespan(app: FastAPI):
     scheduler.shutdown()
 
 
-app = FastAPI(title="모여용 API", lifespan=lifespan)
+production = os.getenv("APP_ENV") == "production"
+app = FastAPI(title="모여용 API", lifespan=lifespan,
+              docs_url=None if production else "/docs",
+              redoc_url=None if production else "/redoc",
+              openapi_url=None if production else "/openapi.json")
 from app.observability import install_observability
 install_observability(app)
+from app.http_security import SecurityBoundary
+app.add_middleware(SecurityBoundary)
+if production:
+    from urllib.parse import urlsplit
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
+    hosts = {"localhost", "127.0.0.1"}
+    for setting in ("FRONTEND_URL", "BACKEND_PUBLIC_URL"):
+        host = urlsplit(os.getenv(setting, "")).hostname
+        if host:
+            hosts.add(host)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=sorted(hosts))
 
 # uploads 폴더를 외부에서 읽을 수 있도록 개방
 os.makedirs("uploads", exist_ok=True)
