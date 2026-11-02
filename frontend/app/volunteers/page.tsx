@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import Modal from "../components/Modal";
 import VerificationNotice from "../components/VerificationNotice";

@@ -1,5 +1,6 @@
 "use client";
 
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 

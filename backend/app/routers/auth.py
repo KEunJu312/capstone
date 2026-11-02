@@ -103,7 +103,10 @@ def login_token(user):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(user_in: UserLogin, db: Session = Depends(get_db)):
+def login(user_in: UserLogin, request: Request, db: Session = Depends(get_db)):
+    from app.security_windows import consume_budget
+    consume_budget(db, "login-ip", request.client.host if request.client else "unknown", 100, 900)
+    consume_budget(db, "login-account", user_in.email.strip().lower(), 20, 900)
     matches = db.query(User).filter(func.lower(User.email) == user_in.email, User.login_provider == "LOCAL").limit(2).all()
     if len(matches) > 1:
         raise HTTPException(409, '대소문자만 다른 중복 계정이 있습니다. 관리자에게 문의해 주세요.')

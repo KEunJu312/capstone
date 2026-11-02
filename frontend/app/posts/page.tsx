@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
 import IssueBriefFields, { emptyIssueBrief } from "../components/IssueBriefFields";

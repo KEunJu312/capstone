@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # 1. 데이터베이스(PostgreSQL) 컨테이너
   db:
@@ -8,7 +6,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password1234
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the deployment environment}
       POSTGRES_DB: ourtown
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -23,6 +21,8 @@ services:
       - withdrawal_data:/app/private
     container_name: backend
     restart: always
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     logging:
       driver: json-file
       options:
@@ -48,6 +48,8 @@ services:
       target: development
     container_name: frontend
     restart: always
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     ports:
       - "3000:3000"
     depends_on:

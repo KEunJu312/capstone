@@ -3,7 +3,7 @@ import { apiErrorMessage } from '@/app/lib/api';
 import VerificationNotice from '../components/VerificationNotice';
 
 import { useState, useEffect, ChangeEvent } from 'react';
-import axios from 'axios';
+import { browserAxios as axios } from "@/app/lib/browser-request";
 import SeedIcon from '../components/SeedIcon';
 import ServiceTitle from '../components/ServiceTitle';
 import { useRouter } from 'next/navigation'; 

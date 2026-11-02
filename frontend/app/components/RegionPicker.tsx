@@ -1,5 +1,6 @@
 "use client";
 
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useState } from "react";
 import { currentPosition } from "../lib/location";
 import Modal from "./Modal";

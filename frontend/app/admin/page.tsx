@@ -1,5 +1,6 @@
 "use client";
 
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";

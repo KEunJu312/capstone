@@ -2,7 +2,7 @@ import os
 from datetime import datetime, timedelta
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
@@ -43,13 +43,18 @@ def create_access_token(data: dict) -> str:
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 # Swagger에서 토큰만 직접 입력받기 위한 Bearer 인증 객체
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> models.User:
-    token = credentials.credentials
+    from app.browser_session import cookie_name
+    browser = request.headers.get("x-browser-session") == "1"
+    token = request.cookies.get(cookie_name()) if browser or credentials is None else credentials.credentials
+    if not token:
+        raise HTTPException(401, "로그인이 필요합니다.")
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="로그인 인증에 실패했습니다.",
@@ -72,11 +77,9 @@ def get_current_user(
 optional_security = HTTPBearer(auto_error=False)
 
 
-def get_optional_user(credentials: HTTPAuthorizationCredentials = Depends(optional_security), db: Session = Depends(get_db)):
-    if credentials is None:
-        return None
+def get_optional_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(optional_security), db: Session = Depends(get_db)):
     try:
-        return get_current_user(credentials, db)
+        return get_current_user(request, credentials, db)
     except HTTPException:
         return None
 

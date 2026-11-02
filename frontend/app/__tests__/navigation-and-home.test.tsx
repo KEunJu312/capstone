@@ -89,6 +89,7 @@ describe("홈, 알림, 내비게이션", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({id:1, region_id:1}));
       if (url.endsWith("/regions")) {
         return Promise.resolve(jsonResponse([{ id: 1, name: "기흥구" }]));
       }

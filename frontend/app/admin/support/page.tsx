@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useToast } from "../../components/ToastContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
