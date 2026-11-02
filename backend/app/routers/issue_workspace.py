@@ -122,9 +122,25 @@ def delete_contribution(post_id: int, contribution_id: int, db: Session = Depend
     return {"deleted": True}
 
 
-@router.get("/{post_id}/workspace/proposal")
-def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    # Serialize with brief/contribution writers so exported text has a coherent source set.
+class CandidateReview(BaseModel):
+    candidate_ref: str = Field(max_length=40)
+    support_refs: list[str] = Field(default_factory=list, max_length=1000)
+    concern_refs: list[str] = Field(default_factory=list, max_length=1000)
+    question: str = Field(default="", max_length=1000)
+
+    @field_validator("question")
+    @classmethod
+    def clean_question(cls, value):
+        return PlainTextInput.plain_text(value) if value.strip() else ""
+
+
+class ProposalExport(BaseModel):
+    fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    reviews: list[CandidateReview] = Field(default_factory=list, max_length=1000)
+
+
+def current_proposal(db, post_id, user):
+    from app.services.issue_proposal import build_document
     post = issue(db, post_id, user, lock=True)
     brief = db.get(IssueBrief, post_id)
     if brief is None:
@@ -132,27 +148,36 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
     rows = contributions(db, post_id, user).order_by(IssueContribution.kind, IssueContribution.id).limit(1001).all()
     if len(rows) > 1000:
         raise HTTPException(409, "의견이 1,000건을 초과해 초안을 만들 수 없습니다. 관리자에게 문의해 주세요.")
-    now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
-    lines = ["모여용 생활 문제 제안 초안", f"생성 시각: {now}",
-        "용인시와 무관한 주민 플랫폼의 초안입니다. 공식 접수·검토·답변을 의미하지 않습니다.",
-        "입력 내용은 작성자의 주장으로 사실 검증 전입니다. 제출 전 개인정보·사진 권리·내용을 확인하세요.",
-        "열람자에게 보이는 의견 기준이며 차단·숨김 설정에 따라 포함 범위가 달라집니다.",
-        "참여 계정 수는 실제 주민 수나 지역 전체의 대표성·찬성률을 의미하지 않습니다.",
-        f"원문: 생활 의견 #{post.id} / 문제 정리 v{brief.revision}", f"제목: {post.title}",
-        f"문제 설명: {post.content}", f"장소: {brief.location}", f"발생·확인 날짜: {brief.observed_on}",
-        f"영향받는 대상: {brief.affected or '미기재'}", f"요청하는 변화: {brief.desired_change or '논의 필요'}",
-        f"참여 계정: {len({row.user_id for row in rows})} / 의견: {len(rows)}건"]
-    for kind, label in KINDS.items():
-        selected = [row for row in rows if row.kind == kind]
-        lines.append(f"\n[{label}] {len(selected)}건")
-        for row in selected:
-            lines.append(f"[의견 #{row.id} / 수정 {row.updated_at.isoformat()} UTC / 확인일 {row.observed_on or '미기재'}]\n{row.content}")
-        if not selected:
-            lines.append("아직 수집된 의견 없음")
-    lines.append("\n[연결된 봉사 활동 — 해결 완료의 증거는 아닙니다]")
     activities = db.query(Volunteer).filter(Volunteer.issue_id == post_id).order_by(Volunteer.id).all()
-    lines.extend(f"봉사 #{activity.id}: {activity.title}" for activity in activities)
-    if not activities:
-        lines.append("아직 연결된 활동 없음")
-    lines.append("\n[제출 전 확인] 사실과 의견 구분 / 근거 확인 / 개인정보 제거 / 요청 내용 검토 / 제출 경로 직접 선택")
-    return {"text": "\n\n".join(lines), "generated_at": now, "source_count": len(rows)}
+    return build_document(post, brief, rows, activities)
+
+
+@router.get("/{post_id}/workspace/proposal")
+def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.services.issue_proposal import render_document
+    document, fingerprint = current_proposal(db, post_id, user)
+    now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
+    return {"text": render_document(document, now), "document": document, "fingerprint": fingerprint,
+            "generated_at": now, "source_count": len(document["sources"])}
+
+
+@router.post("/{post_id}/workspace/proposal/export")
+def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.services.issue_proposal import render_document
+    document, fingerprint = current_proposal(db, post_id, user)
+    if fingerprint != data.fingerprint:
+        raise HTTPException(409, "원문이나 공개 범위가 바뀌었습니다. 초안을 다시 만들어 검토해 주세요.")
+    candidates = {candidate["ref"] for candidate in document["candidates"]}
+    sources = {source["ref"]: source["kind"] for source in document["sources"]}
+    seen = set()
+    if sum(len(r.support_refs) + len(r.concern_refs) for r in data.reviews) > 2000:
+        raise HTTPException(422, "한 초안에 연결할 수 있는 출처는 2,000개까지입니다.")
+    for review in data.reviews:
+        if review.candidate_ref not in candidates or review.candidate_ref in seen:
+            raise HTTPException(422, "해결안 출처를 확인해 주세요.")
+        seen.add(review.candidate_ref)
+        for refs, allowed in ((review.support_refs, {"EXPERIENCE", "EVIDENCE"}), (review.concern_refs, {"CONCERN"})):
+            if len(refs) != len(set(refs)) or any(sources.get(ref) not in allowed for ref in refs):
+                raise HTTPException(422, "연결한 의견의 출처와 종류를 확인해 주세요.")
+    now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
+    return {"text": render_document(document, now, data.reviews), "generated_at": now, "fingerprint": fingerprint}

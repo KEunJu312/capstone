@@ -178,3 +178,78 @@ def test_brief_update_future_date_is_identified(client, scenario):
     owner, _, _, path = scenario
     response = client.put(path + "/brief", headers=headers(owner), json=brief() | {"observed_on": "2999-01-01"})
     assert response.status_code == 422 and response.json()["detail"][0]["type"] == "issue_future_date"
+
+
+def proposal_fixture(client, scenario):
+    owner, other, post, path = scenario
+    client.put(path + "/brief", json=brief(), headers=headers(owner))
+    refs = {}
+    for kind, content in (("EXPERIENCE", "주말에 쓰레기를 보았습니다."), ("EVIDENCE", "수거 안내문을 확인했습니다."),
+                          ("CONCERN", "악취에 대한 검토가 필요합니다."), ("ALTERNATIVE", "수거 시간을 조정합시다.")):
+        response = client.put(path + f"/contributions/{kind}", json={"content": content, "observed_on": "2026-01-01"}, headers=headers(other))
+        assert response.status_code == 200
+        refs[kind] = f"opinion:{response.json()['id']}"
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    return owner, other, post, path, refs, draft
+
+
+def test_structured_proposal_keeps_alternatives_separate_and_does_not_infer_consensus(client, scenario):
+    owner, _, post, path, refs, draft = proposal_fixture(client, scenario)
+    document = draft["document"]
+    assert [c["ref"] for c in document["candidates"]] == [f"brief:{post.id}", refs["ALTERNATIVE"]]
+    assert document["checks"] == [] and document["participant_count"] == 1
+    assert "내용의 정확성이나 합의가 확인된 것은 아닙니다" in draft["text"]
+    assert "아직 연결하지 않음" in draft["text"]
+    assert client.get(path + "/proposal", headers=headers(owner)).json()["fingerprint"] == draft["fingerprint"]
+
+
+def test_export_validates_links_and_keeps_unlinked_concerns(client, scenario):
+    owner, _, post, path, refs, draft = proposal_fixture(client, scenario)
+    response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
+        "reviews": [{"candidate_ref": f"brief:{post.id}", "support_refs": [refs["EXPERIENCE"], refs["EVIDENCE"]],
+                     "question": "수거 주기를 확인했나요?"}]})
+    assert response.status_code == 200
+    text = response.json()["text"]
+    assert "수거 주기를 확인했나요?" in text and "악취에 대한 검토가 필요합니다." in text
+    assert "검토할 우려: 아직 연결하지 않음" in text
+    assert "근거·우려 연결은 검토자의 판단" in text
+
+
+@pytest.mark.parametrize("invalid", ["unknown", "wrong_kind", "duplicate_source", "duplicate_candidate", "unknown_candidate", "html"])
+def test_export_rejects_invalid_associations(client, scenario, invalid):
+    owner, _, post, path, refs, draft = proposal_fixture(client, scenario)
+    review = {"candidate_ref": f"brief:{post.id}", "support_refs": [refs["EXPERIENCE"]]}
+    if invalid == "unknown": review["support_refs"] = ["opinion:99999999"]
+    elif invalid == "wrong_kind": review["support_refs"] = [refs["CONCERN"]]
+    elif invalid == "duplicate_source": review["support_refs"] *= 2
+    elif invalid == "unknown_candidate": review["candidate_ref"] = refs["EVIDENCE"]
+    elif invalid == "html": review["question"] = "<script>alert(1)</script>"
+    reviews = [review, review] if invalid == "duplicate_candidate" else [review]
+    assert client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"], "reviews": reviews}).status_code == 422
+
+
+@pytest.mark.parametrize("change", ["opinion_edit", "opinion_delete", "brief", "post", "hidden"])
+def test_export_rejects_stale_sources_or_visibility(client, scenario, db_session, change):
+    owner, other, post, path, refs, draft = proposal_fixture(client, scenario)
+    if change == "opinion_edit":
+        client.put(path + "/contributions/CONCERN", headers=headers(other), json={"content": "수정한 우려"})
+    elif change == "opinion_delete":
+        client.delete(path + "/contributions/" + refs["CONCERN"].split(":")[1], headers=headers(other))
+    elif change == "brief":
+        client.put(path + "/brief", headers=headers(owner), json=brief() | {"revision": 1, "desired_change": "다른 요청"})
+    elif change == "post":
+        post.content = "변경된 문제 설명"; db_session.flush()
+    else:
+        db_session.add(models.UserPreference(owner_id=owner.id, target_id=other.id, hidden=True)); db_session.flush()
+    response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"]})
+    assert response.status_code == 409 and "초안을 다시" in response.json()["detail"]
+
+
+def test_empty_proposal_states_unknowns_without_inventing_solutions(client, scenario):
+    owner, _, _, path = scenario
+    client.put(path + "/brief", headers=headers(owner), json=brief() | {"desired_change": "", "affected": ""})
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    assert len(draft["document"]["checks"]) == 5
+    assert draft["document"]["candidates"] == [] and draft["source_count"] == 0
+    assert "반대가 없다는 뜻은 아니므로" in draft["text"]
+    assert client.post(path + "/proposal/export", json={"fingerprint": draft["fingerprint"]}).status_code == 401

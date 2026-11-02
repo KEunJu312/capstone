@@ -158,3 +158,8 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 `POST /posts`에서 post_type=ISSUE 및 is_notice=false이면 issue_brief 객체가 필수다. location(1~200자), observed_on(오늘까지의 날짜)은 필수, affected(최대1000자), desired_change(최대2000자)는 선택이며 누락/공백은 빈 문자열로 저장한다. 일반 글/공지에 issue_brief를 보내면422. `/posts/with-image`는 동일 객체를 issue_brief 폼 필드의 JSON 문자열로 받는다. 글과 문제 정보는 한 트랜잭션으로 저장하고 실패 시 신규 사진도 제거한다. DB 스키마 변경 없음.
 
 공통 422 응답의 안전한 detail.loc/type를 유지하며 미래 날짜는 issue_future_date로 구분한다. 프론트는 “발생·확인 날짜를 확인해 주세요. 오늘 이후 날짜는 선택할 수 없습니다.”로 안내한다. 공통 오류에 입력 원문을 추가하지 않는다. 기존 문제 정보 PUT의 revision 충돌/권한 검사 유지.
+
+
+### 생활 의견 해결안 검토 (2026-11-02)
+
+GET `/posts/{post_id}/workspace/proposal`에 구조화된 `document`와 원문 지문 `fingerprint`를 추가하고 기존 `text`를 유지한다. POST `/posts/{post_id}/workspace/proposal/export`는 지문과 해결안별 출처 연결·확인 질문을 검증한 뒤 서버 원문으로 텍스트를 반환한다. 변경된 원문/공개 범위409, 잘못된 연결/질문422, 비로그인401. 연결 자체는 사실 확인이나 합의를 뜻하지 않으며 서버에 검토본을 저장하지 않는다. 전체 원문 보존·한도는 사용법을 따른다.

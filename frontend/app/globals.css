@@ -157,6 +157,15 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .issue-field-grid { display: grid; gap: 16px; min-width: 0; }
 @media (min-width: 640px) { .issue-field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .issue-workspace .seed-section-heading .seed-button { flex-shrink: 0; }
+.proposal-review { display: grid; gap: 18px; min-width: 0; }
+.proposal-review h4, .proposal-review legend { font-weight: 700; }
+.proposal-review details { padding: 12px; border: 1px solid #e9edf2; border-radius: 12px; min-width: 0; }
+.proposal-review summary { cursor: pointer; font-size: 14px; line-height: 1.7; }
+.proposal-review details p { margin-top: 10px; }
+.proposal-review article { padding-block: 12px; border-bottom: 1px solid #e9edf2; }
+.proposal-review ul { list-style: disc; padding-left: 20px; }
+.proposal-review li + li { margin-top: 8px; }
+.proposal-sources { display: grid; gap: 10px; min-width: 0; max-height: 420px; overflow: auto; padding: 8px 2px; }
 .issue-workspace :is(h2, h3) { font-weight: 700; letter-spacing: -.03em; }
 .issue-workspace :is(input:not([type="checkbox"]), textarea, select) { min-height: 44px; border: 1px solid #dce2e8; background: #f8f9fa; color: #1c2d42; }
 .issue-workspace :is(input, textarea, select, button):focus-visible { outline: 3px solid #5299eb; outline-offset: 3px; }
