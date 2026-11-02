@@ -50,7 +50,10 @@ def get_my_info(current_user: User = Depends(get_current_user)):
 # 2. 내가 쓴 동네 소식 조회
 @router.get("/me/posts", response_model=List[PostResponse])
 def get_my_posts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
+    posts = db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
+    for post in posts:
+        post.is_owner = True
+    return posts
 
 # 3. [수정됨] 내가 신청한 활동 및 인증 상태 상세 조회
 @router.get("/me/applications")
@@ -174,7 +177,7 @@ def get_my_hosted_volunteers(
     return result
 
 # 🌟 기존 "/me/follows" 를 "/me/followed-issues" 로 변경합니다.
-@router.get("/me/followed-issues")
+@router.get("/me/followed-issues", response_model=List[PostResponse])
 def get_my_followed_issues(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
@@ -187,6 +190,7 @@ def get_my_followed_issues(
     for f in follows:
         post = db.query(Post).filter(Post.id == f.post_id).first()
         if post:
+            post.is_owner = post.user_id == current_user.id
             result.append(post)
             
     return result

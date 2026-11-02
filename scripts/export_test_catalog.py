@@ -40,7 +40,7 @@ def source_fingerprint():
         paths.extend(p for p in (ROOT/directory).rglob('*')
                      if p.is_file() and p.suffix in ('.py','.js','.mjs','.cjs','.ts','.tsx','.json'))
     for pattern in ('package*.json','docker-compose.yml','backend/requirements*.txt','backend/Dockerfile',
-                    'backend/pytest.ini','frontend/package*.json','frontend/tsconfig*.json',
+                    'backend/pytest.ini','frontend/proxy.ts','frontend/security-policy.ts','frontend/playwright.security.config.ts','frontend/package*.json','frontend/tsconfig*.json',
                     'frontend/next.config.*','frontend/jest*','frontend/Dockerfile'):
         paths.extend(p for p in ROOT.glob(pattern) if p.is_file())
     digest = hashlib.sha256()
@@ -152,6 +152,32 @@ def jest_cases(report):
     return cases
 
 
+def playwright_cases(report):
+    result = json.loads(report.read_text(encoding='utf-8'))
+    cases = []
+    def visit(suite):
+        for spec in suite.get('specs', []):
+            path = (Path(result['config']['rootDir']) / spec['file']).resolve().relative_to(ROOT).as_posix()
+            if not path.startswith('frontend/e2e/tests/'):
+                raise ValueError('Unexpected browser test path')
+            for test in spec['tests']:
+                attempts = test.get('results', [])
+                passed = test.get('status') == 'expected' and test.get('expectedStatus') == 'passed' and len(attempts) == 1 and attempts[0]['status'] == 'passed'
+                state = '통과' if passed else '미실행' if test.get('status') == 'skipped' else '실패'
+                cases.append(record(path, spec['title'], '시스템', '로컬 production Chromium',
+                    'cd frontend && npx playwright test --config playwright.security.config.ts', state,
+                    at=result['stats']['startTime'], seconds=sum(a.get('duration', 0) for a in attempts)/1000,
+                    line=spec['line'], checks='CSP nonce/HTML 스크립트·이벤트 차단 및 화면 동작',
+                    note='실제 Chromium·로컬 production build. 외부 제공자/운영 사이트는 검증하지 않음.'))
+        for child in suite.get('suites', []):
+            visit(child)
+    for suite in result['suites']:
+        visit(suite)
+    if not cases:
+        raise ValueError('Empty Playwright report')
+    return cases
+
+
 def browser_cases():
     cases=[]
     # Only literal test/it declarations; excludes regex .test() and browser helpers.
@@ -258,7 +284,8 @@ def export(snapshot, output):
                  else 'cd backend && python -m pytest ' + relative.removeprefix('backend/') + ' -q'),
                 '미실행', line=node.lineno, checks=checks or '테스트 소스의 assertion 참고',
                 note='소스만 수집. 이번 실행 범위에 포함하지 않아 미실행으로 기록.'))
-    cases+=browser_cases()
+    executed_ids = {case['id'] for case in cases}
+    cases += [case for case in browser_cases() if case['id'] not in executed_ids]
     ids=[case['id'] for case in cases]
     if len(ids)!=len(set(ids)): raise ValueError('Duplicate test IDs detected')
     generated=datetime.now(KST).strftime('%Y-%m-%d %H:%M:%S KST')
@@ -316,6 +343,7 @@ def main():
     parser.add_argument('--run-manifest',type=Path,help='Source capture for importing new reports')
     parser.add_argument('--pytest-report',type=Path,action='append',default=[])
     parser.add_argument('--jest-report',type=Path)
+    parser.add_argument('--playwright-report',type=Path)
     parser.add_argument('--snapshot',type=Path,default=SNAPSHOT)
     parser.add_argument('--output',type=Path,default=OUTPUT)
     args=parser.parse_args()
@@ -327,7 +355,7 @@ def main():
         args.capture_source.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
         print('Pre-run source manifest saved: '+str(args.capture_source))
         return
-    if args.pytest_report or args.jest_report:
+    if args.pytest_report or args.jest_report or args.playwright_report:
         if not args.run_manifest:
             parser.error('New reports require --run-manifest captured before their execution')
         manifest=json.loads(args.run_manifest.read_text(encoding='utf-8'))
@@ -345,6 +373,10 @@ def main():
             result=json.loads(args.jest_report.read_text(encoding='utf-8'))
             if not result.get('testResults') or min(s['startTime'] for s in result['testResults'])/1000<started-1:
                 raise ValueError('Jest report predates source capture')
+        if args.playwright_report:
+            browser = json.loads(args.playwright_report.read_text(encoding='utf-8'))
+            if datetime.fromisoformat(browser['stats']['startTime'].replace('Z', '+00:00')).timestamp() < started - 1:
+                raise ValueError('Playwright report predates source capture')
         cases=[];runs=[]
         for report in args.pytest_report:
             imported=pytest_cases(report);cases+=imported
@@ -353,6 +385,9 @@ def main():
         if args.jest_report:
             imported=jest_cases(args.jest_report);cases+=imported
             runs.append({'runner':'Jest','report':args.jest_report.name,'count':len(imported)})
+        if args.playwright_report:
+            imported=playwright_cases(args.playwright_report);cases+=imported
+            runs.append({'runner':'Playwright Chromium','report':args.playwright_report.name,'count':len(imported)})
         if len({case['id'] for case in cases}) != len(cases):
             raise ValueError('Duplicate input reports; saved evidence was not replaced')
         snapshot={'schema_version':1,'tested_commit':manifest['commit'],

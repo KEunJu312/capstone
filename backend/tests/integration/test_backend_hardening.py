@@ -117,7 +117,8 @@ def test_image_upload_rejects_disguised_html_and_oversize():
     for content in (b'<html><script>alert(1)</script></html>', b'x'*(MAX_IMAGE_BYTES+1)):
         with pytest.raises(HTTPException):
             read_image(SimpleNamespace(file=BytesIO(content),filename='image.png'))
-    assert read_image(SimpleNamespace(file=BytesIO(b'\x89PNG\r\n\x1a\n' + b'test')))[1] == 'png'
+    with pytest.raises(HTTPException):
+        read_image(SimpleNamespace(file=BytesIO(b'\x89PNG\r\n\x1a\n' + b'test')))
 
 
 def test_unhandled_error_contract_and_safe_request_log(monkeypatch):

@@ -1,4 +1,5 @@
 "use client";
+import { externalLink } from "./lib/safe-links";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -219,7 +220,7 @@ export default function HomePage() {
             <ul>
               {recentNews.map((news) => (
                 <li key={news.id}>
-                  <a className="home-row" href={news.link} target="_blank" rel="noopener noreferrer">
+                  <a className="home-row" href={externalLink(news.link) || "#"} target="_blank" rel="noopener noreferrer">
                     <span className="home-item">{news.title}</span>
                           </a>
                 </li>

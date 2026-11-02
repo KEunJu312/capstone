@@ -1,4 +1,5 @@
 "use client";
+import { internalLink } from "../lib/safe-links";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../components/ToastContext";
@@ -38,7 +39,8 @@ export default function NotificationsPage() {
     finally { setOpening(null); }
     let target = notification.link;
     if (target && /^\/posts\/\d+$/.test(target)) target = `/posts/detail?id=${target.split("/").pop()}`;
-    if (target?.startsWith("/") && !target.startsWith("//") && target !== "/") router.push(target);
+    const safeTarget = internalLink(target);
+    if (safeTarget && safeTarget !== "/") router.push(safeTarget);
     else { void fetchNotifications(); showToast("게시물이 삭제되었거나 이동할 수 없는 알림입니다.", "info"); }
   }
   const unreadCount = notifications.filter(row => !row.is_read).length;

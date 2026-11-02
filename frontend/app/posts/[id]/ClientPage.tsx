@@ -16,7 +16,8 @@ interface Post {
   id: number;
   title: string;
   content: string;
-  user_id: number;
+  user_id: number | null;
+  is_owner?: boolean;
   region_id: number;
   post_type: string;
   issue_status: string | null;
@@ -34,7 +35,8 @@ interface Post {
 interface Comment {
   id: number;
   content: string;
-  user_id: number;
+  user_id: number | null;
+  is_owner?: boolean;
   created_at: string;
   author_nickname?: string;
 }
@@ -77,7 +79,8 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const fetchData = useCallback(async (userId: number) => {
     setDetailError("");
     try {
-      const postRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, { signal: AbortSignal.timeout(8000) });
+      const token = localStorage.getItem("token");
+      const postRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(8000) });
       if (!postRes.ok) throw new Error("게시물을 찾을 수 없습니다.");
       const postData = await postRes.json();
       setPost(postData);
@@ -148,7 +151,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       let reason = "";
 
       //  관리자가 남의 글을 지울 때만 사유 묻기
-      if (isAdmin && currentUserId !== post?.user_id) {
+      if (isAdmin && !post?.is_owner && currentUserId !== post?.user_id) {
         const input = (await requestText("삭제 사유는 작성자에게 안내됩니다.", "운영원칙 위반", { title: "게시물 삭제", confirmLabel: "삭제", danger: true, required: true }));
         if (input === null) return; // 취소 누르면 중단
         reason = input;
@@ -260,7 +263,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       let reason = "";
 
       //  관리자가 남의 댓글을 지울 때만 사유 묻기
-      if (comment && isAdmin && currentUserId !== comment.user_id) {
+      if (comment && isAdmin && !comment.is_owner && currentUserId !== comment.user_id) {
         const input = (await requestText("댓글 삭제 사유를 입력해 주세요.", "부적절한 내용", { title: "댓글 삭제", confirmLabel: "삭제", danger: true, required: true }));
         if (input === null) return;
         reason = input;
@@ -418,7 +421,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               </div>
             </div>
 
-            {(currentUserId === post.user_id || isAdmin) && (
+            {(post.is_owner || currentUserId === post.user_id || isAdmin) && (
               <div className="flex gap-2 flex-shrink-0">
                 {isEditing ? (
                   <>
@@ -487,7 +490,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               )}
             </div>
 
-            {currentUserId > 0 && currentUserId !== post.user_id && (
+            {currentUserId > 0 && !post.is_owner && currentUserId !== post.user_id && (
               <button
                 onClick={() => setShowReportModal(true)}
                 className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors underline flex-shrink-0"
@@ -595,7 +598,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                     </span>
                     <span className="text-[11px] font-bold text-gray-400 ml-1">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
                   </div>
-                  {(currentUserId === comment.user_id || isAdmin) && (
+                  {(comment.is_owner || currentUserId === comment.user_id || isAdmin) && (
                     <button onClick={() => handleDeleteComment(comment.id)} className="text-[11px] font-bold text-red-400 hover:text-red-600 bg-red-50 px-2 py-1 rounded-md transition-colors">삭제</button>
                   )}
                 </div>

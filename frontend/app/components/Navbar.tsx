@@ -1,4 +1,5 @@
 "use client";
+import { internalLink } from "../lib/safe-links";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -123,8 +124,9 @@ export default function Navbar() {
       targetLink = `/posts/detail?id=${id}`;
     }
 
-    if (targetLink?.startsWith("/") && !targetLink.startsWith("//") && targetLink !== "/") {
-      router.push(targetLink);
+    const safeTarget = internalLink(targetLink);
+    if (safeTarget && safeTarget !== "/") {
+      router.push(safeTarget);
     } else {
       router.push("/notifications");
     }
