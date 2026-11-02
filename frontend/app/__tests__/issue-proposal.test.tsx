@@ -25,18 +25,21 @@ it("검토한 출처만 서버에 보내 검증된 텍스트를 내려받는다"
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: jest.fn() });
   const click = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-  request.mockImplementation(async path => path.endsWith("/export") ? { text: "검증한 초안" } : draft);
+  request.mockImplementation(async path => path.endsWith("/export") ? { text: "검증한 초안" } : { ...draft, document: { ...draft.document, activities: [{ id: 9, title: "공원 정리" }] } });
   render(<IssueProposal postId={1} enabled />);
   fireEvent.click(screen.getByRole("button", { name: "제안 초안 만들기" }));
   await screen.findByText("수거 일정 조정");
   fireEvent.click(screen.getByLabelText("의견 #2 연결"));
   fireEvent.click(screen.getByLabelText("의견 #3 연결"));
   fireEvent.change(screen.getByLabelText("추가로 확인할 질문 (선택)"), { target: { value: "수거 시간을 확인했나요?" } });
+  fireEvent.change(screen.getByLabelText("주민이 할 일 (선택)"), { target: { value: "정리 활동 모집" } });
+  fireEvent.change(screen.getByLabelText(/관련 봉사 활동/), { target: { value: "9" } });
+  fireEvent.change(screen.getByLabelText("행정기관에 요청할 일 (선택)"), { target: { value: "관리 방안 검토" } });
   fireEvent.click(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다."));
   fireEvent.click(screen.getByRole("button", { name: "검토 초안 내려받기 (.txt)" }));
   await waitFor(() => expect(click).toHaveBeenCalled());
   expect(request).toHaveBeenCalledWith("/posts/1/workspace/proposal/export", { method: "POST", body: JSON.stringify({ fingerprint: draft.fingerprint,
-    reviews: [{ candidate_ref: "brief:1", support_refs: ["opinion:2"], concern_refs: ["opinion:3"], question: "수거 시간을 확인했나요?" }] }) });
+    reviews: [{ candidate_ref: "brief:1", support_refs: ["opinion:2"], concern_refs: ["opinion:3"], question: "수거 시간을 확인했나요?", resident_action: "정리 활동 모집", administration_request: "관리 방안 검토", volunteer_id: 9 }] }) });
   click.mockRestore();
 });
 
@@ -60,4 +63,41 @@ it("연결을 변경하면 검토 확인을 초기화하고 다시 만들면 연
   expect(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다.")).not.toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: "초안 다시 만들기" }));
   await waitFor(() => expect(screen.getByLabelText("의견 #2 연결")).not.toBeChecked());
+});
+
+
+it("주민 활동과 행정 요청을 분리하며 활동 내용을 지우면 봉사 참조를 해제한다", async () => {
+  request.mockResolvedValue({ ...draft, document: { ...draft.document, activities: [{ id: 9, title: "공원 정리" }] } });
+  render(<IssueProposal postId={1} enabled />);
+  fireEvent.click(screen.getByRole("button", { name: "제안 초안 만들기" }));
+  await screen.findByText("수거 일정 조정");
+  const action = screen.getByLabelText("주민이 할 일 (선택)");
+  const activity = screen.getByLabelText(/관련 봉사 활동/);
+  expect(activity).toBeDisabled();
+  fireEvent.change(action, { target: { value: "정리 활동 모집" } });
+  fireEvent.change(activity, { target: { value: "9" } });
+  expect(screen.getByRole("link", { name: /선택한 봉사 상세/ })).toHaveAttribute("href", "/volunteers/detail?id=9");
+  fireEvent.change(screen.getByLabelText("행정기관에 요청할 일 (선택)"), { target: { value: "수거함 관리 방안 검토" } });
+  fireEvent.click(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다."));
+  fireEvent.change(action, { target: { value: "  " } });
+  expect(activity).toBeDisabled();
+  expect(activity).toHaveValue("");
+  expect(screen.queryByRole("link", { name: /선택한 봉사 상세/ })).not.toBeInTheDocument();
+  expect(screen.getByLabelText("행정기관에 요청할 일 (선택)")).toHaveValue("수거함 관리 방안 검토");
+  expect(screen.getByLabelText("내용·출처 연결·개인정보를 검토했습니다.")).not.toBeChecked();
+});
+
+it("해결안 전환 시 실행 계획을 분리 보존하고 다시 만들면 초기화한다", async () => {
+  request.mockResolvedValue({ ...draft, document: { ...draft.document, candidates: [...draft.document.candidates, { ref: "opinion:4", label: "다른 대안", text: "위치 변경" }] } });
+  render(<IssueProposal postId={1} enabled />);
+  fireEvent.click(screen.getByRole("button", { name: "제안 초안 만들기" }));
+  await screen.findByText("수거 일정 조정");
+  fireEvent.change(screen.getByLabelText("주민이 할 일 (선택)"), { target: { value: "현장 기록" } });
+  fireEvent.change(screen.getByLabelText(/검토할 해결안/), { target: { value: "opinion:4" } });
+  expect(screen.getByLabelText("주민이 할 일 (선택)")).toHaveValue("");
+  fireEvent.change(screen.getByLabelText(/검토할 해결안/), { target: { value: "brief:1" } });
+  expect(screen.getByLabelText("주민이 할 일 (선택)")).toHaveValue("현장 기록");
+  expect(screen.getByText("이 생활 문제에 연결된 봉사 모집은 아직 없습니다.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "초안 다시 만들기" }));
+  await waitFor(() => expect(screen.getByLabelText("주민이 할 일 (선택)")).toHaveValue(""));
 });

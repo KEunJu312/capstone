@@ -4,8 +4,8 @@ import { useState } from "react";
 import { accountRequest } from "../lib/api";
 type Source = { ref: string; label: string; kind: string; text: string; observed_on: string | null; updated_at: string };
 type Candidate = { ref: string; label: string; text: string };
-type Review = { candidate_ref: string; support_refs: string[]; concern_refs: string[]; question: string };
-type Draft = { fingerprint: string; document: { title: string; problem: string; location: string; observed_on: string; checks: string[]; sources: Source[]; candidates: Candidate[] } };
+type Review = { candidate_ref: string; support_refs: string[]; concern_refs: string[]; question: string; resident_action: string; administration_request: string; volunteer_id: number | null };
+type Draft = { fingerprint: string; document: { title: string; problem: string; location: string; observed_on: string; checks: string[]; sources: Source[]; candidates: Candidate[]; activities: { id: number; title: string }[] } };
 const labels: Record<string, string> = { EXPERIENCE: "관찰·경험", EVIDENCE: "확인할 자료", ALTERNATIVE: "해결안", CONCERN: "우려·다른 의견" };
 
 export default function IssueProposal({ postId, enabled }: { postId: number; enabled: boolean }) {
@@ -24,7 +24,7 @@ export default function IssueProposal({ postId, enabled }: { postId: number; ena
     } catch (e) { setError((e as Error).message); }
     finally { setPending(false); }
   }
-  const review = reviews[active] || { candidate_ref: active, support_refs: [], concern_refs: [], question: "" };
+  const review = reviews[active] || { candidate_ref: active, support_refs: [], concern_refs: [], question: "", resident_action: "", administration_request: "", volunteer_id: null };
   function update(value: Review) { setReviews(previous => ({ ...previous, [active]: value })); setReviewed(false); }
   function toggle(field: "support_refs" | "concern_refs", ref: string) {
     update({ ...review, [field]: review[field].includes(ref) ? review[field].filter(item => item !== ref) : [...review[field], ref] });
@@ -67,6 +67,18 @@ export default function IssueProposal({ postId, enabled }: { postId: number; ena
           </fieldset>;
         })}
         <label>추가로 확인할 질문 (선택)<textarea rows={3} maxLength={1000} value={review.question} disabled={pending} onChange={e => update({ ...review, question: e.target.value })} placeholder="이 해결안을 판단하려면 무엇을 더 알아야 하나요?" /></label>
+        <h4>실행 방향</h4>
+        <p>주민 활동과 행정 요청 중 필요한 내용을 적어 주세요. 두 가지를 함께 계획해도 됩니다.</p>
+        <label>주민이 할 일 (선택)<textarea rows={3} maxLength={1000} value={review.resident_action} disabled={pending} onChange={e => update({ ...review, resident_action: e.target.value, volunteer_id: e.target.value.trim() ? review.volunteer_id : null })} placeholder="예: 공원 주변 정리 활동을 모집하고 발생 상황을 기록합니다." /></label>
+        {Boolean(draft.document.activities?.length) ? <>
+          <label>관련 봉사 활동 (선택)<select value={review.volunteer_id ?? ""} disabled={pending || !review.resident_action.trim()} onChange={e => update({ ...review, volunteer_id: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">연결하지 않음</option>{draft.document.activities.map(activity => <option key={activity.id} value={activity.id}>{activity.title}</option>)}
+          </select></label>
+          {review.volunteer_id && <a className="account-text-link" href={`/volunteers/detail?id=${review.volunteer_id}`} target="_blank" rel="noopener noreferrer">선택한 봉사 상세 보기 (새 창)</a>}
+          <p>이 생활 문제에 연결된 봉사만 선택할 수 있습니다. 참여 신청은 봉사 상세에서 진행합니다.</p>
+        </> : <p>이 생활 문제에 연결된 봉사 모집은 아직 없습니다.</p>}
+        <label>행정기관에 요청할 일 (선택)<textarea rows={3} maxLength={1000} value={review.administration_request} disabled={pending} onChange={e => update({ ...review, administration_request: e.target.value })} placeholder="예: 수거함 설치 가능 여부와 관리 방안 검토를 요청합니다." /></label>
+        <p>실행 전 담당·일정·필요한 허가와 안전 조건을 확인해 주세요. 행정 요청은 초안에만 반영되며 자동 제출되지 않습니다.</p>
       </> : <p>제안된 해결안이 없습니다. 의견에서 대안을 먼저 모아 주세요.</p>}
       <details><summary>모든 의견 원문 확인 ({draft.document.sources.length}건)</summary>{draft.document.sources.map(source => <article key={source.ref}><strong>{source.label} · {labels[source.kind]}</strong><p className="issue-content">{source.text}</p></article>)}</details>
       <p>검토 내용은 내려받는 파일에만 반영됩니다. 새로 만들면 연결과 질문이 초기화됩니다.</p>

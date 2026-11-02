@@ -163,3 +163,8 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 ### 생활 의견 해결안 검토 (2026-11-02)
 
 GET `/posts/{post_id}/workspace/proposal`에 구조화된 `document`와 원문 지문 `fingerprint`를 추가하고 기존 `text`를 유지한다. POST `/posts/{post_id}/workspace/proposal/export`는 지문과 해결안별 출처 연결·확인 질문을 검증한 뒤 서버 원문으로 텍스트를 반환한다. 변경된 원문/공개 범위409, 잘못된 연결/질문422, 비로그인401. 연결 자체는 사실 확인이나 합의를 뜻하지 않으며 서버에 검토본을 저장하지 않는다. 전체 원문 보존·한도는 사용법을 따른다.
+
+
+### 해결안 실행 방향 (2026-11-02)
+
+POST `/posts/{post_id}/workspace/proposal/export`의 각 reviews에 `resident_action`, `administration_request`(각 선택·plain text 최대1,000자), `volunteer_id`(선택·양의 정수)를 추가했다. 기본값은 빈 문자열/null로 기존 요청과 호환된다. 봉사 참조는 현재 issue에 연결돼 있고 주민 활동 내용이 있어야 허용한다(위반422). 기존 지문 검사로 삭제·재연결 시409. 반환 text는 계획/미제출 요청/병행/미정으로 구분하며 실제 봉사 신청·모집·행정 제출이나 DB 쓰기는 수행하지 않는다.

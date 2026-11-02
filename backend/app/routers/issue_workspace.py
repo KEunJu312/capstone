@@ -127,8 +127,11 @@ class CandidateReview(BaseModel):
     support_refs: list[str] = Field(default_factory=list, max_length=1000)
     concern_refs: list[str] = Field(default_factory=list, max_length=1000)
     question: str = Field(default="", max_length=1000)
+    resident_action: str = Field(default="", max_length=1000)
+    administration_request: str = Field(default="", max_length=1000)
+    volunteer_id: int | None = Field(default=None, gt=0)
 
-    @field_validator("question")
+    @field_validator("question", "resident_action", "administration_request")
     @classmethod
     def clean_question(cls, value):
         return PlainTextInput.plain_text(value) if value.strip() else ""
@@ -169,6 +172,7 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
         raise HTTPException(409, "원문이나 공개 범위가 바뀌었습니다. 초안을 다시 만들어 검토해 주세요.")
     candidates = {candidate["ref"] for candidate in document["candidates"]}
     sources = {source["ref"]: source["kind"] for source in document["sources"]}
+    activities = {activity["id"] for activity in document["activities"]}
     seen = set()
     if sum(len(r.support_refs) + len(r.concern_refs) for r in data.reviews) > 2000:
         raise HTTPException(422, "한 초안에 연결할 수 있는 출처는 2,000개까지입니다.")
@@ -176,6 +180,8 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
         if review.candidate_ref not in candidates or review.candidate_ref in seen:
             raise HTTPException(422, "해결안 출처를 확인해 주세요.")
         seen.add(review.candidate_ref)
+        if review.volunteer_id is not None and (not review.resident_action or review.volunteer_id not in activities):
+            raise HTTPException(422, "주민 활동 내용을 작성하고 이 생활 문제에 연결된 봉사를 선택해 주세요.")
         for refs, allowed in ((review.support_refs, {"EXPERIENCE", "EVIDENCE"}), (review.concern_refs, {"CONCERN"})):
             if len(refs) != len(set(refs)) or any(sources.get(ref) not in allowed for ref in refs):
                 raise HTTPException(422, "연결한 의견의 출처와 종류를 확인해 주세요.")

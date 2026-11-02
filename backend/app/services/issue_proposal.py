@@ -39,6 +39,7 @@ def build_document(post, brief, rows, activities):
 def render_document(document, generated_at, reviews=()):
     sources = {source["ref"]: source for source in document["sources"]}
     selections = {review.candidate_ref: review for review in reviews}
+    activities = {activity["id"]: activity for activity in document["activities"]}
     lines = ["모여용 생활 문제 검토 초안", f"생성 시각: {generated_at}",
              "용인시와 무관한 주민 플랫폼의 초안입니다. 공식 접수·검토·답변을 의미하지 않습니다.",
              "입력 내용과 검토자의 연결 판단은 사실 검증 전입니다. 제출 전 출처·개인정보를 확인하세요.",
@@ -60,6 +61,17 @@ def render_document(document, generated_at, reviews=()):
             refs = getattr(review, field, []) if review else []
             lines.append(f"{label}: " + (", ".join(sources[ref]["label"] for ref in refs) if refs else "아직 연결하지 않음"))
         lines.append("추가 확인 질문: " + (review.question if review and review.question else "효과·실행 조건·부작용을 판단할 자료가 충분한지 확인이 필요합니다."))
+        resident = review.resident_action if review else ""
+        administration = review.administration_request if review else ""
+        direction = "주민 활동·행정 요청 병행 검토" if resident and administration else "주민 활동 검토" if resident else "행정 요청 검토" if administration else "실행 방향 미정"
+        lines.append(f"실행 방향: {direction}")
+        lines.append("주민이 할 일 (계획): " + (resident or "미정"))
+        if review and review.volunteer_id is not None:
+            activity = activities[review.volunteer_id]
+            lines.append(f"관련 봉사: #{activity['id']} {activity['title']} — 이 초안에서의 참조이며 참여 신청·모집 생성이 아닙니다.")
+        lines.append("행정기관에 요청할 일 (미제출 초안): " + (administration or "미정"))
+        if resident or administration:
+            lines.append("실행 전 확인: 담당·일정·필요한 허가와 안전 조건을 확인하세요. 기재만으로 실행 가능성·기관 권한·협조가 확인된 것은 아닙니다.")
     if not document["candidates"]:
         lines.append("아직 해결안이 없습니다.")
     lines.append("[다음 검토 순서]\n1. 관찰·자료의 원문과 출처를 확인합니다.\n2. 해결안과 관련 경험·근거·우려의 연결이 타당한지 확인합니다.\n3. 남은 질문을 확인한 뒤 대안을 비교하고 요청 내용을 결정합니다.")

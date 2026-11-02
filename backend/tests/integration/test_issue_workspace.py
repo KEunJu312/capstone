@@ -253,3 +253,54 @@ def test_empty_proposal_states_unknowns_without_inventing_solutions(client, scen
     assert draft["document"]["candidates"] == [] and draft["source_count"] == 0
     assert "반대가 없다는 뜻은 아니므로" in draft["text"]
     assert client.post(path + "/proposal/export", json={"fingerprint": draft["fingerprint"]}).status_code == 401
+
+
+@pytest.mark.parametrize("resident,administration,direction", [
+    ("", "", "실행 방향 미정"), ("주변 정리 활동", "", "주민 활동 검토"),
+    ("", "관리 방안 검토 요청", "행정 요청 검토"), ("주변 정리 활동", "관리 방안 검토 요청", "주민 활동·행정 요청 병행 검토")])
+def test_proposal_separates_action_plans_without_claiming_execution(client, scenario, resident, administration, direction):
+    owner, _, post, path, _, draft = proposal_fixture(client, scenario)
+    response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
+        "reviews": [{"candidate_ref": f"brief:{post.id}", "resident_action": resident, "administration_request": administration}]})
+    assert response.status_code == 200
+    text = response.json()["text"]
+    assert f"실행 방향: {direction}" in text
+    assert "주민이 할 일 (계획): " + (resident or "미정") in text
+    assert "행정기관에 요청할 일 (미제출 초안): " + (administration or "미정") in text
+
+
+def linked_volunteer(db_session, owner, post):
+    activity = models.Volunteer(title="공원 정리", content="함께 정리합니다.", location="공원", capacity=5,
+        start_date=datetime(2026, 11, 1), end_date=datetime(2026, 11, 2), user_id=owner.id, region_id=owner.region_id, issue_id=post.id)
+    db_session.add(activity); db_session.flush()
+    return activity
+
+
+@pytest.mark.parametrize("mode", ["valid", "other_issue", "missing_action", "deleted", "relinked"])
+def test_proposal_volunteer_reference_stays_with_the_issue(client, scenario, db_session, mode):
+    owner, _, post, path, _, _ = proposal_fixture(client, scenario)
+    activity = linked_volunteer(db_session, owner, post)
+    if mode == "other_issue":
+        activity.issue_id = post.id + 1000; db_session.flush()
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    activity_id = activity.id
+    if mode == "deleted": db_session.delete(activity); db_session.flush()
+    elif mode == "relinked": activity.issue_id = post.id + 1000; db_session.flush()
+    response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
+        "reviews": [{"candidate_ref": f"brief:{post.id}", "resident_action": "" if mode == "missing_action" else "정리 활동 모집", "volunteer_id": activity_id}]})
+    if mode == "valid":
+        assert response.status_code == 200
+        assert f"관련 봉사: #{activity_id} 공원 정리" in response.json()["text"]
+        assert "참여 신청·모집 생성이 아닙니다" in response.json()["text"]
+        assert db_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0
+    else:
+        assert response.status_code == (409 if mode in ("deleted", "relinked") else 422)
+
+
+@pytest.mark.parametrize("field", ["resident_action", "administration_request"])
+@pytest.mark.parametrize("value", ["<script>bad</script>", "가" * 1001])
+def test_action_plan_rejects_html_and_excessive_length(client, scenario, field, value):
+    owner, _, post, path, _, draft = proposal_fixture(client, scenario)
+    response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
+        "reviews": [{"candidate_ref": f"brief:{post.id}", field: value}]})
+    assert response.status_code == 422
