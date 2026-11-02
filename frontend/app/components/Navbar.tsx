@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { internalLink } from "../lib/safe-links";
 
 import Link from "next/link";

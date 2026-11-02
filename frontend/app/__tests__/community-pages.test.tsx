@@ -41,7 +41,7 @@ describe("동네 소식 및 게시글", () => {
     await screen.findByRole("heading", { name: "익명 글" });
     expect(Boolean(screen.queryByRole("button", { name: "수정" }))).toBe(owner);
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/posts\/12$/),
-      expect.objectContaining({ headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer /) }) }));
+      expect.objectContaining({ credentials: "include", headers: { "x-browser-session": "1" } }));
   });
 
   it("게시글 목록에서 유형 탭과 검색 조건으로 목록을 다시 요청한다", async () => {

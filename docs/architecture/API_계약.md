@@ -159,6 +159,14 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 
 공통 422 응답의 안전한 detail.loc/type를 유지하며 미래 날짜는 issue_future_date로 구분한다. 프론트는 “발생·확인 날짜를 확인해 주세요. 오늘 이후 날짜는 선택할 수 없습니다.”로 안내한다. 공통 오류에 입력 원문을 추가하지 않는다. 기존 문제 정보 PUT의 revision 충돌/권한 검사 유지.
 
+## 2026-11-02 브라우저 쿠키 세션·공유 요청 제한
+
+- 브라우저는 API에 `X-Browser-Session: 1`, credentials include를 전송한다. 로그인/소셜 교환/관리자 지역 변경의 응답 access_token은 인증 능력이 없는 `cookie-session.<random>` 화면 표시값이며 token_type은 cookie이다. 실제 JWT는 API 호스트 전용 HttpOnly 쿠키에만 전달된다. 기존 네이티브 Bearer 계약은 유지한다.
+- 쿠키가 있는 요청은 브라우저 헤더가 없어도 토큰 발급 응답을 쿠키 방식으로 반환한다. 쿠키 또는 브라우저 헤더를 사용한 POST/PUT/PATCH/DELETE 등 변경 요청은 정확한 FRONTEND_URL Origin이 필수이며 누락/null/불일치는 403이다.
+- 운영 쿠키: __Host-moyeoyong-session, Secure, HttpOnly, SameSite=Lax, Path=/, 86400초. 개발 HTTP 쿠키는 moyeoyong-session. 로그아웃은 전체 세션 버전 무효화 및 쿠키 삭제. 사용자/관리자 권한은 기존 DB 조회를 유지한다.
+- 로그인 추가 제한: IP당 15분 100회, 정규화 이메일당 15분 20회, 성공/실패 모두 집계. security_windows에 HMAC 키만 저장하며 PostgreSQL 트랜잭션 잠금으로 워커 간 공유한다. 초과 시 429 + Retry-After.
+- /account/residence-verification: 계정당 10분 5회 및 같은 채집시각 재사용 180초 제한. 실패 후 새 위치를 채집해 재시도한다. 타 지역 게시글 열람·기존 참여 권한은 변경하지 않는다. 좌표 조작 완전 방지/실제 거주 증명으로 표현하지 않는다.
+
 
 ### 생활 의견 해결안 검토 (2026-11-02)
 
@@ -168,3 +176,8 @@ GET `/posts/{post_id}/workspace/proposal`에 구조화된 `document`와 원문 �
 ### 해결안 실행 방향 (2026-11-02)
 
 POST `/posts/{post_id}/workspace/proposal/export`의 각 reviews에 `resident_action`, `administration_request`(각 선택·plain text 최대1,000자), `volunteer_id`(선택·양의 정수)를 추가했다. 기본값은 빈 문자열/null로 기존 요청과 호환된다. 봉사 참조는 현재 issue에 연결돼 있고 주민 활동 내용이 있어야 허용한다(위반422). 기존 지문 검사로 삭제·재연결 시409. 반환 text는 계획/미제출 요청/병행/미정으로 구분하며 실제 봉사 신청·모집·행정 제출이나 DB 쓰기는 수행하지 않는다.
+
+
+### 활동 보상 조건·승인 결과 (2026-11-02)
+
+GET proposal의 document.activities에 `reward_points` 추가. 관리자 관리 활동(OFFICIAL)의 설정된 보상, 일반 활동은0. 잘못된 보상 설정은 초안409/승인400. POST `/volunteers/certifications/{id}/approve`는 기존 message와 함께 `awarded_points`를 반환하며0일 때 무보상을 명시한다. 기존 승인 권한/잠금/중복 금지 유지, 양수 지급에만 PointHistory/PointLog 기록을 생성하고 활동/인증 번호를 명시한다.

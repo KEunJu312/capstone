@@ -1,3 +1,4 @@
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 export function apiErrorMessage(data: unknown, fallback = "요청을 처리하지 못했습니다. 다시 시도해주세요.", status?: number): string {
   if (data && typeof data === "object") {
     const { detail, message } = data as { detail?: unknown; message?: unknown };

@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { shortRegion } from "../lib/region";

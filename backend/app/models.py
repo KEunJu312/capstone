@@ -443,3 +443,10 @@ class Withdrawal(Base):
     detail = Column(String(500), nullable=False, default="")
     withdrawn_at = Column(DateTime, nullable=False)
     rejoin_available_at = Column(DateTime, nullable=False, index=True)
+
+
+class SecurityWindow(Base):
+    __tablename__ = "security_windows"
+    key = Column(String(64), primary_key=True)
+    count = Column(Integer, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)

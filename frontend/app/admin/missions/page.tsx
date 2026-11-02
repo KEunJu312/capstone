@@ -3,7 +3,7 @@ import { readAllPages } from "../../lib/api";
 import CertificationImage from "../../components/CertificationImage";
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { browserAxios as axios } from "@/app/lib/browser-request";
 import ServiceTitle from '../../components/ServiceTitle';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/app/components/ToastContext';

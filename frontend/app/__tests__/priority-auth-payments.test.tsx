@@ -126,7 +126,7 @@ it('reuses the purchase key after a lost response and blocks an in-flight double
   expect(await screen.findByText('교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.')).toBeInTheDocument();
   const calls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/buy'));
   expect(calls).toHaveLength(2);
-  const keys = calls.map(([, options]) => (options?.headers as Record<string, string>)['Idempotency-Key']);
+  const keys = calls.map(([, options]) => new Headers(options?.headers).get('Idempotency-Key'));
   expect(keys[0]).toMatch(/^[a-f0-9]{32}$/);
   expect(keys[1]).toBe(keys[0]);
   expect(sessionStorage.getItem('pending-purchase:6')).toBeNull();

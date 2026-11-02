@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { externalLink } from "./lib/safe-links";
 
 import { useEffect, useState } from "react";
@@ -46,26 +47,6 @@ interface Region {
   name: string;
 }
 
-function getRegionIdFromToken(token: string): number | null {
-  try {
-    const payloadPart = token.split(".")[1];
-    if (!payloadPart) return null;
-
-    const base64Payload = payloadPart
-      .replace(/-/g, "+")
-      .replace(/_/g, "/")
-      .padEnd(Math.ceil(payloadPart.length / 4) * 4, "=");
-    const payload = JSON.parse(atob(base64Payload)) as { region_id?: unknown };
-
-    return typeof payload.region_id === "number" && Number.isInteger(payload.region_id)
-      ? payload.region_id
-      : null;
-  } catch (error) {
-    console.error("토큰 파싱 실패:", error);
-    return null;
-  }
-}
-
 function getItems<T>(response: unknown): T[] {
   if (typeof response !== "object" || response === null || !("items" in response)) {
     return [];
@@ -97,7 +78,11 @@ export default function HomePage() {
 
     const loadHomeData = async () => {
       const token = localStorage.getItem("token");
-      const regionId = token ? getRegionIdFromToken(token) : null;
+      let regionId: number | null = null;
+      if (token) {
+        try { regionId = (await fetchJson<{region_id: number}>(`${process.env.NEXT_PUBLIC_API_URL}/users/me`)).region_id; }
+        catch { /* Public home remains available without a session. */ }
+      }
       let selectedRegionName = "용인시";
 
       {

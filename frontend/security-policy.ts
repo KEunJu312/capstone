@@ -16,3 +16,20 @@ export function contentSecurityPolicy(nonce: string, development = false): strin
     "frame-ancestors 'none'",
   ].join("; ");
 }
+
+// Stage provider restrictions in report-only mode until real identity/map flows
+// are verified. Never silently break an identity provider to tighten a header.
+export function providerReportPolicy(nonce: string, development = false): string {
+  const allowed = (name: string, defaults: string[]) => {
+    const extra = (process.env[name] || "").split(/\s+/).filter(Boolean);
+    return [...defaults, ...extra].filter(value => /^https:\/\/(?:\*\.)?[a-z0-9.-]+(?::\d+)?$/i.test(value)).join(" ");
+  };
+  let api = "";
+  try { api = new URL(process.env.NEXT_PUBLIC_API_URL || "").origin; } catch { /* optional in local builds */ }
+  const connect = allowed("CSP_CONNECT_ORIGINS", [api, "https://*.kakao.com", "https://*.daum.net", "https://*.portone.io"]);
+  const frames = allowed("CSP_FRAME_ORIGINS", ["https://*.portone.io"]);
+  return contentSecurityPolicy(nonce, development)
+    .replace(/connect-src [^;]+/, `connect-src 'self' ${connect}${development ? " http: ws: wss:" : ""}`)
+    .replace(/frame-src [^;]+/, `frame-src 'self' ${frames}`)
+    .replace(/form-action [^;]+/, "form-action 'self'");
+}

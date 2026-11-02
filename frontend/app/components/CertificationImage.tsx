@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 
 // Keep credentials in request headers, never in an image URL or query string.

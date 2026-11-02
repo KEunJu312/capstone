@@ -152,7 +152,10 @@ def current_proposal(db, post_id, user):
     if len(rows) > 1000:
         raise HTTPException(409, "의견이 1,000건을 초과해 초안을 만들 수 없습니다. 관리자에게 문의해 주세요.")
     activities = db.query(Volunteer).filter(Volunteer.issue_id == post_id).order_by(Volunteer.id).all()
-    return build_document(post, brief, rows, activities)
+    try:
+        return build_document(post, brief, rows, activities)
+    except ValueError as error:
+        raise HTTPException(409, "연결된 활동의 보상 설정을 관리자에게 확인해 주세요.") from error
 
 
 @router.get("/{post_id}/workspace/proposal")

@@ -34,9 +34,11 @@ describe("홈, 알림, 내비게이션", () => {
     localStorage.setItem("token", "old-session");
     let resolveOld!: (response: Response) => void;
     jest.spyOn(globalThis,"fetch").mockImplementation((input,options) => {
-      const token=(options?.headers as {Authorization?:string})?.Authorization;
-      if (String(input).endsWith('/users/me')) return Promise.resolve(jsonResponse({is_admin:token==='Bearer new-session'}));
-      if (token==='Bearer old-session') return new Promise(done=>{resolveOld=done;});
+      // The fixture chooses the current simulated session; credentials are now HttpOnly cookies.
+      expect(options).toEqual(expect.objectContaining({ credentials: 'include', headers: {'x-browser-session':'1'} }));
+      const token=localStorage.getItem('token');
+      if (String(input).endsWith('/users/me')) return Promise.resolve(jsonResponse({is_admin:token==='new-session'}));
+      if (token==='old-session') return new Promise(done=>{resolveOld=done;});
       return Promise.resolve(jsonResponse([{id:2,message:'새 계정 알림',is_read:false,created_at:'2026-10-29'},
         {id:3,message:'두 번째 새 알림',is_read:false,created_at:'2026-10-29'}]));
     });
@@ -89,6 +91,7 @@ describe("홈, 알림, 내비게이션", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({id:1, region_id:1}));
       if (url.endsWith("/regions")) {
         return Promise.resolve(jsonResponse([{ id: 1, name: "기흥구" }]));
       }

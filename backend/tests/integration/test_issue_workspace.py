@@ -304,3 +304,50 @@ def test_action_plan_rejects_html_and_excessive_length(client, scenario, field, 
     response = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
         "reviews": [{"candidate_ref": f"brief:{post.id}", field: value}]})
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("activity_type,amount,expected", [("COMMUNITY", 50, 0), ("OFFICIAL", 0, 0), ("OFFICIAL", 50, 50)])
+def test_activity_reward_only_follows_approved_certification(client, scenario, db_session, user_factory, activity_type, amount, expected):
+    owner, other, post, path, _, _ = proposal_fixture(client, scenario)
+    admin = user_factory(is_admin=True)
+    activity = linked_volunteer(db_session, owner, post)
+    activity.activity_type, activity.reward_point = activity_type, amount
+    cert = models.VolunteerCertification(volunteer_id=activity.id, user_id=other.id, content="활동 기록", status="PENDING")
+    db_session.add(cert); db_session.flush()
+    before = other.total_point
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    assert draft["document"]["activities"][0]["reward_points"] == expected
+    exported = client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"],
+        "reviews": [{"candidate_ref": f"brief:{post.id}", "resident_action": "정리 활동", "volunteer_id": activity.id}]})
+    assert exported.status_code == 200 and other.total_point == before
+    approve = f"/volunteers/certifications/{cert.id}/approve"
+    assert client.post(approve, headers=headers(other)).status_code == 403
+    response = client.post(approve, headers=headers(admin))
+    assert response.status_code == 200 and response.json()["awarded_points"] == expected
+    assert other.total_point == before + expected
+    assert client.post(approve, headers=headers(admin)).status_code == 400
+    rows = db_session.query(models.PointHistory).filter_by(user_id=other.id).all()
+    assert len(rows) == (1 if expected else 0)
+    if expected:
+        assert f"활동 #{activity.id}" in rows[0].description and f"인증 #{cert.id}" in rows[0].description
+    else:
+        assert "지급 대상이 아닌" in response.json()["message"]
+
+
+def test_reward_change_requires_new_review_and_invalid_reward_cannot_be_approved(client, scenario, db_session, user_factory):
+    owner, other, post, path, _, _ = proposal_fixture(client, scenario)
+    activity = linked_volunteer(db_session, owner, post)
+    activity.activity_type, activity.reward_point = "OFFICIAL", 50
+    db_session.flush()
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    activity.reward_point = 60; db_session.flush()
+    assert client.post(path + "/proposal/export", headers=headers(owner), json={"fingerprint": draft["fingerprint"]}).status_code == 409
+    activity.reward_point = -1
+    cert = models.VolunteerCertification(volunteer_id=activity.id, user_id=other.id, content="활동 기록", status="PENDING")
+    db_session.add(cert); db_session.flush()
+    admin = user_factory(is_admin=True)
+    before = other.total_point
+    assert client.get(path + "/proposal", headers=headers(owner)).status_code == 409
+    assert client.post(f"/volunteers/certifications/{cert.id}/approve", headers=headers(admin)).status_code == 400
+    db_session.refresh(cert); db_session.refresh(other)
+    assert cert.status == "PENDING" and other.total_point == before

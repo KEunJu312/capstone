@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import { kstDateInput, activityDateUpdate } from "../../lib/activity";
 import Modal from "../../components/Modal";
@@ -100,24 +101,14 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       return;
     }
 
-    let userId = 0;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      userId = Number(payload.sub);
-      setCurrentUserId(userId);
-
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
-      })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data) setIsAdmin(data.is_admin === true);
-      }).catch(() => setIsAdmin(false));
-    } catch (e) {
-      console.error(e);
-    }
-
-    fetchData(userId);
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { signal: AbortSignal.timeout(8000) })
+      .then(async res => {
+        if (!res.ok) throw new Error("Session unavailable");
+        const data = await res.json();
+        setCurrentUserId(data.id);
+        setIsAdmin(data.is_admin === true);
+        await fetchData(data.id);
+      }).catch(() => { setIsAdmin(false); void fetchData(0); });
   }, [volunteerId, fetchData, router, showToast]);
 
   //  [수정됨] 지도를 그리는 핵심 함수 분리

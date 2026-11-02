@@ -29,6 +29,8 @@ if os.getenv("DB_AUTO_CREATE") == "1":
 # 수명 주기(Lifespan)를 이용해 서버 시작 시 스케줄러 실행
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.runtime_permissions import verify_production_database
+    verify_production_database(engine)
     scheduler = BackgroundScheduler(timezone=ZoneInfo("Asia/Seoul"))
     # 매일 밤 00시 00분에 process_expired_volunteers 함수 실행
     scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
@@ -69,6 +71,8 @@ app = FastAPI(title="모여용 API", lifespan=lifespan,
 from app.observability import install_observability
 install_observability(app)
 from app.http_security import SecurityBoundary
+from app.browser_session import BrowserSessionMiddleware
+app.add_middleware(BrowserSessionMiddleware)
 app.add_middleware(SecurityBoundary)
 if production:
     from urllib.parse import urlsplit

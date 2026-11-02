@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import axios from 'axios';
+import { browserAxios as axios } from "@/app/lib/browser-request";
 
 interface Mission {
   id: number;

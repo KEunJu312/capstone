@@ -1,5 +1,6 @@
 "use client";
 
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useState, useEffect, useRef } from "react";
 import { accountRequest } from "../lib/api";
 import { prepareLoginHistory } from "../lib/loginHistory";

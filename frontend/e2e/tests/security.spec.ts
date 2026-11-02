@@ -38,3 +38,36 @@ test("security CSP blocks injected HTML scripts and event handlers while login h
   await expect(input).toHaveValue("local-test@example.invalid");
   expect(await page.locator("script[nonce]").count()).toBeGreaterThan(0);
 });
+
+test("browser session keeps the credential out of JavaScript", async ({ page, baseURL }) => {
+  const marker = "cookie-session.synthetic-marker";
+  const secret = "synthetic-http-only-credential";
+  let loginHeader = "", authorization: string | undefined;
+  // API fixture only: real frontend and real browser cookie handling.
+  await page.route(`${baseURL}/api-fixture/**`, async route => {
+    const request = route.request(), path = new URL(request.url()).pathname.replace("/api-fixture", "");
+    const cors = {"Access-Control-Allow-Origin": baseURL!, "Access-Control-Allow-Credentials": "true",
+      "Access-Control-Allow-Headers":"content-type,x-browser-session", "Access-Control-Allow-Methods":"GET,POST,OPTIONS"};
+    if (request.method() === "OPTIONS") return route.fulfill({status:204,headers:cors});
+    if (path === "/auth/login") {
+      loginHeader = request.headers()["x-browser-session"];
+      authorization = request.headers()["authorization"];
+      return route.fulfill({json:{access_token:marker,token_type:"cookie"},headers:{...cors,
+        "Set-Cookie":`moyeoyong-session=${secret}; HttpOnly; SameSite=Lax; Path=/`}});
+    }
+    if (path === "/users/me") return route.fulfill({json:{id:1,nickname:"테스트",region_id:1,is_admin:false},headers:cors});
+    return route.fulfill({json: path === "/posts" || path === "/volunteers" ? {items:[]} : [],headers:cors});
+  });
+  await page.goto('/login');
+  await page.locator('input[type="email"]').fill('browser@example.test');
+  await page.locator('input[type="password"]').fill('Synthetic-password-123!');
+  await page.getByRole('button', {name:'로그인', exact:true}).click();
+  await page.waitForURL(baseURL! + '/');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('token'))).toBe(marker);
+  expect(loginHeader).toBe('1');
+  expect(authorization).toBeUndefined();
+  const cookies = await page.context().cookies(baseURL!);
+  expect(cookies.find(cookie => cookie.name === 'moyeoyong-session')?.httpOnly).toBe(true);
+  expect(await page.evaluate(() => document.cookie)).not.toContain(secret);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(secret);
+});

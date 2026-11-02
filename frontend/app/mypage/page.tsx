@@ -1,4 +1,5 @@
 "use client";
+import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readAllPages } from "../lib/api";
 import CertificationImage from "../components/CertificationImage";
 

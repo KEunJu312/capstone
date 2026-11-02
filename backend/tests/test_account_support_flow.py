@@ -125,6 +125,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
             status, error = await self.call("POST", "/account/residence-verification", 1, data)
             self.assertEqual(status, 400); self.assertNotIn("직접 선택", error["detail"])
             locate.side_effect = None
+            data["collected_at"] = time.time() * 1000  # Browser obtains a fresh sample on retry.
             self.assertEqual((await self.call("POST", "/account/residence-verification", 1, data))[0], 200)
         info = (await self.call("GET", "/users/me", 1))[1]
         self.assertTrue(info["residence_valid"])

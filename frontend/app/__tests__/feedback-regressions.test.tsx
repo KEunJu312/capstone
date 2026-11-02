@@ -23,7 +23,7 @@ test("list loading includes later pages without losing records", async () => {
   expect(read.mock.calls).toEqual([[1], [2]]);
 });
 
-test("certification image uses authorization headers and releases its blob URL", async () => {
+test("certification image uses cookie credentials and releases its blob URL", async () => {
   localStorage.setItem("token", "test-token");
   const create = jest.fn(() => "blob:private-image");
   const revoke = jest.fn();
@@ -33,7 +33,7 @@ test("certification image uses authorization headers and releases its blob URL",
   const view = render(<CertificationImage src="/uploads/missions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png" />);
   await waitFor(() => expect(screen.getByAltText("인증 사진")).toHaveAttribute("src", "blob:private-image"));
   expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("/uploads/missions/"), expect.objectContaining({
-    headers: { Authorization: "Bearer test-token" }, cache: "no-store",
+    credentials: "include", headers: { "x-browser-session": "1" }, cache: "no-store",
   }));
   view.unmount();
   expect(revoke).toHaveBeenCalledWith("blob:private-image");

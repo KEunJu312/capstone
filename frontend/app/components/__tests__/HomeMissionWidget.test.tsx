@@ -46,7 +46,7 @@ describe("HomeMissionWidget", () => {
     expect(axiosGet).not.toHaveBeenCalled();
   });
 
-  it("로그인 사용자의 토큰으로 오늘의 미션을 요청한다", async () => {
+  it("로그인 사용자의 쿠키 세션으로 오늘의 미션을 요청한다", async () => {
     localStorage.setItem("token", "test-token");
     axiosGet.mockResolvedValue(response({ mission: null, verification: null }));
 
@@ -54,7 +54,7 @@ describe("HomeMissionWidget", () => {
 
     await waitFor(() => expect(axiosGet).toHaveBeenCalledTimes(1));
     expect(axiosGet.mock.calls[0][1]).toMatchObject({
-      headers: { Authorization: "Bearer test-token" },
+      withCredentials: true, headers: { "x-browser-session": "1" },
     });
   });
 

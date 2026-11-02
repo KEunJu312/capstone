@@ -19,6 +19,7 @@ from app.security import get_current_user, get_optional_user, visible_authors, e
 from app.dependencies import get_current_admin
 from app.models import PointHistory, PointLog
 from app.models import Notification
+from app.services.participation_rewards import volunteer_reward_amount
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 
@@ -359,14 +360,19 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
     require_community_access(u)
+    try:
+        reward = volunteer_reward_amount(vol)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
     cert.status = "APPROVED"
-    if vol.activity_type == "OFFICIAL" and vol.reward_point > 0:
-        u.total_point += vol.reward_point
-        db.add(PointHistory(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 인증 승인 보상"))
+    if reward > 0:
+        u.total_point += reward
+        reason = f"[활동 #{vol.id} · 인증 #{cert.id}] '{vol.title}' 인증 승인 보상"
+        db.add(PointHistory(user_id=u.id, amount=reward, description=reason))
         # 🌟 용 캐릭터 에너지를 위한 PointLog 추가!
-        db.add(PointLog(user_id=u.id, amount=vol.reward_point, description=f"공식 활동 '{vol.title}' 승인"))
+        db.add(PointLog(user_id=u.id, amount=reward, description=reason))
     db.commit()
-    return {"message": "승인 완료 (포인트 지급됨)"}
+    return {"message": f"인증 승인 완료 ({reward}P 지급)" if reward else "인증 승인 완료 (포인트 지급 대상이 아닌 활동)", "awarded_points": reward}
 
 # 11-2. 활동 인증 반려
 @router.post("/certifications/{cert_id}/reject")

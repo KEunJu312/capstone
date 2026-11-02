@@ -171,7 +171,11 @@ def verify_residence(payload: ResidenceInput, db: Session = Depends(get_db), use
     import time
     if not -30 <= time.time() - payload.collected_at / 1000 <= 120:
         raise HTTPException(400, "위치 정보가 오래되었습니다. 현재 위치를 다시 확인해 주세요.")
-    # shortcut: browser GPS can be spoofed; device attestation is needed for stronger proof.
+    from app.security_windows import consume_budget
+    consume_budget(db, "residence-account", str(user.id), 5, 600)
+    consume_budget(db, "residence-replay", f"{user.id}:{payload.collected_at:.3f}", 1, 180)
+    # Coordinates remain client assertions, not proof of physical residence.
+    # These checks do not change cross-region read or participation permissions.
     try:
         district = locate_region(payload.latitude, payload.longitude)["district"]
     except HTTPException as error:
