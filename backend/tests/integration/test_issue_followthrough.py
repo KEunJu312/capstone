@@ -131,6 +131,28 @@ def test_deleted_editor_review_is_not_replayed_even_without_preferences(client, 
     assert current["history"][0]["revision"] == 1
 
 
+def test_withdrawal_erases_followthrough_text_and_rechecks_resolution(client, db_session, case):
+    from app.services.accounts import delete_account
+    owner, other, admin, post, path, data = case
+    assert client.put(path + "/proposal/review", json=data, headers=headers(admin)).status_code == 200
+    assert client.post(path + "/outcomes", headers=headers(admin), json=outcome()).status_code == 200
+    current = client.post(path + "/outcomes", headers=headers(owner), json=outcome()).json()["id"]
+    for participant in (other, admin):
+        assert client.put(f"{path}/outcomes/{current}/check", headers=headers(participant), json=observation()).status_code == 200
+    assert client.patch(f"/posts/{post.id}/status", headers=headers(admin), json={"status": "RESOLVED"}).status_code == 200
+    delete_account(db_session, other.id)
+    db_session.refresh(post)
+    assert post.issue_status == "RESOLVED"  # Another independent check still supports the result.
+    delete_account(db_session, admin.id)
+    db_session.refresh(post)
+    assert post.issue_status == "PARTICIPATING"
+    assert db_session.query(models.IssueOutcome).count() == 1
+    assert db_session.query(models.IssueOutcomeCheck).count() == 0
+    version = db_session.query(models.IssueReviewVersion).one()
+    assert version.payload == {} and version.user_id is None
+    assert client.get(path + "/proposal", headers=headers(owner)).json()["saved_review"]["payload"] is None
+
+
 def test_bounded_checks_keep_own_record_and_resolution_considers_hidden_rows(client, db_session, case):
     owner, other, admin, post, path, _ = case
     result_id = client.post(path + "/outcomes", headers=headers(owner), json=outcome()).json()["id"]

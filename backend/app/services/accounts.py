@@ -26,6 +26,22 @@ def delete_account(db, user_id, reason="OTHER", detail=""):
     # Activities owned by other residents can outlive their linked issue post.
     db.query(m.Volunteer).filter(m.Volunteer.issue_id.in_(posts)).update(
         {'issue_id':None}, synchronize_session=False)
+    affected = select(m.IssueOutcome.post_id).where(or_(m.IssueOutcome.user_id == user_id,
+        m.IssueOutcome.id.in_(select(m.IssueOutcomeCheck.outcome_id).where(m.IssueOutcomeCheck.user_id == user_id))))
+    resolved = db.query(m.Post).filter(m.Post.id.in_(affected), m.Post.user_id != user_id,
+        m.Post.issue_status == 'RESOLVED').populate_existing().with_for_update().all()
+    # Keep version numbers for conflict detection, but erase the departing editor's text.
+    db.query(m.IssueReviewVersion).filter_by(user_id=user_id).update({'payload': {}}, synchronize_session=False)
+    db.query(m.IssueOutcomeCheck).filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.query(m.IssueOutcome).filter_by(user_id=user_id).delete(synchronize_session=False)
+    from app.services.issue_progress import require_resolution_evidence, record_status
+    for post in resolved:
+        try:
+            require_resolution_evidence(db, post.id)
+        except HTTPException as error:
+            if error.status_code != 409:
+                raise
+            record_status(db, post, 'PARTICIPATING', '참여 기록이 삭제되어 해결 근거를 다시 확인합니다.')
     for model, condition in (
         (m.AccountChallenge, m.AccountChallenge.user_id == user_id),
         (m.UserPreference, or_(m.UserPreference.owner_id == user_id, m.UserPreference.target_id == user_id)),
