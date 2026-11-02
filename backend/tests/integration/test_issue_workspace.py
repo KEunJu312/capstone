@@ -125,3 +125,56 @@ def test_pagination_counts_all_visible_accounts(client, scenario, db_session):
     first = client.get(path, headers=headers(owner)).json()
     second = client.get(path + "?page=2", headers=headers(owner)).json()
     assert (first["total"], first["participant_count"], len(first["items"]), len(second["items"])) == (21, 21, 20, 1)
+
+
+@pytest.mark.parametrize("with_image", [False, True])
+def test_issue_creation_saves_brief_atomically_and_allows_optional_fields(client, user_factory, db_session, tmp_path, monkeypatch, with_image):
+    import io, json
+    from PIL import Image
+    from zoneinfo import ZoneInfo
+    user = user_factory()
+    monkeypatch.chdir(tmp_path)
+    payload = {"title": "통합 작성", "content": "문제 상황", "post_type": "ISSUE",
+               "issue_brief": {"location": " 공원 ", "observed_on": datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()}}
+    if with_image:
+        image = io.BytesIO(); Image.new("RGB", (2, 2)).save(image, "PNG")
+        response = client.post("/posts/with-image", headers=headers(user),
+            data={**payload, "issue_brief": json.dumps(payload["issue_brief"])}, files={"file": ("test.png", image.getvalue(), "image/png")})
+    else:
+        response = client.post("/posts", headers=headers(user), json=payload)
+    assert response.status_code == 200, response.text
+    saved = db_session.get(models.IssueBrief, response.json()["id"])
+    assert (saved.location, saved.affected, saved.desired_change, saved.revision) == ("공원", "", "", 1)
+    assert bool(response.json()["image_url"]) is with_image
+
+
+@pytest.mark.parametrize("with_image", [False, True])
+def test_future_date_returns_safe_field_error_without_creating_post(client, user_factory, db_session, with_image):
+    import json
+    user = user_factory()
+    payload = {"title": "미래 날짜 거부", "content": "불편", "post_type": "ISSUE",
+               "issue_brief": {"location": "개인정보가 될 수 있는 원문", "observed_on": "2999-01-01"}}
+    if with_image:
+        response = client.post("/posts/with-image", headers=headers(user),
+            data={**payload, "issue_brief": json.dumps(payload["issue_brief"])}, files={"file": ("test.png", b"unparsed", "image/png")})
+    else:
+        response = client.post("/posts", headers=headers(user), json=payload)
+    assert response.status_code == 422
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "issue_future_date" and detail["loc"][-1] == "observed_on"
+    assert "개인정보가 될 수 있는 원문" not in response.text
+    assert db_session.query(models.Post).filter_by(title="미래 날짜 거부").count() == 0
+
+
+def test_new_issue_requires_brief_but_existing_issue_can_be_completed(client, scenario):
+    owner, _, _, path = scenario
+    response = client.post("/posts", headers=headers(owner), json={"title": "새 문제", "content": "상황", "post_type": "ISSUE"})
+    assert response.status_code == 422 and response.json()["detail"][0]["type"] == "issue_brief_required"
+    saved = client.put(path + "/brief", headers=headers(owner), json={"location": "공원", "observed_on": "2026-01-01", "revision": 0})
+    assert saved.status_code == 200 and saved.json()["desired_change"] == ""
+
+
+def test_brief_update_future_date_is_identified(client, scenario):
+    owner, _, _, path = scenario
+    response = client.put(path + "/brief", headers=headers(owner), json=brief() | {"observed_on": "2999-01-01"})
+    assert response.status_code == 422 and response.json()["detail"][0]["type"] == "issue_future_date"

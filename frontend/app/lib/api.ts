@@ -1,6 +1,17 @@
 export function apiErrorMessage(data: unknown, fallback = "요청을 처리하지 못했습니다. 다시 시도해주세요.", status?: number): string {
   if (data && typeof data === "object") {
     const { detail, message } = data as { detail?: unknown; message?: unknown };
+    if (Array.isArray(detail)) {
+      const fields: Record<string, string> = { location: "발생 장소", observed_on: "발생·확인 날짜", affected: "영향받는 대상", desired_change: "원하는 변화", revision: "문제 정보" };
+      for (const error of detail) {
+        if (!error || typeof error !== "object") continue;
+        if (error.type === "issue_future_date") return "발생·확인 날짜를 확인해 주세요. 오늘 이후 날짜는 선택할 수 없습니다.";
+        if (error.type === "issue_brief_required") return "생활 의견의 장소와 발생·확인 날짜를 입력해 주세요.";
+        if (error.type === "issue_brief_not_allowed") return "문제 정보는 생활 의견에만 입력할 수 있습니다.";
+        const field = Array.isArray(error.loc) ? error.loc.at(-1) : undefined;
+        if (typeof field === "string" && fields[field]) return `${fields[field]} 입력값을 확인해 주세요.`;
+      }
+    }
     if (detail === "Not authenticated" || detail === "Invalid authentication credentials") return "다시 로그인해주세요.";
     if (typeof detail === "string" && detail.trim()) return detail;
     if (typeof message === "string" && message.trim()) return message;

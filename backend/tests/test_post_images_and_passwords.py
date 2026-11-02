@@ -13,7 +13,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.database import Base
-from app.models import Comment, PostLike, Region, User
+from app.models import Comment, PostLike, Region, User, Post, IssueBrief
 from app.passwords import validate_password
 from app.routers.account import PasswordChange, ResetConfirm
 from app.routers.account import upload_profile_photo, remove_profile_photo
@@ -72,6 +72,16 @@ class PostImagesAndPasswords(unittest.TestCase):
         with patch.object(self.db, "commit", side_effect=RuntimeError("isolated failure")):
             with self.assertRaises(RuntimeError):
                 save_post(PostCreate(title="사진", content="내용"), self.db, self.user, self.upload())
+        self.assertEqual(list(Path("uploads").glob("*")), [])
+
+    def test_issue_and_photo_roll_back_when_brief_commit_fails(self):
+        issue = PostCreate(title="문제", content="불편", post_type="ISSUE",
+                           issue_brief={"location": "공원", "observed_on": "2026-01-01"})
+        with patch.object(self.db, "commit", side_effect=RuntimeError("isolated failure")):
+            with self.assertRaises(RuntimeError):
+                save_post(issue, self.db, self.user, self.upload())
+        self.assertEqual(self.db.query(Post).count(), 0)
+        self.assertEqual(self.db.query(IssueBrief).count(), 0)
         self.assertEqual(list(Path("uploads").glob("*")), [])
 
     def test_password_rule_is_shared_by_signup_change_and_recovery(self):

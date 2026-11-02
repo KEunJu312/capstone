@@ -1,4 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+from pydantic_core import PydanticCustomError
 from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from typing import Literal
 from typing import Optional, List
@@ -79,6 +81,30 @@ class PlainTextInput(BaseModel):
             raise ValueError("HTML 태그는 입력할 수 없습니다. 일반 텍스트를 사용해 주세요.")
         return value
 
+class IssueBriefFields(PlainTextInput):
+    location: str = Field(min_length=1, max_length=200)
+    observed_on: date
+    affected: str = Field(default="", max_length=1000)
+    desired_change: str = Field(default="", max_length=2000)
+
+    @field_validator("location", "affected", "desired_change", mode="before")
+    @classmethod
+    def clean_brief_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("location", "affected", "desired_change")
+    @classmethod
+    def plain_brief_text(cls, value):
+        return PlainTextInput.plain_text(value) if value else value
+
+    @field_validator("observed_on")
+    @classmethod
+    def not_future(cls, value):
+        if value > datetime.now(ZoneInfo("Asia/Seoul")).date():
+            raise PydanticCustomError("issue_future_date", "발생·확인 날짜를 확인해 주세요. 오늘 이후 날짜는 선택할 수 없습니다.")
+        return value
+
+
 # 게시글 작성 요청 데이터
 class PostCreate(PlainTextInput):
     title: str
@@ -86,6 +112,16 @@ class PostCreate(PlainTextInput):
     post_type: Literal["GENERAL", "ISSUE"] = "GENERAL" # ▼ 추가: 작성 시 타입 받기 (기본값 GENERAL 설정)
     is_notice: Optional[bool] = False # 👈 글 작성 시 공지 여부 추가
     is_anonymous: Optional[bool] = False
+    issue_brief: IssueBriefFields | None = None
+
+    @model_validator(mode="after")
+    def require_issue_brief(self):
+        is_issue = self.post_type == "ISSUE" and not self.is_notice
+        if is_issue and self.issue_brief is None:
+            raise PydanticCustomError("issue_brief_required", "생활 의견의 장소와 발생·확인 날짜를 입력해 주세요.")
+        if not is_issue and self.issue_brief is not None:
+            raise PydanticCustomError("issue_brief_not_allowed", "문제 정보는 생활 의견에만 입력할 수 있습니다.")
+        return self
 
 # 게시글 수정 데이터 (기존 유지)
 class PostUpdate(PlainTextInput):

@@ -44,6 +44,7 @@ def test_resident_and_administrator_complete_rewards_and_redemption_workflow(
             "title": "동네 횡단보도 개선",
             "content": "야간 보행 안전을 위해 조명이 필요합니다.",
             "post_type": "ISSUE",
+            "issue_brief": {"location": "횡단보도", "observed_on": "2026-01-01"},
         },
     )
     assert issue.status_code == 200

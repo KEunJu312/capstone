@@ -10,31 +10,15 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Post, User, Volunteer, IssueBrief, IssueContribution
-from app.schemas import PlainTextInput
+from app.schemas import PlainTextInput, IssueBriefFields
 from app.security import get_current_user, require_community_access, ensure_not_blocked, visible_authors
 
 router = APIRouter(prefix="/posts", tags=["Issue workspace"])
 KINDS = {"EXPERIENCE": "직접 겪은 경험", "EVIDENCE": "확인할 근거", "ALTERNATIVE": "해결 대안", "CONCERN": "우려·다른 의견"}
 
 
-class BriefInput(PlainTextInput):
-    location: str = Field(min_length=1, max_length=200)
-    observed_on: date
-    affected: str = Field(min_length=1, max_length=1000)
-    desired_change: str = Field(min_length=1, max_length=2000)
+class BriefInput(IssueBriefFields):
     revision: int = Field(ge=0)
-
-    @field_validator("location", "affected", "desired_change")
-    @classmethod
-    def clean_text(cls, value):
-        return PlainTextInput.plain_text(value)
-
-    @field_validator("observed_on")
-    @classmethod
-    def not_future(cls, value):
-        if value > datetime.now(ZoneInfo("Asia/Seoul")).date():
-            raise ValueError("발생 시점은 오늘 이전으로 입력해 주세요.")
-        return value
 
 
 class ContributionInput(PlainTextInput):
@@ -156,7 +140,7 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
         "참여 계정 수는 실제 주민 수나 지역 전체의 대표성·찬성률을 의미하지 않습니다.",
         f"원문: 생활 의견 #{post.id} / 문제 정리 v{brief.revision}", f"제목: {post.title}",
         f"문제 설명: {post.content}", f"장소: {brief.location}", f"발생·확인 날짜: {brief.observed_on}",
-        f"영향받는 대상: {brief.affected}", f"요청하는 변화: {brief.desired_change}",
+        f"영향받는 대상: {brief.affected or '미기재'}", f"요청하는 변화: {brief.desired_change or '논의 필요'}",
         f"참여 계정: {len({row.user_id for row in rows})} / 의견: {len(rows)}건"]
     for kind, label in KINDS.items():
         selected = [row for row in rows if row.kind == kind]

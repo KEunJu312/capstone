@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query, File, Form
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import text
 from pydantic import BaseModel, ValidationError
+from fastapi.exceptions import RequestValidationError
 from pathlib import Path
 from uuid import uuid4
 from app.uploads import read_image, commit_submission, delete_post_image
@@ -19,7 +20,7 @@ from datetime import timedelta
 
 from app.database import get_db
 # 기존 import 문을 아래처럼 수정/추가하세요.
-from app.models import Post, User, Comment, PostLike, Region
+from app.models import Post, User, Comment, PostLike, Region, IssueBrief
 from app.schemas import PostCreate, PostResponse, PostDetailResponse, PostUpdate, CommentCreate, CommentResponse, PostListResponse
 from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 # 기존 get_current_user 옆에 get_current_admin을 추가하세요.
@@ -66,13 +67,21 @@ def create_post_with_image(
     title: str = Form(...), content: str = Form(...),
     post_type: Literal["GENERAL", "ISSUE"] = Form("GENERAL"),
     is_notice: bool = Form(False), is_anonymous: bool = Form(False),
+    issue_brief: Optional[str] = Form(None),
     file: UploadFile = File(...), db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     try:
-        post = PostCreate(title=title, content=content, post_type=post_type, is_notice=is_notice, is_anonymous=is_anonymous)
+        from app.schemas import IssueBriefFields
+        brief = None
+        if issue_brief is not None:
+            try:
+                brief = IssueBriefFields.model_validate_json(issue_brief)
+            except ValidationError as error:
+                raise RequestValidationError([{**item, "loc": ("body", "issue_brief", *item["loc"])} for item in error.errors()]) from None
+        post = PostCreate(title=title, content=content, post_type=post_type, is_notice=is_notice, is_anonymous=is_anonymous, issue_brief=brief)
     except ValidationError as error:
-        raise HTTPException(422, error.errors()[0]["msg"]) from None
+        raise RequestValidationError([{**item, "loc": ("body", *item["loc"])} for item in error.errors()]) from None
     return save_post(post, db, current_user, file)
 
 
@@ -110,6 +119,15 @@ def save_post(post, db, current_user, image=None):
     )
     
     db.add(db_post)
+    if post.issue_brief is not None:
+        try:
+            db.flush()
+            db.add(IssueBrief(post_id=db_post.id, **post.issue_brief.model_dump(), revision=1))
+        except Exception:
+            db.rollback()
+            if image_path:
+                image_path.unlink(missing_ok=True)
+            raise
     commit_submission(db, image_path)
     db.refresh(db_post)
     

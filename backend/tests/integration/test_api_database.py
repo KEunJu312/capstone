@@ -67,6 +67,7 @@ def test_issue_post_is_saved_searchable_and_notice_is_admin_only(
             "title": "안전한 보행로 제안",
             "content": "횡단보도 조명을 개선해 주세요.",
             "post_type": "ISSUE",
+            "issue_brief": {"location": "횡단보도", "observed_on": "2026-01-01"},
         },
     )
     assert created.status_code == 200

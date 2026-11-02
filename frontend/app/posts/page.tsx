@@ -1,6 +1,7 @@
 "use client";
 import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
+import IssueBriefFields, { emptyIssueBrief } from "../components/IssueBriefFields";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -51,6 +52,7 @@ export default function PostsPage() {
     return () => URL.revokeObjectURL(url);
   }, [photo]);
   const [postType, setPostType] = useState("GENERAL"); 
+  const [issueBrief, setIssueBrief] = useState(emptyIssueBrief);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -185,10 +187,11 @@ export default function PostsPage() {
     setLoading(true);
     setSubmitError("");
     try {
-      const payload = { title, content, post_type: postType, is_notice: isAdmin ? isNotice : false, is_anonymous: isAnonymous };
+      const payload = { title, content, post_type: postType, is_notice: isAdmin ? isNotice : false, is_anonymous: isAnonymous,
+        ...(postType === "ISSUE" && !(isAdmin && isNotice) ? { issue_brief: issueBrief } : {}) };
       const body = new FormData();
       if (photo) {
-        for (const [key, value] of Object.entries(payload)) body.append(key, String(value));
+        for (const [key, value] of Object.entries(payload)) body.append(key, typeof value === "object" ? JSON.stringify(value) : String(value));
         body.append("file", photo);
       }
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts${photo ? "/with-image" : ""}`, {
@@ -199,6 +202,7 @@ export default function PostsPage() {
       if (res.ok) {
         setTitle("");
         setContent("");
+        setIssueBrief(emptyIssueBrief);
         setPhoto(null);
         setIsNotice(false); 
         
@@ -283,7 +287,6 @@ export default function PostsPage() {
                   <h3 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
                      게시물 작성
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1">건강한 커뮤니티를 위해 이용규칙을 운영합니다. 위반 시 게시물이 삭제되거나 서비스 이용이 일정 기간 제한될 수 있습니다. 자세한 이용규칙은 추후 공지사항에서 안내합니다.</p>
                 </div>
                 <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
                   ×
@@ -326,16 +329,18 @@ export default function PostsPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-extrabold text-gray-700 ml-1">상세 내용</label>
+                <label className="text-sm font-extrabold text-gray-700 ml-1">{postType === "ISSUE" && !isNotice ? "문제 상황" : "상세 내용"}</label>
                 <textarea
                   required
                   rows={4}
-                  placeholder={postType === "ISSUE" ? "개선이 필요한 점이나 제안할 의견을 입력해 주세요." : "내용을 입력해 주세요."}
+                  placeholder={postType === "ISSUE" ? "어떤 일이 있었고, 어떤 점이 불편했나요?" : "내용을 입력해 주세요."}
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors resize-none leading-relaxed"
                 />
               </div>
+
+              {postType === "ISSUE" && !(isAdmin && isNotice) && <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />}
 
               <div className="post-upload">
                 <label>사진 첨부 (선택)<input type="file" accept="image/jpeg,image/png" onChange={event => {
@@ -344,7 +349,7 @@ export default function PostsPage() {
                   if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) { setSubmitError("사진은 JPG·PNG 형식, 최대 5MB로 첨부해 주세요."); return; }
                   setPhoto(file); setSubmitError("");
                 }} /></label>
-                <p>JPG·PNG 1장, 최대 5MB. 상세에서는 원본 비율로 표시합니다.</p>
+                <p>JPG·PNG 1장, 최대 5MB</p>
                 {photoPreview && <div><img src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
               </div>
 

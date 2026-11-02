@@ -8,22 +8,22 @@ const request = jest.mocked(accountRequest);
 const base = { brief: null, can_edit: false, can_contribute: false, counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] };
 beforeEach(() => { jest.clearAllMocks(); configureNavigation(); request.mockResolvedValue(base); });
 
-it("정리되지 않은 문제의 초안 생성을 막고 대표성 한계를 안내한다", async () => {
+it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님을 안내한다", async () => {
   renderWithToast(<IssueWorkspace postId={1} />);
   expect(await screen.findByRole("button", { name: "제안 초안 만들기" })).toBeDisabled();
-  expect(screen.getByText(/지역 전체의 주민 수나 찬성률이 아닙니다/)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "문제 정리 시작" })).not.toBeInTheDocument();
+  expect(screen.getByText(/용인시 공식 민원이 아니며 자동 제출되지 않습니다/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "문제 정보 보완" })).not.toBeInTheDocument();
 });
 
 it("작성자는 구체적인 문제 정리를 저장한다", async () => {
   request.mockResolvedValue({ ...base, can_edit: true });
   renderWithToast(<IssueWorkspace postId={1} />);
-  fireEvent.click(await screen.findByRole("button", { name: "문제 정리 시작" }));
-  fireEvent.change(screen.getByLabelText("문제가 발생한 장소"), { target: { value: "공원 입구" } });
+  fireEvent.click(await screen.findByRole("button", { name: "문제 정보 보완" }));
+  fireEvent.change(screen.getByLabelText("발생 장소"), { target: { value: "공원 입구" } });
   fireEvent.change(screen.getByLabelText("발생·확인 날짜"), { target: { value: "2026-01-01" } });
-  fireEvent.change(screen.getByLabelText("누가 어떤 불편을 겪나요?"), { target: { value: "산책하는 주민" } });
-  fireEvent.change(screen.getByLabelText("어떤 변화를 요청하나요?"), { target: { value: "수거 일정 변경" } });
-  fireEvent.click(screen.getByRole("button", { name: "문제 정리 저장" }));
+  fireEvent.change(screen.getByLabelText("영향받는 대상 (선택)"), { target: { value: "산책하는 주민" } });
+  fireEvent.change(screen.getByLabelText("원하는 변화 (선택)"), { target: { value: "수거 일정 변경" } });
+  fireEvent.click(screen.getByRole("button", { name: "문제 정보 저장" }));
   await waitFor(() => expect(request).toHaveBeenCalledWith("/posts/1/workspace/brief", expect.objectContaining({ method: "PUT", body: JSON.stringify({ location: "공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 일정 변경", revision: 0 }) })));
 });
 
