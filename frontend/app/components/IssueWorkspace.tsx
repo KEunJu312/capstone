@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { accountRequest } from "../lib/api";
 import { useToast } from "./ToastContext";
 import IssueBriefFields, { todayInKorea } from "./IssueBriefFields";
+import IssueProposal from "./IssueProposal";
 
 const labels = { EXPERIENCE: "직접 겪은 경험", EVIDENCE: "확인할 근거", ALTERNATIVE: "해결 대안", CONCERN: "우려·다른 의견" };
 type Kind = keyof typeof labels;
@@ -23,8 +24,7 @@ export default function IssueWorkspace({ postId }: { postId: number }) {
   const [observedOn, setObservedOn] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [draft, setDraft] = useState("");
-  const [reviewed, setReviewed] = useState(false);
+  const [proposalVersion, setProposalVersion] = useState(0);
   const path = `/posts/${postId}/workspace`;
   const load = useCallback(async () => {
     setError("");
@@ -40,23 +40,11 @@ export default function IssueWorkspace({ postId }: { postId: number }) {
   async function mutate(action: () => Promise<unknown>, message: string) {
     setPending(true);
     try {
-      await action(); setDraft(""); setReviewed(false); setEditing(false);
+      await action(); setProposalVersion(value => value + 1); setEditing(false);
       showToast(message, "success"); await load();
     } catch (e) { showToast((e as Error).message, "error"); }
     finally { setPending(false); }
   }
-  async function generate() {
-    setPending(true); setDraft(""); setReviewed(false);
-    try { const result = await accountRequest<{ text: string }>(`${path}/proposal`); setDraft(result.text); }
-    catch (e) { showToast((e as Error).message, "error"); }
-    finally { setPending(false); }
-  }
-  function download() {
-    const url = URL.createObjectURL(new Blob(["\uFEFF", draft], { type: "text/plain;charset=utf-8" }));
-    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `모여용_생활의견_${postId}_제안초안.txt`;
-    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   if (error) return <section className="seed-panel"><p role="alert">{error}</p><button className="seed-button seed-button-secondary" onClick={load}>다시 불러오기</button></section>;
   if (!data) return <section className="seed-panel" aria-busy="true">문제 해결 공간을 불러오는 중입니다.</section>;
   return <section className="seed-panel account-form issue-workspace" aria-label="함께 만드는 지역 제안">
@@ -89,11 +77,6 @@ export default function IssueWorkspace({ postId }: { postId: number }) {
       </article>) : <p>아직 등록된 의견이 없어요. 첫 경험을 남겨 주세요.</p>}</div>
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)}>다음</button></nav>}
     </section>
-    <section className="account-separator">
-      <h3>제안 초안</h3>
-      <p>모인 의견을 자료로 정리합니다. 용인시 공식 민원이 아니며 자동 제출되지 않습니다.</p>
-      <button className="seed-button seed-button-primary" disabled={pending || !data.brief} onClick={generate}>제안 초안 만들기</button>
-      {draft && <><pre className="issue-draft" tabIndex={0} aria-label="제안 초안 미리보기">{draft}</pre><p>생성 시점의 자료입니다. 이후 수정·삭제 사항은 초안을 다시 만들어 반영하세요.</p><label className="account-checkbox"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />내용과 출처, 개인정보 포함 여부를 검토했습니다.</label><button className="seed-button seed-button-secondary" disabled={!reviewed} onClick={download}>제안 초안 내려받기 (.txt)</button></>}
-    </section>
+    <IssueProposal key={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
   </section>;
 }

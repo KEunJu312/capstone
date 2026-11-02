@@ -36,16 +36,6 @@ it("기존 내 의견을 종류별로 불러와 수정하며 중복 참여를 �
   await waitFor(() => expect(request).toHaveBeenCalledWith("/posts/1/workspace/contributions/CONCERN", expect.objectContaining({ method: "PUT" })));
 });
 
-it("출처 검토 전 다운로드를 막고 초안을 텍스트로만 표시한다", async () => {
-  request.mockImplementation(async path => path.endsWith("/proposal") ? { text: "의견 #3 <script>실행하지 않음</script>" } : { ...base, brief: { location: "공원", observed_on: "2026-01-01", affected: "주민", desired_change: "청소", revision: 1 } });
-  renderWithToast(<IssueWorkspace postId={1} />);
-  fireEvent.click(await screen.findByRole("button", { name: "제안 초안 만들기" }));
-  expect(await screen.findByLabelText("제안 초안 미리보기")).toHaveTextContent("<script>실행하지 않음</script>");
-  const download = screen.getByRole("button", { name: "제안 초안 내려받기 (.txt)" });
-  expect(download).toBeDisabled();
-  fireEvent.click(screen.getByRole("checkbox")); expect(download).toBeEnabled();
-});
-
 it("불러오기 실패 후 다시 시도할 수 있다", async () => {
   request.mockRejectedValueOnce(new Error("연결 실패"));
   renderWithToast(<IssueWorkspace postId={1} />);

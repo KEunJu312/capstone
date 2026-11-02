@@ -166,3 +166,8 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 - 운영 쿠키: __Host-moyeoyong-session, Secure, HttpOnly, SameSite=Lax, Path=/, 86400초. 개발 HTTP 쿠키는 moyeoyong-session. 로그아웃은 전체 세션 버전 무효화 및 쿠키 삭제. 사용자/관리자 권한은 기존 DB 조회를 유지한다.
 - 로그인 추가 제한: IP당 15분 100회, 정규화 이메일당 15분 20회, 성공/실패 모두 집계. security_windows에 HMAC 키만 저장하며 PostgreSQL 트랜잭션 잠금으로 워커 간 공유한다. 초과 시 429 + Retry-After.
 - /account/residence-verification: 계정당 10분 5회 및 같은 채집시각 재사용 180초 제한. 실패 후 새 위치를 채집해 재시도한다. 타 지역 게시글 열람·기존 참여 권한은 변경하지 않는다. 좌표 조작 완전 방지/실제 거주 증명으로 표현하지 않는다.
+
+
+### 생활 의견 해결안 검토 (2026-11-02)
+
+GET `/posts/{post_id}/workspace/proposal`에 구조화된 `document`와 원문 지문 `fingerprint`를 추가하고 기존 `text`를 유지한다. POST `/posts/{post_id}/workspace/proposal/export`는 지문과 해결안별 출처 연결·확인 질문을 검증한 뒤 서버 원문으로 텍스트를 반환한다. 변경된 원문/공개 범위409, 잘못된 연결/질문422, 비로그인401. 연결 자체는 사실 확인이나 합의를 뜻하지 않으며 서버에 검토본을 저장하지 않는다. 전체 원문 보존·한도는 사용법을 따른다.
