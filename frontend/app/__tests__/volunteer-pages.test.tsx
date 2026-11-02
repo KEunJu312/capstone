@@ -31,12 +31,13 @@ describe("지역 참여", () => {
       const url = String(input);
       if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({ id: 7, is_admin: true }));
       if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
-      if (url.endsWith("/posts")) return Promise.resolve(jsonResponse({ items: [{ id: 42, title: "공원 정리 문제", post_type: "ISSUE" }] }));
+      if (url.includes("/posts?post_type=ISSUE")) return Promise.resolve(jsonResponse({ items: [{ id: 42, title: "공원 정리 문제", post_type: "ISSUE" }] }));
       if (url.endsWith("/volunteers") && init?.method === "POST") return Promise.resolve(jsonResponse({ id: 20 }));
       return Promise.resolve(jsonResponse({ items: [], total_pages: 1 }));
     });
     const { container } = renderWithToast(<VolunteerPage />);
     fireEvent.click(await screen.findByText("공식 활동을 등록해 주세요."));
+    await screen.findByRole("option", { name: /공원 정리 문제/ });
     fireEvent.change(screen.getByLabelText(/관련 생활 의견 연결/), { target: { value: "42" } });
     fireEvent.change(screen.getByPlaceholderText("공식 활동 제목을 입력해 주세요."), { target: { value: "공원 정리 활동" } });
     fireEvent.change(screen.getByPlaceholderText("예: 기흥 호수공원"), { target: { value: "공원" } });
@@ -52,11 +53,34 @@ describe("지역 참여", () => {
     });
   });
 
+  it("오래된 생활 의견을 페이지·검색으로 찾고 선택을 유지한다", async () => {
+    setUserToken();
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/users/me")) return jsonResponse({ id: 7, is_admin: true });
+      if (url.endsWith("/regions")) return jsonResponse([]);
+      if (url.includes("/posts?")) {
+        const second = new URL(url).searchParams.get("page") === "2";
+        return jsonResponse({ items: [{ id: second ? 2 : 1, title: second ? "오래된 문제" : "최근 문제", post_type: "ISSUE" }], total_pages: 2 });
+      }
+      return jsonResponse({ items: [], total_pages: 1 });
+    });
+    renderWithToast(<VolunteerPage />);
+    fireEvent.click(await screen.findByText("공식 활동을 등록해 주세요."));
+    await screen.findByRole("option", { name: /최근 문제/ });
+    fireEvent.click(screen.getByRole("button", { name: "다음 의견" }));
+    await screen.findByRole("option", { name: /오래된 문제/ });
+    fireEvent.change(screen.getByLabelText(/관련 생활 의견 연결/), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("생활 의견 검색"), { target: { value: "공원" } });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("search=%EA%B3%B5%EC%9B%90"))).toBe(true));
+    expect(screen.getByLabelText(/관련 생활 의견 연결/)).toHaveValue("2");
+  });
+
   it("활동 목록의 공식 활동 필터로 조건을 바꿔 조회한다", async () => {
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
-      if (url.startsWith("http") && url.endsWith("/posts")) {
+      if (url.startsWith("http") && url.includes("/posts?post_type=ISSUE")) {
         return Promise.resolve(jsonResponse({ items: [] }));
       }
       return Promise.resolve(jsonResponse({
@@ -88,7 +112,7 @@ describe("지역 참여", () => {
       if (url.endsWith("/users/me")) {
         return Promise.resolve(jsonResponse({ is_admin: false }));
       }
-      if (url.endsWith("/posts")) return Promise.resolve(jsonResponse({ items: [] }));
+      if (url.includes("/posts?post_type=ISSUE")) return Promise.resolve(jsonResponse({ items: [] }));
       if (url.endsWith("/volunteers") && init?.method === "POST") {
         return Promise.resolve(jsonResponse({ id: 20 }));
       }

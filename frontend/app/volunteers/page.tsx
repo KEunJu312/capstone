@@ -46,6 +46,12 @@ export default function VolunteerPage() {
   
   const [issues, setIssues] = useState<any[]>([]);
   const [selectedIssueId, setSelectedIssueId] = useState<string>("");
+  const [issueSearch, setIssueSearch] = useState("");
+  const [issuePage, setIssuePage] = useState(1);
+  const [issuePages, setIssuePages] = useState(1);
+  const [issueError, setIssueError] = useState("");
+  const [issueLoading, setIssueLoading] = useState(false);
+  const [selectedIssue, setSelectedIssue] = useState<{ id: number; title: string; issue_status: string } | null>(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
@@ -59,21 +65,26 @@ export default function VolunteerPage() {
   const [promotePoint, setPromotePoint] = useState<number>(30);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchIssues = async () => {
+      setIssueLoading(true); setIssueError("");
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts`, { signal: AbortSignal.timeout(8000) });
+        const params = new URLSearchParams({ post_type: "ISSUE", page: String(issuePage), search: issueSearch });
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts?${params}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) });
         if (res.ok) {
           const data = await res.json();
           const posts = data.items || [];
-          const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE');
+          const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE' && !post.is_notice);
           setIssues(issuePosts);
-        }
+          setIssuePages(data.total_pages || 1);
+        } else throw new Error("생활 의견 목록을 불러오지 못했습니다.");
       } catch (e) {
-        console.error("이슈 목록 불러오기 실패", e);
-      }
+        if (!controller.signal.aborted) setIssueError("생활 의견 목록을 불러오지 못했습니다. 검색을 다시 시도해 주세요.");
+      } finally { if (!controller.signal.aborted) setIssueLoading(false); }
     };
-    fetchIssues();
-  }, []);
+    const timer = setTimeout(fetchIssues, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [issueSearch, issuePage]);
 
   const fetchVolunteers = useCallback(async (regionId: RegionFilter, type: string, page: number = 1, search: string = "") => {
     request.current?.abort();
@@ -330,18 +341,23 @@ const executePromote = async () => {
               <div className="flex flex-col gap-2 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
                   <label htmlFor="volunteer-issue" className="text-sm font-extrabold text-gray-700"> 관련 생활 의견 연결 (선택사항)</label>
                   <p className="text-[11px] text-gray-500 mb-1">우리 동네의 특정 문제를 해결하기 위한 활동이라면 의견을 연결해 보세요!</p>
+                  <label>생활 의견 검색<input type="search" value={issueSearch} onChange={e => { setIssueSearch(e.target.value); setIssuePage(1); }} placeholder="오래된 의견도 제목·내용으로 찾아보세요" /></label>
+                  {issueError && <p role="alert">{issueError}</p>}
+                  {issueLoading && <p role="status">생활 의견을 찾고 있어요.</p>}
                   <select id="volunteer-issue"
                     value={selectedIssueId}
-                    onChange={(e) => setSelectedIssueId(e.target.value)}
+                    onChange={(e) => { setSelectedIssueId(e.target.value); setSelectedIssue(issues.find(issue => String(issue.id) === e.target.value) || null); }}
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-white font-medium text-gray-700"
                   >
                     <option value="">-- 연결할 생활 의견이 없다면 선택하지 마세요 --</option>
+                    {selectedIssue && !issues.some(issue => issue.id === selectedIssue.id) && <option value={selectedIssue.id}>{selectedIssue.title} (선택됨)</option>}
                     {issues.map(issue => (
                       <option key={issue.id} value={issue.id}>
                         [{issue.issue_status === 'RESOLVED' ? '해결됨' : '진행중'}] {issue.title}
                       </option>
                     ))}
                   </select>
+                  {issuePages > 1 && <div className="issue-actions"><button type="button" className="seed-button seed-button-secondary" disabled={issueLoading || issuePage === 1} onClick={() => setIssuePage(issuePage - 1)}>이전 의견</button><span>{issuePage} / {issuePages}</span><button type="button" className="seed-button seed-button-secondary" disabled={issueLoading || issuePage >= issuePages} onClick={() => setIssuePage(issuePage + 1)}>다음 의견</button></div>}
               </div>
 
               <div className={`grid gap-5 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>

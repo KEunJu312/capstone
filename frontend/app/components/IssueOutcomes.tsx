@@ -1,0 +1,79 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { accountRequest } from "../lib/api";
+import { todayInKorea } from "./IssueBriefFields";
+
+const results = { IMPROVED: "개선됨", PARTIAL: "일부 개선", UNRESOLVED: "아직 미해결", RECURRED: "다시 발생" };
+type Result = keyof typeof results;
+type Check = { result: Result; content: string; observed_on: string; mine: boolean };
+type Outcome = { id: number; result: Result; action: string; before: string; after: string; observed_on: string; next_check_on: string | null; can_check: boolean; check_count?: number; checks: Check[] };
+type Data = { can_edit: boolean; total: number; items: Outcome[] };
+const empty = { result: "UNRESOLVED" as Result, action: "", before: "", after: "", observed_on: "", next_check_on: "" };
+
+export default function IssueOutcomes({ postId, onChange }: { postId: number; onChange?: () => void }) {
+  const [data, setData] = useState<Data | null>(null);
+  const [page, setPage] = useState(1);
+  const [form, setForm] = useState(empty);
+  const [checking, setChecking] = useState<number | null>(null);
+  const [check, setCheck] = useState({ result: "IMPROVED" as Result, content: "", observed_on: "" });
+  const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const path = `/posts/${postId}/workspace/outcomes`;
+  const load = useCallback(async () => {
+    try { setData(await accountRequest<Data>(`${path}?page=${page}`)); setError(""); }
+    catch (e) { setError((e as Error).message); }
+  }, [path, page]);
+  useEffect(() => { void load(); }, [load]);
+  async function submit(isCheck: boolean) {
+    setPending(true); setError(""); setNotice("");
+    try {
+      await accountRequest(isCheck ? `${path}/${checking}/check` : path, { method: isCheck ? "PUT" : "POST",
+        body: JSON.stringify(isCheck ? check : { ...form, next_check_on: form.next_check_on || null }) });
+      setEditing(false); setChecking(null); setForm(empty);
+      setNotice("관찰 기록을 저장했습니다. 새 결과와 미개선·재발 기록은 해결 상태를 다시 확인하게 합니다.");
+      if (page !== 1) setPage(1); else await load();
+      onChange?.();
+    } catch (e) { setError((e as Error).message); }
+    finally { setPending(false); }
+  }
+  return <section id="issue-outcomes" className="account-separator issue-outcomes" aria-label="활동 후 변화 확인">
+    <div className="seed-section-heading"><div><h3>활동 후, 무엇이 달라졌나요?</h3><p>활동을 마친 뒤에도 문제의 변화와 재발 여부를 함께 확인해요.</p></div>
+      {data?.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setEditing(!editing)}>{editing ? "결과 작성 닫기" : "활동 결과 남기기"}</button>}</div>
+    <p>전후 관찰과 다른 참여자의 재확인 후 관리자가 해결 상태를 변경합니다. 기록은 참여자의 관찰이며 기관의 공식 검증이 아닙니다.</p>
+    {error && <div role="alert"><p>{error}</p><button className="seed-button seed-button-secondary" disabled={pending} onClick={load}>결과 다시 불러오기</button></div>}
+    {notice && <p role="status">{notice}</p>}
+    {editing && <form className="issue-result-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
+      <fieldset disabled={pending}><legend>활동 결과 등록</legend>
+        <label>수행한 조치<textarea required maxLength={2000} rows={2} value={form.action} onChange={e => setForm({ ...form, action: e.target.value })} placeholder="예: 공원 입구를 정리하고 수거 주기를 확인했어요." /></label>
+        <label>조치 전 관찰<textarea required maxLength={2000} rows={2} value={form.before} onChange={e => setForm({ ...form, before: e.target.value })} placeholder="같은 장소·관찰 기준으로 적어 주세요. 개인정보는 제외해 주세요." /></label>
+        <label>조치 후 관찰<textarea required maxLength={2000} rows={2} value={form.after} onChange={e => setForm({ ...form, after: e.target.value })} placeholder="무엇이 달라졌고, 어떤 문제가 남았나요?" /></label>
+        <label>현재 결과<select value={form.result} onChange={e => setForm({ ...form, result: e.target.value as Result })}>{Object.entries(results).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <div className="issue-field-grid"><label>결과 확인일<input required type="date" max={todayInKorea()} value={form.observed_on} onChange={e => setForm({ ...form, observed_on: e.target.value })} /></label><label>다음 확인 예정일 (선택)<input type="date" min={form.observed_on || undefined} value={form.next_check_on} onChange={e => setForm({ ...form, next_check_on: e.target.value })} /></label></div>
+        <button className="seed-button seed-button-primary">결과 기록 저장</button>
+      </fieldset>
+    </form>}
+    <div className="issue-contributions">{data?.items?.length ? data.items.map(row => <article key={row.id} className="seed-product-card">
+      <div className="issue-counts"><strong>{results[row.result]}</strong><span>확인일 {row.observed_on}</span></div>
+      <p className="issue-content">{row.action}</p><dl className="issue-brief"><div><dt>조치 전</dt><dd>{row.before}</dd></div><div><dt>조치 후</dt><dd>{row.after}</dd></div></dl>
+      {row.next_check_on && <p>다음 확인 예정: {row.next_check_on} · 자동 알림은 발송되지 않습니다.</p>}
+      <p>재확인 기록 {row.check_count ?? row.checks.length}건 · 주민 전체의 의견을 대표하지 않습니다.</p>
+      {row.check_count !== undefined && row.check_count > row.checks.length && <p>최근 재확인과 내 기록을 표시합니다. 해결 판단에는 표시되지 않은 재확인도 포함됩니다.</p>}
+      {row.checks.map((item, index) => <div className="issue-check" key={index}><strong>{item.mine ? "내 재확인" : "참여자 재확인"} · {results[item.result]}</strong><p className="issue-content">{item.content}</p><p>{item.observed_on}</p></div>)}
+      {row.can_check && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => {
+        setChecking(checking === row.id ? null : row.id);
+        const mine = row.checks.find(c => c.mine);
+        setCheck(mine ? { result: mine.result, content: mine.content, observed_on: mine.observed_on } : { result: "IMPROVED", content: "", observed_on: "" });
+      }}>{checking === row.id ? "재확인 닫기" : "현장 재확인 남기기"}</button>}
+      {checking === row.id && <form onSubmit={e => { e.preventDefault(); void submit(true); }}><fieldset disabled={pending}><legend>직접 확인한 내용을 적어 주세요</legend>
+        <label>재확인 결과<select value={check.result} onChange={e => setCheck({ ...check, result: e.target.value as Result })}>{Object.entries(results).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <label>재확인 내용<textarea required maxLength={2000} rows={3} value={check.content} onChange={e => setCheck({ ...check, content: e.target.value })} /></label>
+        <label>재확인 날짜<input required type="date" min={row.observed_on} max={todayInKorea()} value={check.observed_on} onChange={e => setCheck({ ...check, observed_on: e.target.value })} /></label>
+        <p>계정당 한 건이며 다시 저장하면 내 재확인 내용이 수정됩니다. 포인트는 지급되지 않습니다.</p><button className="seed-button seed-button-primary">재확인 저장</button>
+      </fieldset></form>}
+    </article>) : <p>아직 활동 후 기록이 없어요. 실행 후 같은 장소의 변화를 남겨 주세요.</p>}</div>
+    {Boolean(data && data.total > 20) && <nav className="issue-actions" aria-label="결과 페이지"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전 결과</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data!.total || pending} onClick={() => setPage(page + 1)}>다음 결과</button></nav>}
+  </section>;
+}

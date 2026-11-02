@@ -75,6 +75,8 @@ class PlainTextInput(BaseModel):
         value = value.strip()
         if not value or len(value) > 20000:
             raise ValueError("내용은 1~20000자로 입력해 주세요.")
+        if any((ord(c) < 32 and c not in "\n\r\t") or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+            raise ValueError("내용에 지원하지 않는 제어 문자가 있습니다.")
         from html import unescape
         decoded = unescape(value)
         if "<" in decoded or ">" in decoded:

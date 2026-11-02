@@ -341,7 +341,14 @@ export default function PostsPage() {
                 />
               </div>
 
-              {postType === "ISSUE" && !(isAdmin && isNotice) && <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />}
+              {postType === "ISSUE" && !(isAdmin && isNotice) && <>
+                <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />
+                <details className="issue-optional"><summary>건의 초안 미리보기</summary>
+                  <p>입력한 내용으로 미리 보는 초안이에요. 게시물 등록 후에도 이웃과 함께 보완할 수 있어요.</p>
+                  <dl className="issue-brief"><div><dt>제목</dt><dd>{title || "제목을 적어 주세요."}</dd></div><div><dt>발생 장소·확인일</dt><dd>{issueBrief.location || "장소 미입력"} · {issueBrief.observed_on || "날짜 미입력"}</dd></div><div><dt>문제 상황</dt><dd>{content || "겪은 불편을 적어 주세요."}</dd></div><div><dt>요청할 변화</dt><dd>{issueBrief.desired_change || "아직 정하지 않았어요. 등록 후 함께 논의할 수 있어요."}</dd></div></dl>
+                </details>
+                <div className="issue-callout"><strong>생활 의견으로 공개돼요</strong><p>등록하면 이웃이 의견을 보탤 수 있어요. 용인시에 자동 접수되지 않으며, 연락처 등 개인정보는 적지 말아 주세요.</p></div>
+              </>}
 
               <div className="post-upload">
                 <label>사진 첨부 (선택)<input type="file" accept="image/jpeg,image/png" onChange={event => {

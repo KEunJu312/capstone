@@ -4,12 +4,12 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Post, User, Volunteer, IssueBrief, IssueContribution
+from app.models import Post, User, Volunteer, IssueBrief, IssueContribution, IssueReviewVersion, IssueOutcome, IssueOutcomeCheck
 from app.schemas import PlainTextInput, IssueBriefFields
 from app.security import get_current_user, require_community_access, ensure_not_blocked, visible_authors
 
@@ -33,7 +33,7 @@ class ContributionInput(PlainTextInput):
 
 def issue(db, post_id, user, *, lock=False):
     query = db.query(Post).filter(Post.id == post_id, Post.post_type == "ISSUE", Post.is_notice.is_(False))
-    post = (query.with_for_update() if lock else query).first()
+    post = (query.populate_existing().with_for_update() if lock else query).first()
     if not post:
         raise HTTPException(404, "생활 의견을 찾을 수 없습니다.")
     ensure_not_blocked(db, user.id, post.user_id)
@@ -140,6 +140,19 @@ class CandidateReview(BaseModel):
 class ProposalExport(BaseModel):
     fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviews: list[CandidateReview] = Field(default_factory=list, max_length=1000)
+    selected_candidate_ref: str | None = Field(default=None, max_length=40)
+    selection_reason: str = Field(default="", max_length=1000)
+    assignee: str = Field(default="", max_length=100)
+    due_on: date | None = None
+
+    @field_validator("selection_reason", "assignee")
+    @classmethod
+    def clean_text(cls, value):
+        return PlainTextInput.plain_text(value) if value.strip() else ""
+
+
+class ReviewSave(ProposalExport):
+    revision: int = Field(ge=0)
 
 
 def current_proposal(db, post_id, user):
@@ -163,19 +176,40 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
     from app.services.issue_proposal import render_document
     document, fingerprint = current_proposal(db, post_id, user)
     now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
+    version_query = db.query(IssueReviewVersion).filter_by(post_id=post_id).order_by(IssueReviewVersion.revision.desc())
+    latest = version_query.first()
+    versions = version_query.with_entities(IssueReviewVersion.revision, IssueReviewVersion.editor_role,
+        IssueReviewVersion.created_at, IssueReviewVersion.user_id).limit(20).all()
+    visible_review = latest is not None and visible_authors(db.query(IssueReviewVersion).filter_by(id=latest.id), IssueReviewVersion, user, db).first() is not None
+    post = db.get(Post, post_id)
     return {"text": render_document(document, now), "document": document, "fingerprint": fingerprint,
-            "generated_at": now, "source_count": len(document["sources"])}
+            "generated_at": now, "source_count": len(document["sources"]),
+            "can_save": user.is_admin or post.user_id == user.id,
+            "saved_review": None if latest is None else {"revision": latest.revision,
+                "stale": latest.fingerprint != fingerprint or not visible_review,
+                "payload": latest.payload if latest.fingerprint == fingerprint and visible_review else None},
+            "history": [{"revision": v.revision, "editor_role": v.editor_role,
+                         "created_at": v.created_at, "mine": v.user_id == user.id} for v in versions]}
 
 
 @router.post("/{post_id}/workspace/proposal/export")
 def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     from app.services.issue_proposal import render_document
     document, fingerprint = current_proposal(db, post_id, user)
+    validate_review(document, fingerprint, data)
+    now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
+    return {"text": render_document(document, now, data.reviews, data), "generated_at": now, "fingerprint": fingerprint}
+
+
+def validate_review(document, fingerprint, data):
     if fingerprint != data.fingerprint:
         raise HTTPException(409, "원문이나 공개 범위가 바뀌었습니다. 초안을 다시 만들어 검토해 주세요.")
     candidates = {candidate["ref"] for candidate in document["candidates"]}
     sources = {source["ref"]: source["kind"] for source in document["sources"]}
     activities = {activity["id"] for activity in document["activities"]}
+    if data.selected_candidate_ref is not None:
+        if data.selected_candidate_ref not in candidates or not data.selection_reason:
+            raise HTTPException(422, "추진할 해결안을 선택하고 선택 이유를 적어 주세요.")
     seen = set()
     if sum(len(r.support_refs) + len(r.concern_refs) for r in data.reviews) > 2000:
         raise HTTPException(422, "한 초안에 연결할 수 있는 출처는 2,000개까지입니다.")
@@ -188,5 +222,132 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
         for refs, allowed in ((review.support_refs, {"EXPERIENCE", "EVIDENCE"}), (review.concern_refs, {"CONCERN"})):
             if len(refs) != len(set(refs)) or any(sources.get(ref) not in allowed for ref in refs):
                 raise HTTPException(422, "연결한 의견의 출처와 종류를 확인해 주세요.")
-    now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
-    return {"text": render_document(document, now, data.reviews), "generated_at": now, "fingerprint": fingerprint}
+
+
+@router.put("/{post_id}/workspace/proposal/review")
+def save_review(post_id: int, data: ReviewSave, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    post = issue(db, post_id, user, lock=True)
+    require_community_access(user)
+    if not user.is_admin and post.user_id != user.id:
+        raise HTTPException(403, "작성자와 관리자만 공동 검토본을 저장할 수 있습니다.")
+    document, fingerprint = current_proposal(db, post_id, user)
+    validate_review(document, fingerprint, data)
+    revision = db.query(func.max(IssueReviewVersion.revision)).filter_by(post_id=post_id).scalar() or 0
+    if data.revision != revision:
+        raise HTTPException(409, "다른 사람이 검토본을 저장했습니다. 저장본을 다시 불러와 주세요.")
+    db.add(IssueReviewVersion(post_id=post_id, revision=revision + 1, user_id=user.id,
+        editor_role="관리자" if user.is_admin else "작성자", fingerprint=fingerprint,
+        payload=data.model_dump(mode="json", exclude={"revision", "fingerprint"})))
+    db.commit()
+    return {"revision": revision + 1}
+
+
+Result = Literal["IMPROVED", "PARTIAL", "UNRESOLVED", "RECURRED"]
+
+
+class OutcomeInput(PlainTextInput):
+    result: Result
+    action: str = Field(min_length=1, max_length=2000)
+    before: str = Field(min_length=1, max_length=2000)
+    after: str = Field(min_length=1, max_length=2000)
+    observed_on: date
+    next_check_on: date | None = None
+
+    @field_validator("action", "before", "after")
+    @classmethod
+    def clean_observation(cls, value):
+        return PlainTextInput.plain_text(value)
+
+    @field_validator("observed_on")
+    @classmethod
+    def not_future(cls, value):
+        return IssueBriefFields.not_future(value)
+
+    @model_validator(mode="after")
+    def ordered_dates(self):
+        if self.next_check_on and self.next_check_on <= self.observed_on:
+            raise ValueError("다음 확인일은 관찰일 이후여야 합니다.")
+        return self
+
+
+class OutcomeCheckInput(PlainTextInput):
+    result: Result
+    content: str = Field(min_length=1, max_length=2000)
+    observed_on: date
+
+    @field_validator("observed_on")
+    @classmethod
+    def not_future(cls, value):
+        return IssueBriefFields.not_future(value)
+
+
+@router.get("/{post_id}/workspace/outcomes")
+def outcomes(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    post = issue(db, post_id, user)
+    query = visible_authors(db.query(IssueOutcome).filter_by(post_id=post_id), IssueOutcome, user, db)
+    rows = query.order_by(IssueOutcome.id.desc()).offset((page - 1) * 20).limit(20).all()
+    check_query = visible_authors(db.query(IssueOutcomeCheck).filter(IssueOutcomeCheck.outcome_id.in_([r.id for r in rows])), IssueOutcomeCheck, user, db)
+    counts = dict(check_query.with_entities(IssueOutcomeCheck.outcome_id, func.count(IssueOutcomeCheck.id)).group_by(IssueOutcomeCheck.outcome_id).all())
+    checks = check_query.order_by(IssueOutcomeCheck.id.desc()).limit(200).all()
+    included = {c.id for c in checks}
+    checks.extend(c for c in check_query.filter_by(user_id=user.id) if c.id not in included)
+    grouped = {}
+    for c in checks:
+        grouped.setdefault(c.outcome_id, []).append({"result": c.result, "content": c.content,
+            "observed_on": c.observed_on, "mine": c.user_id == user.id})
+    latest_id = db.query(func.max(IssueOutcome.id)).filter_by(post_id=post_id).scalar()
+    can_check = user.is_admin or user.region_id == post.region_id
+    try:
+        require_community_access(user)
+    except HTTPException:
+        can_check = False
+    return {"can_edit": user.is_admin or post.user_id == user.id, "total": query.count(),
+        "items": [{"id": row.id, "result": row.result, "action": row.action, "before": row.before,
+            "after": row.after, "observed_on": row.observed_on, "next_check_on": row.next_check_on,
+            "created_at": row.created_at, "can_check": can_check and row.id == latest_id and row.user_id != user.id,
+            "check_count": counts.get(row.id, 0), "checks": grouped.get(row.id, [])} for row in rows]}
+
+
+@router.post("/{post_id}/workspace/outcomes")
+def save_outcome(post_id: int, data: OutcomeInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    post = issue(db, post_id, user, lock=True)
+    require_community_access(user)
+    if not user.is_admin and user.id != post.user_id:
+        raise HTTPException(403, "작성자와 관리자만 활동 결과를 등록할 수 있습니다.")
+    row = IssueOutcome(post_id=post_id, user_id=user.id, **data.model_dump())
+    db.add(row)
+    # A new observation invalidates the previous resolution until checked again.
+    if post.issue_status == "RESOLVED":
+        from app.services.issue_progress import record_status
+        record_status(db, post, "PARTICIPATING", "새 관찰 결과가 등록되어 재확인이 필요합니다.")
+    db.commit()
+    return {"id": row.id}
+
+
+@router.put("/{post_id}/workspace/outcomes/{outcome_id}/check")
+def check_outcome(post_id: int, outcome_id: int, data: OutcomeCheckInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    post = issue(db, post_id, user, lock=True)
+    require_community_access(user)
+    if not user.is_admin and user.region_id != post.region_id:
+        raise HTTPException(403, "해당 지역으로 인증된 계정만 재확인할 수 있습니다.")
+    latest = db.query(IssueOutcome).filter_by(post_id=post_id).order_by(IssueOutcome.id.desc()).first()
+    if latest is None or latest.id != outcome_id:
+        raise HTTPException(409, "가장 최근 활동 결과를 불러와 재확인해 주세요.")
+    if latest.user_id:
+        ensure_not_blocked(db, user.id, latest.user_id)
+    if latest.user_id == user.id:
+        raise HTTPException(403, "결과를 등록한 계정 외 다른 참여자가 재확인해 주세요.")
+    if data.observed_on < latest.observed_on:
+        raise HTTPException(422, "활동 결과의 관찰일 이후 기록으로 재확인해 주세요.")
+    row = db.query(IssueOutcomeCheck).filter_by(outcome_id=outcome_id, user_id=user.id).first()
+    if row is None:
+        row = IssueOutcomeCheck(outcome_id=outcome_id, user_id=user.id)
+        db.add(row)
+    for key, value in data.model_dump().items():
+        setattr(row, key, value)
+    row.updated_at = datetime.utcnow()
+    if data.result != "IMPROVED" and post.issue_status == "RESOLVED":
+        from app.services.issue_progress import record_status
+        record_status(db, post, "PARTICIPATING", "미개선·부분 개선·재발 관찰이 등록되어 다시 확인합니다.")
+    db.commit()
+    return {"saved": True}

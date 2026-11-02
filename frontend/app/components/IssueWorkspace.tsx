@@ -5,6 +5,7 @@ import { accountRequest } from "../lib/api";
 import { useToast } from "./ToastContext";
 import IssueBriefFields, { todayInKorea } from "./IssueBriefFields";
 import IssueProposal from "./IssueProposal";
+import IssueOutcomes from "./IssueOutcomes";
 
 const labels = { EXPERIENCE: "직접 겪은 경험", EVIDENCE: "확인할 근거", ALTERNATIVE: "해결 대안", CONCERN: "우려·다른 의견" };
 type Kind = keyof typeof labels;
@@ -13,7 +14,7 @@ type Contribution = { id: number; kind: Kind; content: string; observed_on: stri
 type Workspace = { brief: Brief | null; can_edit: boolean; can_contribute: boolean; counts: Record<Kind, number>; participant_count: number; total: number; items: Contribution[]; mine: Contribution[] };
 const emptyBrief: Brief = { location: "", observed_on: "", affected: "", desired_change: "", revision: 0 };
 
-export default function IssueWorkspace({ postId }: { postId: number }) {
+export default function IssueWorkspace({ postId, onProgressChange }: { postId: number; onProgressChange?: () => void }) {
   const { showToast, confirmAction } = useToast();
   const [data, setData] = useState<Workspace | null>(null);
   const [brief, setBrief] = useState<Brief>(emptyBrief);
@@ -77,6 +78,7 @@ export default function IssueWorkspace({ postId }: { postId: number }) {
       </article>) : <p>아직 등록된 의견이 없어요. 첫 경험을 남겨 주세요.</p>}</div>
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)}>다음</button></nav>}
     </section>
-    <IssueProposal key={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
+    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
+    <IssueOutcomes postId={postId} onChange={onProgressChange} />
   </section>;
 }

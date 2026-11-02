@@ -181,6 +181,20 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .issue-contributions article { gap: 12px; }
 .issue-contributions button { align-self: flex-start; }
 .issue-draft { max-height: 480px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; border: 1px solid #dce2e8; border-radius: 12px; font: inherit; font-size: 14px; line-height: 1.75; }
+.issue-steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.issue-steps li { padding: 8px 12px; border-radius: 12px; background: #f1f5fa; font-size: 13px; color: #354960; }
+.issue-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.issue-optional, .issue-decision, .issue-result-form { padding: 20px; border: 1px solid #dce2e8; border-radius: 16px; background: #f8fafc; }
+.issue-optional summary, .proposal-review summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 650; }
+.issue-optional summary:focus-visible, .proposal-review summary:focus-visible { outline: 3px solid #5299eb; outline-offset: 3px; }
+.issue-optional p { margin: 8px 0 16px; color: #52657a; font-size: 14px; line-height: 1.75; }
+.issue-optional label, .issue-decision label, .issue-outcomes label { display: grid; gap: 8px; margin-top: 16px; font-size: 14px; }
+.issue-optional :is(input, textarea), .issue-outcomes :is(input, textarea, select), .issue-decision :is(input, textarea, select) { width: 100%; padding: 12px; }
+.issue-check { padding: 12px 16px; border-left: 3px solid #bcd7f5; background: white; }
+.issue-outcomes fieldset { display: grid; gap: 12px; min-width: 0; }
+.issue-outcomes :is(dd, p), .issue-optional dd { overflow-wrap: anywhere; white-space: pre-wrap; }
+.issue-callout a { display: inline-block; padding: 12px 0; text-decoration: underline; }
+@media (max-width: 600px) { .issue-optional, .issue-decision, .issue-result-form { padding: 16px; } .issue-actions .seed-button { flex: 1; } }
 .seed-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(24px, 4vw, 36px); border-radius: 16px; background: #e8f3ff; color: #1c2d42; }
 .seed-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #edf0f3; }
 .seed-page :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea, select) { min-width: 0; min-height: 44px; border: 1px solid #dce2e8; border-radius: 12px; background: #f8f9fa; color: #1c2d42; }

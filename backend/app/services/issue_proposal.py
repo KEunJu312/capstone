@@ -37,7 +37,7 @@ def build_document(post, brief, rows, activities):
     return document, fingerprint
 
 
-def render_document(document, generated_at, reviews=()):
+def render_document(document, generated_at, reviews=(), decision=None):
     sources = {source["ref"]: source for source in document["sources"]}
     selections = {review.candidate_ref: review for review in reviews}
     activities = {activity["id"]: activity for activity in document["activities"]}
@@ -54,6 +54,13 @@ def render_document(document, generated_at, reviews=()):
              "[먼저 확인할 사항]", *document["checks"]]
     if not document["checks"]:
         lines.append("의견 종류는 모두 등록되어 있습니다. 이것만으로 내용의 정확성이나 합의가 확인된 것은 아닙니다.")
+    if decision:
+        selected = next((c for c in document["candidates"] if c["ref"] == decision.selected_candidate_ref), None)
+        lines.extend(["[추진 계획 — 작성자의 선택이며 주민 합의·기관 승인이 아닙니다]",
+            "선택한 해결안: " + (selected["text"] if selected else "미정"),
+            "선택 이유: " + (decision.selection_reason or "미정"),
+            "담당 역할: " + (decision.assignee or "미정"),
+            "예정일: " + (str(decision.due_on) if decision.due_on else "미정")])
     lines.append("[해결안별 검토 — 근거·우려 연결은 검토자의 판단]")
     for candidate in document["candidates"]:
         review = selections.get(candidate["ref"])

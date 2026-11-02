@@ -5,6 +5,45 @@ from app.database import Base
 import pytz
 
 
+class IssueReviewVersion(Base):
+    __tablename__ = "issue_review_versions"
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    revision = Column(Integer, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    editor_role = Column(String(20), nullable=False)
+    fingerprint = Column(String(64), nullable=False)
+    payload = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (UniqueConstraint("post_id", "revision", name="uq_issue_review_revision"),)
+
+
+class IssueOutcome(Base):
+    __tablename__ = "issue_outcomes"
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    result = Column(String(20), nullable=False)
+    action = Column(Text, nullable=False)
+    before = Column(Text, nullable=False)
+    after = Column(Text, nullable=False)
+    observed_on = Column(Date, nullable=False)
+    next_check_on = Column(Date, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class IssueOutcomeCheck(Base):
+    __tablename__ = "issue_outcome_checks"
+    id = Column(Integer, primary_key=True)
+    outcome_id = Column(Integer, ForeignKey("issue_outcomes.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    result = Column(String(20), nullable=False)
+    content = Column(Text, nullable=False)
+    observed_on = Column(Date, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (UniqueConstraint("outcome_id", "user_id", name="uq_issue_outcome_checker"),)
+
+
 class IssueBrief(Base):
     __tablename__ = "issue_briefs"
     post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)

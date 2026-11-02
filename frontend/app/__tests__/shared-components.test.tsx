@@ -44,13 +44,14 @@ describe("공통 컴포넌트", () => {
     expect(screen.getByAltText("깨어나는 아기 용")).toBeInTheDocument();
   });
 
-  it("용 상태 API 오류에도 기본 에너지로 위젯을 표시한다", async () => {
-    jest.spyOn(globalThis, "fetch").mockResolvedValue(
-      jsonResponse({ detail: "unavailable" }, 503),
-    );
+  it("용 상태 API 오류에 임의 숫자를 표시하지 않고 재시도한다", async () => {
+    jest.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ detail: "unavailable" }, 503))
+      .mockResolvedValueOnce(jsonResponse({ current_dragon_point: 500 }));
     render(<CommunityDragon />);
 
-    expect(await screen.findByText(/1,200 P/)).toBeInTheDocument();
-    expect(screen.getByAltText("신비한 용의 알")).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent("불러오지 못했어요");
+    expect(screen.queryByText(/1,200 P/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "에너지 다시 불러오기" }));
+    expect(await screen.findByText("현재 에너지 500 P")).toBeInTheDocument();
   });
 });

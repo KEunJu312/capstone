@@ -341,6 +341,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                   <option value="RESOLVED"> 해결됨</option>
                 </select>
               </div>
+              <p className="text-sm text-gray-200">해결됨으로 변경하려면 개선 결과와 다른 참여자의 재확인이 필요합니다. <a className="underline" href="#issue-outcomes">활동 후 변화 확인하기</a></p>
               <div className="flex items-start gap-3">
                 <span className="text-sm font-bold text-gray-300 w-16 pt-3">안내 메모</span>
                 <textarea
@@ -491,7 +492,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </div>
         </article>
 
-        {post.post_type === 'ISSUE' && !post.is_notice && <IssueWorkspace key={post.id} postId={post.id} />}
+        {post.post_type === 'ISSUE' && !post.is_notice && <IssueWorkspace key={post.id} postId={post.id} onProgressChange={() => void fetchData(currentUserId)} />}
 
         {post.post_type === 'ISSUE' && histories.length > 0 && (
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">

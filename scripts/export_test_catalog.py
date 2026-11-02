@@ -38,9 +38,9 @@ def source_fingerprint():
     for directory in ('backend/app', 'backend/tests', 'backend/alembic', 'frontend/app',
                       'frontend/e2e', 'frontend/cypress', 'scripts'):
         paths.extend(p for p in (ROOT/directory).rglob('*')
-                     if p.is_file() and p.suffix in ('.py','.js','.mjs','.cjs','.ts','.tsx','.json','.sql'))
+                     if p.is_file() and p.suffix in ('.py','.js','.mjs','.cjs','.ts','.tsx','.json','.sql','.css'))
     for pattern in ('package*.json','docker-compose.yml','backend/requirements*.txt','backend/Dockerfile',
-                    'backend/pytest.ini','frontend/proxy.ts','frontend/security-policy.ts','frontend/playwright.security.config.ts','frontend/package*.json','frontend/tsconfig*.json',
+                    'backend/pytest.ini','frontend/proxy.ts','frontend/security-policy.ts','frontend/playwright*.config.ts','frontend/package*.json','frontend/tsconfig*.json',
                     'frontend/next.config.*','frontend/jest*','frontend/Dockerfile'):
         paths.extend(p for p in ROOT.glob(pattern) if p.is_file())
     digest = hashlib.sha256()
@@ -165,10 +165,10 @@ def playwright_cases(report):
                 passed = test.get('status') == 'expected' and test.get('expectedStatus') == 'passed' and len(attempts) == 1 and attempts[0]['status'] == 'passed'
                 state = '통과' if passed else '미실행' if test.get('status') == 'skipped' else '실패'
                 cases.append(record(path, spec['title'], '시스템', '로컬 production Chromium',
-                    'cd frontend && npx playwright test --config playwright.security.config.ts', state,
+                    'cd frontend && npx playwright test ' + Path(path).name + ' --config playwright.config.ts', state,
                     at=result['stats']['startTime'], seconds=sum(a.get('duration', 0) for a in attempts)/1000,
-                    line=spec['line'], checks='CSP nonce/HTML 스크립트·이벤트 차단 및 화면 동작',
-                    note='실제 Chromium·로컬 production build. 외부 제공자/운영 사이트는 검증하지 않음.'))
+                    line=spec['line'], checks='실행 케이스: ' + spec['title'],
+                    note='실제 Chromium·로컬 production build. API 모의 응답 포함. 외부 제공자/운영 사이트는 검증하지 않음.'))
         for child in suite.get('suites', []):
             visit(child)
     for suite in result['suites']:

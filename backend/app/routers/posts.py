@@ -7,7 +7,7 @@ from typing import List, Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, status, Query, File, Form, UploadFile
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import text
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, Field, field_validator
 from fastapi.exceptions import RequestValidationError
 from pathlib import Path
 from uuid import uuid4
@@ -46,8 +46,14 @@ def with_reaction_counts(db, posts, viewer=None):
     return posts
 
 class IssueStatusUpdate(BaseModel):
-    status: str
-    admin_memo: Optional[str] = None
+    status: Literal["REVIEW", "PARTICIPATING", "RESOLVED"]
+    admin_memo: Optional[str] = Field(default=None, max_length=2000)
+
+    @field_validator("admin_memo")
+    @classmethod
+    def clean_memo(cls, value):
+        from app.schemas import PlainTextInput
+        return PlainTextInput.plain_text(value) if value and value.strip() else value
 
 class ReportCreate(BaseModel):
     reason: str
@@ -401,65 +407,21 @@ def update_issue_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    post = db.query(Post).filter(Post.id == post_id).first()
+    post = db.query(Post).filter(Post.id == post_id).populate_existing().with_for_update().first()
     if not post:
-        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
-    
+        raise HTTPException(404, "게시글을 찾을 수 없습니다.")
     if not current_user.is_admin:
-        raise HTTPException(status_code=403, detail="관리자만 이슈 상태를 변경할 수 있습니다.")
-
-    if post.post_type != "ISSUE":
+        raise HTTPException(403, "관리자만 이슈 상태를 변경할 수 있습니다.")
+    if post.post_type != "ISSUE" or post.is_notice:
         raise HTTPException(400, "생활 의견 게시글만 상태를 변경할 수 있습니다.")
-
-    # 1. 게시글 자체의 현재 상태와 최신 메모 업데이트
-    post.issue_status = status_in.status
-    if status_in.admin_memo is not None:
-        post.admin_memo = status_in.admin_memo
-        
-    # 2. 알림 생성
-    status_kr = "해결됨✅" if status_in.status == "RESOLVED" else "주민 참여 중🏃" if status_in.status == "PARTICIPATING" else "검토 중👀"
-    new_noti = Notification(
-        user_id=post.user_id,
-        message=f"회원님의 생활 의견 '{post.title[:10]}...' 상태가 '{status_kr}'(으)로 변경되었습니다.",
-        link=f"/posts/{post.id}"
-    )
-    db.add(new_noti)
-
-    # 3. 🌟 이슈 처리 이력(Timeline) 저장 🌟
-    new_history = IssueHistory(
-        post_id=post.id,
-        status=status_in.status,
-        admin_memo=status_in.admin_memo
-    )
-    db.add(new_history)
-
-    # ==========================================
-    # 🌟 [여기서부터 새로 추가] 팔로워들에게 알림 보내기!
-    # ==========================================
-    
-    # 상태값에 따른 한글 메시지 변환
-    status_kr = "👀 검토 중"
-    if post.issue_status == "PARTICIPATING":
-        status_kr = "🏃 참여 중"
-    elif post.issue_status == "RESOLVED":
-        status_kr = "✅ 해결됨"
-
-    # 이 게시글을 팔로우한 모든 유저 찾기
-    followers = db.query(IssueFollow).filter(IssueFollow.post_id == post_id).all()
-    
-    for follow in followers:
-        # 내 글에 내가 팔로우한 경우는 제외 (선택 사항)
-        if follow.user_id == post.user_id:
-            continue
-            
-        # 알림 생성
-        notif = Notification(
-            user_id=follow.user_id,
-            message=f"⭐ 구독하신 이슈 '{post.title}'의 상태가 '{status_kr}'(으)로 변경되었습니다.",
-            link=f"/posts/{post.id}"
-        )
-        db.add(notif)
-
+    from app.services.issue_progress import record_status, require_resolution_evidence
+    if status_in.status == "RESOLVED":
+        require_resolution_evidence(db, post.id)
+    memo = status_in.admin_memo if status_in.admin_memo is not None else post.admin_memo
+    if post.issue_status == status_in.status and post.admin_memo == memo:
+        post.is_owner = post.user_id == current_user.id
+        return post
+    record_status(db, post, status_in.status, memo)
     db.commit()
     db.refresh(post)
     post.is_owner = post.user_id == current_user.id
