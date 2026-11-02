@@ -122,6 +122,15 @@ def test_hidden_review_editor_payload_is_not_replayed(client, db_session, case):
     assert current["history"][0]["revision"] == 1
 
 
+def test_deleted_editor_review_is_not_replayed_even_without_preferences(client, db_session, case):
+    owner, _, admin, _, path, data = case
+    assert client.put(path + "/proposal/review", json=data, headers=headers(admin)).status_code == 200
+    db_session.delete(admin); db_session.flush()
+    current = client.get(path + "/proposal", headers=headers(owner)).json()
+    assert current["saved_review"]["stale"] is True and current["saved_review"]["payload"] is None
+    assert current["history"][0]["revision"] == 1
+
+
 def test_bounded_checks_keep_own_record_and_resolution_considers_hidden_rows(client, db_session, case):
     owner, other, admin, post, path, _ = case
     result_id = client.post(path + "/outcomes", headers=headers(owner), json=outcome()).json()["id"]

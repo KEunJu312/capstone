@@ -180,7 +180,7 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
     latest = version_query.first()
     versions = version_query.with_entities(IssueReviewVersion.revision, IssueReviewVersion.editor_role,
         IssueReviewVersion.created_at, IssueReviewVersion.user_id).limit(20).all()
-    visible_review = latest is not None and visible_authors(db.query(IssueReviewVersion).filter_by(id=latest.id), IssueReviewVersion, user, db).first() is not None
+    visible_review = latest is not None and latest.user_id is not None and visible_authors(db.query(IssueReviewVersion).filter_by(id=latest.id), IssueReviewVersion, user, db).first() is not None
     post = db.get(Post, post_id)
     return {"text": render_document(document, now), "document": document, "fingerprint": fingerprint,
             "generated_at": now, "source_count": len(document["sources"]),
