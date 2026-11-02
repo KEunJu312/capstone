@@ -32,3 +32,6 @@ UI 변경은 기존 IssueProposal 입력/링크/보상 조건 표시만이며 �
 
 - 최종 통합 검증: backend333/Jest137/실제 Chromium CSP·HttpOnly 쿠키3 =473통과, TypeScript 및 Webpack26페이지 통과. Chromium390/1280px 제품 흐름도 합성 API로 확인. 최신 통합 소스 지문과 실행 보고서로 Excel499건=473통과/26미실행, 계획7 갱신. 이전 운영2단계 장부와 팀원 보안 장부를 별도 JSON으로 보존했다. 운영 기반325건/실제 CSP2건은 이 통합473건과 다른 소스 결과이며 합산하지 않는다.
 - 앞으로 할 일 상태: 요청한 제품1~3단계 구현·자동 검증·화면 검증·운영 적용 완료. 검토본 영구 저장/실제 기관 접수 자동화/주민 효과 측정은 이번 범위 아님. 팀원 보안 운영 전환은 docs/deployment/2026-11-02-security-hardening.md의 전제조건 충족 후 별도 진행한다.
+
+- GitHub main 통합 완료:14b24ae(제품 실행 계획·보상 보완 + 팀원 보안 변경 보존). 사후 검토한 변경과 최종473건 실행 지문이 대응한다. 운영은3075ac5를 기반으로14b24ae의 제품 파일5개만 적용한 구성이다. backend58파일 및frontend 빌드 원문/루트 설정, 총133파일의 출처를 대조해 일치 확인했다. 운영manifest에 source_base_commit/feature_commit/feature_paths/security_rollout_applied=false를 구분 기록했다.
+- 운영 source proof/HTTPS 재확인 후 이번 최종 운영·통합 빌드 임시 경로와 비공개 스테이징을 제거했다. 본인인증·지도 제공자 실제 호출이나 실제 행정기관 제출은 실행하지 않았다. 팀원 보안 운영 전환은 여전히 별도 전제조건 작업이며 최신main 전체가 그대로 운영 중이라고 표현하지 않는다.
