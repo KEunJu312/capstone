@@ -14,6 +14,8 @@ interface Mission {
   description: string;
   reward_points: number;
   mission_date: string;
+  scheduled_publish_at?: string | null;
+  is_active?: boolean;
 }
 
 interface Verification {
@@ -40,7 +42,9 @@ export default function AdminMissionPage() {
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newPoints, setNewPoints] = useState(20);
-  const [newDate, setNewDate] = useState(new Date().toISOString().split('T')[0]);
+  const [newDate, setNewDate] = useState(() => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const [rejectReason, setRejectReason] = useState('');
   const [rejectingId, setRejectingId] = useState<number | null>(null);
@@ -102,22 +106,58 @@ export default function AdminMissionPage() {
     const token = localStorage.getItem('token');
 
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/create`, {
+      const mission = {
         title: newTitle,
         description: newDesc,
         reward_points: newPoints,
         mission_date: newDate
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      };
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+      if (editingId !== null) {
+        await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/${editingId}`, mission, config);
+      } else {
+        await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/schedule`, { missions: [mission] }, config);
+      }
 
-      showToast('새 데일리 미션이 등록되었습니다!', 'success');
+      showToast(editingId !== null ? '미션을 수정했습니다.' : '선택한 날짜 오전 8시 공개로 예약했습니다.', 'success');
+      setEditingId(null);
       setNewTitle('');
       setNewDesc('');
       fetchMissions(token!);
-      setActiveTab('VERIFY'); 
+      setActiveTab('CREATE');
     } catch (error) {
-      showToast('미션 등록에 실패했습니다.', 'error');
+      showToast(axios.isAxiosError(error) && typeof error.response?.data?.detail === 'string' ? error.response.data.detail : '미션 등록에 실패했습니다.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startEdit = (mission: Mission) => {
+    setEditingId(mission.id);
+    setNewTitle(mission.title);
+    setNewDesc(mission.description);
+    setNewDate(mission.mission_date);
+    setNewPoints(mission.reward_points);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null); setNewTitle(''); setNewDesc(''); setNewPoints(20);
+    setNewDate(new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  };
+
+  const deleteMission = async (id: number) => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (editingId === id) cancelEdit();
+      setDeletingId(null);
+      showToast('미션을 삭제했습니다.', 'success');
+      await fetchMissions(token!);
+    } catch (error) {
+      showToast(axios.isAxiosError(error) && typeof error.response?.data?.detail === 'string' ? error.response.data.detail : '미션 삭제에 실패했습니다.', 'error');
     } finally {
       setLoading(false);
     }
@@ -279,7 +319,7 @@ export default function AdminMissionPage() {
                 <form onSubmit={handleCreateMission} className="seed-panel space-y-5">
                   <div className="border-b border-gray-100 pb-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                       새 미션 등록
+                       {editingId !== null ? '미션 수정' : '새 미션 예약'}
                     </h3>
                   </div>
                   
@@ -299,9 +339,11 @@ export default function AdminMissionPage() {
                     <label className="text-xs font-semibold text-yellow-700 ml-1">보상 포인트</label>
                     <input type="number" required min="0" value={newPoints} onChange={e => setNewPoints(Number(e.target.value))} className="w-full border border-yellow-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-yellow-500 bg-yellow-50 font-bold" />
                   </div>
+                  <p className="seed-description">선택한 날짜 오전 8시에 자동 공개합니다(한국 시간). 오늘 오전 8시 이후 예약하면 약 1분 이내 공개됩니다. 공개된 미션은 날짜를 유지하면 바로 수정됩니다.</p>
                   <button type="submit" disabled={loading} className="w-full bg-[#1D52C9] text-white font-bold py-3.5 rounded-xl hover:bg-[#1742A4] shadow-md transition-all mt-4">
-                    {loading ? '등록 중...' : '미션 등록하기'}
+                    {loading ? '저장 중...' : editingId !== null ? '수정 저장' : '미션 등록하기'}
                   </button>
+                  {editingId !== null && <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={cancelEdit}>수정 취소</button>}
                 </form>
               </div>
 
@@ -310,6 +352,7 @@ export default function AdminMissionPage() {
                 <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                    전체 미션 내역
                 </h3>
+                <p className="seed-description mb-4">참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정·삭제할 수 없습니다.</p>
                 
                 {missions.length === 0 ? (
                   <div className="text-center py-12 bg-gray-50 rounded-2xl">
@@ -318,17 +361,28 @@ export default function AdminMissionPage() {
                 ) : (
                   <div className="space-y-4">
                     {missions.map(m => (
-                      <div key={m.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1.5">
+                      <div key={m.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-wrap justify-between items-start gap-4 group">
+                        <div className="min-w-0 w-full break-words">
+                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
                             <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">{m.mission_date}</span>
                             <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{m.title}</h4>
+                            {m.scheduled_publish_at && <span className="seed-chip">오전 8시 예약</span>}
                           </div>
                           <p className="text-xs text-gray-500">{m.description}</p>
                         </div>
                         <span className="activity-reward shrink-0">
                           {m.reward_points}P 지급
                         </span>
+                        <div className="flex flex-wrap gap-2 w-full min-w-0">
+                          {deletingId === m.id ? <>
+                            <span className="text-sm w-full">이 미션을 삭제할까요?</span>
+                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => setDeletingId(null)}>삭제 취소</button>
+                            <button type="button" disabled={loading} className="seed-button seed-button-danger" onClick={() => deleteMission(m.id)}>삭제 확정</button>
+                          </> : <>
+                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => startEdit(m)}>수정</button>
+                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => setDeletingId(m.id)}>삭제</button>
+                          </>}
+                        </div>
                       </div>
                     ))}
                   </div>

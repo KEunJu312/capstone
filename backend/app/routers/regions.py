@@ -7,7 +7,7 @@ router = APIRouter(prefix="/regions", tags=["Regions"])
 
 
 @router.get("/location")
-def locate_region(latitude: float = Query(ge=-90, le=90), longitude: float = Query(ge=-180, le=180)):
+def locate_region(latitude: float = Query(ge=-90, le=90), longitude: float = Query(ge=-180, le=180), diagnostic: bool = False):
     key = os.getenv("KAKAO_REST_API_KEY")
     if not key:
         raise HTTPException(503, "현재 위치 서비스가 설정되지 않았습니다. 지역을 직접 선택해 주세요.")
@@ -26,7 +26,13 @@ def locate_region(latitude: float = Query(ge=-90, le=90), longitude: float = Que
         if not isinstance(region_name, str) or not region_name.strip():
             raise ValueError("Invalid region name")
         parts = region_name.split()
-        if len(parts) != 2 or parts[0] != "용인시" or parts[1] not in ("기흥구", "수지구", "처인구"):
+        supported = len(parts) == 2 and parts[0] == "용인시" and parts[1] in ("기흥구", "수지구", "처인구")
+        if diagnostic:
+            province = address.get("region_1depth_name", "")
+            if not isinstance(province, str):
+                raise ValueError("Invalid province name")
+            return {"region_name": " ".join(filter(None, (province.strip(), region_name.strip()))), "supported": supported}
+        if not supported:
             raise HTTPException(400, "현재 용인시 지역만 지원합니다. 지역을 직접 선택해 주세요.")
         return {"district": parts[1]}
     except HTTPException:

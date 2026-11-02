@@ -107,9 +107,12 @@ def require_email_verified(user):
         raise HTTPException(403, "계정 정보에서 가입 이메일을 인증해 주세요.")
 
 
+RESIDENCE_VALID_DAYS = 90
+
+
 def residence_valid(user):
     return bool(user.residence_verified_at and user.residence_region_id == user.region_id and
-        user.residence_verified_at <= datetime.utcnow() < user.residence_verified_at + timedelta(days=30))
+        user.residence_verified_at <= datetime.utcnow() < user.residence_verified_at + timedelta(days=RESIDENCE_VALID_DAYS))
 
 
 def require_community_access(user):

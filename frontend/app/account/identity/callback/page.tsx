@@ -7,6 +7,7 @@ export default function IdentityCallback() {
   const started = useRef(false);
   const [message, setMessage] = useState("본인확인 결과를 확인하고 있습니다.");
   const [error, setError] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const [returnPath, setReturnPath] = useState("/mypage?tab=ACCOUNT");
   useEffect(() => {
     if (started.current) return;
@@ -25,15 +26,17 @@ export default function IdentityCallback() {
     completeIdentity(pending)
       .then(data => {
         sessionStorage.removeItem("portone-identity"); setMessage(data.message);
+        if (pending.purpose === "LINK") setCompleted(data.verified);
         if (pending.purpose === "SIGNUP") {
-          if (!data.verified || !data.signup_identity_ticket) throw new Error("실제 본인확인을 완료해야 가입할 수 있습니다.");
+          if (!data.verified || !data.signup_identity_ticket) throw new Error("본인확인을 완료해야 가입할 수 있습니다.");
           sessionStorage.setItem("signup-identity-result", JSON.stringify({ ticket: data.signup_identity_ticket, expiresAt: Date.now() + 600000 }));
           window.location.replace("/signup");
         } else if (pending.purpose !== "LINK") window.location.replace(saveRecoveryResult(data, pending.purpose));
       })
       .catch(error => fail(error.message));
   }, []);
-  return <main className="seed-page identity-result-page"><section className="seed-panel account-form"><h1 className="text-xl font-bold">본인확인</h1>
-    <p role={error ? "alert" : "status"}>{message}</p><Link href={returnPath} className="seed-button seed-button-secondary">{returnPath === "/signup" ? "회원가입으로 돌아가기" : "계정 정보로 돌아가기"}</Link>
-  </section></main>;
+  return <div className="seed-page identity-result-page"><section className="seed-panel account-form identity-result-card"><h1 className="text-xl font-bold">{completed ? "본인인증 완료" : "본인확인"}</h1>
+    <p role={error ? "alert" : "status"}>{message}</p>
+    <Link href={returnPath} className="seed-button seed-button-secondary">{returnPath === "/signup" ? "회원가입으로 돌아가기" : "계정 정보로 돌아가기"}</Link>
+  </section></div>;
 }

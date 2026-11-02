@@ -5,6 +5,11 @@ import { configureNavigation, renderWithToast } from "../testUtils";
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
+it("저장된 본인인증 상태는 계정 관리에서 완료로 표시한다", async () => {
+  renderWithToast(<AccountSettings info={{ email: "resident@example.test", phone_verified_at: "2026-11-02T00:00:00Z", phone_number: "01000000000" }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
+  expect(await screen.findByText("본인인증 완료")).toBeInTheDocument();
+  expect(screen.getByText("010-0000-0000")).toBeInTheDocument();
+});
 beforeEach(() => { jest.clearAllMocks(); configureNavigation(); request.mockImplementation(async path => path === "/account/verification-options" ? { phone_enabled: false } : { challenge_id: "fake", message: "인증번호를 발송했습니다." }); });
 it("관리자는 이메일·본인·거주 인증 절차 없이 면제 안내를 표시한다", async () => {
   renderWithToast(<AccountSettings info={{ email: "admin@example.test", is_admin: true, login_provider: "LOCAL" }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
@@ -24,4 +29,21 @@ it("발송 안내와 발송 실패는 이메일 인증 영역 안에 표시한�
   fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
   expect(await within(group).findByRole("alert")).toHaveTextContent("발송 실패");
   expect(within(group).queryByRole("status")).not.toBeInTheDocument();
+});
+
+it('관리자는 활동 지역을 변경하고 새 토큰과 계정 정보를 반영한다',async()=>{
+  const update=jest.fn();
+  request.mockImplementation(async path=>path==='/account/admin-region'?{message:'수지구로 변경했습니다.',access_token:'new-region-token'}:{phone_enabled:false});
+  renderWithToast(<AccountSettings info={{email:'admin@example.test',is_admin:true,region_name:'경기도 용인시 기흥구'}} onUpdate={update} onLogout={jest.fn()}/>);
+  fireEvent.change(screen.getByRole('combobox',{name:'활동 지역'}),{target:{value:'수지구'}});
+  fireEvent.click(screen.getByRole('button',{name:'활동 지역 변경'}));
+  await screen.findByText('수지구로 변경했습니다.');
+  expect(request).toHaveBeenCalledWith('/account/admin-region',expect.objectContaining({method:'PUT',body:JSON.stringify({district:'수지구'})}));
+  expect(localStorage.getItem('token')).toBe('new-region-token');
+  expect(update).toHaveBeenCalled();
+});
+
+it('일반 사용자에게 관리자 지역 선택을 표시하지 않는다',async()=>{
+  renderWithToast(<AccountSettings info={{email:'resident@example.test',is_admin:false}} onUpdate={jest.fn()} onLogout={jest.fn()}/>);
+  expect(screen.queryByRole('combobox',{name:'활동 지역'})).not.toBeInTheDocument();
 });

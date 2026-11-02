@@ -1,6 +1,8 @@
 """PortOne V2 server verification. Never trust browser identity attributes."""
 import hashlib
 import hmac
+import json
+import logging
 import os
 import re
 from datetime import datetime, timezone, timedelta
@@ -27,13 +29,36 @@ def identity_config():
 
 def signup_identity_ready():
     try:
-        return identity_config()["mode"] == "live"
+        identity_config()
+        return True
     except HTTPException:
         return False
 
 
 def identity_fingerprint(user, config):
     return f"portone:{user.id}:{user.session_version}:{config['store']}:{config['channel']}:{config['mode']}"
+
+
+def log_identity_diagnostic(channel, customer, config):
+    """Temporary, expiring field-presence diagnostic; never log identity values."""
+    try:
+        until = datetime.fromisoformat(os.getenv("IDENTITY_DIAGNOSTICS_UNTIL", ""))
+        if until.tzinfo is None or datetime.now(timezone.utc) >= until:
+            return
+    except ValueError:
+        return
+    phone, ci = customer.get("phoneNumber"), customer.get("ci")
+    present = lambda key: isinstance(customer.get(key), str) and bool(customer[key].strip())
+    logging.getLogger("uvicorn.error").info(json.dumps({
+        "event": "identity_field_diagnostic", "status": "VERIFIED",
+        "channel_type": channel["type"], "configured_mode": config["mode"],
+        "name_present": present("name"), "birth_date_present": present("birthDate"),
+        "phone_present": present("phoneNumber"), "ci_present": present("ci"),
+        "di_present": present("di"),
+        "phone_format_accepted": isinstance(phone, str) and bool(re.fullmatch(r"010\d{8}", phone)),
+        "ci_format_accepted": isinstance(ci, str) and bool(ci.strip()) and len(ci) <= 512,
+        "live_channel_accepted": channel["type"] == "LIVE" and "test" not in str(channel.get("pgMerchantId", "")).lower(),
+    }))
 
 
 def fetch_identity(verification_id, created_at, config):
@@ -58,8 +83,13 @@ def fetch_identity(verification_id, created_at, config):
             raise ValueError()
     except (KeyError, ValueError, TypeError, AttributeError):
         raise HTTPException(400, "본인확인 시각이 유효하지 않습니다. 다시 시작해 주세요.") from None
+    log_identity_diagnostic(channel, customer, config)
     if config["mode"] == "test":
-        return None, None, True
+        phone = customer.get("phoneNumber")
+        if not isinstance(phone, str) or not re.fullmatch(r"010\d{8}", phone):
+            raise HTTPException(400, "인증기관이 유효한 전화번호를 제공하지 않았습니다. 다시 인증해 주세요.")
+        reference = hmac.new(os.environ["IDENTITY_HASH_KEY"].encode(), ("portone:test-phone:" + phone).encode(), hashlib.sha256).hexdigest()
+        return phone, reference, True
     if channel["type"] != "LIVE" or "test" in str(channel.get("pgMerchantId", "")).lower():
         raise HTTPException(400, "테스트 채널은 실제 본인확인에 사용할 수 없습니다.")
     phone, ci = customer.get("phoneNumber"), customer.get("ci")

@@ -111,7 +111,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
         with self.sessions() as db:
             user = db.get(User, 1)
             user.phone_verified_at = datetime.utcnow(); user.identity_reference_hash = "1" * 64
-            user.residence_verified_at = datetime.utcnow() - timedelta(days=30); user.residence_region_id = 1; db.commit()
+            user.residence_verified_at = datetime.utcnow() - timedelta(days=90); user.residence_region_id = 1; db.commit()
         self.assertFalse((await self.call("GET", "/users/me", 1))[1]["residence_valid"])
         data = {"latitude": 37.28, "longitude": 127.11, "accuracy": 30, "collected_at": time.time() * 1000, "location_accepted": True, "policy_version": "2026-10-27"}
         with patch("app.routers.regions.locate_region", return_value={"district": "기흥구"}) as locate:
@@ -235,11 +235,19 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
             provider.side_effect = requests.Timeout()
             self.assertEqual((await self.call("POST", "/account/phone-verification/confirm", 1, payload))[0], 502)
             provider.side_effect = None; result["channel"]["key"] = "channel-test"
+            result["verifiedCustomer"] = {"phoneNumber": "01012345678"}
             status, response = await self.call("POST", "/account/phone-verification/confirm", 1, payload)
-            self.assertEqual(status, 200); self.assertFalse(response["verified"])
+            self.assertEqual(status, 200); self.assertTrue(response["verified"])
             with self.sessions() as db:
                 user = db.get(User, 1)
-                self.assertIsNone(user.phone_verified_at); self.assertIsNone(user.identity_reference_hash); self.assertIsNone(user.phone_number)
+                self.assertIsNotNone(user.phone_verified_at)
+                self.assertEqual(user.phone_number, "01012345678")
+                self.assertEqual(user.identity_verification_method, "TEST_PHONE")
+                self.assertEqual(len(user.identity_reference_hash), 64)
+            self.assertEqual((await self.call("POST", "/account/phone-verification/confirm", 1, payload))[0], 400)
+            _, duplicate = await self.call("POST", "/account/phone-verification", 3)
+            result["id"] = duplicate["identityVerificationId"]
+            self.assertEqual((await self.call("POST", "/account/phone-verification/confirm", 3, {"identity_verification_id": result["id"]}))[0], 409)
             _, request = await self.call("POST", "/account/phone-verification", 2)
             with self.sessions() as db:
                 db.get(AccountChallenge, request["identityVerificationId"]).expires_at = datetime.utcnow() - timedelta(seconds=1); db.commit()

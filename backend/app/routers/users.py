@@ -11,7 +11,7 @@ from app.database import get_db
 from app import models, schemas
 from app.models import User, Post, Comment, Volunteer, VolunteerApplication, VolunteerCertification, IssueFollow
 from app.schemas import PostResponse, VolunteerResponse
-from app.security import get_current_user
+from app.security import get_current_user, RESIDENCE_VALID_DAYS
 from app.models import PointHistory
 
 
@@ -40,7 +40,7 @@ def get_my_info(current_user: User = Depends(get_current_user)):
         "region_id": current_user.region_id,
         "region_name": current_user.region.name,
         "residence_verified_at": current_user.residence_verified_at,
-        "residence_expires_at": current_user.residence_verified_at + timedelta(days=30) if current_user.residence_verified_at else None,
+        "residence_expires_at": current_user.residence_verified_at + timedelta(days=RESIDENCE_VALID_DAYS) if current_user.residence_verified_at else None,
         "residence_valid": residence_valid(current_user),
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,

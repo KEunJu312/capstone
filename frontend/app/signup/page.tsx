@@ -94,12 +94,12 @@ export default function SignupPage() {
       <section className="auth-email-verification" aria-label="가입 본인확인">
         <h2>휴대폰 본인확인</h2>
         <p className="seed-description">한 사람은 계정 하나만 사용할 수 있습니다. 탈퇴 후 30일이 지나야 다시 가입할 수 있습니다.</p>
-        {!signupAvailable && <p role="status">실서비스 본인확인 준비 중으로 현재 신규 가입을 완료할 수 없습니다.</p>}
+        {!signupAvailable && <p role="status">본인확인 서비스 준비 중으로 현재 신규 가입을 완료할 수 없습니다.</p>}
         {identityTicket ? <p role="status">본인확인 완료</p> : <IdentityVerification purpose="SIGNUP" disabled={!signupAvailable || busy || !terms || !privacy || (!social && !emailTicket)} signupCredential={social ? { social_ticket: social.ticket } : { email_ticket: emailTicket }} onStart={() => {
           sessionStorage.setItem("signup-draft", JSON.stringify({ email, emailTicket, nickname, region, terms, privacy, social, expiresAt: Date.now() + 600000 }));
           sessionStorage.removeItem("signup-identity-result");
         }} onComplete={data => {
-          if (!data.verified || !data.signup_identity_ticket) { setError("실제 본인확인을 완료해야 가입할 수 있습니다."); return; }
+          if (!data.verified || !data.signup_identity_ticket) { setError("본인확인을 완료해야 가입할 수 있습니다."); return; }
           setIdentityTicket(data.signup_identity_ticket);
           sessionStorage.setItem("signup-identity-result", JSON.stringify({ ticket: data.signup_identity_ticket, expiresAt: Date.now() + 600000 }));
         }} />}

@@ -4,3 +4,6 @@
 {$API_DOMAIN} {
     reverse_proxy backend:8000
 }
+www.{$FRONTEND_DOMAIN} {
+    redir https://{$FRONTEND_DOMAIN}{uri} permanent
+}

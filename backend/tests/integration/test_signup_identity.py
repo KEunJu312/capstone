@@ -78,7 +78,29 @@ def test_identity_registration_checks_server_result_and_test_mode(client, db_ses
     assert client.post("/auth/signup/identity/confirm",json={"ticket":request.json()["ticket"]}).status_code==400
     assert db_session.query(models.User).count()==1
     monkeypatch.setattr(module,"identity_config",lambda:{**CONFIG,"mode":"test"})
-    assert client.post("/auth/signup/identity/request",json={**CONSENT,"email_ticket":other["email_ticket"]}).status_code==503
+    assert client.post("/auth/signup/identity/request",json={**CONSENT,"email_ticket":other["email_ticket"]}).status_code==200
+
+
+def test_test_channel_signup_persists_phone_method_and_blocks_duplicate(client, db_session, verified_signup_payload, monkeypatch):
+    from app.routers import signup_identity as module
+    monkeypatch.setattr(module, "identity_config", lambda: {**CONFIG, "mode": "test"})
+    monkeypatch.setattr(module, "fetch_identity", lambda *args: ("01000000000", "b"*64, True))
+    signup = verified_signup_payload("test-phone@example.test")
+    requested = client.post("/auth/signup/identity/request", json={**CONSENT, "email_ticket": signup["email_ticket"]})
+    assert requested.status_code == 200 and requested.json()["test_mode"]
+    confirmed = client.post("/auth/signup/identity/confirm", json={"ticket": requested.json()["ticket"]})
+    assert confirmed.status_code == 200 and confirmed.json()["verified"]
+    signup["identity_ticket"] = confirmed.json()["signup_identity_ticket"]
+    assert client.post("/auth/signup", json=signup).status_code == 201
+    saved = db_session.query(models.User).one()
+    assert saved.identity_verification_method == "TEST_PHONE" and saved.phone_verified_at
+    other = verified_signup_payload("test-phone-duplicate@example.test")
+    other["identity_ticket"] = signup["identity_ticket"]
+    assert client.post("/auth/signup", json=other).status_code == 400
+    requested = client.post("/auth/signup/identity/request", json={**CONSENT, "email_ticket": other["email_ticket"]})
+    assert client.post("/auth/signup/identity/confirm", json={"ticket": requested.json()["ticket"]}).status_code == 409
+    delete_account(db_session, saved.id)
+    assert client.post("/auth/signup/identity/confirm", json={"ticket": requested.json()["ticket"]}).status_code == 403
 
 
 def test_social_identity_request_is_browser_bound(client, db_session, monkeypatch):

@@ -55,3 +55,12 @@ def test_provider_timeout_is_502(client, monkeypatch):
     response = client.get('/regions/location?latitude=37.2&longitude=127.1')
     assert response.status_code == 502
     assert 'private' not in response.text
+
+
+@pytest.mark.parametrize('name,supported', [('용인시 기흥구', True), ('수원시 영통구', False)])
+def test_diagnostic_returns_region_without_relaxing_verification(client, monkeypatch, name, supported):
+    provider(monkeypatch, name)
+    response = client.get('/regions/location?latitude=37.2&longitude=127.1&diagnostic=true')
+    assert response.status_code == 200
+    assert response.json() == {'region_name': name, 'supported': supported}
+    assert client.get('/regions/location?latitude=37.2&longitude=127.1').status_code == (200 if supported else 400)

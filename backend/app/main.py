@@ -32,6 +32,10 @@ async def lifespan(app: FastAPI):
     scheduler = BackgroundScheduler(timezone=ZoneInfo("Asia/Seoul"))
     # 매일 밤 00시 00분에 process_expired_volunteers 함수 실행
     scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
+    from app.services.mission_schedule import scheduled_publish_missions
+    scheduler.add_job(scheduled_publish_missions, 'cron', minute='*', second=0,
+                      id='daily_missions', max_instances=1, coalesce=True, misfire_grace_time=60)
+    scheduler.add_job(scheduled_publish_missions, 'date', id='daily_missions_startup')
     from app.services.news import scheduled_collect_news
     scheduler.add_job(scheduled_collect_news, 'cron', hour=8, minute=0,
                       id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)

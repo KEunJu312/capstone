@@ -25,6 +25,8 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
   const [emailMessage, setEmailMessage] = useState("");
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
+  const [adminDistrict, setAdminDistrict] = useState("기흥구");
+  useEffect(() => { setAdminDistrict(info.region_name?.match(/기흥구|수지구|처인구/)?.[0] || "기흥구"); }, [info.region_name]);
   useEffect(() => { accountRequest<Options>("/account/verification-options").then(setOptions).catch(error => setError(error.message)); }, []);
   const perform = async (action: () => Promise<void>, email = false) => {
     setBusy(true); setError(""); setMessage(""); setEmailMessage(""); setEmailError("");
@@ -37,7 +39,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
         <div><dt>가입일</dt><dd>{info.created_at ? new Date(info.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</dd></div>
         <div><dt>로그인 방식</dt><dd>{info.login_provider === "KAKAO" ? "카카오" : info.login_provider === "NAVER" ? "네이버" : "이메일"}</dd></div>
-        <div><dt>본인인증</dt><dd>{info.is_admin ? "관리자 인증 면제" : info.phone_verified_at ? "휴대폰 본인확인 완료" : "미인증"}</dd></div>
+        <div><dt>본인인증</dt><dd>{info.is_admin ? "관리자 인증 면제" : info.phone_verified_at ? "본인인증 완료" : "미인증"}</dd></div>
         <div><dt>전화번호</dt><dd>{info.phone_verified_at && info.phone_number ? info.phone_number.replace(/^(010)(\d{4})(\d{4})$/, "$1-$2-$3") : "본인확인 후 자동 등록"}</dd></div>
         <div><dt>국가</dt><dd>대한민국 (+82)</dd></div>
       </dl>
@@ -62,7 +64,20 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         {emailMessage && <p role="status" className="seed-callout account-success">{emailMessage}</p>}
       </div>}
     </section>
-    {info.is_admin ? <section className="seed-panel account-form"><h2>거주 지역 인증</h2><p className="seed-description">관리자는 이메일·본인확인·거주 지역 인증 없이 이용할 수 있습니다.</p></section> : <ResidenceVerification info={info} onUpdate={onUpdate} />}
+    {info.is_admin ? <section className="seed-panel account-form"><h2>거주 지역 인증</h2><p className="seed-description">관리자는 이메일·본인확인·거주 지역 인증 없이 이용할 수 있습니다.</p>
+      <h3>관리자 활동 지역</h3>
+      <p className="seed-description">현재 지역: {info.region_name || "미설정"}. 변경 후 작성하는 글은 선택한 지역에 등록됩니다. 기존 글의 지역은 바뀌지 않습니다.</p>
+      <form onSubmit={event => { event.preventDefault(); void perform(async () => {
+        const data = await accountRequest<{message:string;access_token:string}>("/account/admin-region", {method:"PUT",body:JSON.stringify({district:adminDistrict})});
+        localStorage.setItem("token",data.access_token); window.dispatchEvent(new Event("auth-changed"));
+        setMessage(data.message); onUpdate();
+      }); }}>
+        <label>활동 지역<select value={adminDistrict} onChange={event => setAdminDistrict(event.target.value)} disabled={busy}>
+          {["기흥구","수지구","처인구"].map(district => <option key={district}>{district}</option>)}
+        </select></label>
+        <button disabled={busy} className="seed-button seed-button-primary">활동 지역 변경</button>
+      </form>
+    </section> : <ResidenceVerification info={info} onUpdate={onUpdate} />}
     <section className="seed-panel account-form">
       <h2>비밀번호 변경</h2>
       {info.has_password && info.login_provider === "LOCAL" ? <form onSubmit={event => { event.preventDefault(); void perform(async () => {

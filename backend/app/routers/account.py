@@ -16,8 +16,9 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import get_current_admin
 from app.models import AccountChallenge, User, UserPreference
-from app.security import get_current_user, hash_password, verify_password, require_email_verified
+from app.security import get_current_user, hash_password, verify_password, require_email_verified, RESIDENCE_VALID_DAYS
 from app.account_flows import digest, POLICY_VERSION
 from app.passwords import validate_password
 from app.uploads import read_image, commit_submission, delete_profile_image
@@ -184,13 +185,36 @@ def verify_residence(payload: ResidenceInput, db: Session = Depends(get_db), use
     user.region_id = user.residence_region_id = region.id
     user.residence_verified_at, user.location_consent_version = now, POLICY_VERSION
     db.commit()
-    return {"message": f"{district} 거주 지역 인증을 완료했습니다. 30일간 유효합니다.", "region_id": region.id, "region_name": region.name, "expires_at": now + timedelta(days=30)}
+    return {"message": f"{district} 거주 지역 인증을 완료했습니다. {RESIDENCE_VALID_DAYS}일간 유효합니다.", "region_id": region.id, "region_name": region.name, "expires_at": now + timedelta(days=RESIDENCE_VALID_DAYS)}
 
 
 @router.get("/verification-options")
 def verification_options():
     return {"email_enabled": email_ready(), "phone_enabled": identity_ready(), "signup_enabled": signup_identity_ready(),
-        "phone_message": "테스트 인증은 실제 본인확인으로 저장하지 않습니다." if os.getenv("PORTONE_IDENTITY_MODE", "test") == "test" else "포트원 통합인증으로 본인확인합니다."}
+        "phone_message": "포트원 통합인증으로 본인확인합니다."}
+
+
+class AdminRegionInput(BaseModel):
+    district: Literal["기흥구", "수지구", "처인구"]
+
+
+@router.put("/admin-region")
+def change_admin_region(payload: AdminRegionInput, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    from app.models import Region
+    from app.security import create_access_token
+    user = db.query(User).filter(User.id == admin.id).populate_existing().with_for_update().one()
+    if not user.is_admin:
+        raise HTTPException(403, "관리자 권한이 없습니다.")
+    region = db.query(Region).filter(Region.name == f"경기도 용인시 {payload.district}").first()
+    if not region:
+        raise HTTPException(503, "지역 기본 설정을 확인해 주세요.")
+    user.region_id = region.id
+    # Administrative selection is not proof of residence after role removal.
+    user.residence_verified_at = user.residence_region_id = user.location_consent_version = None
+    db.commit()
+    token = create_access_token({"sub": str(user.id), "email": user.email or "", "region_id": user.region_id, "sv": user.session_version})
+    return {"message": f"관리자 활동 지역을 {payload.district}로 변경했습니다.", "region_id": region.id,
+            "region_name": region.name, "access_token": token, "token_type": "bearer"}
 
 
 @router.post("/profile-photo")
@@ -277,20 +301,20 @@ def confirm_phone(payload: IdentityConfirm, db: Session = Depends(get_db), user:
     if not hmac.compare_digest(challenge.code_hash, digest(identity_fingerprint(user, config))):
         raise HTTPException(400, "계정 보안 설정이 변경되었습니다. 다시 시작해 주세요.")
     challenge.consumed_at = datetime.utcnow()
-    if not is_test:
-        from app.services.withdrawals import ensure_rejoin_allowed
-        ensure_rejoin_allowed(db, identity_hash=reference)
-        if user.identity_reference_hash and not hmac.compare_digest(user.identity_reference_hash, reference):
-            raise HTTPException(409, "기존에 본인확인한 사용자와 다릅니다. 고객센터에 문의해 주세요.")
-        if db.query(User.id).filter(User.id != user.id, (User.identity_reference_hash == reference) | ((User.phone_number == phone) & User.phone_verified_at.isnot(None))).first():
-            raise HTTPException(409, "이미 다른 계정에서 본인확인한 정보입니다. 고객센터에 문의해 주세요.")
-        user.phone_number, user.phone_verified_at, user.identity_reference_hash = phone, datetime.utcnow(), reference
+    from app.services.withdrawals import ensure_rejoin_allowed
+    ensure_rejoin_allowed(db, identity_hash=reference)
+    if user.identity_reference_hash and not hmac.compare_digest(user.identity_reference_hash, reference):
+        raise HTTPException(409, "기존에 본인확인한 사용자와 다릅니다. 고객센터에 문의해 주세요.")
+    if db.query(User.id).filter(User.id != user.id, (User.identity_reference_hash == reference) | ((User.phone_number == phone) & User.phone_verified_at.isnot(None))).first():
+        raise HTTPException(409, "이미 다른 계정에서 본인확인한 정보입니다. 고객센터에 문의해 주세요.")
+    user.phone_number, user.phone_verified_at, user.identity_reference_hash = phone, datetime.utcnow(), reference
+    user.identity_verification_method = "TEST_PHONE" if is_test else "LIVE_CI"
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "이미 사용 중인 본인확인 정보입니다. 고객센터에 문의해 주세요.") from None
-    return {"message": "테스트 인증을 완료했습니다. 실제 본인확인 상태와 전화번호는 변경하지 않습니다." if is_test else "휴대폰 본인확인을 완료했습니다.", "verified": not is_test}
+    return {"message": "본인인증을 완료했습니다. 계정 관리 페이지에서 확인해 주세요.", "verified": True}
 
 
 @router.post("/password")

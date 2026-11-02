@@ -42,7 +42,7 @@ it("가입용 확인은 쿠키와 일회용 증명을 가입 전용 API로 보�
 it("실서비스 인증이 준비되지 않으면 우회 가입 대신 준비 안내를 표시한다",async () => {
   request.mockImplementation(async path => path === "/regions" ? [] : {signup_enabled:false});
   renderWithToast(<SignupPage />);
-  await screen.findByText("실서비스 본인확인 준비 중으로 현재 신규 가입을 완료할 수 없습니다.");
+  await screen.findByText("본인확인 서비스 준비 중으로 현재 신규 가입을 완료할 수 없습니다.");
   expect(screen.getByRole("button",{name:"휴대폰 본인확인"})).toBeDisabled();
   expect(screen.getByRole("button",{name:"가입 완료"})).toBeDisabled();
 });
@@ -52,4 +52,16 @@ it("가입 본인확인을 취소하면 로그인 계정 설정 대신 가입 �
   renderWithToast(<IdentityCallback />);
   expect(await screen.findByRole("link",{name:"회원가입으로 돌아가기"})).toHaveAttribute("href","/signup");
   expect(request).not.toHaveBeenCalled();
+});
+
+it("저장된 본인확인 복귀는 완료 상태와 계정 정보 링크를 표시한다",async () => {
+  const id="a".repeat(32);
+  sessionStorage.setItem("portone-identity",JSON.stringify({id,purpose:"LINK"}));
+  window.history.replaceState({},"",`/account/identity/callback?identityVerificationId=${id}`);
+  request.mockResolvedValue({message:"본인인증을 완료했습니다.",verified:true});
+  renderWithToast(<IdentityCallback />);
+  expect(await screen.findByRole("heading",{name:"본인인증 완료"})).toBeInTheDocument();
+  expect(screen.queryByText(/테스트/)).not.toBeInTheDocument();
+  expect(screen.getByRole("link",{name:"계정 정보로 돌아가기"})).toHaveAttribute("href","/mypage?tab=ACCOUNT");
+  expect(sessionStorage.getItem("portone-identity")).toBeNull();
 });

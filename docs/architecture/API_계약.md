@@ -1,4 +1,19 @@
-## 2026-10-30 — 가입 전 동일인 검증 계약
+## 2026-11-02 — 위치 진단과 90일 재인증 (현행)
+
+- `/regions/location?latitude=...&longitude=...&diagnostic=true`는 인증에 쓰는 동일한 카카오 행정구역 조회로 `{region_name, supported}`를 반환한다. 용인시 밖도 측정 위치 확인용으로 반환하지만 인증 허용을 뜻하지 않는다. 기본 조회와 `/account/residence-verification`의 용인시/500m 조건은 유지한다.
+- 위치 인증 화면은 브라우저의 1차 정밀/2차 일반 요청별 측정 구와 예상 오차(m)를 보여준다. 오차 초과로 인증이 거절돼도 조회 정보는 표시한다. 원시 좌표는 이 기능으로 DB·로그에 새로 저장하지 않는다.
+- 서버 `RESIDENCE_VALID_DAYS=90`을 유효성 판정·가입자 정보 만료 시각·인증 성공 응답에 공통 적용한다. 정확히90일 경과하면 만료되며 기존 인증도 원래 인증 시각부터90일로 계산한다. 탈퇴30일/닉네임30일 등 다른 정책은 변경하지 않는다.
+
+## 2026-11-02 — 졸업작품 전화번호 기준 인증 계약 (아래 이전 정책보다 우선)
+
+- 현재 TEST 채널도 서버 조회에서 VERIFIED·요청 ID·채널·시각과 유효한 전화번호를 확인하면 기존 계정 연결/LOCAL·소셜 신규 가입에 사용할 수 있다. 같은 인증 전화번호는 계정 하나에만 연결한다. CI가 없는 현재 방식으로 여러 번호의 동일인을 판별한다고 주장하지 않는다.
+- `POST /account/phone-verification/confirm` 성공은 `{message, verified:true}`이며 DB 전화번호·완료 시각·구분된 식별 해시·인증 방식을 저장한다. 화면에는 본인인증 완료로 표시한다. 사용자가 입력한 전화번호를 인증 결과 대신 신뢰하지 않는다.
+- TEST 모드는 `portone:test-phone:` 영역의 전화번호 HMAC, LIVE는 기존 CI HMAC을 사용한다. `users.identity_verification_method`는 TEST_PHONE/LIVE_CI다. 기존 값 NULL은 이전 기록이며 임의 추정으로 갱신하지 않는다. TEST 해시를 실제 CI로 취급하지 않는다.
+- 가입용 일회용 증명/이메일·소셜 바인딩/10분 만료/최종 저장 직전 중복 검사/DB 고유 인덱스는 유지한다. 같은 번호로 이메일·소셜 제공자를 바꾸어도 중복409, 같은 TEST 전화번호 해시로 탈퇴30일 이내 재가입403. 번호 변경·재할당의 동일인 판별은 제공하지 않는다.
+- `signup_enabled`는 유효한 인증 설정이면 TEST에서도 true다. 가입/계정 연결만 변경하며 테스트 인증으로 계정 찾기/비밀번호 재설정은 여전히 허용하지 않는다.
+- 기존 LIVE 기록을 TEST로 덮어쓰거나 TEST 기록을 LIVE CI로 자동 전환하지 않는다. 운영 모드 전환은 별도 검증·마이그레이션 정책이 필요하다.
+
+## 2026-10-30 — 가입 전 동일인 검증 계약 (이전 기록)
 
 - 일반 회원은 이메일·카카오·네이버를 통틀어 CI 기준 계정 하나만 생성한다. LOCAL은 이메일 확인 후, 소셜은 브라우저에 묶인 소셜 증명 발급 후 실서비스 휴대폰 본인확인을 진행한다. 관리자 인증 면제는 기존 계정의 이용 권한이며 공개 가입 우회 수단이 아니다.
 - `POST /auth/signup/identity/request`: `email_ticket` 또는 `social_ticket` 하나와 필수 동의/정책 버전. 실서비스/유효한 HTTPS 설정이 필요하며 소셜 증명은 동일 브라우저 쿠키 검사. 응답은 SDK 요청 정보와 가입용 일회용 `ticket`.
@@ -94,3 +109,21 @@ Swagger가 제시하는 `X-API-Envelope` 기본값 `1`은 **서버의 헤더 없
 기존 소스: `backend/tests/integration/test_backend_hardening.py::test_envelope_legacy_204_errors_and_metrics`, `::test_swagger_single_bearer_and_envelope_controls`, `::test_unhandled_error_contract_and_safe_request_log`; `backend/tests/test_feedback_regressions.py::test_certification_image_access_and_withdraw_cleanup`, `::test_public_images_and_path_guards`; `backend/tests/integration/test_priority_idempotency.py`; `backend/tests/integration/test_priority_oauth.py`.
 
 테스트의 존재와 관련 assertion을 확인한 것이며 이번 실행 통과를 표시하지 않는다. 이행 단계 1의 공통 함수 unwrap/204/binary 회귀와 실제 provider/브라우저 쿠키 검증은 앞으로 구현할 때 추가·실행해야 한다. 기존 테스트 Excel의 결과를 이 계획의 완료 근거로 재사용하지 않는다.
+
+
+## 2026-11-02 미션 예약 API 추가
+
+- 관리자 Bearer 인증 `POST /missions/admin/schedule`: `{missions:[{mission_date,title,description,reward_points}]}`. 1~366개, KST 오늘부터365일 이내 날짜. 성공 `{created,unchanged,message}`, 동일 내용 재전송은 unchanged, 날짜 중복/범위 오류422, 기존 다른 내용/동시 날짜 충돌409. 배치 검증 후 한 트랜잭션으로 저장한다.
+- 관리자 `DELETE /missions/admin/schedule/{id}`: 미공개 예약만 취소200, 없음404, 이미 공개/일반 미션409. 공개 처리와 행 잠금으로 직렬화한다.
+- 기존 관리자 목록에 nullable `scheduled_publish_at`(UTC), `is_active` 포함. 예약은 inactive이며 기존 `/missions/daily`에는 공개 전 노출하지 않는다.
+- 공개 공지 API는 기존 계약을 유지한다. 목록 UI만 제목 표시로 축소하고 선택 시 본문을 표시한다.
+- 관리자 화면/API 사용법: [미션 예약등록 사용법](../deployment/미션_예약등록_사용법.md).
+
+### 후속 변경: 관리자 수정·삭제
+
+`PUT /missions/admin/{id}`는 기존 생성 필드로 수정, `DELETE /missions/admin/{id}`는 삭제한다. DB 관리자 권한 필수. 미션 없음404, 참여 인증 존재/날짜 충돌409, 수정 날짜 범위 오류422. 기존 예약 또는 날짜 변경은08KST 재예약, 공개 미션의 날짜 유지 수정은 공개 상태 유지. 참여 제출과 수정·삭제는 동일 미션 행을 잠근다. 참여 기록이 있으면 대기/승인/반려 모두 수정·삭제 금지. 기존 API는 호환성을 위해 유지하지만 신규 UI는 예약 등록만 사용한다. CSV 스크립트/전용 테스트는 사용자 요청으로 제거했다.
+
+
+## 2026-11-02 관리자 자신의 활동 지역 변경
+
+`PUT /account/admin-region`, body `{district:"기흥구"|"수지구"|"처인구"}`. DB 관리자 권한 필수이며 요청자 자신의 region_id만 변경한다. 다른 사용자 ID 입력/임의 지역은 지원하지 않는다. 일반 사용자403, 미지원 구422, 지역 기본 데이터 없음503. 성공은 message/region_id/region_name/access_token/token_type. 프론트는 토큰 교체와 auth-changed, 계정 정보 재조회를 수행한다. 기존 게시물 지역은 유지하고 이후 작성 글은 새 DB region_id를 사용한다.

@@ -161,7 +161,7 @@ describe("데일리 미션", () => {
     );
   });
 
-  it("관리자 미션 생성 탭에서 새 미션을 등록한다", async () => {
+  it("관리자 미션 등록은 항상 오전 8시 공개로 예약한다", async () => {
     setUserToken();
     const get = jest.spyOn(axios, "get").mockResolvedValue(
       axiosResponse({ items: [] }),
@@ -179,13 +179,47 @@ describe("데일리 미션", () => {
     fireEvent.click(screen.getByRole("button", { name: "미션 등록하기" }));
 
     await waitFor(() => expect(post).toHaveBeenCalledWith(
-      expect.stringMatching(/\/missions\/admin\/create$/),
-      expect.objectContaining({
-        title: "대중교통 이용하기",
-        description: "버스 이용 사진을 인증해요.",
-      }),
+      expect.stringMatching(/\/missions\/admin\/schedule$/),
+      { missions: [expect.objectContaining({ title: "대중교통 이용하기" })] },
       expect.any(Object),
     ));
     expect(get).toHaveBeenCalled();
+  });
+
+  it('기존 미션을 불러와 수정하고 삭제는 확인 후 요청한다', async () => {
+    setUserToken();
+    let rows = [{id:7,title:'원래 미션',description:'기존 설명',reward_points:20,mission_date:'2026-11-03'}];
+    jest.spyOn(axios,'get').mockImplementation(url => Promise.resolve(axiosResponse(String(url).endsWith('/admin/list') ? rows : [])));
+    const put=jest.spyOn(axios,'put').mockResolvedValue(axiosResponse({}));
+    const del=jest.spyOn(axios,'delete').mockImplementation(async()=>{rows=[];return axiosResponse({});});
+    renderWithToast(<AdminMissionPage/>);
+    fireEvent.click(screen.getByRole('button',{name:'미션 등록 및 내역'}));
+    fireEvent.click(await screen.findByRole('button',{name:'수정',exact:true}));
+    expect(screen.getByDisplayValue('기존 설명')).toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue('원래 미션'),{target:{value:'수정 미션'}});
+    fireEvent.click(screen.getByRole('button',{name:'수정 저장'}));
+    await waitFor(()=>expect(put).toHaveBeenCalledWith(expect.stringContaining('/missions/admin/7'),expect.objectContaining({title:'수정 미션'}),expect.any(Object)));
+    await screen.findByRole('heading',{name:'새 미션 예약'});
+    fireEvent.click(screen.getByRole('button',{name:'삭제',exact:true}));
+    expect(del).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'삭제 취소'}));
+    expect(del).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'삭제',exact:true}));
+    fireEvent.click(screen.getByRole('button',{name:'삭제 확정'}));
+    await waitFor(()=>expect(del).toHaveBeenCalledTimes(1));
+    await screen.findByText('등록된 데일리 미션이 없습니다.');
+  });
+
+  it('수정이 거부되면 입력값과 서버 안내를 유지한다', async () => {
+    setUserToken();
+    const row={id:7,title:'기존 미션',description:'기존 설명',reward_points:20,mission_date:'2026-11-03'};
+    jest.spyOn(axios,'get').mockImplementation(url=>Promise.resolve(axiosResponse(String(url).endsWith('/admin/list')?[row]:[])));
+    jest.spyOn(axios,'put').mockRejectedValue({isAxiosError:true,response:{status:409,data:{detail:'참여 인증이 있어 수정할 수 없습니다.'}}});
+    renderWithToast(<AdminMissionPage/>);
+    fireEvent.click(screen.getByRole('button',{name:'미션 등록 및 내역'}));
+    fireEvent.click(await screen.findByRole('button',{name:'수정',exact:true}));
+    fireEvent.click(screen.getByRole('button',{name:'수정 저장'}));
+    await screen.findByText('참여 인증이 있어 수정할 수 없습니다.');
+    expect(screen.getByDisplayValue('기존 미션')).toBeInTheDocument();
   });
 });

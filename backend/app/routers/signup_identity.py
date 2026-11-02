@@ -40,8 +40,6 @@ def available_identity(db, phone, reference):
 @router.post("/request")
 def request_identity(payload: SignupIdentityRequest, request: Request, db: Session = Depends(get_db)):
     config = identity_config()
-    if config["mode"] != "live":
-        raise HTTPException(503, "실서비스 본인확인 준비 중입니다. 테스트 인증으로는 가입할 수 없습니다.")
     credential = payload.email_ticket or payload.social_ticket
     if payload.email_ticket:
         read_flow(db, credential, "SIGNUP_READY")
@@ -51,25 +49,26 @@ def request_identity(payload: SignupIdentityRequest, request: Request, db: Sessi
         "credential_hash": digest(credential), "store": config["store"],
         "channel": config["channel"], "mode": config["mode"]})
     return {"identityVerificationId": flow.id, "storeId": config["store"], "channelKey": config["channel"],
-        "redirectUrl": config["frontend"] + "/account/identity/callback", "test_mode": False, "ticket": ticket}
+        "redirectUrl": config["frontend"] + "/account/identity/callback", "test_mode": config["mode"] == "test", "ticket": ticket}
 
 
 @router.post("/confirm")
 def confirm_identity(payload: TicketInput, request: Request, db: Session = Depends(get_db)):
     config = identity_config()
     flow = read_flow(db, payload.ticket, "SIGNUP_PHONE")
-    if config["mode"] != "live" or flow.attempts >= 5 or any(flow.context.get(k) != config[k] for k in ("store", "channel", "mode")):
+    if flow.attempts >= 5 or any(flow.context.get(k) != config[k] for k in ("store", "channel", "mode")):
         raise HTTPException(400, "가입 본인확인 요청이 유효하지 않습니다. 다시 시작해 주세요.")
     flow.attempts += 1
     db.commit()
     phone, reference, is_test = fetch_identity(flow.id, flow.created_at, config)
-    if is_test:
-        raise HTTPException(400, "테스트 인증으로는 가입할 수 없습니다.")
+    if is_test != (config["mode"] == "test") or not phone or not reference:
+        raise HTTPException(400, "본인확인 결과가 유효하지 않습니다. 다시 인증해 주세요.")
     flow = read_flow(db, payload.ticket, "SIGNUP_PHONE")
     available_identity(db, phone, reference)
     flow.consumed_at = datetime.utcnow()
     _, ticket = issue_flow(db, request, "SIGNUP_IDENTITY_READY", reference, context={
-        "credential_hash": flow.context["credential_hash"], "phone": phone, "reference": reference})
+        "credential_hash": flow.context["credential_hash"], "phone": phone, "reference": reference,
+        "method": "TEST_PHONE" if is_test else "LIVE_CI"})
     return {"message": "본인확인을 완료했습니다. 10분 안에 가입을 완료해 주세요.", "verified": True, "signup_identity_ticket": ticket}
 
 
@@ -86,4 +85,5 @@ def verified_signup_identity(db, ticket, credential):
     available_identity(db, phone, reference)
     flow.consumed_at = datetime.utcnow()
     flow.context = None
-    return {"phone_number": phone, "phone_verified_at": datetime.utcnow(), "identity_reference_hash": reference}
+    return {"phone_number": phone, "phone_verified_at": datetime.utcnow(), "identity_reference_hash": reference,
+            "identity_verification_method": context.get("method", "LIVE_CI")}

@@ -24,6 +24,7 @@ class User(Base):
     phone_verified_at = Column(DateTime, nullable=True)
     email_verified_at = Column(DateTime, nullable=True)
     identity_reference_hash = Column(String(64), nullable=True)
+    identity_verification_method = Column(String(20), nullable=True)
     session_version = Column(Integer, nullable=False, default=0, server_default="0")
     residence_verified_at = Column(DateTime, nullable=True)
     residence_region_id = Column(Integer, nullable=True)
@@ -278,6 +279,7 @@ class DailyMission(Base):
     description = Column(String, nullable=False)
     reward_points = Column(Integer, default=20)
     mission_date = Column(String, index=True, nullable=False) # "2026-09-22"
+    scheduled_publish_at = Column(DateTime, nullable=True)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=get_kst_now)
 

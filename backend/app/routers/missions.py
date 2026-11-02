@@ -89,7 +89,7 @@ def verify_mission(
     today_str = get_kst_today_str()
 
     # 1) 해당 미션이 오늘 미션이 맞는지 검증
-    mission = db.query(DailyMission).filter(DailyMission.id == mission_id, DailyMission.is_active == True).first()
+    mission = db.query(DailyMission).filter(DailyMission.id == mission_id, DailyMission.is_active == True).with_for_update().first()
     if not mission or mission.mission_date != today_str:
         raise HTTPException(status_code=400, detail="유효하지 않거나 종료된 미션입니다.")
 
@@ -222,6 +222,53 @@ def reject_mission(
 # ---------------------------------------------------------
 # [관리자 전용] 데일리 미션 등록
 # ---------------------------------------------------------
+class MissionScheduleBatch(BaseModel):
+    missions: list[MissionCreateRequest] = Field(min_length=1, max_length=366)
+
+
+@router.post("/admin/schedule")
+def schedule_missions(payload: MissionScheduleBatch, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    from app.services.mission_schedule import KST
+    today = datetime.datetime.now(KST).date()
+    dates = [item.mission_date for item in payload.missions]
+    if len(set(dates)) != len(dates):
+        raise HTTPException(422, "요청에 같은 날짜가 중복되어 있습니다.")
+    pending, unchanged = [], 0
+    for item in payload.missions:
+        day = datetime.date.fromisoformat(item.mission_date)
+        if not today <= day <= today + datetime.timedelta(days=365):
+            raise HTTPException(422, "예약은 오늘부터 365일 이내 날짜만 가능합니다.")
+        existing = db.query(DailyMission).filter(DailyMission.mission_date == item.mission_date).first()
+        if existing:
+            if (existing.title, existing.description, existing.reward_points) != (item.title, item.description, item.reward_points):
+                raise HTTPException(409, f"{item.mission_date}에 다른 미션이 있습니다. 기존 내용을 확인해 주세요.")
+            if not existing.is_active and existing.scheduled_publish_at is None:
+                raise HTTPException(409, f"{item.mission_date}의 기존 미션은 비활성 상태입니다. 관리자 확인이 필요합니다.")
+            unchanged += 1
+            continue
+        publish_at = datetime.datetime.combine(day, datetime.time(8), tzinfo=KST).astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        pending.append(DailyMission(**item.model_dump(), is_active=False, scheduled_publish_at=publish_at))
+    db.add_all(pending)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "해당 날짜의 미션이 동시에 등록되었습니다. 목록을 확인하고 다시 요청해 주세요.") from None
+    return {"created": len(pending), "unchanged": unchanged, "message": "예약을 저장했습니다. 해당 날짜 오전 8시부터 자동 공개합니다."}
+
+
+@router.delete("/admin/schedule/{mission_id}")
+def cancel_scheduled_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    row = db.query(DailyMission).filter(DailyMission.id == mission_id).with_for_update().first()
+    if not row:
+        raise HTTPException(404, "예약 미션을 찾을 수 없습니다.")
+    if row.is_active or row.scheduled_publish_at is None:
+        raise HTTPException(409, "이미 공개된 미션은 예약 취소할 수 없습니다.")
+    db.delete(row)
+    db.commit()
+    return {"message": "예약을 취소했습니다."}
+
+
 @router.post("/admin/create")
 def create_mission_admin(
     req: MissionCreateRequest,
@@ -248,6 +295,47 @@ def create_mission_admin(
         raise HTTPException(409, "해당 날짜에 이미 등록된 미션이 있습니다.")
     
     return {"status": "success", "message": "새로운 데일리 미션이 등록되었습니다!"}
+
+
+def editable_mission(db: Session, mission_id: int):
+    row = db.query(DailyMission).filter(DailyMission.id == mission_id).with_for_update().first()
+    if not row:
+        raise HTTPException(404, "미션을 찾을 수 없습니다.")
+    if db.query(MissionVerification.id).filter(MissionVerification.mission_id == mission_id).first():
+        raise HTTPException(409, "참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정하거나 삭제할 수 없습니다.")
+    return row
+
+
+@router.put("/admin/{mission_id}")
+def update_mission(mission_id: int, req: MissionCreateRequest,
+                   db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    from app.services.mission_schedule import KST
+    row = editable_mission(db, mission_id)
+    day = datetime.date.fromisoformat(req.mission_date)
+    today = datetime.datetime.now(KST).date()
+    if not today <= day <= today + datetime.timedelta(days=365):
+        raise HTTPException(422, "수정 날짜는 오늘부터 365일 이내만 가능합니다.")
+    # A published mission stays published when its date is unchanged.
+    reschedule = row.scheduled_publish_at is not None or row.mission_date != req.mission_date
+    for key, value in req.model_dump().items():
+        setattr(row, key, value)
+    if reschedule:
+        row.is_active = False
+        row.scheduled_publish_at = datetime.datetime.combine(day, datetime.time(8), tzinfo=KST).astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "해당 날짜에 이미 등록된 미션이 있습니다.") from None
+    return {"message": "미션을 수정했습니다."}
+
+
+@router.delete("/admin/{mission_id}")
+def delete_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    row = editable_mission(db, mission_id)
+    db.delete(row)
+    db.commit()
+    return {"message": "미션을 삭제했습니다."}
 
 
 @router.get("/verifications")
