@@ -39,6 +39,8 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
                 start_date=datetime.utcnow() - timedelta(days=1), end_date=datetime.utcnow() + timedelta(days=1), user_id=2, region_id=1))
             db.commit()
         self.app = FastAPI()
+        from app.request_limits import RequestLimiter
+        self.app.state.request_limiter = RequestLimiter()
         for router in (account.router, support.router, users.router, posts.router, auth.router, volunteers.router, recovery.router, shop.router):
             self.app.include_router(router)
 

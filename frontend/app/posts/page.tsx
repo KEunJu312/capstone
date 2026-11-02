@@ -13,7 +13,7 @@ interface Post {
   id: number;
   title: string;
   content: string;
-  user_id: number;
+  user_id: number | null;
   region_id: number;
   region_name?: string;
   post_type: string;

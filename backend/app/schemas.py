@@ -97,7 +97,9 @@ class PostResponse(BaseModel):
     id: int
     title: str
     content: str
-    user_id: int
+    user_id: Optional[int] = None
+    is_anonymous: Optional[bool] = False
+    is_owner: bool = False
     region_id: int
     region_name: Optional[str] = None
     like_count: int = 0
@@ -116,6 +118,17 @@ class PostResponse(BaseModel):
     # 🌟 팀원 피드백 반영: 기본값 False 추가
     author_is_admin: bool = False 
 
+    @model_validator(mode="after")
+    def protect_anonymous_author(self):
+        if self.is_anonymous:
+            self.user_id = None
+            self.author_nickname = "익명 주민"
+            if hasattr(self, "author_is_admin"):
+                self.author_is_admin = False
+            if hasattr(self, "author_profile_image_url"):
+                self.author_profile_image_url = None
+        return self
+
     class Config:
         from_attributes = True
 
@@ -133,9 +146,18 @@ class CommentResponse(BaseModel):
     id: int
     content: str
     post_id: int
-    user_id: int
+    user_id: Optional[int] = None
+    is_anonymous: Optional[bool] = False
+    is_owner: bool = False
     created_at: datetime
     author_nickname: Optional[str] = None
+
+    @model_validator(mode="after")
+    def protect_anonymous_author(self):
+        if self.is_anonymous:
+            self.user_id = None
+            self.author_nickname = "익명 주민"
+        return self
 
     class Config:
         from_attributes = True

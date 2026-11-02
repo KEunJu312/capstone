@@ -318,7 +318,10 @@ def confirm_phone(payload: IdentityConfirm, db: Session = Depends(get_db), user:
 
 
 @router.post("/password")
-def change_password(payload: PasswordChange, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def change_password(payload: PasswordChange, request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    retry = request.app.state.request_limiter.check(("password-user", user.id), 5, 300)
+    if retry:
+        raise HTTPException(429, "비밀번호 변경 시도가 많습니다. 잠시 후 다시 시도해 주세요.", headers={"Retry-After": str(retry)})
     if not user.password or user.login_provider != "LOCAL":
         raise HTTPException(400, "소셜 로그인 계정의 비밀번호는 해당 제공자에서 관리해 주세요.")
     if len(payload.current_password.encode()) > 72 or not verify_password(payload.current_password, user.password):

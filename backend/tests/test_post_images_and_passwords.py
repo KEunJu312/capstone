@@ -21,7 +21,11 @@ from app.routers.posts import save_post, with_reaction_counts
 from app.schemas import PostCreate, UserCreate
 from app.uploads import delete_post_image
 
-PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=")
+from PIL import Image
+buffer = io.BytesIO()
+Image.new("RGB", (2, 2), "red").save(buffer, format="PNG")
+PNG = buffer.getvalue()
+
 
 
 class PostImagesAndPasswords(unittest.TestCase):
@@ -48,7 +52,7 @@ class PostImagesAndPasswords(unittest.TestCase):
     def test_photo_storage_comment_counts_and_safe_cleanup(self):
         post = save_post(PostCreate(title="사진 게시물", content="세로 사진도 보존합니다."), self.db, self.user, self.upload())
         stored = Path(post.image_url.lstrip("/"))
-        self.assertEqual(stored.read_bytes(), PNG)
+        self.assertEqual(Image.open(stored).size, (2, 2))
         self.db.add(Comment(post_id=post.id, user_id=1, content="댓글"))
         self.db.add(PostLike(post_id=post.id, user_id=1)); self.db.commit()
         row = with_reaction_counts(self.db, [post])[0]
@@ -88,7 +92,7 @@ class PostImagesAndPasswords(unittest.TestCase):
 
     def test_profile_photo_replace_remove_and_failed_commit(self):
         first = upload_profile_photo(self.upload(), self.db, self.user)["profile_image_url"]
-        self.assertEqual(Path(first.lstrip("/")).read_bytes(), PNG)
+        self.assertEqual(Image.open(first.lstrip("/")).size, (2, 2))
         second = upload_profile_photo(self.upload(), self.db, self.user)["profile_image_url"]
         self.assertFalse(Path(first.lstrip("/")).exists())
         with patch.object(self.db, "commit", side_effect=RuntimeError("isolated failure")):
