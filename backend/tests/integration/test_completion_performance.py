@@ -51,7 +51,7 @@ def test_regional_analytics_queries_do_not_grow_with_region_count(db_session):
     try:
         for size in (1,20):
             db_session.add_all(models.Region(name=f'aggregate-fixture-{size}-{i}') for i in range(size)); db_session.flush()
-            statements.clear(); news.regional_interests(db_session); counts.append(len(statements))
+            statements.clear(); news.analytics(db=db_session); counts.append(len(statements))
     finally:
         event.remove(connection,'before_cursor_execute',observe)
-    assert counts == [7,7]
+    assert counts == [2,2]

@@ -23,6 +23,42 @@ from app.models import Notification
 from app.services.participation_rewards import volunteer_reward_amount
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
+from app.models import VolunteerComment
+from app.schemas import CommentCreate
+from app.services.comments import comment_page, comment_data, reply_parent, remove_comment
+
+
+@router.get("/{volunteer_id}/comment-page")
+def activity_comments(volunteer_id: int, page: int = Query(1, ge=1, le=100000), db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+    if not db.get(Volunteer, volunteer_id):
+        raise HTTPException(404, "활동을 찾을 수 없습니다.")
+    return comment_page(db, VolunteerComment, VolunteerComment.volunteer_id, volunteer_id, viewer, page)
+
+
+@router.post("/{volunteer_id}/comments")
+def add_activity_comment(volunteer_id: int, data: CommentCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    require_community_access(user)
+    activity = db.query(Volunteer).filter_by(id=volunteer_id).with_for_update(read=True, key_share=True).first()
+    if not activity:
+        raise HTTPException(404, "활동을 찾을 수 없습니다.")
+    ensure_not_blocked(db, user.id, activity.user_id)
+    if data.is_anonymous:
+        raise HTTPException(422, "활동 댓글은 닉네임으로 작성합니다.")
+    parent = reply_parent(db, VolunteerComment, VolunteerComment.volunteer_id, volunteer_id, data.parent_id, user)
+    comment = VolunteerComment(volunteer_id=volunteer_id, user_id=user.id, content=data.content, parent_id=data.parent_id)
+    db.add(comment); db.commit(); db.refresh(comment)
+    return comment_data(comment, user, parent)
+
+
+@router.delete("/{volunteer_id}/comments/{comment_id}", status_code=204)
+def delete_activity_comment(volunteer_id: int, comment_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    comment = db.query(VolunteerComment).filter_by(id=comment_id, volunteer_id=volunteer_id).with_for_update().first()
+    if not comment:
+        raise HTTPException(404, "댓글을 찾을 수 없습니다.")
+    if comment.user_id != user.id and not has_permission(user, "activities.manage"):
+        raise HTTPException(403, "삭제 권한이 없습니다.")
+    remove_comment(db, VolunteerComment, comment)
+    db.commit()
 
 # 공식 활동 승격을 위한 요청 스키마
 class PromoteRequest(BaseModel):

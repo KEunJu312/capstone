@@ -224,7 +224,7 @@ def get_my_activity(
 ):
     from sqlalchemy import func
     posts = db.query(Post).filter(Post.user_id == current_user.id)
-    comments = db.query(Comment).filter(Comment.user_id == current_user.id)
+    comments = db.query(Comment).filter(Comment.user_id == current_user.id, Comment.deleted.is_(False))
     counts = dict(posts.with_entities(Post.post_type, func.count(Post.id)).group_by(Post.post_type).all())
     return {"stats": {"general_count": counts.get("GENERAL", 0), "issue_count": counts.get("ISSUE", 0), "comment_count": comments.count()},
         "general_posts": posts.filter(Post.post_type == "GENERAL").order_by(Post.id.desc()).limit(100).all(),

@@ -1,27 +1,25 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import NewsAnalytics from "../../components/NewsAnalytics";
 import Link from "next/link";
 import { accountRequest } from "../../lib/api";
 import { can, StaffInfo, roleNames } from "../../lib/permissions";
 type Roles = {items: {id: number; nickname: string; role: string}[]; total: number; roles: Record<string, string[]>};
 type Operations = {jobs: {id: number; kind: string; status: string; attempts: number; result_count: number; error_code: string | null}[]; metrics: {method: string; route: string; status: number; count: number; average_ms: number; max_ms: number}[]};
-type Analytics = {minimum_sample: number; notice: string; items: {region: string; sample: number | null; topics: {topic: string; label: string; count: number | null}[]; news_reactions: {reaction: string; participants: number | null}[]}[]};
 
 export default function StaffTools() {
   const [user, setUser] = useState<StaffInfo | null>(null);
   const [roles, setRoles] = useState<Roles | null>(null);
   const [page, setPage] = useState(1);
   const [operations, setOperations] = useState<Operations | null>(null);
-  const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const load = useCallback(async () => {
-    setError(""); setRoles(null); setOperations(null); setAnalytics(null);
+    setError(""); setRoles(null); setOperations(null);
     try {
       const me = await accountRequest<StaffInfo>("/users/me"); setUser(me);
       await Promise.all([
         can(me, "roles.manage") ? accountRequest<Roles>(`/admin/roles?page=${page}`).then(setRoles) : Promise.resolve(),
         can(me, "operations.manage") ? accountRequest<Operations>("/admin/operations").then(setOperations) : Promise.resolve(),
-        can(me, "analytics.read") ? accountRequest<Analytics>("/admin/regional-interests").then(setAnalytics) : Promise.resolve(),
       ]);
     } catch (e) { setError((e as Error).message); }
   }, [page]);
@@ -53,8 +51,6 @@ export default function StaffTools() {
       <div className="overflow-x-auto"><table><caption>최근 수집 작업</caption><thead><tr><th>작업</th><th>상태</th><th>시도</th><th>처리 건수</th><th>오류 종류</th></tr></thead><tbody>{operations.jobs.map(j => <tr key={j.id}><td>#{j.id} {j.kind}</td><td>{j.status}</td><td>{j.attempts}</td><td>{j.result_count}</td><td>{j.error_code || "—"}</td></tr>)}</tbody></table></div>
       <div className="overflow-x-auto"><table><caption>API별 응답 집계</caption><thead><tr><th>API</th><th>성공/실패</th><th>HTTP 상태</th><th>호출</th><th>평균/최대(ms)</th></tr></thead><tbody>{operations.metrics.map(m => <tr key={`${m.method}${m.route}${m.status}`}><td>{m.method} {m.route}</td><td>{m.status < 400 ? "성공" : "실패"}</td><td>{m.status}</td><td>{m.count}</td><td>{m.average_ms} / {m.max_ms}</td></tr>)}</tbody></table></div>
     </section>}
-    {analytics && <section className="seed-panel account-form"><h2>지역별 관심 통계</h2><p>{analytics.notice}</p><p>표시되지 않는 값은 {analytics.minimum_sample}명 미만입니다. 뉴스의 찬반·정치 성향·구매 의도를 추정하지 않습니다.</p>
-      {analytics.items.map(row => <article key={row.region} className="account-separator"><h3>{row.region}</h3><p>동의 참여자: {row.sample ?? "표본 부족"}</p><ul>{row.topics.map(t => <li key={t.topic}>{t.label}: {t.count ?? "표본 부족"}</li>)}{row.news_reactions.map(r => <li key={r.reaction}>{r.reaction === "INTERESTED" ? "뉴스 관심" : "덜 보고 싶은 뉴스"} 반응 참여자: {r.participants ?? "표본 부족"}</li>)}</ul></article>)}
-    </section>}
+    {can(user, "analytics.read") && <NewsAnalytics />}
   </main>;
 }

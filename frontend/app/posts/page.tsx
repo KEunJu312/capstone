@@ -7,6 +7,7 @@ import IssueBriefFields, { emptyIssueBrief } from "../components/IssueBriefField
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import NewsBoard from "../components/NewsBoard";
 import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
 import ServiceTitle from "../components/ServiceTitle";
@@ -41,7 +42,7 @@ export default function PostsPage() {
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
   const previousRegion = useRef({ district: "기흥구" });
   
-  const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE">("ALL");
+  const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE" | "NEWS">("ALL");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [title, setTitle] = useState("");
@@ -72,8 +73,9 @@ export default function PostsPage() {
   const [submitError, setSubmitError] = useState("");
   const request = useRef<AbortController | null>(null);
 
-  const fetchPosts = useCallback(async (regionId: RegionFilter, tab: "ALL" | "GENERAL" | "ISSUE", query: string = "", page: number = 1) => {
+  const fetchPosts = useCallback(async (regionId: RegionFilter, tab: "ALL" | "GENERAL" | "ISSUE" | "NEWS", query: string = "", page: number = 1) => {
     request.current?.abort();
+    if (tab === "NEWS") { setIsFetching(false); return; }
     const controller = new AbortController();
     request.current = controller;
     setIsFetching(true);
@@ -116,9 +118,9 @@ export default function PostsPage() {
   useEffect(() => {
     const initData = async () => {
       const requestedTab = new URLSearchParams(window.location.search).get("tab");
-      const initialTab = requestedTab === "GENERAL" || requestedTab === "ISSUE" ? requestedTab : "ALL";
+      const initialTab = requestedTab === "GENERAL" || requestedTab === "ISSUE" || requestedTab === "NEWS" ? requestedTab : "ALL";
       setActiveTab(initialTab);
-      if (initialTab !== "ALL") setPostType(initialTab);
+      if (initialTab === "GENERAL" || initialTab === "ISSUE") setPostType(initialTab);
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
       let availableRegions: Region[] = [];
@@ -170,8 +172,10 @@ export default function PostsPage() {
   const regionLabel = selectedRegion === "all" ? "용인시 전체"
     : selectedRegion.district;
 
-  const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE") => {
+  const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE" | "NEWS") => {
     setActiveTab(tabId);
+    setIsFormOpen(false);
+    const url = new URL(window.location.href); url.searchParams.set("tab", tabId); window.history.replaceState(null, "", url);
     if (tabId === "GENERAL") setPostType("GENERAL");
     if (tabId === "ISSUE") setPostType("ISSUE");
     fetchPosts(selectedRegion, tabId, searchQuery, 1); 
@@ -235,6 +239,7 @@ export default function PostsPage() {
           </button>
         </header>
 
+        {activeTab !== "NEWS" && <>
         <form 
           onSubmit={(e) => {
             e.preventDefault();
@@ -256,13 +261,14 @@ export default function PostsPage() {
             검색
           </button>
         </form>
+        </>}
 
-        <div className="flex gap-2 border-b border-gray-200 pb-0">
-          {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }].map(tab => (
+        <div className="flex gap-2 border-b border-gray-200 pb-0 overflow-x-auto">
+          {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }, { id: "NEWS", label: "오늘의 뉴스" }].map(tab => (
             <button
               key={tab.id}
-              onClick={() => handleTabChange(tab.id as "ALL" | "GENERAL" | "ISSUE")}
-              className={`px-6 py-3 text-sm font-bold rounded-t-2xl transition-all ${
+              onClick={() => handleTabChange(tab.id as "ALL" | "GENERAL" | "ISSUE" | "NEWS")}
+              className={`px-2 sm:px-6 py-3 min-h-11 whitespace-nowrap text-sm font-bold rounded-t-2xl transition-all ${
                 activeTab === tab.id 
                   ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" 
                   : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"
@@ -273,6 +279,7 @@ export default function PostsPage() {
           ))}
         </div>
 
+        {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} /> : <>
         {isLoggedIn && (
           !isFormOpen ? (
             <button
@@ -283,7 +290,7 @@ export default function PostsPage() {
               <span>게시물 작성</span>
             </button>
           ) : (
-            <form onSubmit={handleCreatePost} className="bg-white p-8 rounded-2xl shadow-lg border border-blue-100 space-y-6">
+        <form onSubmit={handleCreatePost} className="bg-white p-8 rounded-2xl shadow-lg border border-blue-100 space-y-6">
               <div className="flex justify-between items-start border-b border-gray-100 pb-4">
                 <div>
                   <h3 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
@@ -471,6 +478,7 @@ export default function PostsPage() {
             ))}
           </div>
         )}
+        </>}
       </main>
     </div>
   );

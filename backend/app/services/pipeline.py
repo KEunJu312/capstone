@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, and_, update
 from sqlalchemy.dialects.postgresql import insert
 from app.database import SessionLocal
-from app.models import PipelineJob, ApiMetric, RoleAudit, NewsFeedback
+from app.models import PipelineJob, ApiMetric, RoleAudit, NewsFeedback, NewsDailyStat, NewsArticle
 
 KINDS = frozenset({"NEWS", "COUPONS", "LOCALS", "MISSIONS", "MAINTENANCE"})
 
@@ -76,7 +76,12 @@ def perform(kind):
             now = datetime.utcnow()
             db.query(ApiMetric).filter(ApiMetric.hour < now-timedelta(days=30)).delete()
             db.query(RoleAudit).filter(RoleAudit.created_at < now-timedelta(days=90)).delete()
+            from app.services.news import archive_edition
+            expired_news = db.query(NewsArticle).filter(NewsArticle.fetched_at < now-timedelta(days=30)).order_by(NewsArticle.id).with_for_update().all()
+            archive_edition(db, expired_news)
+            db.query(NewsArticle).filter(NewsArticle.id.in_([a.id for a in expired_news])).delete(synchronize_session=False)
             db.query(NewsFeedback).filter(NewsFeedback.updated_at < now-timedelta(days=30)).delete()
+            db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < datetime.now(ZoneInfo("Asia/Seoul")).date()-timedelta(days=365)).delete()
             db.query(PipelineJob).filter(PipelineJob.completed_at < now-timedelta(days=30)).delete()
             db.commit()
             return count

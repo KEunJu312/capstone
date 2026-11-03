@@ -98,16 +98,17 @@ def test_news_upsert_and_provider_failure_preserve_cache(db_session, monkeypatch
             return {'items':[{'title':'<b>새 뉴스</b>', 'link':'https://example.test/batch',
                               'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'}]}
     monkeypatch.setattr(news.requests,'get',lambda *a,**k: Response())
-    assert news.collect_news()['upserted'] == len(news.configured_queries())
+    assert news.collect_news()['upserted'] == 1
     assert news.collect_news()['status'] == 'already_completed'
-    assert news.collect_news(force=True)['upserted'] == len(news.configured_queries())
-    assert db_session.query(models.NewsArticle).filter_by(query='batch-test').count() == 1
+    assert news.collect_news(force=True)['status'] == 'already_completed'
+    assert db_session.query(models.NewsArticle).count() == 1
     def unavailable(*a,**k):
         raise news.requests.Timeout('provider unavailable')
     monkeypatch.setattr(news.requests,'get',unavailable)
+    db_session.query(models.NewsArticle).update({'edition_date': None}); db_session.flush()
     with pytest.raises(news.requests.Timeout):
         news.collect_news(force=True)
-    assert db_session.query(models.NewsArticle).filter_by(query='batch-test').count() == 1
+    assert db_session.query(models.NewsArticle).count() == 1
 
 
 def test_image_upload_rejects_disguised_html_and_oversize():

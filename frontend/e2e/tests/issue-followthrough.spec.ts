@@ -32,6 +32,7 @@ for (const width of [390, 1280]) {
         if (req.method() === "POST") submissions.push({id:submissions.length+1,...req.postDataJSON()});
         json = {can_edit:true,total:submissions.length,items:submissions};
       }
+      else if (path.endsWith("/comment-page")) json = {items:[],total:0,current_page:1,total_pages:1,page_size:6};
       else if (path.endsWith("/like/status")) json = { liked: false, like_count: 0 };
       else if (path.endsWith("/follow/status")) json = { following: false, scrap_count: 0 };
       else if (path === "/account/verification-options") json = { phone_enabled: true, residence_enabled: true };

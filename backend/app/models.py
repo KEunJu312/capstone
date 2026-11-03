@@ -179,6 +179,9 @@ class Comment(Base):
     author = relationship("User")
 
     is_anonymous = Column(Boolean, default=False)
+    parent_id = Column(Integer, ForeignKey("comments.id", ondelete="SET NULL"), index=True)
+    deleted = Column(Boolean, nullable=False, default=False, server_default="false")
+    __table_args__ = (Index("ix_comments_post_created", "post_id", "created_at", "id"),)
 
 
 class PostLike(Base):
@@ -398,6 +401,8 @@ class NewsArticle(Base):
     title = Column(Text, nullable=False)
     published_at = Column(DateTime(timezone=True), nullable=False)
     fetched_at = Column(DateTime(timezone=True), nullable=False)
+    edition_date = Column(Date, nullable=True, index=True)
+    description = Column(Text, nullable=False, default="", server_default="")
     __table_args__ = (UniqueConstraint("query", "link_hash", name="uq_news_query_link"),)
 
 
@@ -512,8 +517,48 @@ class NewsFeedback(Base):
     reaction = Column(String(20), nullable=False)
     analytics_allowed = Column(Boolean, nullable=False, default=False, server_default="false")
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    __table_args__ = (CheckConstraint("reaction IN ('INTERESTED','LESS')", name="ck_news_feedback_reaction"),
+    __table_args__ = (CheckConstraint("reaction IN ('INTERESTED','LESS','LIKE','DISLIKE')", name="ck_news_feedback_reaction"),
         Index("ix_news_feedback_region_updated", "region_id", "updated_at"), Index("ix_news_feedback_user", "user_id"))
+
+
+class NewsComment(Base):
+    __tablename__ = "news_comments"
+    id = Column(Integer, primary_key=True)
+    article_id = Column(Integer, ForeignKey("news_articles.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
+    content = Column(String(1000), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    parent_id = Column(Integer, ForeignKey("news_comments.id", ondelete="SET NULL"), index=True)
+    deleted = Column(Boolean, nullable=False, default=False, server_default="false")
+    author = relationship("User")
+
+
+class VolunteerComment(Base):
+    __tablename__ = "volunteer_comments"
+    id = Column(Integer, primary_key=True)
+    volunteer_id = Column(Integer, ForeignKey("volunteers.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    content = Column(String(1000), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    parent_id = Column(Integer, ForeignKey("volunteer_comments.id", ondelete="SET NULL"), index=True)
+    deleted = Column(Boolean, nullable=False, default=False, server_default="false")
+    author = relationship("User")
+
+
+class NewsDailyStat(Base):
+    """No account IDs or comment bodies; suppressed small regional samples stay NULL."""
+    __tablename__ = "news_daily_stats"
+    edition_date = Column(Date, primary_key=True)
+    link_hash = Column(String(64), primary_key=True)
+    source_region = Column(String(20), primary_key=True)
+    participant_region = Column(String(20), primary_key=True)
+    title = Column(Text, nullable=False)
+    link = Column(Text, nullable=False)
+    likes = Column(Integer)
+    dislikes = Column(Integer)
+    comments = Column(Integer)
+    participants = Column(Integer)
 
 
 class RoleAudit(Base):

@@ -1,4 +1,5 @@
 "use client";
+import CommentThread from "../../components/CommentThread";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
@@ -389,6 +390,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             )}
           </div>
         </article>
+        <CommentThread kind="volunteers" id={Number(volunteerId)} />
 
         {!isAdmin && (
           <div className={`activity-action-bar ${theme} p-5 rounded-2xl shadow-lg flex flex-wrap gap-3 justify-between items-center fixed bottom-6 left-4 right-4 max-w-[800px] mx-auto z-40`}>

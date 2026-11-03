@@ -9,10 +9,9 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 import requests
-from sqlalchemy import text
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import text, func, select, union_all, literal, case
 from app.database import SessionLocal
-from app.models import NewsArticle, NewsSyncRun
+from app.models import NewsArticle, NewsSyncRun, NewsFeedback, NewsComment, NewsDailyStat, Region
 from zoneinfo import ZoneInfo
 logger = logging.getLogger('app.news')
 logger.setLevel(logging.INFO)
@@ -29,7 +28,7 @@ def region_query(name):
 
 def configured_queries():
     defaults = '용인시,경기도 용인시 기흥구 뉴스,경기도 용인시 수지구 뉴스,경기도 용인시 처인구 뉴스'
-    return list(dict.fromkeys(q.strip() for q in (defaults + ',' + os.getenv('NEWS_QUERIES', '')).split(',') if q.strip()))[:30]
+    return defaults.split(',')
 
 
 def normalize(item, query, now):
@@ -41,8 +40,53 @@ def normalize(item, query, now):
     published = parsedate_to_datetime(item['pubDate'])
     if not title or published.tzinfo is None:
         raise ValueError('Invalid article metadata')
+    description = re.sub(r'<[^>]*>', '', html.unescape(item.get('description', ''))).strip()
     return dict(query=query, link=link, link_hash=hashlib.sha256(link.encode()).hexdigest(),
-                title=title, published_at=published, fetched_at=now)
+                title=title[:250], description=description[:300], published_at=published, fetched_at=now,
+                edition_date=now.astimezone(ZoneInfo('Asia/Seoul')).date())
+
+
+def source_region(query):
+    return query.removesuffix(' 뉴스').rsplit(' ', 1)[-1]
+
+
+def archive_edition(db, articles):
+    """Persist aggregate cells only; small regional cells never enter the archive."""
+    events = union_all(select(NewsFeedback.article_id.label('article_id'), NewsFeedback.user_id.label('user_id'),
+        NewsFeedback.region_id.label('region_id'), NewsFeedback.reaction.label('kind')).where(NewsFeedback.reaction.in_(['LIKE', 'DISLIKE'])),
+        select(NewsComment.article_id, NewsComment.user_id, NewsComment.region_id, literal('COMMENT')).where(NewsComment.deleted.is_(False))).subquery()
+    measures = [func.sum(case((events.c.kind == kind, 1), else_=0)) for kind in ('LIKE', 'DISLIKE', 'COMMENT')]
+    measures.append(func.count(func.distinct(events.c.user_id)))
+    totals = {row[0]: row[1:] for row in db.query(events.c.article_id, *measures).group_by(events.c.article_id)}
+    regional = {}
+    for article_id, name, *counts in db.query(events.c.article_id, Region.name, *measures).join(
+            Region, Region.id == events.c.region_id).group_by(events.c.article_id, Region.name):
+        regional.setdefault(article_id, []).append((source_region(region_query(name)), counts))
+    for article in articles:
+        if article.edition_date is None:
+            continue
+        cells = [('전체', totals.get(article.id, (0, 0, 0, 0)))] + regional.get(article.id, [])
+        for region, counts in cells:
+            likes, dislikes, comments, participants = counts
+            if region != '전체':
+                likes, dislikes, comments = [v if participants >= 20 and v >= 20 else None for v in (likes, dislikes, comments)]
+            db.merge(NewsDailyStat(edition_date=article.edition_date, link_hash=article.link_hash,
+                source_region=source_region(article.query), participant_region=region, title=article.title, link=article.link,
+                likes=likes, dislikes=dislikes, comments=comments, participants=participants if participants >= 20 else None))
+
+
+def article_data(db, articles, user=None):
+    ids = [a.id for a in articles]
+    counts = {(a, r): n for a, r, n in db.query(NewsFeedback.article_id, NewsFeedback.reaction, func.count()).filter(
+        NewsFeedback.article_id.in_(ids), NewsFeedback.reaction.in_(['LIKE', 'DISLIKE'])).group_by(NewsFeedback.article_id, NewsFeedback.reaction)}
+    comments = dict(db.query(NewsComment.article_id, func.count()).filter(NewsComment.article_id.in_(ids),
+        NewsComment.deleted.is_(False)).group_by(NewsComment.article_id))
+    reactions = dict(db.query(NewsFeedback.article_id, NewsFeedback.reaction).filter(NewsFeedback.article_id.in_(ids),
+        NewsFeedback.user_id == user.id, NewsFeedback.reaction.in_(['LIKE', 'DISLIKE']))) if user else {}
+    return [dict(id=a.id, title=a.title, description=a.description, link=a.link, source=urlsplit(a.link).hostname,
+        date=a.published_at.strftime('%d %b %Y'), published_at=a.published_at.isoformat(), region=source_region(a.query),
+        like_count=counts.get((a.id, 'LIKE'), 0), dislike_count=counts.get((a.id, 'DISLIKE'), 0),
+        comment_count=comments.get(a.id, 0), reaction=reactions.get(a.id)) for a in articles]
 
 
 def collect_news(force=False):
@@ -55,7 +99,8 @@ def collect_news(force=False):
         if not db.execute(text('SELECT pg_try_advisory_xact_lock(83172641)')).scalar():
             return {'status': 'already_running', 'upserted': 0}
         run_date = now.astimezone(ZoneInfo('Asia/Seoul')).date().isoformat()
-        if not force and db.get(NewsSyncRun, run_date):
+        # Repeated jobs must not erase today's resident conversations, even when forced.
+        if db.query(NewsArticle.id).filter(NewsArticle.edition_date == now.astimezone(ZoneInfo('Asia/Seoul')).date()).first():
             return {'status': 'already_completed', 'upserted': 0}
         def fetch(query):
             response = requests.get('https://openapi.naver.com/v1/search/news.json',
@@ -63,18 +108,30 @@ def collect_news(force=False):
                 params={'query': query, 'display': 20, 'sort': 'date'}, timeout=(3, 10))
             response.raise_for_status()
             items = response.json()['items']
-            if not isinstance(items, list):
+            if not isinstance(items, list) or not items:
                 raise ValueError('Invalid provider payload')
             return [normalize(item, query, now) for item in items[:20]]
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=4) as pool:
-            rows = [row for batch in pool.map(fetch, configured_queries()) for row in batch]
-        rows = list({(row['query'], row['link_hash']): row for row in rows}.values())
-        if rows:
-            statement = insert(NewsArticle).values(rows)
-            db.execute(statement.on_conflict_do_update(constraint='uq_news_query_link',
-                set_={key: getattr(statement.excluded, key) for key in ('title', 'published_at', 'fetched_at')}))
-        db.query(NewsArticle).filter(NewsArticle.fetched_at < now-timedelta(days=30)).delete()
+            batches = list(pool.map(fetch, configured_queries()))
+        rows, seen = [], set()
+        for batch in batches:
+            selected = 0
+            for row in sorted(batch, key=lambda r: r['published_at'], reverse=True):
+                if row['link_hash'] in seen:
+                    continue
+                if row['query'] == '용인시' and any(d in row['title'] for d in ('기흥구', '수지구', '처인구')):
+                    continue
+                seen.add(row['link_hash']); rows.append(row); selected += 1
+                if selected == 3:
+                    break
+        if not rows:
+            raise ValueError('No usable daily articles')
+        old = db.query(NewsArticle).order_by(NewsArticle.id).with_for_update().all()
+        archive_edition(db, old)
+        db.query(NewsArticle).delete(synchronize_session=False)
+        db.add_all([NewsArticle(**row) for row in rows])
+        db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < now.astimezone(ZoneInfo('Asia/Seoul')).date()-timedelta(days=365)).delete()
         db.merge(NewsSyncRun(run_date=run_date, completed_at=now))
         db.commit()
     logger.info('news_sync_completed upserted=%d', len(rows))
@@ -95,10 +152,10 @@ def scheduled_collect_news():
         return {'status': 'failed', 'upserted': 0}
 
 
-def read_news(db, query):
+def read_news(db, query='용인시', user=None):
     rows = db.query(NewsArticle).filter(NewsArticle.query == query).order_by(
         NewsArticle.published_at.desc(), NewsArticle.id.desc()).limit(3).all()
-    return [dict(id=a.id, title=a.title, link=a.link, date=a.published_at.strftime('%d %b %Y')) for a in rows]
+    return article_data(db, rows, user)
 
 
 if __name__ == '__main__':

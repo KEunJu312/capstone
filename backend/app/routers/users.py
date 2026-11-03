@@ -124,7 +124,7 @@ def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(
     # Comment 모델이 존재하는 경우, 조인해서 글 제목까지 가져오기
     try:
         comments_with_posts = db.query(Comment, Post.title).join(Post, Comment.post_id == Post.id)\
-                                .filter(Comment.user_id == current_user.id)\
+                                .filter(Comment.user_id == current_user.id, Comment.deleted.is_(False))\
                                 .order_by(Comment.created_at.desc()).all()
         result = []
         for comment, post_title in comments_with_posts:

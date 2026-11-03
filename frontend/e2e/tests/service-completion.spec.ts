@@ -1,57 +1,72 @@
 import { test, expect } from "@playwright/test";
 
 for (const width of [390, 1280]) {
-  test(`regional news feedback and optional interests ${width}px (synthetic API)`, async ({page, baseURL}, info) => {
+  test(`daily news board and one-level replies ${width}px (synthetic API)`, async ({page, baseURL}, info) => {
     if (!baseURL || !["localhost","127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({width,height:900});
     await page.addInitScript(() => localStorage.setItem("token","synthetic-session-marker"));
-    let reaction: string | null = null;
-    let isAdmin = false;
-    let preferences = {interests:[] as string[],analytics_opt_in:false,topics:{HOBBY:"취미·체험",GREEN:"산책·환경"}};
+    let reaction: string | null = null, isAdmin = false, postReads = 0;
+    const comments = Array.from({length:7},(_,i) => ({id:i+1,content:`이웃의 의견 ${i+1}`,author_nickname:`이웃${i+1}`,created_at:'2026-11-03T00:00:00',parent_id:null as number|null,reply_to:null as string|null,deleted:false,is_owner:false,can_delete:false}));
+    const articles = ['용인시','기흥구','수지구','처인구'].flatMap((region,i) => Array.from({length:3},(_,j) => ({id:i*3+j+1,title:`${region} 문화 소식 ${j+1}`,description:'주민을 위한 문화 프로그램이 열립니다. 자세한 안내는 기사 원문에서 확인하세요.',link:`https://example.test/${i}/${j}`,source:'example.test',published_at:'2026-11-03T00:00:00Z',region,like_count:0,dislike_count:0,comment_count:0,reaction:null})));
     await page.route("**/api-fixture/**", async route => {
-      const request=route.request(), path=new URL(request.url()).pathname.replace('/api-fixture','');
+      const request=route.request(), url=new URL(request.url()), path=url.pathname.replace('/api-fixture','');
       let json: any = [];
-      if (path === '/users/me') json={id:7,is_admin:isAdmin,role:isAdmin ? 'ADMIN' : 'RESIDENT',permissions:[],region_id:1};
+      if (path === '/users/me') json={id:7,is_admin:isAdmin,role:isAdmin ? 'ADMIN' : 'RESIDENT',permissions:[],region_id:2,is_phone_verified:true,is_residence_verified:true};
       else if (path === '/admin/roles') json={items:[{id:7,nickname:'시연 운영자',role:'ADMIN'}],total:1,roles:{RESIDENT:[]}};
-      else if (path === '/admin/operations') json={jobs:[{id:1,kind:'NEWS',status:'SUCCEEDED',attempts:1,result_count:80,error_code:null}],metrics:[{method:'GET',route:'/posts/{post_id}/workspace/submissions',status:200,count:3,average_ms:12,max_ms:20}]};
-      else if (path === '/admin/regional-interests') json={minimum_sample:20,notice:'선택 동의한 참여자 표본입니다.',items:[]};
-      else if (path === '/regions') json=[{id:1,name:'경기도 용인시 기흥구'}];
-      else if (path === '/news') json=[{id:1,title:'동네 전시와 산책 소식',link:'https://example.test/article',region:'경기도 용인시 기흥구',reaction}];
-      else if (path === '/news/1/reaction') { reaction=request.method()==='DELETE' ? null : request.postDataJSON().reaction; json={reaction}; }
-      else if (path === '/users/me/interests') { if(request.method()==='PUT') preferences={...preferences,...request.postDataJSON()}; json=preferences; }
-      else if (path === '/community/me') json={approved_activities:3,next_goal:10,notice:'쉬어도 누적 참여는 줄어들지 않아요.',followups:[{id:1,title:'공원 입구 다시 보기',due_on:'2026-11-03'}],activities:[]};
+      else if (path === '/admin/operations') json={jobs:[{id:1,kind:'NEWS',status:'SUCCEEDED',attempts:1,result_count:12,error_code:null}],metrics:[]};
+      else if (path === '/admin/news/analytics') json={notice:'갱신이 끝난 뉴스의 집계입니다.',total:0,items:[]};
+      else if (path === '/regions') json=[{id:1,name:'경기도 용인시 기흥구'},{id:2,name:'경기도 용인시 수지구'},{id:3,name:'경기도 용인시 처인구'}];
+      else if (path === '/news') json=articles.slice(0,3);
+      else if (path === '/news/board') json={items:articles.filter(a => !url.searchParams.get('district') || a.region === '용인시' || a.region === url.searchParams.get('district')).map(a=>({...a,reaction,like_count:reaction==='LIKE'?1:0,dislike_count:reaction==='DISLIKE'?1:0,comment_count:comments.length})),edition_date:'2026-11-03',delayed:false};
+      else if (path.endsWith('/reaction')) {reaction=request.method()==='DELETE'?null:request.postDataJSON().reaction;json={reaction};}
+      else if (path.endsWith('/comment-page')) {const n=Number(url.searchParams.get('page')||1);json={items:comments.slice((n-1)*6,n*6),total:comments.length,total_pages:Math.ceil(comments.length/6),current_page:n,page_size:6};}
+      else if (path.endsWith('/comments') && request.method()==='POST') {const body=request.postDataJSON();comments.push({...comments[0],id:comments.length+1,content:body.content,parent_id:body.parent_id,reply_to:'이웃7'});json=comments.at(-1);}
       else if (path === '/community/dragon-status') json={current_dragon_point:150};
       else if (path === '/missions/daily') json={mission:null,verification:null};
-      else if (path === '/posts' || path === '/volunteers') json={items:[],total_pages:1,current_page:1};
+      else if (path === '/posts' || path === '/volunteers') {postReads++;json={items:[],total_pages:1,current_page:1};}
       return route.fulfill({json});
     });
     const errors: string[]=[]; page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
-    await expect(page.getByRole('heading',{name:'오늘 동네 한 바퀴'})).toBeVisible();
-    await expect(page.getByText('승인된 참여 3회')).toBeVisible();
-    await page.getByRole('button',{name:'관심 있어요',exact:true}).click();
-    await expect(page.getByRole('button',{name:'관심 있어요',exact:true})).toHaveAttribute('aria-pressed','true');
-    await page.getByRole('button',{name:'덜 보고 싶어요'}).click();
-    await expect(page.getByText('덜 보고 싶은 기사로 접었어요.')).toBeVisible();
-    await page.getByRole('button',{name:'덜 보고 싶어요'}).click();
-    await page.getByText('내 관심 분야와 통계 참여 설정').click();
-    await expect(page.getByLabel('지역별 관심 통계에 참여할게요 (선택)')).not.toBeChecked();
-    await page.getByLabel('취미·체험',{exact:true}).check();
-    const checkbox = await page.getByLabel('취미·체험',{exact:true}).boundingBox();
-    expect(checkbox?.width).toBe(18);
-    await page.getByRole('button',{name:'관심 설정 저장'}).click();
-    await expect(page.getByText('관심 설정을 저장했어요.')).toBeVisible();
-    expect(preferences.interests).toEqual(['HOBBY']); expect(preferences.analytics_opt_in).toBe(false);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    const home = page.getByRole('region',{name:'지역 뉴스'});
+    await expect(home.getByRole('heading',{level:3})).toHaveCount(3);
+    await expect(home.getByText('수지구',{exact:true})).toHaveCount(0);
+    await expect(page.getByRole('heading',{name:'오늘 동네 한 바퀴'})).toHaveCount(0);
+    await expect(page.getByText('내 관심 분야와 통계 참여 설정')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'관심 있어요'})).toHaveCount(0);
     await page.screenshot({path:info.outputPath(`home-${width}.png`),fullPage:true});
-    await page.getByRole('heading',{name:'오늘의 지역 뉴스'}).scrollIntoViewIfNeeded();
-    await page.screenshot({path:info.outputPath(`news-${width}.png`)});
-    await page.goto('/admin/missions');
-    await expect(page.getByText('이 관리 화면에 접근할 권한이 없습니다.', {exact:true})).toBeVisible();
-    isAdmin = true;
-    await page.goto('/admin/tools');
-    await expect(page.getByRole('heading',{name:'수집 작업과 API 상태'})).toBeVisible();
+    await home.getByRole('link',{name:'더 보기'}).click();
+    const board = page.getByRole('region',{name:'오늘의 뉴스',exact:true});
+    await expect(board.locator('.news-card')).toHaveCount(6);
+    await expect(page.getByRole('button',{name:'게시물 작성',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'검색',exact:true})).toHaveCount(0);
+    await expect(board.getByText('기흥구',{exact:true})).toHaveCount(0);
+    await page.getByRole('button',{name:'용인시 전체 보기',exact:true}).click();
+    await expect(board.locator('.news-card')).toHaveCount(12);
+    await page.getByRole('button',{name:'수지구만 보기',exact:true}).click();
+    await expect(board.locator('.news-card')).toHaveCount(6);
+    await board.locator('.news-open').first().click();
+    await page.getByRole('button',{name:'좋아요 0',exact:true}).click();
+    await expect(page.getByRole('button',{name:'좋아요 1',exact:true})).toHaveAttribute('aria-pressed','true');
+    await page.getByRole('button',{name:'싫어요 0',exact:true}).click();
+    await expect(page.getByRole('button',{name:'싫어요 1',exact:true})).toHaveAttribute('aria-pressed','true');
+    const before = postReads;
+    await page.getByRole('button',{name:'댓글 2페이지',exact:true}).click();
+    await page.getByRole('button',{name:'이웃7 댓글에 답글 달기'}).click();
+    await expect(page.getByLabel('답글 내용')).toBeFocused();
+    await expect(page.getByText('@이웃7',{exact:true})).toBeVisible();
+    await page.getByLabel('답글 내용').fill('다른 지역에서도 함께 응원해요.');
+    await page.getByRole('button',{name:'답글 등록',exact:true}).click();
+    await expect(page.getByText('다른 지역에서도 함께 응원해요.')).toBeVisible();
+    expect(postReads).toBe(before);
+    await expect(page.getByRole('button',{name:/스크랩/})).toHaveCount(0);
+    await board.locator('.news-detail').scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.screenshot({path:info.outputPath(`news-${width}.png`),fullPage:true});
+    await page.getByRole('region',{name:'댓글',exact:true}).screenshot({path:info.outputPath(`replies-${width}.png`)});
+    isAdmin=true; await page.goto('/admin/tools');
+    await expect(page.getByRole('heading',{name:'지역 뉴스 반응 집계'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Excel 다운로드'})).toBeVisible();
     await page.screenshot({path:info.outputPath(`operations-${width}.png`),fullPage:true});
     expect(errors).toEqual([]);
   });

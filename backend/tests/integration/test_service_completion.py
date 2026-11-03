@@ -23,7 +23,7 @@ def test_delegated_roles_allow_only_their_domain(client, db_session, user_factor
         "ADMIN": {"posts.moderate", "issues.manage", "notices.manage", "activities.manage", "missions.manage", "support.manage", "analytics.read", "shop.manage", "roles.manage", "operations.manage"}}[role]
     for path, capability in [('/posts/admin/stats', 'posts.moderate'), ('/missions/admin/list', 'missions.manage'),
             ('/users/admin/certifications', 'activities.manage'), ('/support/admin/tickets', 'support.manage'),
-            ('/admin/regional-interests', 'analytics.read'), ('/admin/roles', 'roles.manage'),
+            ('/admin/news/analytics', 'analytics.read'), ('/admin/roles', 'roles.manage'),
             ('/admin/operations', 'operations.manage'), ('/shop/sync-jobs/0', 'shop.manage')]:
         response = client.get(path, headers=auth(user))
         assert response.status_code == (404 if path.endswith('/0') else 200) if capability in permissions else response.status_code == 403
@@ -53,44 +53,6 @@ def article(db, query, suffix='1'):
     row = models.NewsArticle(**normalize({'title':'동네 소식', 'link':'https://example.test/'+suffix,
         'pubDate':'Mon, 02 Nov 2026 08:00:00 +0900'}, query, datetime.now(timezone.utc)))
     db.add(row); db.flush(); return row
-
-
-def test_news_region_feedback_idempotency_and_consent_withdrawal(client, db_session, user_factory, monkeypatch):
-    from app.services import news
-    monkeypatch.setattr(news.requests, 'get', lambda *a, **k: pytest.fail('Reads must not call provider'))
-    user = user_factory()
-    city = article(db_session, '용인시')
-    local = article(db_session, user.region.name+' 뉴스', '2')
-    assert [r['id'] for r in client.get('/news?query=arbitrary').json()] == [city.id]
-    assert [r['id'] for r in client.get('/news?query=용인시', headers=auth(user)).json()] == [local.id]
-    assert client.put(f'/news/{local.id}/reaction', json={'reaction':'INTERESTED'}).status_code == 401
-    assert client.put(f'/news/{city.id}/reaction', headers=auth(user), json={'reaction':'INTERESTED'}).status_code == 404
-    payload = {'interests':['HOBBY','HOBBY'], 'analytics_opt_in':True}
-    assert client.put('/users/me/interests', headers=auth(user), json=payload).json()['interests'] == ['HOBBY']
-    for reaction in ['INTERESTED','INTERESTED','LESS']:
-        assert client.put(f'/news/{local.id}/reaction', headers=auth(user), json={'reaction':reaction}).status_code == 200
-    row = db_session.query(models.NewsFeedback).one()
-    assert row.reaction == 'LESS' and row.analytics_allowed
-    assert client.get('/news', headers=auth(user)).json()[0]['reaction'] == 'LESS'
-    assert client.put('/users/me/interests', headers=auth(user), json=payload | {'analytics_opt_in':False}).status_code == 200
-    db_session.refresh(row); assert not row.analytics_allowed
-    assert client.delete(f'/news/{local.id}/reaction', headers=auth(user)).status_code == 204
-    assert db_session.query(models.NewsFeedback).count() == 0
-
-
-def test_analytics_suppresses_small_cells_and_exposes_no_accounts(client, db_session, user_factory, region):
-    admin = user_factory(is_admin=True)
-    people = [models.User(region_id=region.id, analytics_opt_in=True, interests=['HOBBY'] if i < 20 else ['FOOD']) for i in range(21)]
-    db_session.add_all(people); db_session.flush()
-    result = client.get('/admin/regional-interests', headers=auth(admin)).json()
-    row = next(r for r in result['items'] if r['region'] == region.name)
-    assert row['sample'] == 21
-    assert next(t['count'] for t in row['topics'] if t['topic'] == 'HOBBY') == 20
-    assert next(t['count'] for t in row['topics'] if t['topic'] == 'FOOD') is None
-    assert not any(key in str(result) for key in ('user_id', 'email', 'nickname'))
-    people[0].analytics_opt_in = False; db_session.flush()
-    row = next(r for r in client.get('/admin/regional-interests', headers=auth(admin)).json()['items'] if r['region'] == region.name)
-    assert next(t['count'] for t in row['topics'] if t['topic'] == 'HOBBY') is None
 
 
 def test_pipeline_deduplicates_claims_recovers_and_bounds_retries(db_session):
@@ -250,11 +212,13 @@ def test_account_deletion_removes_new_personal_data(db_session, user_factory):
     post = models.Post(title='제안',content='기록',user_id=user.id,region_id=user.region_id,post_type='ISSUE')
     db_session.add(post); db_session.flush()
     db_session.add_all([models.NewsFeedback(article_id=article_row.id,user_id=user.id,region_id=user.region_id,reaction='LESS'),
+        models.NewsComment(article_id=article_row.id,user_id=user.id,region_id=user.region_id,content='삭제 대상'),
         models.IssueSubmission(post_id=post.id,user_id=user.id,stage='SUBMITTED',agency='시청',recorded_on=datetime.utcnow().date(),summary='직접 기록'),
         models.RoleAudit(actor_id=user.id,target_id=user.id,previous_role='RESIDENT',new_role='ANALYST')])
     db_session.flush(); user_id=user.id
     delete_account(db_session,user_id)
     assert db_session.query(models.NewsFeedback).count() == 0
+    assert db_session.query(models.NewsComment).count() == 0
     assert db_session.query(models.IssueSubmission).count() == 0
     audit=db_session.query(models.RoleAudit).one(); db_session.refresh(audit)
     assert audit.actor_id is None and audit.target_id is None

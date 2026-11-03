@@ -12,6 +12,7 @@ def delete_account(db, user_id, reason="OTHER", detail=""):
     from app.services.withdrawals import record_withdrawal
     record_withdrawal(db, user, reason, detail)
     db.query(m.NewsFeedback).filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.query(m.NewsComment).filter_by(user_id=user_id).delete(synchronize_session=False)
     db.query(m.IssueSubmission).filter_by(user_id=user_id).delete(synchronize_session=False)
     db.query(m.IssueOutcomeCheck).filter_by(reviewed_by=user_id).update({"reviewed_by": None, "review_note": None}, synchronize_session=False)
     profile_image = user.profile_image_url
@@ -56,6 +57,7 @@ def delete_account(db, user_id, reason="OTHER", detail=""):
         (m.Notification, m.Notification.user_id == user_id),
         (m.PointHistory, m.PointHistory.user_id == user_id),
         (m.Comment, or_(m.Comment.user_id == user_id, m.Comment.post_id.in_(posts))),
+        (m.VolunteerComment, or_(m.VolunteerComment.user_id == user_id, m.VolunteerComment.volunteer_id.in_(volunteers))),
         (m.PostLike, or_(m.PostLike.user_id == user_id, m.PostLike.post_id.in_(posts))),
         (m.IssueHistory, m.IssueHistory.post_id.in_(posts)),
         (m.Report, or_(m.Report.user_id == user_id, m.Report.post_id.in_(posts))),

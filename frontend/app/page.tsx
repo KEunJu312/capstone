@@ -1,7 +1,6 @@
 "use client";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import LocalNews from "./components/LocalNews";
-import CommunityReturn from "./components/CommunityReturn";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -189,7 +188,6 @@ export default function HomePage() {
         </div>
 
         <aside className="home-stack" aria-label="미션과 주민 활동">
-          <CommunityReturn />
           <HomeMissionWidget />
           <section className="home-card">
             <header>

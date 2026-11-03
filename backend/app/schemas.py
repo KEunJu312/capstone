@@ -178,8 +178,9 @@ class PostDetailResponse(PostResponse):
 # 기존 PostResponse 모델 아래에 추가하세요.
 
 class CommentCreate(PlainTextInput):
-    content: str
+    content: str = Field(min_length=1, max_length=1000)
     is_anonymous: Optional[bool] = False
+    parent_id: Optional[int] = Field(default=None, gt=0)
 
 class CommentResponse(BaseModel):
     id: int
@@ -190,6 +191,9 @@ class CommentResponse(BaseModel):
     is_owner: bool = False
     created_at: datetime
     author_nickname: Optional[str] = None
+    parent_id: Optional[int] = None
+    reply_to: Optional[str] = None
+    deleted: bool = False
 
     @model_validator(mode="after")
     def protect_anonymous_author(self):
