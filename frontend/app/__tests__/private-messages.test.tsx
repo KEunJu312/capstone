@@ -18,7 +18,7 @@ beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); localStorage.setI
 it("작성자 옆에서 제목 없이 익명 쪽지를 보내고 작성자 ID를 전달하지 않는다", async () => {
   request.mockResolvedValue(message);
   renderWithToast(<MessageButton target={target} />);
-  fireEvent.click(screen.getByRole("button",{name:"익명 주민에게 쪽지 보내기"}));
+  fireEvent.click(screen.getByRole("button",{name:"익명 주민에게 쪽지"}));
   expect(screen.queryByLabelText("제목")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("쪽지 내용"),{target:{value:"  반가워요.  "}});
   fireEvent.click(screen.getByLabelText("익명으로 보내기"));
@@ -106,5 +106,5 @@ it.each(["posts","news","volunteers"] as const)("%s 댓글·답글의 타인 작
   const base = {content:"댓글",author_nickname:"이웃",created_at:"2026-11-03",parent_id:null,deleted:false,is_owner:false,can_delete:false};
   request.mockResolvedValue({items:[{...base,id:1},{...base,id:2,parent_id:1},{...base,id:3,is_owner:true},{...base,id:4,deleted:true}],total:4,total_pages:1,current_page:1});
   renderWithToast(<CommentThread kind={kind} id={7} />);
-  expect(await screen.findAllByRole("button",{name:"이웃에게 쪽지 보내기"})).toHaveLength(2);
+  expect(await screen.findAllByRole("button",{name:"이웃에게 쪽지"})).toHaveLength(2);
 });

@@ -308,8 +308,9 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         )}
 
         <article className="bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
-          <div className="flex flex-col sm:flex-row justify-between items-start border-b border-gray-100 pb-6 mb-6 gap-4">
-            <div className="w-full">
+          <div className="border-b border-gray-100 pb-6 mb-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+            <div className="w-full min-w-0">
               <div className="flex items-center flex-wrap gap-2 mb-3">
                  {post.is_notice && (
                    <span className="text-[11px] font-black px-2.5 py-1 rounded-md notice-label shadow-sm">
@@ -345,11 +346,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                 <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-snug">{post.title}</h1>
               )}
 
-              {/* [수정 후] */}
-              <div className="author-line">
-                <AuthorProfile nickname={post.author_nickname} photo={post.author_profile_image_url} details={<><time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + 'Z').toLocaleString('ko-KR', {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"})}</time>{post.updated_at && <span>수정됨</span>}</>} />
-                {!post.is_owner && currentUserId !== post.user_id && <MessageButton target={{type:"post", id:post.id, name:post.author_nickname || "동네 이웃"}} />}
-              </div>
             </div>
 
             {(post.is_owner || currentUserId === post.user_id || isAdmin) && (
@@ -367,6 +363,11 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                 )}
               </div>
             )}
+            </div>
+            <div className="author-line">
+              <AuthorProfile nickname={post.author_nickname} photo={post.author_profile_image_url} details={<><time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + 'Z').toLocaleString('ko-KR', {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"})}</time>{post.updated_at && <span>수정됨</span>}</>} />
+              {!post.is_owner && currentUserId !== post.user_id && <MessageButton target={{type:"post", id:post.id, name:post.author_nickname || "동네 이웃"}} />}
+            </div>
           </div>
 
           {post.post_type === 'ISSUE' && post.admin_memo && (

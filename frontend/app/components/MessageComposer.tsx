@@ -32,7 +32,7 @@ export default function MessageComposer({ target, defaultAnonymous = false, onCl
     } catch (e) { if (localStorage.getItem("token") === token) setError((e as Error).message); }
     finally { pending.current = false; setBusy(false); }
   }
-  return <Modal title="쪽지 보내기" onClose={onClose} busy={busy} dismissOnBackdrop={false}>
+  return <Modal title="쪽지" onClose={onClose} busy={busy} dismissOnBackdrop={false}>
     <form className="message-composer" onSubmit={send}>
       <p><strong>{target.name}</strong>에게</p>
       <label className="sr-only" htmlFor="private-message-content">쪽지 내용</label>
