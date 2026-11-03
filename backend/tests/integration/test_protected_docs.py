@@ -87,3 +87,53 @@ def test_invalid_admin_tokens_cannot_open_docs(docs_client, user_factory, bad):
         SECRET_KEY if bad=='expired' else 'wrong-test-signing-key-not-deployed',algorithm='HS256')
     assert docs_client.get('/docs', headers={'Authorization':'Bearer '+value}).status_code == 401
     assert docs_client.get('/openapi.json', headers={'Authorization':'Bearer '+value}).status_code == 401
+
+
+def enable_test_docs(monkeypatch):
+    monkeypatch.setenv('DEPLOYMENT_ENV', 'staging')
+    monkeypatch.setenv('SWAGGER_TRY_IT_OUT', '1')
+    monkeypatch.setenv('FRONTEND_URL', 'https://moyeoyong-test.me')
+    monkeypatch.setenv('BACKEND_PUBLIC_URL', 'https://api.moyeoyong-test.me')
+
+
+@pytest.mark.parametrize('override,value', [
+    (None, None), ('SWAGGER_TRY_IT_OUT', '0'), ('DEPLOYMENT_ENV', 'production'),
+    ('FRONTEND_URL', 'https://moyeoyong.me'),
+    ('BACKEND_PUBLIC_URL', 'https://api.moyeoyong.me'),
+])
+def test_execution_requires_all_test_settings(docs_client, user_factory, monkeypatch, override, value):
+    enable_test_docs(monkeypatch)
+    if override:
+        monkeypatch.setenv(override, value)
+    admin = user_factory(is_admin=True)
+    headers = {'Authorization': 'Bearer '+token(admin)}
+    response = docs_client.get('https://api.moyeoyong-test.me/docs', headers=headers)
+    assert response.status_code == 200
+    assert ('"supportedSubmitMethods": []' not in response.text) == (override is None)
+    # A production host cannot activate buttons even with test configuration.
+    assert '"supportedSubmitMethods": []' in docs_client.get(
+        'https://api.moyeoyong.me/docs', headers=headers).text
+    if override is None:
+        schema = docs_client.get('/openapi.json', headers=headers).json()
+        assert schema['servers'] == [{'url': 'https://api.moyeoyong-test.me'}]
+
+
+def test_swagger_cookie_writes_keep_auth_and_origin_checks(docs_client, user_factory, monkeypatch):
+    from fastapi import Depends
+    from app.dependencies import get_current_admin
+    enable_test_docs(monkeypatch)
+    @docs_client.app.post('/test-write', dependencies=[Depends(get_current_admin)])
+    def write():
+        return {'ok': True}
+    origin = {'Origin': 'https://api.moyeoyong-test.me'}
+    assert docs_client.post('/test-write', headers=origin).status_code == 401
+    ordinary = user_factory()
+    docs_client.cookies.set(cookie_name(), token(ordinary), domain='api.example.test', path='/')
+    assert docs_client.post('/test-write', headers=origin).status_code == 403
+    admin = user_factory(email='writer-admin@example.test', is_admin=True)
+    docs_client.cookies.set(cookie_name(), token(admin), domain='api.example.test', path='/')
+    assert docs_client.post('/test-write', headers=origin).status_code == 200
+    for bad in [{}, {'Origin':'https://evil.example'}, {'Origin':'https://moyeoyong.me'}]:
+        assert docs_client.post('/test-write', headers=bad).status_code == 403
+    monkeypatch.setenv('DEPLOYMENT_ENV', 'production')
+    assert docs_client.post('/test-write', headers=origin).status_code == 403

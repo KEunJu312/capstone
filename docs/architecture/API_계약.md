@@ -205,3 +205,6 @@ production에서도 `/docs`와 `/openapi.json`은 DB에서 확인한 관리자 �
 ## 2026-11-03 뉴스·답글 후속 변경
 
 앞선 관심 설정 계약은 폐기했다. `/users/me/interests`, `/admin/regional-interests`는 더 이상 제공하지 않는다. `/news`는 계정과 무관하게 용인시3개, `/news/board`는 조회 지역 필터를 받는다. 새 반응은 LIKE/DISLIKE이며 다른 구도 참여할 수 있다. posts/news/volunteers의 comment-page 및 parent_id 답글 계약, 집계 XLSX는 [최신 구현·검증 문서](../뉴스_답글_구현_검증_2026-11-03.md)를 따른다. 기사 교체 실패 시 보존하며 원자료30일·집계365일 상한이다.
+
+### 2026-11-03 테스트 Swagger 실행
+APP_ENV=production을 유지한 채 DEPLOYMENT_ENV=staging, SWAGGER_TRY_IT_OUT=1, FRONTEND_URL=https://moyeoyong-test.me, BACKEND_PUBLIC_URL=https://api.moyeoyong-test.me가 모두 맞을 때만 테스트 API 호스트의 관리자 Swagger 실행을 허용한다. 스키마 서버는 테스트 API로 고정한다. 이 경우에만 두 CSRF 미들웨어가 테스트 API Origin을 추가 허용하며 개별 API 인가는 유지한다. 그 외 보호된 Swagger는 조회 전용이다. 배포 절차는 deployment/2026-11-03-staging-swagger.md를 따른다.
