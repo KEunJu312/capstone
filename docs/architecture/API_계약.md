@@ -192,3 +192,7 @@ proposal/export의 volunteer_id는 resident_action이 공란이어도 허용한�
 GET proposal에 저장 가능 여부·저장본·최근20개 버전 메타데이터를 추가한다. PUT `/posts/{id}/workspace/proposal/review`는 작성자/관리자만 현재 지문·revision으로 저장한다. 동시에 바뀐 검토본은409, 잘못된 해결안/선택 이유는422다. export와 저장에 선택한 해결안·이유·담당 역할·예정일을 포함한다. 원문·공개 범위 변경 및 검토 저장자의 숨김/차단/탈퇴 시 과거 payload 재사용을 차단한다. export 자체는 계속 읽기 작업이다.
 
 GET/POST `/posts/{id}/workspace/outcomes`와 PUT `/posts/{id}/workspace/outcomes/{outcome_id}/check`로 전후 관찰과 다른 인증 계정의 최신 결과 재확인을 기록한다. 조회는20건, 재확인은 현재 페이지 전체에서 최근200건+내 기록이다. 해결 조건은 표시 한도와 관계없이 모든 재확인을 검사한다. 새 결과 또는 비개선 재확인 시 해결 상태를 재개한다. PATCH `/posts/{id}/status`는 관리자와 정의된 세 상태만 허용하고 개선 결과/다른 계정 재확인/반대 결과 없음 조건을 검사한다. 기록에는 새 보상이 없다. 세 테이블·q117 migration, 필드·한도·권한은 [사용법 4단계](../생활의견_공동제안_사용법.md)를 따른다.
+
+## 2026-11-03 운영 관리자 전용 Swagger
+
+production에서도 `/docs`와 `/openapi.json`은 DB에서 확인한 관리자 계정에 한해 제공한다. 기존 HttpOnly 세션 쿠키 또는 유효한 관리자 Bearer 인증을 사용하며 비로그인/무효 토큰은 401, 일반 계정은 403이다. `/redoc`은 계속 404이다. `/docs`는 조회 전용(Swagger Try it out 비활성화)이며 앱의 쓰기 권한이나 Origin 정책을 확장하지 않는다. `/openapi.json`은 X-API-Envelope:1에도 표준 OpenAPI 문서를 반환한다. 문서의 응답별 nonce CSP 예외는 인증된 `/docs`에만 적용하며 일반 API의 기본 차단 CSP는 유지한다. 접근 방법과 배포 전제는 `docs/deployment/2026-11-03-protected-swagger.md`를 따른다.

@@ -196,3 +196,8 @@ def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
 
 from app.api_docs import install_api_docs
 install_api_docs(app)
+
+# Production docs reuse the administrator session; the default public routes stay disabled.
+if production:
+    from app.protected_docs import install_protected_docs
+    install_protected_docs(app)

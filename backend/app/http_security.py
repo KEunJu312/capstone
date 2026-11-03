@@ -27,6 +27,16 @@ class SecurityBoundary:
                 if production:
                     extra[b'content-security-policy'] = b"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
                     extra[b'strict-transport-security'] = b'max-age=15552000'
+                    nonce = scope.get('state', {}).get('swagger_nonce')
+                    if nonce and scope.get('path') == '/docs' and message['status'] == 200:
+                        from app.protected_docs import SWAGGER_ASSETS
+                        extra[b'content-security-policy'] = (
+                            f"default-src 'none'; script-src 'nonce-{nonce}' {SWAGGER_ASSETS}/swagger-ui-bundle.js; "
+                            f"style-src 'unsafe-inline' {SWAGGER_ASSETS}/swagger-ui.css; "
+                            "connect-src 'self'; img-src 'self' data:; font-src 'self'; "
+                            "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+                        ).encode()
+
                 message = {**message, 'headers': [(k,v) for k,v in message.get('headers', []) if k.lower() not in extra] + list(extra.items())}
             await send(message)
 
