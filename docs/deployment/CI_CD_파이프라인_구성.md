@@ -5,12 +5,13 @@
 ## 현재 상태
 
 - 기존 EC2, Docker, PostgreSQL, Caddy HTTPS, 파일 저장, 별도 worker, 백업·마이그레이션 도구를 재사용한다.
-- 기존 GitHub CI-CD #2의 backend/frontend 성공과 deploy skipped는 사용자가 제공한 화면으로 확인했다.
-- 이번 변경으로 이미지 생성과 배포를 package/deploy 작업으로 분리했다. 새 코드의 GitHub 실행과 실제 CD는 별도로 확인해야 한다.
+- 2026-11-03 19:22~19:24 KST 확인: [GitHub 실행 41616890623](https://github.com/KEunJu312/capstone/actions/runs/41616890623)의 backend/frontend/package/deploy 모두 성공했다. 이전 CI-CD #2의 deploy skipped 상태와 구분한다.
+- 운영 commit은 `7c22152076930c56964a230b4ec0876931455f86`이다. 서버 manifest·세 앱의 실행 이미지가 검사한 릴리스와 일치하고, 홈·쪽지 페이지·API readiness의 HTTPS 200, backend/worker healthy를 확인했다.
 - EC2에 공식 runner 2.338.2 Linux x64를 설치하고 SHA-256·실행 버전, GitHub 등록·서비스 가동·작업 수신을 확인했다.
-- EBS를 30GiB로 확장했다. 실패 릴리스 이미지를 받은 뒤 서버 여유는 약 11GiB다. 일괄 이미지 삭제는 수행하지 않았다.
-- 첫 실제 CD는 이미지 검증 단계에서 중단됐다. Docker의 설정 파일 ID와 containerd의 manifest ID를 직접 비교한 것이 원인이며 기존 앱 중지 전이었다. 두 해시의 연결을 확인하는 수정의 서버 읽기 전용 검증은 통과했고, 새 실제 CD 완료는 별도로 확인한다.
+- EBS를 30GiB로 확장했다. 최종 배포 후 루트 파일시스템 28G 중 여유 7.0G(사용률76%)다. DB/파일 백업과 복구 이미지를 보존했고 일괄 삭제는 수행하지 않았다.
+- 첫 실제 CD의 이미지 검증 실패는 Docker의 설정 파일 ID와 containerd의 manifest ID를 직접 비교한 것이 원인이었다. 두 해시의 연결을 검증하도록 수정했으며 최종 실제 배포에서도 통과했다.
 - 후속 run 41612862700은 이미지 검증을 통과했지만 PostgreSQL catalog의 내부 char 자료형 연결 오류로 DB 마이그레이션 전에 중단돼 기존 앱을 복구했다. 실제 PostgreSQL 회귀로 오류를 재현하고 text 형변환 및 서비스 중지 전 catalog 검사를 추가했다.
+- 최종 배포에서 DB/프록시 유지, DB revision `u121_private_messages`, DB 백업 체크섬, 업로드/비공개 파일 백업 존재와 UID10001 저장소 접근까지 확인했다. 실제 주민 계정으로 운영 게시글·쪽지·사진을 새로 작성하는 검사는 수행하지 않았다.
 
 ## 실행 구조
 
@@ -68,7 +69,7 @@ Actions에는 DEPLOYMENT_STAGE로 마지막 시작 단계를 표시하고 실패
 
 이전 수동 배포는 기능 패치를 운영 소스에 적용했다. 2026-11-03 비교에서 main에는 운영에 없던 로그인·거주지 확인의 DB 요청 제한과 worker DB 역할 검사가 있었다. 이번 작업은 해당 보안 코드를 수정하지 않았다. Actions는 main 전체를 반영하므로 첫 배포에 포함되는 범위를 확인해야 한다.
 
-완료 기준은 backend/frontend/package/deploy 모두 성공, 서버 manifest의 commit 일치, 사이트·API·worker 확인 및 실제 계정의 핵심 흐름 확인이다. CI 성공이나 runner Idle만으로 CD 성공으로 기록하지 않는다.
+CI/CD 실행 완료 기준은 backend/frontend/package/deploy 모두 성공, 서버 manifest의 commit 일치와 사이트·API·worker 확인이다. 최종 실행은 이를 충족했다. 기능 인수 검사에는 실제 계정의 로그인·글/댓글·쪽지·사진 업로드 확인을 별도로 포함한다. 이번 배포에서 해당 운영 쓰기 흐름까지 검증했다고 기록하지 않는다. CI 성공이나 runner Idle만으로 CD 성공으로 기록하지 않는다.
 
 설정·명령은 [배포 가이드](클라우드_서버_배포_가이드.md), 실행 근거는 [개발 변경이력](../개발변경이력.md), 자동 테스트는 [Excel](../testing/테스트_목록_및_실행결과.xlsx)에 기록한다.
 
