@@ -6,11 +6,15 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({width,height:900});
     await page.addInitScript(() => localStorage.setItem("token","synthetic-session-marker"));
     let reaction: string | null = null;
+    let isAdmin = false;
     let preferences = {interests:[] as string[],analytics_opt_in:false,topics:{HOBBY:"취미·체험",GREEN:"산책·환경"}};
     await page.route("**/api-fixture/**", async route => {
       const request=route.request(), path=new URL(request.url()).pathname.replace('/api-fixture','');
       let json: any = [];
-      if (path === '/users/me') json={id:7,is_admin:false,role:'RESIDENT',permissions:[],region_id:1};
+      if (path === '/users/me') json={id:7,is_admin:isAdmin,role:isAdmin ? 'ADMIN' : 'RESIDENT',permissions:[],region_id:1};
+      else if (path === '/admin/roles') json={items:[{id:7,nickname:'시연 운영자',role:'ADMIN'}],total:1,roles:{RESIDENT:[]}};
+      else if (path === '/admin/operations') json={jobs:[{id:1,kind:'NEWS',status:'SUCCEEDED',attempts:1,result_count:80,error_code:null}],metrics:[{method:'GET',route:'/posts/{post_id}/workspace/submissions',status:200,count:3,average_ms:12,max_ms:20}]};
+      else if (path === '/admin/regional-interests') json={minimum_sample:20,notice:'선택 동의한 참여자 표본입니다.',items:[]};
       else if (path === '/regions') json=[{id:1,name:'경기도 용인시 기흥구'}];
       else if (path === '/news') json=[{id:1,title:'동네 전시와 산책 소식',link:'https://example.test/article',region:'경기도 용인시 기흥구',reaction}];
       else if (path === '/news/1/reaction') { reaction=request.method()==='DELETE' ? null : request.postDataJSON().reaction; json={reaction}; }
@@ -44,6 +48,11 @@ for (const width of [390, 1280]) {
     await page.screenshot({path:info.outputPath(`news-${width}.png`)});
     await page.goto('/admin/missions');
     await expect(page.getByText('이 관리 화면에 접근할 권한이 없습니다.', {exact:true})).toBeVisible();
+    isAdmin = true;
+    await page.goto('/admin/tools');
+    await expect(page.getByRole('heading',{name:'수집 작업과 API 상태'})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.screenshot({path:info.outputPath(`operations-${width}.png`),fullPage:true});
     expect(errors).toEqual([]);
   });
 }
