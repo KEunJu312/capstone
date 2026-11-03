@@ -1,8 +1,10 @@
 import copy
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -29,6 +31,50 @@ def container(role='resident_app'):
 
 
 class DeploymentSafety(unittest.TestCase):
+    def test_classic_image_id_and_revision_are_verified(self):
+        image = manifest()['images']['backend']
+        actual = {'Id': image['id'], 'Config': {'Labels': {'org.opencontainers.image.revision': SHA}}}
+        with patch.object(d, 'inspect', return_value=actual):
+            self.assertEqual(d.verified_image_id(image, SHA, None), image['id'])
+            actual['Config']['Labels'] = {}
+            with self.assertRaises(ValueError): d.verified_image_id(image, SHA, None)
+
+    def test_containerd_manifest_digest_is_linked_to_the_tested_config_digest(self):
+        image = manifest()['images']['backend']
+        payload = json.dumps({'schemaVersion': 2, 'mediaType': 'application/vnd.oci.image.manifest.v1+json',
+                              'config': {'digest': image['id']}}).encode()
+        loaded_id = 'sha256:' + d.hashlib.sha256(payload).hexdigest()
+        actual = {'Id': loaded_id, 'Config': {'Labels': {'org.opencontainers.image.revision': SHA}}}
+        with tempfile.TemporaryDirectory() as root, patch.object(d, 'inspect', return_value=actual):
+            path = Path(root) / 'images.tar.gz'
+            with tarfile.open(path, 'w:gz') as saved:
+                member = tarfile.TarInfo('blobs/sha256/' + loaded_id[7:]); member.size = len(payload)
+                saved.addfile(member, io.BytesIO(payload))
+            self.assertNotEqual(loaded_id, image['id'])
+            self.assertEqual(d.verified_image_id(image, SHA, path), loaded_id)
+            self.assertEqual(image['id'], manifest()['images']['backend']['id'])
+
+    def test_containerd_rejects_unrelated_tampered_missing_or_symlink_manifests(self):
+        image = manifest()['images']['backend']
+        for case in ('unrelated-config', 'tampered', 'missing', 'symlink', 'index', 'wrong-revision'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as root:
+                payload = json.dumps({'schemaVersion': 2,
+                                      'mediaType': 'application/vnd.oci.image.index.v1+json' if case == 'index'
+                                      else 'application/vnd.oci.image.manifest.v1+json',
+                                      'config': {'digest': 'sha256:' + 'd' * 64 if case == 'unrelated-config' else image['id']}}).encode()
+                loaded_id = 'sha256:' + d.hashlib.sha256(payload).hexdigest()
+                actual = {'Id': loaded_id, 'Config': {'Labels': {'org.opencontainers.image.revision':
+                                                               'd' * 40 if case == 'wrong-revision' else SHA}}}
+                path = Path(root) / 'images.tar.gz'
+                with tarfile.open(path, 'w:gz') as saved:
+                    if case != 'missing':
+                        data = payload + b' ' if case == 'tampered' else payload
+                        member = tarfile.TarInfo('blobs/sha256/' + loaded_id[7:]); member.size = len(data)
+                        if case == 'symlink': member.type = tarfile.SYMTYPE; member.linkname = '/etc/passwd'; member.size = 0
+                        saved.addfile(member, io.BytesIO(data))
+                with patch.object(d, 'inspect', return_value=actual), self.assertRaises(ValueError):
+                    d.verified_image_id(image, SHA, path)
+
     def test_deploy_failures_restore_apps_and_only_success_changes_current_pointer(self):
         for failing_step in ('backup', 'migrate', 'ready', None):
             with self.subTest(step=failing_step), tempfile.TemporaryDirectory() as root, ExitStack() as stack:
@@ -65,6 +111,7 @@ class DeploymentSafety(unittest.TestCase):
                     saved = json.loads((current / 'manifest.json').read_text())
                     self.assertEqual(saved['commit'], SHA)
                     self.assertEqual(saved['previous'], str(previous))
+                    self.assertEqual(saved['runtime_image_ids'], {name: image['id'] for name, image in data['images'].items()})
                     compose = [call.args[0] for call in run.call_args_list if call.args[0][:2] == ['docker', 'compose']]
                     self.assertTrue(compose)
                     self.assertTrue(all(cmd[3] == 'capstone-' + saved['rollback_suffix'] for cmd in compose))

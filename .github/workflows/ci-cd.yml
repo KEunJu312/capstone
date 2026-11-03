@@ -210,5 +210,10 @@ jobs:
           mkdir -p /home/ubuntu/capstone-incoming
           mkdir -m 700 "$incoming"
           mv "$downloaded/manifest.json" "$downloaded/images.tar.gz" "$downloaded/deploy_ec2.py" "$incoming/"
-          sudo -n systemd-run --unit="capstone-deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --wait --property=Type=exec python3 "$incoming/deploy_ec2.py" "$incoming"
+          unit="capstone-deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          deploy_status=0
+          sudo -n systemd-run --unit="$unit" \
+            --wait --property=Type=exec python3 "$incoming/deploy_ec2.py" "$incoming" || deploy_status=$?
+          # Only static progress markers reach Actions; private server logs stay on EC2.
+          sudo -n journalctl -u "$unit" --no-pager -o cat -n 60 | grep '^DEPLOYMENT_' || true
+          exit "$deploy_status"

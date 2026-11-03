@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 import time
 from urllib.parse import quote, unquote, urlsplit
 import urllib.request
@@ -52,6 +53,34 @@ def validate_manifest(manifest):
     for name, image in manifest['images'].items():
         if image['tag'] != f'moyeoyong-{name}:{sha}' or not re.fullmatch(r'sha256:[0-9a-f]{64}', image['id']):
             raise ValueError('Invalid image reference')
+
+
+def verified_image_id(image, commit, archive):
+    actual = inspect(image['tag'])
+    image_id = actual['Id']
+    if (not re.fullmatch(r'sha256:[0-9a-f]{64}', image_id)
+            or actual['Config'].get('Labels', {}).get('org.opencontainers.image.revision') != commit):
+        raise ValueError('Loaded image revision or identifier is invalid')
+    if image_id == image['id']:
+        return image_id
+    # Classic Docker reports the config digest; containerd reports the manifest digest.
+    with tarfile.open(archive, 'r|gz') as saved:
+        for member in saved:
+            if member.name != 'blobs/sha256/' + image_id.removeprefix('sha256:'):
+                continue
+            if not member.isfile() or not 0 < member.size <= 1024 * 1024:
+                break
+            payload = saved.extractfile(member).read()
+            if 'sha256:' + hashlib.sha256(payload).hexdigest() != image_id:
+                break
+            metadata = json.loads(payload)
+            if (metadata.get('schemaVersion') == 2
+                    and metadata.get('mediaType') in ('application/vnd.oci.image.manifest.v1+json',
+                                                      'application/vnd.docker.distribution.manifest.v2+json')
+                    and metadata.get('config', {}).get('digest') == image['id']):
+                return image_id
+            break
+    raise ValueError('Loaded image does not match the tested release')
 
 
 def runtime_config(previous, manifest):
@@ -186,6 +215,7 @@ def preflight():
 
 def deploy(incoming):
     global LOG
+    print('DEPLOYMENT_STAGE validate-release', flush=True)
     if incoming.is_symlink() or incoming.resolve().parent != INCOMING.resolve():
         raise ValueError('Release must be a direct directory inside capstone-incoming')
     for name in ('manifest.json', 'images.tar.gz'):
@@ -199,36 +229,42 @@ def deploy(incoming):
         raise RuntimeError('Insufficient space for images and rollback; nothing stopped')
     previous = CURRENT.resolve()
     old, preserved = preflight()
-    config = runtime_config(json.loads((previous / 'compose.runtime.json').read_text()), manifest)
+    previous_config = json.loads((previous / 'compose.runtime.json').read_text())
     release = RELEASES / manifest['release']
     release.mkdir(parents=True, mode=0o700)  # Never overwrite an earlier attempt.
     with (release / 'deploy.log').open('w') as log:
         LOG = log
+        print('DEPLOYMENT_STAGE load-images', flush=True)
         run(['docker', 'load', '-i', str(incoming / 'images.tar.gz')])
-        for image in manifest['images'].values():
-            actual = inspect(image['tag'])
-            if actual['Id'] != image['id'] or actual['Config'].get('Labels', {}).get('org.opencontainers.image.revision') != manifest['commit']:
-                raise ValueError('Loaded image does not match the tested release')
+        print('DEPLOYMENT_STAGE verify-images', flush=True)
+        resolved = copy.deepcopy(manifest)
+        for image in resolved['images'].values():
+            image['id'] = verified_image_id(image, manifest['commit'], incoming / 'images.tar.gz')
+        config = runtime_config(previous_config, resolved)
         (release / 'compose.runtime.json').write_text(json.dumps(config))
         (release / 'previous-path').write_text(str(previous))
         (release / 'before-containers.json').write_text(json.dumps(old))
         suffix = manifest['release'][:12] + '-' + manifest['release'][41:]
         # A shared project name lets Compose delete renamed rollback containers on the next release.
         args = ['docker', 'compose', '-p', 'capstone-' + suffix, '-f', str(release / 'compose.runtime.json')]
+        print('DEPLOYMENT_STAGE validate-runtime', flush=True)
         run(args + ['config', '--quiet'])
         if CURRENT.resolve() != previous or any(inspect(name)['Id'] != value['Id'] for name, value in old.items()):
             raise RuntimeError('Production changed while preparing; nothing stopped')
         renamed = []
         try:
-            print('Backing up and migrating the existing database', flush=True)
+            print('DEPLOYMENT_STAGE backup-and-migrate', flush=True)
             run(['docker', 'stop', '--time', '20', 'worker', 'backend', 'frontend'])
             backup(old, release)
             migrate(config, old, release)
             for name in APPS:
                 run(['docker', 'rename', name, name + '-rollback-' + suffix])
                 renamed.append(name)
+            print('DEPLOYMENT_STAGE start-services', flush=True)
             run(args + ['up', '-d', '--no-deps', '--no-build', *APPS])
+            print('DEPLOYMENT_STAGE health-check', flush=True)
             ready(old)
+            print('DEPLOYMENT_STAGE verify-runtime', flush=True)
             for name in APPS:
                 current = inspect(name)
                 if current['Image'] != config['services'][name]['image']:
@@ -243,6 +279,7 @@ def deploy(incoming):
             if preserved != {name: inspect(name)['Id'] for name in preserved}:
                 raise RuntimeError('Database or proxy was replaced unexpectedly')
             manifest.update(previous=str(previous), rollback_suffix=suffix,
+                            runtime_image_ids={name: image['id'] for name, image in resolved['images'].items()},
                             migration=sql('SELECT version_num FROM alembic_version'), database_backup_sha256=digest(release / 'database.dump'))
             (release / 'manifest.json').write_text(json.dumps(manifest, indent=2))
             pointer = release / 'current-link'
