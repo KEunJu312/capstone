@@ -134,7 +134,11 @@ jobs:
             -t "moyeoyong-frontend:$GITHUB_SHA" frontend
           docker run -d --name frontend-smoke -p 127.0.0.1:3100:3000 "moyeoyong-frontend:$GITHUB_SHA"
           trap 'docker rm -f frontend-smoke >/dev/null 2>&1 || true' EXIT
-          curl --fail --retry 20 --retry-connrefused --retry-delay 2 -D /tmp/frontend-headers http://127.0.0.1:3100/ -o /dev/null
+          # Docker may accept the connection before Next.js is ready, then reset it.
+          if ! curl --fail --retry 20 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 5 --max-time 10 -D /tmp/frontend-headers http://127.0.0.1:3100/ -o /dev/null; then
+            docker logs --tail 100 frontend-smoke
+            exit 1
+          fi
           grep -qi '^X-Content-Type-Options: nosniff' /tmp/frontend-headers
           if grep -qi '^X-Powered-By:' /tmp/frontend-headers; then exit 1; fi
           grep -qi '^Content-Security-Policy:.*strict-dynamic' /tmp/frontend-headers
