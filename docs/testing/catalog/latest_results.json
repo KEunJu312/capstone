@@ -3,7 +3,7 @@
   "tested_commit": "b88d4177cece987e003285a2536e92bc72da188e",
   "application_fingerprint": "8781a6f7e43d0c66388f1ae1a68444de5301fd6388b73fb6a6bd3bd833b7d127",
   "run_started_at": "2026-11-03T10:03:55.672527+00:00",
-  "observed_at": "2026-11-03 19:09:19",
+  "observed_at": "2026-11-03 19:50:56",
   "runs": [
     {
       "runner": "pytest",
@@ -24,6 +24,13 @@
       "runner": "Jest",
       "report": "jest.json",
       "count": 169
+    },
+    {
+      "runner": "Playwright Chromium (production acceptance)",
+      "report": "docs/testing/results/production-acceptance-2026-11-03.json",
+      "count": 8,
+      "deployed_commit": "7c22152076930c56964a230b4ec0876931455f86",
+      "source_capture_commit": "565931cac677fa7ed5443747317c16f094b5146e"
     }
   ],
   "cases": [
@@ -8678,6 +8685,118 @@
       "line": 14,
       "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
       "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
+    },
+    {
+      "id": "SY-4B286E8E75",
+      "path": "frontend/app/login/page.tsx",
+      "name": "잘못된 비밀번호 거부와 미인증 상태 유지",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:48:35",
+      "seconds": 4.984,
+      "line": 15,
+      "checks": "잘못된 비밀번호 거부와 미인증 상태 유지",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-F0B81B47D6",
+      "path": "frontend/app/login/page.tsx",
+      "name": "PC·모바일 두 계정 로그인, 보안 쿠키와 새로고침 유지",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:48:40",
+      "seconds": 12.744,
+      "line": 15,
+      "checks": "PC·모바일 두 계정 로그인, 보안 쿠키와 새로고침 유지",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-80DF87A5C4",
+      "path": "frontend/app/components/ProfilePhoto.tsx",
+      "name": "프로필 사진 업로드와 새로고침 후 유지",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:48:53",
+      "seconds": 4.464,
+      "line": 10,
+      "checks": "프로필 사진 업로드와 새로고침 후 유지",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-04FF311E2F",
+      "path": "frontend/app/posts/page.tsx",
+      "name": "사진 첨부 게시글 작성과 상세 사진 표시",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:48:58",
+      "seconds": 5.314,
+      "line": 188,
+      "checks": "사진 첨부 게시글 작성과 상세 사진 표시",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-FF445745DF",
+      "path": "frontend/app/components/CommentThread.tsx",
+      "name": "다른 지역의 사진 열람, 댓글·답글 및 프로필 표시",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:49:03",
+      "seconds": 8.308,
+      "line": 37,
+      "checks": "다른 지역의 사진 열람, 댓글·답글 및 프로필 표시",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-C222C8724E",
+      "path": "frontend/app/messages/page.tsx",
+      "name": "닉네임 쪽지 송수신, 쪽지함 배지와 읽음 처리",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:49:11",
+      "seconds": 7.404,
+      "line": 36,
+      "checks": "닉네임 쪽지 송수신, 쪽지함 배지와 읽음 처리",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-B6456D1B23",
+      "path": "frontend/app/components/MessageComposer.tsx",
+      "name": "익명 쪽지 표시와 익명 수신자에게 답장",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:49:19",
+      "seconds": 9.973,
+      "line": 20,
+      "checks": "익명 쪽지 표시와 익명 수신자에게 답장",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
+    },
+    {
+      "id": "SY-BB6117A8EB",
+      "path": "frontend/app/mypage/page.tsx",
+      "name": "로그아웃 후 쿠키 제거와 계정 접근 거부",
+      "category": "시스템",
+      "level": "운영 브라우저·실제 API",
+      "command": "전용 QA 계정 준비 후 node tmp/live-acceptance/check.cjs; 종료 후 테스트 자료 정리",
+      "status": "통과",
+      "at": "2026-11-03 19:49:29",
+      "seconds": 3.379,
+      "line": 416,
+      "checks": "로그아웃 후 쿠키 제거와 계정 접근 거부",
+      "note": "운영7c22152 실제 Chromium·HTTPS/API; 모의 응답 없음. 표의 소스는 검증 대상 앱 코드. 정제 근거: docs/testing/results/production-acceptance-2026-11-03.json; 외부 본인인증/OAuth 제외."
     }
   ]
 }
