@@ -561,7 +561,7 @@ button.comment-body { cursor: pointer; }
 /* Private messages reuse the existing board, dialog and notification surfaces. */
 .message-trigger { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 12px; }
 .message-trigger svg { width: 18px; height: 18px; }
-.messages-page { max-width: 900px; }
+.messages-page { max-width: 900px; margin: auto; padding: 48px 20px 80px; }
 .message-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
 .message-tabs [aria-pressed="true"] { background: #dff0ff; color: #1742a4; border-color: #5299eb; }
 .message-composer, .message-detail { display: grid; gap: 16px; }
