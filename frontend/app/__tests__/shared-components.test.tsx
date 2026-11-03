@@ -35,12 +35,13 @@ describe("공통 컴포넌트", () => {
 
   it("커뮤니티 용의 에너지를 받아 성장 단계를 표시한다", async () => {
     jest.spyOn(globalThis, "fetch").mockResolvedValue(
-      jsonResponse({ current_dragon_point: 150000 }),
+      jsonResponse({ current_dragon_point: 150 }),
     );
     render(<CommunityDragon />);
 
     expect(await screen.findByText(/Lv\.2/)).toBeInTheDocument();
-    expect(screen.getAllByText(/150,000 P/)).toHaveLength(2);
+    expect(screen.getByText("현재 에너지 150 P")).toBeInTheDocument();
+    expect(screen.getByText("다음 진화까지 350 P")).toBeInTheDocument();
     expect(screen.getByAltText("깨어나는 아기 용")).toBeInTheDocument();
   });
 

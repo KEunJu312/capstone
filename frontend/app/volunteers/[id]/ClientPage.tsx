@@ -1,4 +1,6 @@
 "use client";
+import CommentThread from "../../components/CommentThread";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import { kstDateInput, activityDateUpdate } from "../../lib/activity";
@@ -106,7 +108,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
         if (!res.ok) throw new Error("Session unavailable");
         const data = await res.json();
         setCurrentUserId(data.id);
-        setIsAdmin(data.is_admin === true);
+        setIsAdmin(can(data, "activities.manage"));
         await fetchData(data.id);
       }).catch(() => { setIsAdmin(false); void fetchData(0); });
   }, [volunteerId, fetchData, router, showToast]);
@@ -388,6 +390,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             )}
           </div>
         </article>
+        <CommentThread kind="volunteers" id={Number(volunteerId)} />
 
         {!isAdmin && (
           <div className={`activity-action-bar ${theme} p-5 rounded-2xl shadow-lg flex flex-wrap gap-3 justify-between items-center fixed bottom-6 left-4 right-4 max-w-[800px] mx-auto z-40`}>

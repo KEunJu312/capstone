@@ -5,11 +5,12 @@ import { accountRequest } from "../lib/api";
 import { useToast } from "./ToastContext";
 import IssueBriefFields, { todayInKorea } from "./IssueBriefFields";
 import IssueProposal from "./IssueProposal";
+import IssueSubmissions from "./IssueSubmissions";
 import IssueOutcomes from "./IssueOutcomes";
 
 const labels = { EXPERIENCE: "직접 겪은 경험", EVIDENCE: "확인할 근거", ALTERNATIVE: "해결 대안", CONCERN: "우려·다른 의견" };
 type Kind = keyof typeof labels;
-type Brief = { location: string; observed_on: string; affected: string; desired_change: string; revision: number };
+type Brief = { success_criterion?: string; location: string; observed_on: string; affected: string; desired_change: string; revision: number };
 type Contribution = { id: number; kind: Kind; content: string; observed_on: string | null; mine: boolean; can_delete: boolean };
 type Workspace = { brief: Brief | null; can_edit: boolean; can_contribute: boolean; counts: Record<Kind, number>; participant_count: number; total: number; items: Contribution[]; mine: Contribution[] };
 const emptyBrief: Brief = { location: "", observed_on: "", affected: "", desired_change: "", revision: 0 };
@@ -58,6 +59,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
       </form> : data.brief ? <dl className="issue-brief">
         <div><dt>장소</dt><dd>{data.brief.location}</dd></div><div><dt>발생·확인 날짜</dt><dd>{data.brief.observed_on}</dd></div>
         {data.brief.affected && <div><dt>영향받는 대상</dt><dd>{data.brief.affected}</dd></div>}{data.brief.desired_change && <div><dt>원하는 변화</dt><dd>{data.brief.desired_change}</dd></div>}
+        {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
       </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
     </section>
     <section className="account-separator">
@@ -79,6 +81,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)}>다음</button></nav>}
     </section>
     <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
+    <IssueSubmissions postId={postId} />
     <IssueOutcomes postId={postId} onChange={onProgressChange} />
   </section>;
 }

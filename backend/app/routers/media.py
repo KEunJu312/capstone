@@ -1,3 +1,4 @@
+from app.permissions import has_permission
 """Public post/profile images and owner/admin-only certification images."""
 import re
 from pathlib import Path
@@ -23,7 +24,7 @@ def get_image(name: str, db: Session = Depends(get_db), viewer: User | None = De
         query = (db.query(MissionVerification).filter(MissionVerification.photo_url == url)
                  if name.startswith("missions/") else
                  db.query(VolunteerCertification).filter(VolunteerCertification.image_url == url))
-        if not viewer.is_admin:
+        if not has_permission(viewer, "missions.manage" if name.startswith("missions/") else "activities.manage"):
             query = query.filter_by(user_id=viewer.id)
         if query.first() is None:
             raise HTTPException(404, "이미지를 찾을 수 없습니다.")

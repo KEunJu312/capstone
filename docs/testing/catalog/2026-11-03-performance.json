@@ -1,0 +1,11 @@
+{
+  "fixture": "15 existing synthetic products; provider mocked; isolated PostgreSQL",
+  "baseline": "e149664",
+  "selects_before": 16,
+  "selects_after": 2,
+  "elapsed_ms_single_run": {
+    "before": 25.251,
+    "after": 10.158
+  },
+  "limitation": "Single local run; not production latency or resident evidence."
+}

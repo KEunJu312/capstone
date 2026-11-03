@@ -29,6 +29,7 @@ describe("지역 참여", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
+      if (url.includes("/comment-page?")) return Promise.resolve(jsonResponse({items:[],total:0,total_pages:1,current_page:1,page_size:6}));
       if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({ id: 7, is_admin: true }));
       if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
       if (url.includes("/posts?post_type=ISSUE")) return Promise.resolve(jsonResponse({ items: [{ id: 42, title: "공원 정리 문제", post_type: "ISSUE" }] }));
@@ -57,6 +58,7 @@ describe("지역 참여", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
+      if (url.includes("/comment-page?")) return Promise.resolve(jsonResponse({items:[],total:0,total_pages:1,current_page:1,page_size:6}));
       if (url.endsWith("/users/me")) return jsonResponse({ id: 7, is_admin: true });
       if (url.endsWith("/regions")) return jsonResponse([]);
       if (url.includes("/posts?")) {
@@ -79,6 +81,7 @@ describe("지역 참여", () => {
   it("활동 목록의 공식 활동 필터로 조건을 바꿔 조회한다", async () => {
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
+      if (url.includes("/comment-page?")) return Promise.resolve(jsonResponse({items:[],total:0,total_pages:1,current_page:1,page_size:6}));
       if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
       if (url.startsWith("http") && url.includes("/posts?post_type=ISSUE")) {
         return Promise.resolve(jsonResponse({ items: [] }));
@@ -108,6 +111,7 @@ describe("지역 참여", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
+      if (url.includes("/comment-page?")) return Promise.resolve(jsonResponse({items:[],total:0,total_pages:1,current_page:1,page_size:6}));
       if (url.endsWith("/regions")) return Promise.resolve(jsonResponse([]));
       if (url.endsWith("/users/me")) {
         return Promise.resolve(jsonResponse({ is_admin: false }));
@@ -172,6 +176,7 @@ describe("지역 참여", () => {
     const router = configureNavigation("/", "id=13");
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
+      if (url.includes("/comment-page?")) return Promise.resolve(jsonResponse({items:[],total:0,total_pages:1,current_page:1,page_size:6}));
       if (url.endsWith("/users/me")) {
         return Promise.resolve(jsonResponse({ is_admin: false }));
       }

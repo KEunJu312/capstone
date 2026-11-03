@@ -37,7 +37,7 @@ it.each([false, true])("생활 의견은 사진 유무와 관계없이 문제 �
   const [url, init] = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")!;
   expect(String(url)).toMatch(photo ? /\/posts\/with-image$/ : /\/posts$/);
   const brief = photo ? JSON.parse(String((init?.body as FormData).get("issue_brief"))) : JSON.parse(String(init?.body)).issue_brief;
-  expect(brief).toEqual({ location: "공원", observed_on: "2026-01-01", affected: "", desired_change: "" });
+  expect(brief).toEqual({ location: "공원", observed_on: "2026-01-01", affected: "", desired_change: "", success_criterion: "" });
   expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
 });
 

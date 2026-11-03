@@ -42,6 +42,25 @@ services:
       - ./backend/.env  # 백엔드 환경변수 파일 위치
 
   # 3. 프론트엔드(Next.js) 컨테이너
+  worker:
+    build: ./backend
+    command: [python, -m, app.worker]
+    restart: unless-stopped
+    env_file: ./backend/.env
+    volumes:
+      - withdrawal_data:/app/private
+    depends_on: [db]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    healthcheck:
+      test: [CMD, python, -m, app.worker, --health]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
   frontend:
     build:
       context: ./frontend

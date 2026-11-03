@@ -1,3 +1,4 @@
+from app.permissions import has_permission, permission_dependency
 from app.security import require_community_access
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status, Query
 from pydantic import BaseModel, Field, field_validator
@@ -143,11 +144,13 @@ def verify_mission(
 def approve_mission(
     verify_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(permission_dependency("missions.manage"))
 ):
     verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).populate_existing().with_for_update().first()
     if not verification:
         raise HTTPException(status_code=404, detail="인증 내역을 찾을 수 없습니다.")
+    if verification.user_id == admin.id:
+        raise HTTPException(403, "본인의 활동 인증은 다른 운영자가 승인해야 합니다.")
     
     # 🌟 [핵심 차단 로직] 이미 승인된 상태라면 즉시 튕겨냅니다.
     if verification.status == "APPROVED":
@@ -202,7 +205,7 @@ def reject_mission(
     verify_id: int,
     reject_reason: str, # Body나 Query로 사유 받기
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(permission_dependency("missions.manage"))
 ):
     verification = db.query(MissionVerification).filter(MissionVerification.id == verify_id).populate_existing().with_for_update().first()
     if not verification or verification.status != "PENDING":
@@ -227,7 +230,7 @@ class MissionScheduleBatch(BaseModel):
 
 
 @router.post("/admin/schedule")
-def schedule_missions(payload: MissionScheduleBatch, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def schedule_missions(payload: MissionScheduleBatch, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("missions.manage"))):
     from app.services.mission_schedule import KST
     today = datetime.datetime.now(KST).date()
     dates = [item.mission_date for item in payload.missions]
@@ -258,7 +261,7 @@ def schedule_missions(payload: MissionScheduleBatch, db: Session = Depends(get_d
 
 
 @router.delete("/admin/schedule/{mission_id}")
-def cancel_scheduled_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def cancel_scheduled_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("missions.manage"))):
     row = db.query(DailyMission).filter(DailyMission.id == mission_id).with_for_update().first()
     if not row:
         raise HTTPException(404, "예약 미션을 찾을 수 없습니다.")
@@ -273,7 +276,7 @@ def cancel_scheduled_mission(mission_id: int, db: Session = Depends(get_db), adm
 def create_mission_admin(
     req: MissionCreateRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(permission_dependency("missions.manage"))
 ):
     # 같은 날짜에 이미 미션이 있는지 확인 (하루에 하나의 미션만)
     existing = db.query(DailyMission).filter(DailyMission.mission_date == req.mission_date).first()
@@ -308,7 +311,7 @@ def editable_mission(db: Session, mission_id: int):
 
 @router.put("/admin/{mission_id}")
 def update_mission(mission_id: int, req: MissionCreateRequest,
-                   db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+                   db: Session = Depends(get_db), admin: User = Depends(permission_dependency("missions.manage"))):
     from app.services.mission_schedule import KST
     row = editable_mission(db, mission_id)
     day = datetime.date.fromisoformat(req.mission_date)
@@ -331,7 +334,7 @@ def update_mission(mission_id: int, req: MissionCreateRequest,
 
 
 @router.delete("/admin/{mission_id}")
-def delete_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def delete_mission(mission_id: int, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("missions.manage"))):
     row = editable_mission(db, mission_id)
     db.delete(row)
     db.commit()
@@ -341,7 +344,7 @@ def delete_mission(mission_id: int, db: Session = Depends(get_db), admin: User =
 @router.get("/verifications")
 def get_pending_verifications(
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin),
+    admin: User = Depends(permission_dependency("missions.manage")),
     page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=100)
 ):
     rows = (db.query(MissionVerification, User, DailyMission)
@@ -368,7 +371,7 @@ def get_pending_verifications(
 @router.get("/admin/list")
 def get_admin_mission_list(
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(permission_dependency("missions.manage"))
 ):
     # 최신 날짜순으로 정렬하여 모든 미션 반환
     missions = db.query(DailyMission).order_by(DailyMission.mission_date.desc()).all()

@@ -1,6 +1,8 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
+import CommentThread from "../../components/CommentThread";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
 import IssueWorkspace from "../../components/IssueWorkspace";
@@ -33,15 +35,6 @@ interface Post {
   image_url?: string | null;
 }
 
-interface Comment {
-  id: number;
-  content: string;
-  user_id: number | null;
-  is_owner?: boolean;
-  created_at: string;
-  author_nickname?: string;
-}
-
 export default function PostDetailPage({ params }: { params?: { id: string } } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,8 +42,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const { showToast, requestText, confirmAction } = useToast();
 
   const [post, setPost] = useState<Post | null>(null);
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [newComment, setNewComment] = useState("");
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -75,7 +66,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const [scrapCount, setScrapCount] = useState(0);
   const [reactionPending, setReactionPending] = useState(false);
 
-  const [isAnonymousComment, setIsAnonymousComment] = useState(false);
 
   const fetchData = useCallback(async (userId: number) => {
     setDetailError("");
@@ -93,7 +83,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       setAdminMemoInput(postData.admin_memo || "");
 
       const reads = [
-        { path: "comments", apply: (data: any) => setComments(data) },
         { path: `like/status`, apply: (data: any) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
         { path: "history", apply: (data: any) => setHistories(data) },
         { path: "volunteers", apply: (data: any) => setRelatedVolunteers(data) },
@@ -131,7 +120,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         if (!res.ok) throw new Error("Session unavailable");
         const data = await res.json();
         setCurrentUserId(data.id);
-        setIsAdmin(data.is_admin === true);
+        setIsAdmin(can(data, "posts.moderate"));
         await fetchData(data.id);
       }).catch(() => { setIsAdmin(false); void fetchData(0); });
   }, [postId, fetchData, router, showToast]);
@@ -223,53 +212,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       else { setIsFollowing(data.following); setScrapCount(data.scrap_count); }
     } catch (error) { showToast(error instanceof Error ? error.message : "서버와 연결할 수 없습니다.", "error"); }
     finally { setReactionPending(false); }
-  };
-
-  const handleCreateComment = async (e: React.FormEvent) => {
-    try {
-      e.preventDefault();
-      const token = localStorage.getItem("token");
-      if (!newComment.trim()) return;
-
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          content: newComment,
-        is_anonymous: isAnonymousComment
-       })
-      });
-
-      if (res.ok) {
-        setNewComment("");
-        fetchData(currentUserId);
-      } else showToast(await readApiError(res, "댓글을 등록하지 못했습니다."), "error");
-    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
-  };
-
-  const handleDeleteComment = async (commentId: number) => {
-    try {
-      const comment = comments.find(c => c.id === commentId);
-      let reason = "";
-
-      //  관리자가 남의 댓글을 지울 때만 사유 묻기
-      if (comment && isAdmin && !comment.is_owner && currentUserId !== comment.user_id) {
-        const input = (await requestText("댓글 삭제 사유를 입력해 주세요.", "부적절한 내용", { title: "댓글 삭제", confirmLabel: "삭제", danger: true, required: true }));
-        if (input === null) return;
-        reason = input;
-      } else {
-        if (!(await confirmAction("댓글을 삭제하시겠습니까?", { title: "댓글 삭제", confirmLabel: "삭제", danger: true }))) return;
-      }
-
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/comments/${commentId}?reason=${encodeURIComponent(reason)}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (res.ok || res.status === 204) fetchData(currentUserId);
-      else showToast(await readApiError(res, "댓글을 삭제하지 못했습니다."), "error");
-    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
   const handleReportSubmit = async () => {
@@ -552,52 +494,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </div>
         )}
 
-        <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
-          <h2 className="text-xl font-black text-gray-900">댓글 <span className="text-blue-600">{comments.length}</span></h2>
-
-          <form onSubmit={handleCreateComment} className="flex flex-wrap gap-2">
-            <input
-              type="text"
-              value={newComment}
-              onChange={e => setNewComment(e.target.value)}
-              placeholder="따뜻한 댓글을 남겨주세요."
-              className="flex-1 min-w-0 border border-gray-200 rounded-2xl px-5 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
-            />
-            <button type="submit" className="bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
-              등록
-            </button>
-            <label className="flex items-center gap-2 cursor-pointer w-full">
-              <input
-                type="checkbox"
-                checked={isAnonymousComment}
-                onChange={(e) => setIsAnonymousComment(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded border-gray-300"
-              />
-              <span className="text-xs font-bold text-gray-500 hover:text-gray-700">익명</span>
-            </label>
-          </form>
-
-          <div className="space-y-0 divide-y divide-gray-100">
-            {comments.map(comment => (
-              <div key={comment.id} className="py-5">
-                <div className="flex justify-between items-center mb-2">
-                  <div className="flex gap-2 items-center">
-
-                    {/* [수정 후] */}
-                    <span className="font-extrabold text-sm text-gray-800">
-                      {comment.author_nickname || '동네 이웃'}
-                    </span>
-                    <span className="text-[11px] font-bold text-gray-400 ml-1">{new Date(comment.created_at + 'Z').toLocaleString('ko-KR')}</span>
-                  </div>
-                  {(comment.is_owner || currentUserId === comment.user_id || isAdmin) && (
-                    <button onClick={() => handleDeleteComment(comment.id)} className="text-[11px] font-bold text-red-400 hover:text-red-600 bg-red-50 px-2 py-1 rounded-md transition-colors">삭제</button>
-                  )}
-                </div>
-                <p className="text-sm font-medium text-gray-700 pl-8 leading-relaxed">{comment.content}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <CommentThread id={Number(postId)} />
 
         {showReportModal && <Modal title="게시물 신고" description="부적절한 사유를 선택해 주세요. 관리자가 검토한 뒤 조치합니다." dismissOnBackdrop={false} busy={reporting}
           onClose={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}

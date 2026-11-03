@@ -323,6 +323,7 @@ export default function AdminMissionPage() {
                     </h3>
                   </div>
                   
+                  {editingId === null && <button type="button" className="seed-button seed-button-secondary" onClick={() => { setNewTitle("동네 한 바퀴"); setNewDesc("동네를 가볍게 걷고 발견한 풍경이나 깨끗한 산책길을 직접 촬영해 인증해주세요. 다른 사람의 얼굴과 집 주소가 드러나지 않게 찍어주세요. 사진을 확인한 뒤 미션 참여가 승인됩니다."); }}>동네 한 바퀴 템플릿</button>}
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-gray-700 ml-1">진행 날짜</label>
                     <input type="date" required value={newDate} onChange={e => setNewDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white outline-none font-bold" />

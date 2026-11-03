@@ -196,3 +196,12 @@ GET/POST `/posts/{id}/workspace/outcomes`와 PUT `/posts/{id}/workspace/outcomes
 ## 2026-11-03 운영 관리자 전용 Swagger
 
 production에서도 `/docs`와 `/openapi.json`은 DB에서 확인한 관리자 계정에 한해 제공한다. 기존 HttpOnly 세션 쿠키 또는 유효한 관리자 Bearer 인증을 사용하며 비로그인/무효 토큰은 401, 일반 계정은 403이다. `/redoc`은 계속 404이다. `/docs`는 조회 전용(Swagger Try it out 비활성화)이며 앱의 쓰기 권한이나 Origin 정책을 확장하지 않는다. `/openapi.json`은 X-API-Envelope:1에도 표준 OpenAPI 문서를 반환한다. 문서의 응답별 nonce CSP 예외는 인증된 `/docs`에만 적용하며 일반 API의 기본 차단 CSP는 유지한다. 접근 방법과 배포 전제는 `docs/deployment/2026-11-03-protected-swagger.md`를 따른다.
+
+## 2026-11-03 추가
+
+오류 응답은 조기 CORS/Host 거부까지 success/status/message/request_id로 정규화하며 성공은 기존 응답 및 X-API-Envelope: 1 선택 계약을 유지한다. 새 경로: /news/{id}/reaction, /users/me/interests, /community/me, /admin/roles, /admin/operations, /admin/regional-interests, /shop/sync-jobs/{id}, /posts/{id}/workspace/reminder·submissions·checks/{id}/review. 기존 상품 동기화 POST는 202+job_id/status를 반환한다. [동작·권한·검증](../서비스_완성도_고도화_2026-11-03.md).
+
+
+## 2026-11-03 뉴스·답글 후속 변경
+
+앞선 관심 설정 계약은 폐기했다. `/users/me/interests`, `/admin/regional-interests`는 더 이상 제공하지 않는다. `/news`는 계정과 무관하게 용인시3개, `/news/board`는 조회 지역 필터를 받는다. 새 반응은 LIKE/DISLIKE이며 다른 구도 참여할 수 있다. posts/news/volunteers의 comment-page 및 parent_id 답글 계약, 집계 XLSX는 [최신 구현·검증 문서](../뉴스_답글_구현_검증_2026-11-03.md)를 따른다. 기사 교체 실패 시 보존하며 원자료30일·집계365일 상한이다.

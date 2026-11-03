@@ -21,8 +21,10 @@ logger.propagate = False
 
 
 class APIMiddleware:
-    def __init__(self, app, counts, lock):
+    def __init__(self, app, counts, lock, buffer, schema):
         self.app, self.counts, self.lock = app, counts, lock
+        self.buffer, self.schema = buffer, schema
+        self.templates = None
 
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http':
@@ -45,21 +47,26 @@ class APIMiddleware:
                     headers.append((b'cache-control', b'no-store'))
                     message = {**message, 'headers': headers}
                 content_type = dict(headers).get(b'content-type', b'')
-                if envelope and not scope.get('state', {}).get('raw_openapi') and status != 204 and b'application/json' in content_type:
+                if status >= 400 or (envelope and not scope.get('state', {}).get('raw_openapi') and status != 204 and b'application/json' in content_type):
                     pending = message
                     return
             elif message['type'] == 'http.response.body' and pending:
                 chunks.append(message.get('body', b''))
                 if message.get('more_body', False):
                     return
-                data = json.loads(b''.join(chunks))
+                try:
+                    data = json.loads(b''.join(chunks))
+                except (ValueError, UnicodeDecodeError):
+                    data = {'message': '요청을 처리할 수 없습니다.'}
                 body = {'success': status < 400, 'status': status, 'request_id': request_id}
                 if status < 400:
                     body['data'] = data
                 else:
                     body.update(data if isinstance(data, dict) else {'message': '요청 처리 실패'})
+                    body.update(success=False, status=status, request_id=request_id)
+                    body.setdefault('message', '요청 처리 실패')
                 encoded = json.dumps(body, ensure_ascii=False).encode()
-                pending['headers'] = [(k,v) for k,v in pending['headers'] if k.lower() != b'content-length'] + [(b'content-length', str(len(encoded)).encode())]
+                pending['headers'] = [(k,v) for k,v in pending['headers'] if k.lower() not in (b'content-length', b'content-type')] + [(b'content-length', str(len(encoded)).encode()), (b'content-type', b'application/json')]
                 response_started = True
                 await send(pending)
                 await send({'type':'http.response.body', 'body': encoded})
@@ -81,24 +88,42 @@ class APIMiddleware:
                                 'request_id':request_id}, status_code=500)(scope, receive, emit)
         finally:
             route = getattr(scope.get('route'), 'path', 'unmatched')
+            if route == 'unmatched':
+                from starlette.routing import compile_path
+                if self.templates is None:
+                    self.templates = [(compile_path(path)[0], path) for path in sorted(self.schema()['paths'], key=lambda p: ('{' in p, p))]
+                for pattern, template in self.templates:
+                    if pattern.fullmatch(scope['path']):
+                        route = template
+                        break
+            method = scope['method'] if scope['method'] in ('GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS') else 'OTHER'
+            elapsed = round((time.perf_counter()-started)*1000, 2)
             with self.lock:
-                self.counts[(scope['method'], route, status)] += 1
+                self.counts[(method, route, status)] += 1
+            self.buffer.add(method, route, status, elapsed)
             if status >= 400 or logger.isEnabledFor(logging.DEBUG):
                 log = logger.error if status >= 500 else logger.warning if status >= 400 else logger.debug
                 log(json.dumps({'event':'http_request','request_id':request_id,
-                    'method':scope['method'],'route':route,'status':status,
+                    'method':method,'route':route,'status':status,
                     'message':'request_completed',
-                    'duration_ms':round((time.perf_counter()-started)*1000, 2)}, ensure_ascii=False))
+                    'duration_ms':elapsed}, ensure_ascii=False))
+
+
+def install_request_limits(app):
+    from app.request_limits import RequestLimiter, RequestLimitMiddleware
+    app.state.request_limiter = RequestLimiter()
+    app.add_middleware(RequestLimitMiddleware, limiter=app.state.request_limiter)
 
 
 def install_observability(app):
     # OAuth callback query strings contain short-lived provider authorization codes.
     logging.getLogger("uvicorn.access").disabled = True
-    from app.request_limits import RequestLimiter, RequestLimitMiddleware
-    app.state.request_limiter = RequestLimiter()
-    app.add_middleware(RequestLimitMiddleware, limiter=app.state.request_limiter)
+    if not hasattr(app.state, 'request_limiter'):
+        install_request_limits(app)
     counts, lock = Counter(), Lock()
-    app.add_middleware(APIMiddleware, counts=counts, lock=lock)
+    from app.services.api_metrics import MetricBuffer
+    app.state.metric_buffer = MetricBuffer()
+    app.add_middleware(APIMiddleware, counts=counts, lock=lock, buffer=app.state.metric_buffer, schema=lambda: app.openapi())
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):
         return JSONResponse({'success':False, 'status':exc.status_code,

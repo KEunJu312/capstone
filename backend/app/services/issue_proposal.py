@@ -28,7 +28,7 @@ def build_document(post, brief, rows, activities):
         checks.append("영향받는 대상이 기재되지 않았습니다. 누구에게 어떤 불편이 있는지 확인해 주세요.")
     document = {"version": 1, "post_id": post.id, "title": post.title, "problem": post.content,
                 "location": brief.location, "observed_on": str(brief.observed_on), "affected": brief.affected,
-                "brief_revision": brief.revision, "brief_updated_at": brief.updated_at.isoformat(),
+                "success_criterion": getattr(brief, "success_criterion", ""), "brief_revision": brief.revision, "brief_updated_at": brief.updated_at.isoformat(),
                 "post_updated_at": (post.updated_at or post.created_at).isoformat(),
                 "sources": sources, "candidates": candidates, "checks": checks,
                 "participant_count": len({row.user_id for row in rows}),
@@ -50,6 +50,7 @@ def render_document(document, generated_at, reviews=(), decision=None):
              f"제목: {document['title']}", f"문제 설명: {document['problem']}",
              f"장소: {document['location']} / 발생·확인 날짜: {document['observed_on']}",
              f"영향받는 대상: {document['affected'] or '미기재'}",
+             f"해결 판단 기준: {document.get('success_criterion') or '미기재'}",
              f"참여 계정: {document['participant_count']} / 의견: {len(sources)}건",
              "[먼저 확인할 사항]", *document["checks"]]
     if not document["checks"]:

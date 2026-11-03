@@ -23,6 +23,27 @@ services:
       interval: 30s
       timeout: 6s
       retries: 3
+  worker:
+    image: capstone-backend:${RELEASE_TAG:?Set an immutable release label}
+    command: [python, -m, app.worker]
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DB_AUTO_CREATE: '0'
+    volumes:
+      - ${PRIVATE_PATH:?Set existing private report path}:/app/private
+    networks: [existing]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    healthcheck:
+      test: [CMD, python, -m, app.worker, --health]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
   frontend:
     image: capstone-frontend:${RELEASE_TAG:?Set an immutable release label}
     build:

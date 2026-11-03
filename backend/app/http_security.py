@@ -42,7 +42,7 @@ class SecurityBoundary:
 
         async def reject(status, message):
             await JSONResponse({'success':False, 'status':status, 'message':message,
-                                'request_id':uuid.uuid4().hex}, status_code=status,
+                                'request_id':scope.get('state', {}).get('request_id') or uuid.uuid4().hex}, status_code=status,
                                headers={'Cache-Control':'no-store'})(scope, receive, secure_send)
 
         if scope['method'] in ('POST', 'PUT', 'PATCH', 'DELETE') and b'origin' in values:

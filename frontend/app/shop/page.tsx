@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
@@ -21,6 +22,7 @@ interface Product {
 interface UserInfo {
   total_point: number;
   is_admin: boolean;
+  permissions?: string[];
 }
 
 const shuffleArray = (array: any[]) => [...array].sort(() => 0.5 - Math.random());
@@ -37,6 +39,7 @@ export default function ShopPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isSyncingCoupon, setIsSyncingCoupon] = useState(false);
   const [isSyncingLocal, setIsSyncingLocal] = useState(false);
+  const [syncJob, setSyncJob] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   useEffect(() => {
     setSearchQuery(new URLSearchParams(window.location.search).get("search") || "");
@@ -81,7 +84,7 @@ export default function ShopPage() {
         if (userRes.ok) {
           const userData = await userRes.json();
           setUserInfo(userData);
-          setIsAdmin(userData.is_admin === true);
+          setIsAdmin(can(userData, "shop.manage"));
         }
       } catch (e) {
         console.error(e);
@@ -116,7 +119,8 @@ export default function ShopPage() {
       if (res.ok) {
         const data = await res.json();
         showToast(` ${data.message}`, 'success');
-        fetchData(); 
+        if (res.status === 202) setSyncJob(data.job_id);
+        if (res.status !== 202) fetchData();
       } else {
         const err = await res.json(); 
         showToast(err.detail, 'error');
@@ -274,6 +278,16 @@ export default function ShopPage() {
         </section>
 
         {/* 3. 관리자 전용 동기화 & 수동 등록 패널 */}
+        {isAdmin && syncJob && <button className="seed-button seed-button-secondary" onClick={async () => {
+          try {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/sync-jobs/${syncJob}`, {headers:{Authorization:`Bearer ${localStorage.getItem("token")}`}});
+            if (!res.ok) { showToast("동기화 상태를 확인하지 못했어요.", "error"); return; }
+            const job = await res.json();
+            if (job.status === "SUCCEEDED") { showToast(`동기화 완료 · ${job.result_count}개 처리`, "success"); setSyncJob(null); void fetchData(); }
+            else if (job.status === "FAILED") { showToast("동기화에 실패했어요. 잠시 후 다시 요청해 주세요.", "error"); setSyncJob(null); }
+            else showToast("아직 동기화 중이에요. 잠시 후 다시 확인해 주세요.", "info");
+          } catch { showToast("동기화 상태를 확인하지 못했어요.", "error"); }
+        }}>요청한 동기화 상태 확인</button>}
         {isAdmin && (
           <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">

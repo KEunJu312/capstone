@@ -8,12 +8,9 @@ from app.database import Base, engine, get_db, SessionLocal
 from app import models
 from app.models import Region, PointLog
 from app.routers import auth, posts, volunteers, users, shop, missions, regions, account, support, recovery
-from app.routers.shop import sync_coupons_logic, sync_locals_logic
 from zoneinfo import ZoneInfo
 
 from contextlib import asynccontextmanager
-from apscheduler.schedulers.background import BackgroundScheduler
-from app.scheduler import process_expired_volunteers
 
 from sqlalchemy import func, text
 from datetime import datetime, timedelta
@@ -31,36 +28,15 @@ if os.getenv("DB_AUTO_CREATE") == "1":
 async def lifespan(app: FastAPI):
     from app.runtime_permissions import verify_production_database
     verify_production_database(engine)
-    scheduler = BackgroundScheduler(timezone=ZoneInfo("Asia/Seoul"))
-    # 매일 밤 00시 00분에 process_expired_volunteers 함수 실행
-    scheduler.add_job(process_expired_volunteers, 'cron', hour=0, minute=0)
-    from app.services.mission_schedule import scheduled_publish_missions
-    scheduler.add_job(scheduled_publish_missions, 'cron', minute='*', second=0,
-                      id='daily_missions', max_instances=1, coalesce=True, misfire_grace_time=60)
-    scheduler.add_job(scheduled_publish_missions, 'date', id='daily_missions_startup')
-    from app.services.news import scheduled_collect_news
-    scheduler.add_job(scheduled_collect_news, 'cron', hour=8, minute=0,
-                      id="daily_news", max_instances=1, coalesce=True, misfire_grace_time=3600)
-    if datetime.now(ZoneInfo("Asia/Seoul")).hour >= 8:
-        scheduler.add_job(scheduled_collect_news, 'date', id='news_catchup')
-    from app.services.withdrawals import scheduled_refresh_report
-    scheduler.add_job(scheduled_refresh_report, "cron", hour=0, minute=10, id="withdrawal_retention")
-    scheduler.add_job(scheduled_refresh_report, "date", id="withdrawal_retention_startup")
-    scheduler.start()
-    import logging
-    logging.getLogger("app.scheduler").info("scheduler_started timezone=Asia/Seoul news_hour=8")
-
-    sync_task = asyncio.create_task(periodic_sync_task()) if os.getenv("CATALOG_SYNC_ENABLED") == "1" else None
-
-    yield
-
-    if sync_task:
-        sync_task.cancel()
+    metrics_task = asyncio.create_task(app.state.metric_buffer.run())
+    try:
+        yield
+    finally:
+        metrics_task.cancel()
         try:
-            await sync_task
+            await metrics_task
         except asyncio.CancelledError:
             pass
-    scheduler.shutdown()
 
 
 production = os.getenv("APP_ENV") == "production"
@@ -68,8 +44,8 @@ app = FastAPI(title="모여용 API", lifespan=lifespan,
               docs_url=None if production else "/docs",
               redoc_url=None if production else "/redoc",
               openapi_url=None if production else "/openapi.json")
-from app.observability import install_observability
-install_observability(app)
+from app.observability import install_observability, install_request_limits
+install_request_limits(app)
 from app.http_security import SecurityBoundary
 from app.browser_session import BrowserSessionMiddleware
 app.add_middleware(BrowserSessionMiddleware)
@@ -109,23 +85,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-def sync_catalog_once():
-    import logging
-    with SessionLocal() as db:
-        try:
-            sync_coupons_logic(db)
-            sync_locals_logic(db)
-        except Exception as exc:
-            db.rollback()
-            logging.getLogger('app.catalog').error('catalog_sync_failed error_type=%s', type(exc).__name__)
-
-
-# 백그라운드 자동 동기화 작업 (무한 루프)
-async def periodic_sync_task():
-    while True:
-        await asyncio.to_thread(sync_catalog_once)
-        await asyncio.sleep(3600)
 
 
 @app.get('/health/live')
@@ -171,15 +130,9 @@ def get_regions(db: Session = Depends(get_db)):
 
 @app.get("/community/dragon-status")
 def get_community_dragon_status(db: Session = Depends(get_db)):
-    PROJECT_START_DATE = datetime(2026, 10, 7) 
-    DAILY_DECAY_RATE = 200
-
     total_earned = db.query(func.sum(PointLog.amount)).filter(PointLog.amount > 0).scalar() or 0
-
-    days_passed = max(0, (datetime.utcnow() - PROJECT_START_DATE).days)
-    total_decay = days_passed * DAILY_DECAY_RATE
-    
-    current_dragon_point = max(0, total_earned - total_decay)
+    total_decay = 0
+    current_dragon_point = total_earned
 
     return {
         "current_dragon_point": current_dragon_point,
@@ -188,11 +141,12 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
     }
 
 
-@app.get("/news")
-def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
-    from app.services.news import read_news
-    return read_news(db, query)
+from app.routers import news, staff, operations, community
+for router in (news.router, staff.router, operations.router, community.router):
+    app.include_router(router)
 
+# Outermost middleware counts security and CORS rejections as well as routed requests.
+install_observability(app)
 
 from app.api_docs import install_api_docs
 install_api_docs(app)

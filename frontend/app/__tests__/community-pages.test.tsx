@@ -17,6 +17,7 @@ jest.mock("next/navigation", () => ({
 describe("동네 소식 및 게시글", () => {
   beforeEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, "", "/");
     jest.clearAllMocks();
     configureNavigation();
   });
@@ -169,10 +170,10 @@ describe("동네 소식 및 게시글", () => {
         return Promise.resolve(jsonResponse({ brief: null, can_edit: false, can_contribute: false,
           counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] }));
       }
-      if (url.endsWith("/comments")) {
-        return Promise.resolve(jsonResponse([
-          { id: 4, content: "함께 의견을 모아요.", user_id: 3, created_at: "2026-10-13T00:00:00" },
-        ]));
+      if (url.includes("/comment-page?")) {
+        return Promise.resolve(jsonResponse({items:[
+          { id: 4, content: "함께 의견을 모아요.", user_id: 3, author_nickname:"이웃", created_at: "2026-10-13T00:00:00", parent_id:null },
+        ],total:1,total_pages:1,current_page:1,page_size:6}));
       }
       if (url.endsWith("/like/status")) {
         return Promise.resolve(jsonResponse({ like_count: 2, liked: false }));
@@ -200,7 +201,7 @@ describe("동네 소식 및 게시글", () => {
     expect(screen.getByRole('img',{name:'프로필 사진'})).toHaveAttribute('src',expect.stringContaining('/uploads/profile_'));
     expect(screen.queryByText('must-not-show@example.test')).not.toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url])=>/\/users\/\d+(?:\/|$)/.test(String(url)))).toBe(false);
-    expect(screen.getByText("함께 의견을 모아요.")).toBeInTheDocument();
+    expect(await screen.findByText("함께 의견을 모아요.")).toBeInTheDocument();
     const likeButton = screen.getByRole("button", { name: /좋아요/ });
     fireEvent.click(likeButton);
     await waitFor(() =>
@@ -212,7 +213,7 @@ describe("동네 소식 및 게시글", () => {
     fireEvent.change(screen.getByPlaceholderText("따뜻한 댓글을 남겨주세요."), {
       target: { value: "저도 함께 참여할게요." },
     });
-    fireEvent.click(screen.getByRole("button", { name: "등록" }));
+    fireEvent.click(screen.getByRole("button", { name: "댓글 등록" }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(/\/posts\/12\/comments$/),

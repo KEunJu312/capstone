@@ -56,42 +56,39 @@ def test_exception_log_has_frames_without_message_or_locals(monkeypatch):
     assert response.headers['cache-control']=='no-store'
 
 
-def test_catalog_background_work_runs_off_event_loop(monkeypatch):
+def test_worker_runs_ingestion_off_event_loop(monkeypatch, tmp_path):
     import asyncio
     import threading
-    from app import main
-    caller=threading.get_ident();workers=[]
-    def sync(): workers.append(threading.get_ident())
+    from app import worker
+    from app import runtime_permissions
+    caller = threading.get_ident(); workers = []
+    monkeypatch.setattr(runtime_permissions, 'verify_production_database', lambda _: None)
+    monkeypatch.setattr(worker, 'tick', lambda: workers.append(threading.get_ident()))
+    monkeypatch.setattr(worker, 'run_one', lambda: workers.append(threading.get_ident()))
+    monkeypatch.setattr(worker, 'HEARTBEAT', tmp_path / 'heartbeat')
     async def stop(_): raise asyncio.CancelledError()
-    monkeypatch.setattr(main,'sync_catalog_once',sync)
-    monkeypatch.setattr(main.asyncio,'sleep',stop)
+    monkeypatch.setattr(worker.asyncio, 'sleep', stop)
     async def run():
-        try: await main.periodic_sync_task()
+        try: await worker.main()
         except asyncio.CancelledError: pass
     asyncio.run(run())
-    assert len(workers)==1 and workers[0]!=caller
+    assert len(workers) == 2 and all(t != caller for t in workers)
 
 
-def test_startup_after_eight_schedules_news_catchup(monkeypatch):
+def test_api_lifespan_starts_metrics_only(monkeypatch):
     import asyncio
-    from datetime import datetime
-    from app import main
-    jobs=[]
-    class Clock:
-        @classmethod
-        def now(cls,tz): return datetime(2026,10,27,9,tzinfo=tz)
-    class Scheduler:
-        def __init__(self,**kwargs): pass
-        def add_job(self,fn,*args,**kwargs): jobs.append(kwargs.get('id'))
-        def start(self): pass
-        def shutdown(self): pass
-    monkeypatch.setattr(main,'datetime',Clock)
-    monkeypatch.setattr(main,'BackgroundScheduler',Scheduler)
-    monkeypatch.delenv('CATALOG_SYNC_ENABLED',raising=False)
+    from app import main, runtime_permissions
+    calls = []
+    async def metrics():
+        calls.append('metrics')
+        await asyncio.Event().wait()
+    monkeypatch.setattr(runtime_permissions, 'verify_production_database', lambda _: None)
+    monkeypatch.setattr(main.app.state.metric_buffer, 'run', metrics)
     async def run():
-        async with main.lifespan(main.app): pass
+        async with main.lifespan(main.app): await asyncio.sleep(0)
     asyncio.run(run())
-    assert 'news_catchup' in jobs and 'daily_news' in jobs
+    assert calls == ['metrics']
+
 
 def test_missing_signing_key_fails_before_serving():
     import os

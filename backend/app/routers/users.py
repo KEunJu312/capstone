@@ -1,3 +1,4 @@
+from app.permissions import permission_dependency, role_of, permissions_of
 from datetime import datetime, timedelta
 from typing import List
 
@@ -44,7 +45,8 @@ def get_my_info(current_user: User = Depends(get_current_user)):
         "residence_valid": residence_valid(current_user),
         "created_at": current_user.created_at,
         "total_point": current_user.total_point,
-        "is_admin": current_user.is_admin
+        "is_admin": current_user.is_admin,
+        "role": role_of(current_user), "permissions": sorted(permissions_of(current_user))
     }
 
 # 2. 내가 쓴 동네 소식 조회
@@ -91,7 +93,7 @@ def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(ge
 
 # 5. 관리자 전용: 전체 대기 중인 인증 내역 조회
 @router.get("/admin/certifications")
-def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(get_current_admin)):
+def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(permission_dependency("activities.manage"))):
     
     # 🌟 2. 핵심 로직: 상태가 "PENDING"이거나, 상태값이 누락된(None) 보고서까지 모두 가져오도록 |(OR) 조건 추가
     certs = db.query(VolunteerCertification).options(joinedload(VolunteerCertification.volunteer), joinedload(VolunteerCertification.user)).filter(
@@ -122,7 +124,7 @@ def get_my_comments(db: Session = Depends(get_db), current_user: User = Depends(
     # Comment 모델이 존재하는 경우, 조인해서 글 제목까지 가져오기
     try:
         comments_with_posts = db.query(Comment, Post.title).join(Post, Comment.post_id == Post.id)\
-                                .filter(Comment.user_id == current_user.id)\
+                                .filter(Comment.user_id == current_user.id, Comment.deleted.is_(False))\
                                 .order_by(Comment.created_at.desc()).all()
         result = []
         for comment, post_title in comments_with_posts:

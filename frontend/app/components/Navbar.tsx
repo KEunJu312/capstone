@@ -78,7 +78,7 @@ export default function Navbar() {
           const data = await res.json();
           if (localStorage.getItem("token") !== token) return;
           setIsLoggedIn(true);
-          setIsAdmin(data?.is_admin === true);
+          setIsAdmin(data?.is_admin === true || Boolean(data?.permissions?.length));
           await fetchNotifications(token);
         }
       } catch (e) {
@@ -155,7 +155,7 @@ export default function Navbar() {
     { href: "/volunteers", label: "지역 참여" },
     { href: "/missions", label: "데일리 미션" },
     { href: "/shop", label: "포인트 상점" },
-    ...(isAdmin ? [{ href: "/admin", label: "관리자" }] : []),
+    ...(isAdmin ? [{ href: "/admin/tools", label: "관리자" }] : []),
   ];
 
   return (

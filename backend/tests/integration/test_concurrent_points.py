@@ -116,10 +116,10 @@ def test_concurrent_purchase_cannot_overspend(committed_rows):
         assert db.query(models.PointHistory).filter_by(user_id=user_id).one().amount==-60
 
 
-def test_concurrent_approval_only_rewards_once(committed_rows):
+def test_concurrent_approval_only_rewards_once(committed_rows, committed_reviewer):
     from types import SimpleNamespace
     user_id,_,verification_id,*_ = committed_rows
-    assert race(lambda db: approve_mission(verification_id,db,SimpleNamespace(id=user_id,is_admin=True))) == [200,400]
+    assert race(lambda db: approve_mission(verification_id,db,SimpleNamespace(id=committed_reviewer,is_admin=True))) == [200,400]
     with Session(engine) as db:
         assert db.get(models.User,user_id).total_point == 130
         assert db.query(models.PointHistory).filter_by(user_id=user_id).count()==1
@@ -241,7 +241,7 @@ def test_concurrent_different_email_signup_for_same_person_creates_one_account(c
             db.commit()
 
 
-def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows):
+def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows, committed_reviewer):
     from app.routers import volunteers
     user_id, _, _, _, region_id = committed_rows
     with Session(engine) as db:
@@ -261,7 +261,7 @@ def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows):
             try:
                 if approve:
                     from types import SimpleNamespace
-                    volunteers.approve_certification(cert_id, db, SimpleNamespace(is_admin=True))
+                    volunteers.approve_certification(cert_id, db, SimpleNamespace(id=committed_reviewer, is_admin=True))
                 else:
                     volunteers.cancel_volunteer_application(vol_id, db, user)
                 return 200
@@ -280,7 +280,7 @@ def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows):
                 volunteers.create_certification_with_file(vol_id, '다시 참여', None, db, user)
                 cert = db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).one()
                 from types import SimpleNamespace
-                volunteers.approve_certification(cert.id, db, SimpleNamespace(is_admin=True))
+                volunteers.approve_certification(cert.id, db, SimpleNamespace(id=committed_reviewer, is_admin=True))
             assert user.total_point == 130
             assert db.query(models.PointHistory).filter_by(user_id=user_id).count() == 1
     finally:
@@ -288,4 +288,18 @@ def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows):
             db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).delete()
             db.query(models.VolunteerApplication).filter_by(volunteer_id=vol_id).delete()
             db.query(models.Volunteer).filter_by(id=vol_id).delete()
+            db.commit()
+
+
+@pytest.fixture
+def committed_reviewer(committed_rows):
+    with Session(engine) as db:
+        reviewer = models.User(region_id=committed_rows[-1], is_admin=True)
+        db.add(reviewer); db.commit(); reviewer_id = reviewer.id
+    try:
+        yield reviewer_id
+    finally:
+        with Session(engine) as db:
+            db.query(models.MissionVerification).filter_by(reviewed_by=reviewer_id).update({'reviewed_by':None})
+            db.query(models.User).filter_by(id=reviewer_id).delete()
             db.commit()

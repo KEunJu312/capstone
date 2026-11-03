@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import Modal from "../components/Modal";
@@ -142,7 +143,7 @@ export default function VolunteerPage() {
           } else if (userRes.ok) {
             const userData = await userRes.json();
             //  하드코딩 이메일 검사 제거
-            setIsAdmin(userData.is_admin === true); 
+            setIsAdmin(can(userData, "activities.manage"));
             setCurrentUserId(userData.id);
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {
