@@ -43,8 +43,9 @@ jobs:
       - name: Workflow and shell validation
         run: >-
           docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges
+          -v "$PWD/.github/actionlint.yaml:/actionlint.yaml:ro"
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-          - < .github/workflows/ci-cd.yml
+          -config-file /actionlint.yaml - < .github/workflows/ci-cd.yml
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
@@ -102,19 +103,12 @@ jobs:
           path: frontend/jest-results.json
           retention-days: 14
 
-  deploy:
+  package:
     needs: [backend, frontend]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
-    environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
     env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
       NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
       NEXT_PUBLIC_KAKAO_MAP_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_MAP_KEY }}
     steps:
@@ -125,11 +119,8 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import os, re
+          import os
           from urllib.parse import urlsplit
-          assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', os.environ['DEPLOY_HOST']), 'Set DEPLOY_HOST'
-          assert re.fullmatch(r'[a-z_][a-z0-9_-]*', os.environ['DEPLOY_USER']), 'Set DEPLOY_USER'
-          assert os.environ['DEPLOY_PORT'].isdigit() and 0 < int(os.environ['DEPLOY_PORT']) < 65536
           url = urlsplit(os.environ['NEXT_PUBLIC_API_URL'])
           assert url.scheme == 'https' and url.hostname and not url.username, 'Set production HTTPS API URL'
           assert os.environ['NEXT_PUBLIC_KAKAO_MAP_KEY'], 'Set public JavaScript map key'
@@ -160,35 +151,60 @@ jobs:
           pathlib.Path('release/manifest.json').write_text(json.dumps({'release': release, 'commit': sha,
               'images': images, 'archive_sha256': digest}))
           PY
+          cp scripts/deploy_ec2.py release/deploy_ec2.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  deploy:
+    needs: [package]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: [self-hosted, Linux, X64, moyeoyong-production]
+    timeout-minutes: 25
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
       - name: Reject an outdated main commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import json, os, urllib.request
           request = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/git/ref/heads/main",
               headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
           with urllib.request.urlopen(request, timeout=15) as response: head = json.load(response)['object']['sha']
           assert head == os.environ['GITHUB_SHA'], 'main advanced; deploy the latest successful run instead'
           PY
-      - name: Transfer and deploy with pinned SSH host key
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capstone-release-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy verified images locally on EC2
         shell: bash
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           umask 077
-          test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
-          sshdir=$(mktemp -d)
-          trap 'rm -rf -- "$sshdir"' EXIT
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$sshdir/key"
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$sshdir/known_hosts"
           release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          target="$DEPLOY_USER@$DEPLOY_HOST"
+          downloaded="$RUNNER_TEMP/capstone-release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           incoming="/home/ubuntu/capstone-incoming/$release"
-          options=(-i "$sshdir/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$sshdir/known_hosts" -o ConnectTimeout=15)
-          ssh "${options[@]}" -p "$DEPLOY_PORT" "$target" "umask 077; mkdir -p '$incoming'"
-          scp "${options[@]}" -P "$DEPLOY_PORT" release/images.tar.gz release/manifest.json scripts/deploy_ec2.py "$target:$incoming/"
-          ssh "${options[@]}" -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -p "$DEPLOY_PORT" "$target" \
-            "sudo -n systemd-run --unit='capstone-deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT' --wait --property=Type=exec python3 '$incoming/deploy_ec2.py' '$incoming'"
+          python3 - "$downloaded" <<'PY'
+          import json, os, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          expected = f"{os.environ['GITHUB_SHA']}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          assert re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', expected)
+          data = json.loads((root / 'manifest.json').read_text())
+          assert data['release'] == expected and data['commit'] == os.environ['GITHUB_SHA']
+          assert {p.name for p in root.iterdir()} == {'manifest.json', 'images.tar.gz', 'deploy_ec2.py'}
+          assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          PY
+          mkdir -p /home/ubuntu/capstone-incoming
+          mkdir -m 700 "$incoming"
+          mv "$downloaded/manifest.json" "$downloaded/images.tar.gz" "$downloaded/deploy_ec2.py" "$incoming/"
+          sudo -n systemd-run --unit="capstone-deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --wait --property=Type=exec python3 "$incoming/deploy_ec2.py" "$incoming"
