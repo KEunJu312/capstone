@@ -1,6 +1,6 @@
 {
   "date": "2026-11-03",
-  "commit": "1ae1789d3d3f325d29029b314d7ba3f56b2019f5",
+  "commit": "3d9ddb2991dbc722e0f41451f14ed8e6e70ac366",
   "basis": "SQLAlchemy metadata; not live production data",
   "models_sha256": "5fa36106c69d92c278d482be94d4c0923902ab1997f4c4e4849092b37892ef26",
   "tables": [
