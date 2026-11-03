@@ -76,7 +76,7 @@ class DeploymentSafety(unittest.TestCase):
                     d.verified_image_id(image, SHA, path)
 
     def test_deploy_failures_restore_apps_and_only_success_changes_current_pointer(self):
-        for failing_step in ('backup', 'migrate', 'ready', None):
+        for failing_step in ('backup', 'migrate', 'ready', 'environment', None):
             with self.subTest(step=failing_step), tempfile.TemporaryDirectory() as root, ExitStack() as stack:
                 root = Path(root); incoming_root = root / 'incoming'; incoming_root.mkdir()
                 previous = root / 'previous'; previous.mkdir()
@@ -92,13 +92,24 @@ class DeploymentSafety(unittest.TestCase):
                 stack.enter_context(patch.object(d, 'INCOMING', incoming_root))
                 stack.enter_context(patch.object(d, 'RELEASES', root / 'releases'))
                 stack.enter_context(patch.object(d, 'preflight', return_value=(old, {'db': 'db-id', 'moyeoyong-proxy': 'proxy-id'})))
+                started = False
                 def inspection(name):
-                    if name in old: return old[name]
+                    if name in old:
+                        if not started: return old[name]
+                        current_container = copy.deepcopy(old[name])
+                        current_container['Config']['Env'].append('PYTHONUNBUFFERED=1')
+                        if failing_step == 'environment':
+                            current_container['Config']['Env'].append('UNTESTED_RUNTIME_SETTING=1')
+                        return current_container
                     if name in ('db', 'moyeoyong-proxy'): return {'Id': 'db-id' if name == 'db' else 'proxy-id'}
-                    return {'Id': 'sha256:' + 'c' * 64, 'Config': {'Labels': {'org.opencontainers.image.revision': SHA}}}
+                    return {'Id': 'sha256:' + 'c' * 64, 'Config': {'Env': ['PYTHONUNBUFFERED=1'],
+                                                                'Labels': {'org.opencontainers.image.revision': SHA}}}
                 stack.enter_context(patch.object(d, 'inspect', side_effect=inspection))
                 stack.enter_context(patch.object(d, 'sql', return_value='u121_private_messages'))
-                run = stack.enter_context(patch.object(d, 'run'))
+                def command(args, **kwargs):
+                    nonlocal started
+                    if args[:2] == ['docker', 'compose'] and 'up' in args: started = True
+                run = stack.enter_context(patch.object(d, 'run', side_effect=command))
                 restore = stack.enter_context(patch.object(d, 'restore'))
                 for step in ('backup', 'migrate', 'ready'):
                     effect = RuntimeError('injected failure') if step == failing_step else (
@@ -116,12 +127,13 @@ class DeploymentSafety(unittest.TestCase):
                     self.assertTrue(compose)
                     self.assertTrue(all(cmd[3] == 'capstone-' + saved['rollback_suffix'] for cmd in compose))
                     continue
-                with self.assertRaisesRegex(RuntimeError, 'injected failure'): d.deploy(incoming)
+                error = 'Runtime environment changed' if failing_step == 'environment' else 'injected failure'
+                with self.assertRaisesRegex(RuntimeError, error): d.deploy(incoming)
                 restore.assert_called_once()
-                self.assertEqual(restore.call_args.args[1], list(d.APPS) if failing_step == 'ready' else [])
+                self.assertEqual(restore.call_args.args[1], list(d.APPS) if failing_step in ('ready', 'environment') else [])
                 self.assertEqual(current.resolve(), previous)
                 commands = [call.args[0] for call in run.call_args_list]
-                if failing_step != 'ready':
+                if failing_step not in ('ready', 'environment'):
                     self.assertFalse(any('up' in command for command in commands))
                 self.assertFalse((root / 'releases' / data['release'] / 'manifest.json').exists())
 

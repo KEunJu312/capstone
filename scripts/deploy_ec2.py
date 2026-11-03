@@ -270,7 +270,9 @@ def deploy(incoming):
                 current = inspect(name)
                 if current['Image'] != config['services'][name]['image']:
                     raise RuntimeError('Running image does not match the release')
-                if set(current['Config']['Env']) != set(old[name]['Config']['Env']):
+                expected_env = environment(inspect(config['services'][name]['image']))
+                expected_env.update(environment(old[name]))
+                if environment(current) != expected_env:
                     raise RuntimeError('Runtime environment changed unexpectedly')
                 for key in ('PortBindings', 'RestartPolicy', 'LogConfig'):
                     if current['HostConfig'][key] != old[name]['HostConfig'][key]:
