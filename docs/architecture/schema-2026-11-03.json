@@ -1,0 +1,2886 @@
+{
+  "date": "2026-11-03",
+  "commit": "b6561de5276696804e04d1b827a32f50fc03a97c",
+  "basis": "SQLAlchemy metadata; not live production data",
+  "models_sha256": "5fa36106c69d92c278d482be94d4c0923902ab1997f4c4e4849092b37892ef26",
+  "tables": [
+    {
+      "table": "account_challenges",
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "target_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "purpose",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "code_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "consumed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "context",
+          "type": "JSON",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_account_challenges_request_hash",
+          "columns": [
+            "request_hash"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_account_challenges_target_hash",
+          "columns": [
+            "target_hash"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "api_metrics",
+      "columns": [
+        {
+          "name": "hour",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "method",
+          "type": "VARCHAR(10)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "route",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "total_ms",
+          "type": "FLOAT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "max_ms",
+          "type": "FLOAT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "auth_grants",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "purpose",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "browser_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_auth_grants_expires_at",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "comments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_anonymous",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_comments_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "daily_missions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reward_points",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "mission_date",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "scheduled_publish_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_daily_missions_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_daily_missions_mission_date",
+          "columns": [
+            "mission_date"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "idempotency_records",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "key",
+          "type": "VARCHAR(128)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "response_json",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "issue_briefs",
+      "columns": [
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "observed_on",
+          "type": "DATE",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "affected",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "desired_change",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "success_criterion",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "issue_contributions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "observed_on",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_contributions_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_follows",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reminder_opt_in",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_follows_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_follows_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_follows_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_histories",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_histories_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_histories_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_outcome_checks",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "outcome_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "issue_outcomes.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "result",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "observed_on",
+          "type": "DATE",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "review_status",
+          "type": "VARCHAR(20)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "review_note",
+          "type": "TEXT",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reviewed_by",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "reviewed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_outcome_checks_outcome_id",
+          "columns": [
+            "outcome_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_outcome_checks_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_outcomes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "result",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "action",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "before",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "after",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "observed_on",
+          "type": "DATE",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "next_check_on",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "volunteer_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "volunteers.id"
+          ]
+        },
+        {
+          "name": "evidence_url",
+          "type": "VARCHAR(2000)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_outcomes_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_outcomes_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_review_versions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "editor_role",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "fingerprint",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "payload",
+          "type": "JSON",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_review_versions_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_review_versions_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "issue_submissions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "stage",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "agency",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "recorded_on",
+          "type": "DATE",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "summary",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_issue_submissions_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_issue_submissions_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "mission_verifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "mission_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "daily_missions.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "photo_url",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "mission_date",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "submitted_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reviewed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reviewed_by",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "reject_reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_mission_verifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "news_articles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "query",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "link",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "link_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "published_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "fetched_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_news_articles_query",
+          "columns": [
+            "query"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_news_articles_query_published_at_id",
+          "columns": [
+            "query",
+            "published_at",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "news_feedback",
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "news_articles.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "regions.id"
+          ]
+        },
+        {
+          "name": "reaction",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "analytics_allowed",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_news_feedback_region_updated",
+          "columns": [
+            "region_id",
+            "updated_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_news_feedback_user",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "news_sync_runs",
+      "columns": [
+        {
+          "name": "run_date",
+          "type": "VARCHAR(10)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "completed_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "notifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "message",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_read",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "link",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "dedupe_key",
+          "type": "VARCHAR(160)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_notifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_notifications_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "pipeline_jobs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(30)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "job_key",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "requested_by",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "available_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "locked_until",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "completed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "result_count",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "error_code",
+          "type": "VARCHAR(80)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_pipeline_ready",
+          "columns": [
+            "status",
+            "available_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "platform_notices",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "pinned",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "point_histories",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_point_histories_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "point_logs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_point_logs_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "post_likes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "posts.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_post_likes_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "posts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "regions.id"
+          ]
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_type",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "issue_status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_notice",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_anonymous",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_posts_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "price",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_products_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_products_name",
+          "columns": [
+            "name"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "purchases",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "products.id"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_used",
+          "type": "BOOLEAN",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "total_amount",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "remaining_balance",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_purchases_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "regions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_regions_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "reports",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "post_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "admin_memo",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "processed_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_reports_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_reports_post_id",
+          "columns": [
+            "post_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_reports_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "role_audits",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "actor_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "target_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "previous_role",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "new_role",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_role_audits_created_at",
+          "columns": [
+            "created_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "security_windows",
+      "columns": [
+        {
+          "name": "key",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_security_windows_expires_at",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "support_replies",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "ticket_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "support_tickets.id"
+          ]
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_support_replies_ticket_id",
+          "columns": [
+            "ticket_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "support_tickets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(32)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_read_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_support_tickets_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "user_preferences",
+      "columns": [
+        {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "target_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "blocked",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "hidden",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "table": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "password",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "regions.id"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "total_point",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "nickname",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "profile_image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "nickname_updated_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "phone_number",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR(2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "phone_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "email_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "identity_reference_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "identity_verification_method",
+          "type": "VARCHAR(20)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "session_version",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "residence_verified_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "residence_region_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "consented_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "consent_version",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "location_consent_version",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "login_provider",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "social_id",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "is_admin",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "staff_role",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "interests",
+          "type": "JSON",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "analytics_opt_in",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_users_email",
+          "columns": [
+            "email"
+          ],
+          "unique": true
+        },
+        {
+          "name": "ix_users_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_users_social_id",
+          "columns": [
+            "social_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_users_identity_reference_hash",
+          "columns": [
+            "identity_reference_hash"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_users_verified_phone",
+          "columns": [
+            "phone_number"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "table": "volunteer_applications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "volunteer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "volunteers.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_volunteer_applications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "volunteer_certifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "volunteer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "volunteers.id"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "image_url",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reject_reason",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_volunteer_certifications_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "volunteers",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "service_category",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "location_address",
+          "type": "VARCHAR(300)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "latitude",
+          "type": "FLOAT",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "longitude",
+          "type": "FLOAT",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "capacity",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "start_date",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "end_date",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "activity_type",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reward_point",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "users.id"
+          ]
+        },
+        {
+          "name": "region_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            "regions.id"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "issue_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_volunteers_id",
+          "columns": [
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "table": "withdrawals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": []
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "account_label",
+          "type": "VARCHAR(300)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "login_provider",
+          "type": "VARCHAR(16)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "email_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "social_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "identity_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(24)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "detail",
+          "type": "VARCHAR(500)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        },
+        {
+          "name": "rejoin_available_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": []
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_withdrawals_email_hash",
+          "columns": [
+            "email_hash"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_withdrawals_identity_hash",
+          "columns": [
+            "identity_hash"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_withdrawals_rejoin_available_at",
+          "columns": [
+            "rejoin_available_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_withdrawals_social_hash",
+          "columns": [
+            "social_hash"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

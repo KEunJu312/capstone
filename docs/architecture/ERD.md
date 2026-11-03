@@ -80,3 +80,8 @@ erDiagram
 ```
 
 `(post_id,user_id,kind)` UNIQUE, `issue_contributions.post_id` 인덱스. 세 외래 키 모두 ON DELETE CASCADE. 기존 `volunteers.issue_id → posts.id` 연결을 재사용하며 중복 봉사 연결 테이블을 만들지 않는다.
+
+
+## 2026-11-03 추가
+
+최신 39개 테이블 모델은 [2026-11-03 전체 Mermaid](ERD-2026-11-03.mmd)와 [필드·FK·인덱스 JSON](schema-2026-11-03.json)을 기준으로 본다. r118의 5개 신규 테이블과 기존 컬럼/인덱스 보완은 [그림](service-completion.html)에 정리했다. 기존 도식은 당시 스냅샷으로 보존한다.
