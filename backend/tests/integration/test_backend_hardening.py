@@ -63,12 +63,12 @@ def test_news_reads_db_only_and_normalizes_provider(client, db_session, monkeypa
     monkeypatch.setattr(news.requests,'get', forbidden)
     now = datetime.now(timezone.utc)
     row = news.normalize({'title':'<b>동네</b> &amp; 소식','originallink':'https://example.test/news/1',
-        'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'},'테스트 뉴스', now)
+        'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'},'용인시', now)
     db_session.add(models.NewsArticle(**row));db_session.flush()
     result = client.get('/news',params={'query':'테스트 뉴스'})
     assert result.status_code == 200
     assert result.json()[0]['title'] == '동네 & 소식'
-    assert client.get('/news',params={'query':'unknown'}).json() == []
+    assert client.get('/news',params={'query':'unknown'}).json() == result.json()
     with pytest.raises(ValueError):
         news.normalize({'title':'뉴스','link':'javascript:alert(1)','pubDate':'bad'},'q',now)
 
@@ -98,9 +98,9 @@ def test_news_upsert_and_provider_failure_preserve_cache(db_session, monkeypatch
             return {'items':[{'title':'<b>새 뉴스</b>', 'link':'https://example.test/batch',
                               'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'}]}
     monkeypatch.setattr(news.requests,'get',lambda *a,**k: Response())
-    assert news.collect_news()['upserted'] == 1
+    assert news.collect_news()['upserted'] == len(news.configured_queries())
     assert news.collect_news()['status'] == 'already_completed'
-    assert news.collect_news(force=True)['upserted'] == 1
+    assert news.collect_news(force=True)['upserted'] == len(news.configured_queries())
     assert db_session.query(models.NewsArticle).filter_by(query='batch-test').count() == 1
     def unavailable(*a,**k):
         raise news.requests.Timeout('provider unavailable')

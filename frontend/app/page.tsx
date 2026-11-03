@@ -1,6 +1,7 @@
 "use client";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
-import { externalLink } from "./lib/safe-links";
+import LocalNews from "./components/LocalNews";
+import CommunityReturn from "./components/CommunityReturn";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -35,13 +36,6 @@ interface Volunteer {
   reward_point: number;
 }
 
-interface NewsItem {
-  id: number;
-  title: string;
-  link: string;
-  date: string;
-}
-
 interface Region {
   id: number;
   name: string;
@@ -56,7 +50,6 @@ function getItems<T>(response: unknown): T[] {
 }
 
 export default function HomePage() {
-  const [recentNews, setRecentNews] = useState<NewsItem[]>([]);
   const [hotIssues, setHotIssues] = useState<Post[]>([]);
   const [regionNames, setRegionNames] = useState<Record<number, string>>({});
   const [regionName, setRegionName] = useState("용인시");
@@ -104,15 +97,7 @@ export default function HomePage() {
       setRegionName(selectedRegionName);
 
       const regionQuery = regionId === null ? "" : `?region_id=${regionId}`;
-      const newsQuery = selectedRegionName === "용인시" ? "용인시" : `${selectedRegionName} 뉴스`;
       const requests = [
-        fetchJson<unknown>(
-          `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent(newsQuery)}`,
-        )
-          .then((data) => {
-            if (isActive) setRecentNews(Array.isArray(data) ? data as NewsItem[] : []);
-          })
-          .catch((error: unknown) => console.error("뉴스 불러오기 실패:", error)),
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts/hot`)
           .then((data) => {
             if (isActive) setHotIssues(Array.isArray(data) ? data as Post[] : []);
@@ -200,22 +185,11 @@ export default function HomePage() {
             </section>
           ))}
 
-          <section className="home-card">
-            <header><h2>오늘의 지역 뉴스</h2></header>
-            <ul>
-              {recentNews.map((news) => (
-                <li key={news.id}>
-                  <a className="home-row" href={externalLink(news.link) || "#"} target="_blank" rel="noopener noreferrer">
-                    <span className="home-item">{news.title}</span>
-                          </a>
-                </li>
-              ))}
-            </ul>
-            {!recentNews.length && <p className="home-empty">등록된 뉴스가 없습니다.</p>}
-          </section>
+          <LocalNews />
         </div>
 
         <aside className="home-stack" aria-label="미션과 주민 활동">
+          <CommunityReturn />
           <HomeMissionWidget />
           <section className="home-card">
             <header>

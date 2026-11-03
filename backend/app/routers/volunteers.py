@@ -1,3 +1,4 @@
+from app.permissions import has_permission, permission_dependency
 from app.security import require_community_access
 from datetime import datetime
 
@@ -86,7 +87,7 @@ def create_volunteer(
 ):
     # 🌟 하드코딩 제거: DB의 진짜 is_admin 값을 확인
     require_community_access(current_user)
-    if not current_user.is_admin:
+    if not has_permission(current_user, "activities.manage"):
         vol_in.activity_type = "COMMUNITY"
         vol_in.reward_point = 0
 
@@ -108,7 +109,7 @@ def promote_volunteer(
     volunteer_id: int,
     req: PromoteRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(permission_dependency("activities.manage"))
 ):
 
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
@@ -227,7 +228,7 @@ def get_volunteer_status(volunteer_id: int, db: Session = Depends(get_db), viewe
 def delete_volunteer(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
-    if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
+    if vol.user_id != current_user.id and not has_permission(current_user, "activities.manage"): # 🌟 수정됨
         raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
     images = [url for (url,) in db.query(VolunteerCertification.image_url).filter_by(volunteer_id=volunteer_id).all()]
     db.delete(vol)
@@ -243,7 +244,7 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
-    if vol.user_id != current_user.id and not current_user.is_admin: # 🌟 수정됨
+    if vol.user_id != current_user.id and not has_permission(current_user, "activities.manage"): # 🌟 수정됨
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
 
     start = vol_in.start_date if vol_in.start_date is not None else vol.start_date
@@ -278,12 +279,12 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
-    if not current_user.is_admin and vol.user_id != current_user.id:
+    if not has_permission(current_user, "activities.manage") and vol.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="활동 마감 권한이 없습니다.")
     if vol.status == "COMPLETED":
         raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
 
-    if vol.activity_type == "OFFICIAL" and not current_user.is_admin:
+    if vol.activity_type == "OFFICIAL" and not has_permission(current_user, "activities.manage"):
         raise HTTPException(status_code=403, detail="공식 활동의 마감은 관리자만 가능합니다.")
 
     # 🌟 활동 상태를 '마감(COMPLETED)'으로만 변경합니다.
@@ -343,7 +344,7 @@ def create_certification_with_file(
 @router.get("/{volunteer_id}/certifications", response_model=List[VolunteerCertificationResponse])
 def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     query = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id)
-    if not current_user.is_admin: # 🌟 수정됨
+    if not has_permission(current_user, "activities.manage"): # 🌟 수정됨
         query = query.filter(VolunteerCertification.user_id == current_user.id)
     return query.all()
 
@@ -351,11 +352,13 @@ def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current
 @router.post("/certifications/{cert_id}/approve")
 def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     # 🌟 관리자 계정(이메일)도 통과하도록 예외 처리 추가
-    if not (current_user.is_admin):
+    if not (has_permission(current_user, "activities.manage")):
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     # (내용 기존 동일)
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()
     if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
+    if cert.user_id == current_user.id:
+        raise HTTPException(403, "본인의 활동 인증은 다른 운영자가 승인해야 합니다.")
     if cert.status != "PENDING": raise HTTPException(status_code=400, detail="대기 중인 인증만 승인할 수 있습니다.")
     vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
@@ -382,7 +385,7 @@ def reject_certification(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    if not current_user.is_admin:
+    if not has_permission(current_user, "activities.manage"):
         raise HTTPException(status_code=403, detail="권한이 없습니다.")
 
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()

@@ -34,10 +34,10 @@ export default function CommunityDragon() {
   }, [attempt]);
 
   const STAGES = [
-    { threshold: 0, name: "신비한 용의 알", image: "/용_알.png", color: "text-blue-500", desc: "주민들의 따뜻한 관심으로 알을 품어주세요! (방치하면 에너지가 떨어져요)" },
-    { threshold: 100000, name: "깨어나는 아기 용", image: "/용_알에서깸.png", color: "text-indigo-500", desc: "알에 금이 가고 있어요! 조금만 더 힘을 모아주세요." },
-    { threshold: 300000, name: "활기찬 꼬마 용", image: "/용_알에서나옴2.png", color: "text-blue-600", desc: "짜잔! 꼬마 용이 태어나 우리 동네를 응원하고 있어요." },
-    { threshold: 1000000, name: "늠름한 어른 용", image: "/용_어른3.png", color: "text-blue-700", desc: "와우! 어른 용이 우리 동네를 지켜주러 왔어요." }
+    { threshold: 0, name: "신비한 용의 알", image: "/용_알.png", color: "text-blue-500", desc: "승인된 참여로 함께 키워요. 쉬어도 모은 에너지는 줄어들지 않아요." },
+    { threshold: 100, name: "깨어나는 아기 용", image: "/용_알에서깸.png", color: "text-indigo-500", desc: "알에 금이 가고 있어요! 조금만 더 힘을 모아주세요." },
+    { threshold: 500, name: "활기찬 꼬마 용", image: "/용_알에서나옴2.png", color: "text-blue-600", desc: "짜잔! 꼬마 용이 태어나 우리 동네를 응원하고 있어요." },
+    { threshold: 2000, name: "늠름한 어른 용", image: "/용_어른3.png", color: "text-blue-700", desc: "와우! 어른 용이 우리 동네를 지켜주러 왔어요." }
   ];
 
   const currentStageIndex = STAGES.findLastIndex(stage => dragonPoint >= stage.threshold) !== -1 

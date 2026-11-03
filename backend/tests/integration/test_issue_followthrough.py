@@ -30,7 +30,7 @@ def outcome():
 
 
 def observation(result="IMPROVED"):
-    return {"result": result, "content": "같은 장소를 직접 확인함", "observed_on": "2026-01-03"}
+    return {"result": result, "content": "같은 장소를 직접 확인함", "observed_on": "2026-01-09"}
 
 
 def test_review_permissions_versions_conflicts_and_export(client, db_session, case):

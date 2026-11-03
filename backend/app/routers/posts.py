@@ -1,3 +1,4 @@
+from app.permissions import has_permission, permission_dependency
 from app.security import require_community_access
 import requests, math
 from app.models import Report
@@ -94,7 +95,7 @@ def create_post_with_image(
 def save_post(post, db, current_user, image=None):
     # 🌟 [수정] 일반 유저가 공지사항 작성을 시도하면 서버 단에서 강력 차단
     require_community_access(current_user)
-    if post.is_notice and not current_user.is_admin:
+    if post.is_notice and not has_permission(current_user, "posts.moderate"):
         raise HTTPException(status_code=403, detail="공지사항은 관리자만 작성할 수 있습니다.")
 
     image_path = None
@@ -120,7 +121,7 @@ def save_post(post, db, current_user, image=None):
         issue_status=initial_status,   
         user_id=current_user.id,
         region_id=current_user.region_id,
-        is_notice=post.is_notice if current_user.is_admin else False, # 🌟 id == 1 대신 is_admin 사용
+        is_notice=post.is_notice if has_permission(current_user, "posts.moderate") else False, # 🌟 id == 1 대신 is_admin 사용
         is_anonymous=post.is_anonymous
     )
     
@@ -225,7 +226,7 @@ def update_post(
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     
     # 🌟 [수정] id == 1 검사를 is_admin 으로 변경
-    if post.user_id != current_user.id and not current_user.is_admin:
+    if post.user_id != current_user.id and not has_permission(current_user, "posts.moderate"):
         raise HTTPException(status_code=403, detail="수정 권한이 없습니다.")
     
     if post_in.title is not None:
@@ -252,11 +253,11 @@ def delete_post(
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
     
-    if post.user_id != current_user.id and not current_user.is_admin:
+    if post.user_id != current_user.id and not has_permission(current_user, "posts.moderate"):
         raise HTTPException(status_code=403, detail="게시글 삭제 권한이 없습니다.")
 
     # 🌟 관리자가 남의 글을 삭제할 경우 알림(Notification) 남기기
-    if current_user.is_admin and post.user_id != current_user.id:
+    if has_permission(current_user, "posts.moderate") and post.user_id != current_user.id:
         notif = Notification(
             user_id=post.user_id,
             message=f"🚨 회원님의 게시글 '{post.title[:10]}...'이(가) 관리자에 의해 삭제되었습니다. 사유: {reason}",
@@ -338,11 +339,11 @@ def delete_comment(
     if not comment:
         raise HTTPException(status_code=404, detail="댓글을 찾을 수 없습니다.")
         
-    if comment.user_id != current_user.id and not current_user.is_admin:
+    if comment.user_id != current_user.id and not has_permission(current_user, "posts.moderate"):
         raise HTTPException(status_code=403, detail="삭제 권한이 없습니다.")
     
     # 🌟 관리자가 남의 댓글을 삭제할 경우 알림 남기기
-    if current_user.is_admin and comment.user_id != current_user.id:
+    if has_permission(current_user, "posts.moderate") and comment.user_id != current_user.id:
         notif = Notification(
             user_id=comment.user_id,
             message=f"🚨 회원님의 댓글 '{comment.content[:10]}...'이(가) 삭제 조치되었습니다. 사유: {reason}",
@@ -410,7 +411,7 @@ def update_issue_status(
     post = db.query(Post).filter(Post.id == post_id).populate_existing().with_for_update().first()
     if not post:
         raise HTTPException(404, "게시글을 찾을 수 없습니다.")
-    if not current_user.is_admin:
+    if not has_permission(current_user, "posts.moderate"):
         raise HTTPException(403, "관리자만 이슈 상태를 변경할 수 있습니다.")
     if post.post_type != "ISSUE" or post.is_notice:
         raise HTTPException(400, "생활 의견 게시글만 상태를 변경할 수 있습니다.")
@@ -431,7 +432,7 @@ def update_issue_status(
 @router.get("/admin/stats")
 def get_admin_stats(
     db: Session = Depends(get_db), 
-    admin: User = Depends(get_current_admin) # 🌟 get_current_admin이 알아서 admin@test.com인지 검사해 줍니다.
+    admin: User = Depends(permission_dependency("posts.moderate")) # 🌟 get_current_admin이 알아서 admin@test.com인지 검사해 줍니다.
 ):
 
     total_posts = db.query(Post).count()
@@ -526,7 +527,7 @@ def report_post(
 @router.get("/admin/reports")
 def get_admin_reports(
     db: Session = Depends(get_db), 
-    admin: User = Depends(get_current_admin) # 🌟 여기도 똑같이 적용
+    admin: User = Depends(permission_dependency("posts.moderate")) # 🌟 여기도 똑같이 적용
 ):
 
     reports = db.query(Report, Post).outerjoin(Post, Post.id == Report.post_id).filter(Report.status == "PENDING").order_by(Report.created_at.desc()).all()
@@ -594,9 +595,9 @@ def process_report(
     action: str, # "REJECT" (반려) 또는 "RESOLVE" (삭제 및 승인)
     admin_memo: str = "",
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin) # 🌟 핵심: current_user 대신 get_current_admin 사용
+    admin: User = Depends(permission_dependency("posts.moderate")) # 🌟 핵심: current_user 대신 get_current_admin 사용
 ):
-    # (과거에 있던 if not current_user.is_admin: raise 403 부분 삭제됨)
+    # (과거에 있던 if not has_permission(current_user, "posts.moderate"): raise 403 부분 삭제됨)
 
     report = db.query(Report).filter(Report.id == report_id).first()
     if not report:

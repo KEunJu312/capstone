@@ -35,6 +35,8 @@ export function emptyHomeResponses(url: string | URL | Request): Response {
     return jsonResponse({ items: [], total_pages: 1 });
   }
   if (path.includes("/regions")) return jsonResponse([]);
+  if (path.includes("/users/me/interests")) return jsonResponse({interests: [], analytics_opt_in: false, topics: {HOBBY: "취미·체험"}});
+  if (path.includes("/community/me")) return jsonResponse({approved_activities:0, next_goal:1, notice:"참여 기록", followups:[], activities:[]});
   if (path.includes("/users/me")) return jsonResponse({ is_admin: false });
   if (path.includes("/missions/daily")) {
     return jsonResponse({ mission: null, verification: null });

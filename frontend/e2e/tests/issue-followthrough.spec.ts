@@ -5,7 +5,8 @@ for (const width of [390, 1280]) {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("token", "synthetic-session-marker"));
-    let saved: any = null, revision = 0, outcome: any = null;
+    let saved: any = null, revision = 0, outcome: any = null, reminder = false;
+    const submissions: any[] = [];
     const post = { id: 1, title: "공원 입구 쓰레기", content: "산책길 통행이 불편합니다.", user_id: 7, is_owner: true, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW", is_notice: false, created_at: "2026-01-01T00:00:00", author_nickname: "시연 참여자" };
     const brief = { location: "기흥구 공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 주기 검토", revision: 1 };
     await page.route("**/*", async route => {
@@ -24,7 +25,12 @@ for (const width of [390, 1280]) {
       else if (path.endsWith("/proposal")) json = { fingerprint: "a".repeat(64), can_save: true, saved_review: saved ? { revision, stale: false, payload: saved } : null, history: [], document: { ...post, problem: post.content, ...brief, checks: ["등록된 근거 자료가 없습니다."], candidates: [{ ref: "brief:1", label: "작성자의 요청", text: "수거 주기 검토" }], sources: [], activities: [] } };
       else if (path.endsWith("/outcomes")) {
         if (req.method() === "POST") { outcome = { ...req.postDataJSON(), id: 1, can_check: false, checks: [], check_count: 0 }; json = { id: 1 }; }
-        else json = { can_edit: true, total: outcome ? 1 : 0, items: outcome ? [outcome] : [] };
+        else json = { can_edit: true, reminder_opt_in: reminder, total: outcome ? 1 : 0, items: outcome ? [outcome] : [] };
+      }
+      else if (path.endsWith("/workspace/reminder")) { reminder = req.postDataJSON().enabled; json = { enabled: reminder }; }
+      else if (path.endsWith("/workspace/submissions")) {
+        if (req.method() === "POST") submissions.push({id:submissions.length+1,...req.postDataJSON()});
+        json = {can_edit:true,total:submissions.length,items:submissions};
       }
       else if (path.endsWith("/like/status")) json = { liked: false, like_count: 0 };
       else if (path.endsWith("/follow/status")) json = { following: false, scrap_count: 0 };
@@ -64,6 +70,16 @@ for (const width of [390, 1280]) {
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole("button", { name: "결과 기록 저장" }).click();
     await expect(page.getByText("통행 가능", { exact: true })).toBeVisible();
+    await page.getByLabel("예정일에 재확인 알림 받기 (선택)").check();
+    await expect(page.getByLabel("예정일에 재확인 알림 받기 (선택)")).toBeChecked();
+    expect(reminder).toBe(true);
+    await page.getByText("기관 제출·답변 기록", {exact:true}).click();
+    await page.getByLabel("기관·부서", {exact:true}).fill("시연 기관");
+    await page.getByLabel("확인 날짜", {exact:true}).fill("2026-01-02");
+    await page.getByLabel("요약", {exact:true}).fill("담당 부서에 수거 일정 검토를 요청했습니다.");
+    await page.getByRole("button", {name:"진행 기록 저장"}).click();
+    await expect(page.getByText("기관 관련 기록을 저장했어요.")).toBeVisible();
+    await expect(page.getByText("담당 부서에 수거 일정 검토를 요청했습니다.", {exact:true})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.screenshot({ path: info.outputPath(`workflow-${width}.png`), fullPage: true });
     await page.getByRole("heading", { name: "활동 후, 무엇이 달라졌나요?" }).scrollIntoViewIfNeeded();

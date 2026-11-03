@@ -11,6 +11,9 @@ def delete_account(db, user_id, reason="OTHER", detail=""):
         raise HTTPException(404, '사용자를 찾을 수 없습니다.')
     from app.services.withdrawals import record_withdrawal
     record_withdrawal(db, user, reason, detail)
+    db.query(m.NewsFeedback).filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.query(m.IssueSubmission).filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.query(m.IssueOutcomeCheck).filter_by(reviewed_by=user_id).update({"reviewed_by": None, "review_note": None}, synchronize_session=False)
     profile_image = user.profile_image_url
     post_images = [url for (url,) in db.query(m.Post.image_url).filter(m.Post.user_id == user_id).all() if url]
     tickets = select(m.SupportTicket.id).where(m.SupportTicket.user_id == user_id)

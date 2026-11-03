@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
 import Modal from "../../components/Modal";
@@ -131,7 +132,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         if (!res.ok) throw new Error("Session unavailable");
         const data = await res.json();
         setCurrentUserId(data.id);
-        setIsAdmin(data.is_admin === true);
+        setIsAdmin(can(data, "posts.moderate"));
         await fetchData(data.id);
       }).catch(() => { setIsAdmin(false); void fetchData(0); });
   }, [postId, fetchData, router, showToast]);

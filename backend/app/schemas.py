@@ -88,13 +88,14 @@ class IssueBriefFields(PlainTextInput):
     observed_on: date
     affected: str = Field(default="", max_length=1000)
     desired_change: str = Field(default="", max_length=2000)
+    success_criterion: str = Field(default="", max_length=1000)
 
-    @field_validator("location", "affected", "desired_change", mode="before")
+    @field_validator("location", "affected", "desired_change", "success_criterion", mode="before")
     @classmethod
     def clean_brief_text(cls, value):
         return value.strip() if isinstance(value, str) else value
 
-    @field_validator("location", "affected", "desired_change")
+    @field_validator("location", "affected", "desired_change", "success_criterion")
     @classmethod
     def plain_brief_text(cls, value):
         return PlainTextInput.plain_text(value) if value else value

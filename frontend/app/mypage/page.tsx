@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readAllPages } from "../lib/api";
 import CertificationImage from "../components/CertificationImage";
@@ -25,7 +26,8 @@ interface MyInfo {
   nickname: string | null; 
   profile_image_url?: string | null;
   total_point: number; 
-  is_admin: boolean; 
+  is_admin: boolean;
+  permissions?: string[];
   created_at?: string;
   phone_number?: string | null;
   country?: string;
@@ -197,7 +199,7 @@ export default function MyPage() {
       setMyInfo(info);
       setNewNickname(info.nickname || "");
       
-      const isAdminUser = info.is_admin === true; 
+      const isAdminUser = can(info, "activities.manage");
 
       if (!initialTabSet.current) {
         const requestedTab = new URLSearchParams(window.location.search).get("tab");
@@ -352,7 +354,7 @@ export default function MyPage() {
   };
 
   const handleCompleteVolunteer = async (volunteerId: number, isOfficial: boolean) => {
-    const isAdminUser = myInfo?.is_admin === true;
+    const isAdminUser = can(myInfo, "activities.manage");
     const msg = isOfficial && isAdminUser 
       ? "이 활동을 마감하시겠습니까?\n참여 포인트는 개별 인증 승인 후 지급됩니다."
       : "모집을 조기 마감하시겠습니까?";
@@ -432,7 +434,7 @@ export default function MyPage() {
   };
 
   const backToMenu = () => {
-    setActiveTab(myInfo?.is_admin ? "ADMIN_CERTS" : "POINTS");
+    setActiveTab(can(myInfo, "activities.manage") ? "ADMIN_CERTS" : "POINTS");
     document.querySelector(".mypage-sidebar")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -454,7 +456,7 @@ export default function MyPage() {
     </div>
   );
 
-  const isAdminUser = myInfo.is_admin === true;
+  const isAdminUser = can(myInfo, "activities.manage");
   const cooldownInfo = getNicknameCooldownInfo();
 
   return (

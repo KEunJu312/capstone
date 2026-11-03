@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import VerificationNotice from "../components/VerificationNotice";
@@ -145,7 +146,7 @@ export default function PostsPage() {
             window.dispatchEvent(new Event("auth-changed"));
           } else if (userRes.ok) {
             const userData = await userRes.json();
-            setIsAdmin(userData.is_admin === true);
+            setIsAdmin(can(userData, "posts.moderate"));
             setCurrentUserId(userData.id);
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {

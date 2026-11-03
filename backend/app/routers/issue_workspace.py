@@ -1,3 +1,4 @@
+from app.permissions import has_permission
 """Resident-authored issue evidence and source-labelled proposal drafts."""
 from datetime import date, datetime
 from typing import Literal
@@ -46,14 +47,14 @@ def contributions(db, post_id, user):
 
 def brief_data(brief):
     return None if brief is None else {"location": brief.location, "observed_on": brief.observed_on,
-        "affected": brief.affected, "desired_change": brief.desired_change, "revision": brief.revision,
+        "affected": brief.affected, "desired_change": brief.desired_change, "success_criterion": brief.success_criterion, "revision": brief.revision,
         "updated_at": brief.updated_at}
 
 
 def contribution_data(row, user):
     return {"id": row.id, "kind": row.kind, "content": row.content, "observed_on": row.observed_on,
         "updated_at": row.updated_at, "mine": row.user_id == user.id,
-        "can_delete": row.user_id == user.id or user.is_admin}
+        "can_delete": row.user_id == user.id or has_permission(user, "issues.manage")}
 
 
 @router.get("/{post_id}/workspace")
@@ -61,8 +62,8 @@ def workspace(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(ge
     post = issue(db, post_id, user)
     query = contributions(db, post_id, user)
     counts = dict(query.with_entities(IssueContribution.kind, func.count(IssueContribution.id)).group_by(IssueContribution.kind).all())
-    return {"brief": brief_data(db.get(IssueBrief, post_id)), "can_edit": user.is_admin or post.user_id == user.id,
-        "can_contribute": user.is_admin or post.region_id == user.region_id,
+    return {"brief": brief_data(db.get(IssueBrief, post_id)), "can_edit": has_permission(user, "issues.manage") or post.user_id == user.id,
+        "can_contribute": has_permission(user, "issues.manage") or post.region_id == user.region_id,
         "counts": {kind: counts.get(kind, 0) for kind in KINDS},
         "participant_count": query.with_entities(IssueContribution.user_id).distinct().count(),
         "total": sum(counts.values()), "page": page,
@@ -74,7 +75,7 @@ def workspace(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(ge
 def save_brief(post_id: int, data: BriefInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     post = issue(db, post_id, user, lock=True)
     require_community_access(user)
-    if not user.is_admin and post.user_id != user.id:
+    if not has_permission(user, "issues.manage") and post.user_id != user.id:
         raise HTTPException(403, "작성자와 관리자만 문제를 정리할 수 있습니다.")
     brief = db.get(IssueBrief, post_id)
     if data.revision != (brief.revision if brief else 0):
@@ -95,7 +96,7 @@ def save_contribution(post_id: int, kind: Literal["EXPERIENCE", "EVIDENCE", "ALT
                       db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     post = issue(db, post_id, user, lock=True)
     require_community_access(user)
-    if not user.is_admin and user.region_id != post.region_id:
+    if not has_permission(user, "issues.manage") and user.region_id != post.region_id:
         raise HTTPException(403, "해당 지역으로 인증된 계정만 의견을 보탤 수 있습니다.")
     if kind in ("EXPERIENCE", "EVIDENCE") and data.observed_on is None:
         raise HTTPException(422, "경험·근거를 확인한 날짜를 입력해 주세요.")
@@ -115,7 +116,7 @@ def delete_contribution(post_id: int, contribution_id: int, db: Session = Depend
     row = db.query(IssueContribution).filter_by(id=contribution_id, post_id=post_id).first()
     if row is None:
         raise HTTPException(404, "의견을 찾을 수 없습니다.")
-    if row.user_id != user.id and not user.is_admin:
+    if row.user_id != user.id and not has_permission(user, "issues.manage"):
         raise HTTPException(403, "삭제 권한이 없습니다.")
     db.delete(row)
     db.commit()
@@ -184,7 +185,7 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
     post = db.get(Post, post_id)
     return {"text": render_document(document, now), "document": document, "fingerprint": fingerprint,
             "generated_at": now, "source_count": len(document["sources"]),
-            "can_save": user.is_admin or post.user_id == user.id,
+            "can_save": has_permission(user, "issues.manage") or post.user_id == user.id,
             "saved_review": None if latest is None else {"revision": latest.revision,
                 "stale": latest.fingerprint != fingerprint or not visible_review,
                 "payload": latest.payload if latest.fingerprint == fingerprint and visible_review else None},
@@ -228,7 +229,7 @@ def validate_review(document, fingerprint, data):
 def save_review(post_id: int, data: ReviewSave, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     post = issue(db, post_id, user, lock=True)
     require_community_access(user)
-    if not user.is_admin and post.user_id != user.id:
+    if not has_permission(user, "issues.manage") and post.user_id != user.id:
         raise HTTPException(403, "작성자와 관리자만 공동 검토본을 저장할 수 있습니다.")
     document, fingerprint = current_proposal(db, post_id, user)
     validate_review(document, fingerprint, data)
@@ -236,7 +237,7 @@ def save_review(post_id: int, data: ReviewSave, db: Session = Depends(get_db), u
     if data.revision != revision:
         raise HTTPException(409, "다른 사람이 검토본을 저장했습니다. 저장본을 다시 불러와 주세요.")
     db.add(IssueReviewVersion(post_id=post_id, revision=revision + 1, user_id=user.id,
-        editor_role="관리자" if user.is_admin else "작성자", fingerprint=fingerprint,
+        editor_role="관리자" if has_permission(user, "issues.manage") else "작성자", fingerprint=fingerprint,
         payload=data.model_dump(mode="json", exclude={"revision", "fingerprint"})))
     db.commit()
     return {"revision": revision + 1}
@@ -252,6 +253,20 @@ class OutcomeInput(PlainTextInput):
     after: str = Field(min_length=1, max_length=2000)
     observed_on: date
     next_check_on: date | None = None
+    volunteer_id: int | None = Field(default=None, gt=0)
+    evidence_url: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("evidence_url")
+    @classmethod
+    def safe_evidence(cls, value):
+        if not value:
+            return None
+        from urllib.parse import urlsplit
+        parsed = urlsplit(value)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password or any(c.isspace() for c in value):
+            raise ValueError("공개 자료의 http 또는 https 주소를 입력해 주세요.")
+        return value
+
 
     @field_validator("action", "before", "after")
     @classmethod
@@ -293,17 +308,25 @@ def outcomes(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(get
     checks.extend(c for c in check_query.filter_by(user_id=user.id) if c.id not in included)
     grouped = {}
     for c in checks:
-        grouped.setdefault(c.outcome_id, []).append({"result": c.result, "content": c.content,
+        grouped.setdefault(c.outcome_id, []).append({"id": c.id, "review_status": c.review_status, "review_note": c.review_note, "result": c.result, "content": c.content,
             "observed_on": c.observed_on, "mine": c.user_id == user.id})
     latest_id = db.query(func.max(IssueOutcome.id)).filter_by(post_id=post_id).scalar()
-    can_check = user.is_admin or user.region_id == post.region_id
+    can_check = has_permission(user, "issues.manage") or user.region_id == post.region_id
     try:
         require_community_access(user)
     except HTTPException:
         can_check = False
-    return {"can_edit": user.is_admin or post.user_id == user.id, "total": query.count(),
+    from app.models import IssueFollow, VolunteerCertification
+    following = db.query(IssueFollow).filter_by(user_id=user.id, post_id=post_id).first()
+    linked = db.query(Volunteer.id, Volunteer.title, func.count(VolunteerCertification.id)).outerjoin(
+        VolunteerCertification, (VolunteerCertification.volunteer_id == Volunteer.id) & (VolunteerCertification.status == "APPROVED")).filter(
+        Volunteer.issue_id == post_id).group_by(Volunteer.id, Volunteer.title).order_by(Volunteer.id.desc()).limit(100).all()
+    return {"can_edit": has_permission(user, "issues.manage") or post.user_id == user.id,
+        "can_review": has_permission(user, "issues.manage") and post.user_id != user.id,
+        "reminder_opt_in": bool(following and following.reminder_opt_in),
+        "activities": [{"id": i, "title": t, "approved_count": n} for i,t,n in linked], "total": query.count(),
         "items": [{"id": row.id, "result": row.result, "action": row.action, "before": row.before,
-            "after": row.after, "observed_on": row.observed_on, "next_check_on": row.next_check_on,
+            "after": row.after, "volunteer_id": row.volunteer_id, "evidence_url": row.evidence_url, "observed_on": row.observed_on, "next_check_on": row.next_check_on,
             "created_at": row.created_at, "can_check": can_check and row.id == latest_id and row.user_id != user.id,
             "check_count": counts.get(row.id, 0), "checks": grouped.get(row.id, [])} for row in rows]}
 
@@ -312,8 +335,10 @@ def outcomes(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(get
 def save_outcome(post_id: int, data: OutcomeInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     post = issue(db, post_id, user, lock=True)
     require_community_access(user)
-    if not user.is_admin and user.id != post.user_id:
+    if not has_permission(user, "issues.manage") and user.id != post.user_id:
         raise HTTPException(403, "작성자와 관리자만 활동 결과를 등록할 수 있습니다.")
+    if data.volunteer_id and not db.query(Volunteer).filter_by(id=data.volunteer_id, issue_id=post_id).first():
+        raise HTTPException(422, "이 생활 의견에 연결된 활동을 선택해 주세요.")
     row = IssueOutcome(post_id=post_id, user_id=user.id, **data.model_dump())
     db.add(row)
     # A new observation invalidates the previous resolution until checked again.
@@ -328,7 +353,7 @@ def save_outcome(post_id: int, data: OutcomeInput, db: Session = Depends(get_db)
 def check_outcome(post_id: int, outcome_id: int, data: OutcomeCheckInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     post = issue(db, post_id, user, lock=True)
     require_community_access(user)
-    if not user.is_admin and user.region_id != post.region_id:
+    if not has_permission(user, "issues.manage") and user.region_id != post.region_id:
         raise HTTPException(403, "해당 지역으로 인증된 계정만 재확인할 수 있습니다.")
     latest = db.query(IssueOutcome).filter_by(post_id=post_id).order_by(IssueOutcome.id.desc()).first()
     if latest is None or latest.id != outcome_id:
@@ -346,8 +371,104 @@ def check_outcome(post_id: int, outcome_id: int, data: OutcomeCheckInput, db: Se
     for key, value in data.model_dump().items():
         setattr(row, key, value)
     row.updated_at = datetime.utcnow()
+    row.review_status = row.review_note = row.reviewed_by = row.reviewed_at = None
     if data.result != "IMPROVED" and post.issue_status == "RESOLVED":
         from app.services.issue_progress import record_status
         record_status(db, post, "PARTICIPATING", "미개선·부분 개선·재발 관찰이 등록되어 다시 확인합니다.")
     db.commit()
     return {"saved": True}
+
+
+class ReminderInput(BaseModel):
+    enabled: bool
+
+
+@router.put("/{post_id}/workspace/reminder")
+def reminder(post_id: int, data: ReminderInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.models import IssueFollow
+    from sqlalchemy import text
+    # Share the lock with the existing scrap toggle to prevent duplicate follow rows.
+    if db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"), {"key": f"issue-follow:{user.id}:{post_id}"})
+    if data.enabled:
+        issue(db, post_id, user)
+    row = db.query(IssueFollow).filter_by(user_id=user.id, post_id=post_id).first()
+    if row is None and data.enabled:
+        row = IssueFollow(user_id=user.id, post_id=post_id)
+        db.add(row)
+    if row:
+        row.reminder_opt_in = data.enabled
+    db.commit()
+    return {"reminder_opt_in": data.enabled}
+
+
+class ReviewCheckInput(PlainTextInput):
+    status: Literal["CONFIRMED", "DISMISSED"]
+    note: str = Field(min_length=5, max_length=1000)
+
+    @field_validator("note")
+    @classmethod
+    def clean_note(cls, value):
+        return PlainTextInput.plain_text(value)
+
+
+@router.put("/{post_id}/workspace/checks/{check_id}/review")
+def review_check(post_id: int, check_id: int, data: ReviewCheckInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.permissions import require_permission
+    require_permission(user, "issues.manage")
+    post = issue(db, post_id, user, lock=True)
+    row = db.query(IssueOutcomeCheck).join(IssueOutcome).filter(IssueOutcome.post_id == post_id, IssueOutcomeCheck.id == check_id).first()
+    if row is None:
+        raise HTTPException(404, "재확인 기록을 찾을 수 없습니다.")
+    outcome = db.get(IssueOutcome, row.outcome_id)
+    if user.id in (row.user_id, outcome.user_id, post.user_id):
+        raise HTTPException(403, "본인이 작성·참여한 결과의 검토는 다른 운영자가 진행해야 합니다.")
+    if row.result == "IMPROVED":
+        raise HTTPException(422, "미개선·재발 이견만 검토할 수 있습니다.")
+    row.review_status, row.review_note = data.status, data.note
+    row.reviewed_by, row.reviewed_at = user.id, datetime.utcnow()
+    if data.status == "CONFIRMED" and post.issue_status == "RESOLVED":
+        from app.services.issue_progress import record_status
+        record_status(db, post, "PARTICIPATING", "운영자가 미개선·재발 기록을 확인했습니다.")
+    db.commit()
+    return {"review_status": row.review_status}
+
+
+class SubmissionInput(PlainTextInput):
+    stage: Literal["SUBMITTED", "RESPONDED", "FOLLOW_UP"]
+    agency: str = Field(min_length=1, max_length=100)
+    recorded_on: date
+    summary: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("agency", "summary")
+    @classmethod
+    def clean_submission(cls, value):
+        return PlainTextInput.plain_text(value)
+
+    @field_validator("recorded_on")
+    @classmethod
+    def not_future(cls, value):
+        return IssueBriefFields.not_future(value)
+
+
+@router.get("/{post_id}/workspace/submissions")
+def submissions(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.models import IssueSubmission
+    post = issue(db, post_id, user)
+    query = visible_authors(db.query(IssueSubmission).filter_by(post_id=post_id), IssueSubmission, user, db)
+    return {"can_edit": post.user_id == user.id or has_permission(user, "issues.manage"), "total": query.count(),
+        "items": [{"id": r.id, "stage": r.stage, "agency": r.agency, "recorded_on": r.recorded_on, "summary": r.summary}
+                  for r in query.order_by(IssueSubmission.id.desc()).offset((page-1)*20).limit(20)]}
+
+
+@router.post("/{post_id}/workspace/submissions", status_code=201)
+def save_submission(post_id: int, data: SubmissionInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.models import IssueSubmission
+    post = issue(db, post_id, user, lock=True)
+    require_community_access(user)
+    if user.id != post.user_id and not has_permission(user, "issues.manage"):
+        raise HTTPException(403, "작성자 또는 생활 의견 운영자만 기록할 수 있습니다.")
+    row = IssueSubmission(post_id=post_id, user_id=user.id, **data.model_dump())
+    db.add(row)
+    db.commit()
+    return {"id": row.id, "notice": "참여자가 직접 기록한 내용이며 기관의 공식 확인이 아닙니다."}

@@ -67,7 +67,7 @@ describe("홈, 알림, 내비게이션", () => {
 
     expect(await screen.findByText("지금 관심받는 이야기")).toBeInTheDocument();
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(
-      `${process.env.NEXT_PUBLIC_API_URL}/news?query=${encodeURIComponent("용인시")}`, expect.objectContaining({ signal: expect.anything() }),
+      `${process.env.NEXT_PUBLIC_API_URL}/news`, expect.objectContaining({ signal: expect.anything() }),
     ));
     expect(screen.getByRole("link", { name: "데일리 미션" })).toHaveAttribute(
       "href",
@@ -136,7 +136,7 @@ describe("홈, 알림, 내비게이션", () => {
     });
     renderWithToast(<Navbar />);
 
-    expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", "/admin");
+    expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", "/admin/tools");
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "내 계정" })).toHaveAttribute("href", "/mypage");
     expect(screen.getByRole("button", { name: "알림" })).toBeInTheDocument();

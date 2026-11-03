@@ -1,3 +1,4 @@
+from app.permissions import has_permission, permission_dependency
 from app.security import require_community_access
 from fastapi import APIRouter, Depends, HTTPException, Header, Query
 from sqlalchemy import text
@@ -28,7 +29,7 @@ def get_products(db: Session = Depends(get_db)):
 # 2. 상품 등록 (관리자 전용)
 @router.post("/products", response_model=ProductResponse)
 def create_product(product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.") 
+    if not has_permission(current_user, "shop.manage"): raise HTTPException(status_code=403, detail="관리자만 등록 가능합니다.")
     new_product = Product(**product.dict())
     db.add(new_product)
     db.commit()
@@ -104,7 +105,7 @@ def get_my_coupons(db: Session = Depends(get_db), current_user: User = Depends(g
 # 5. 상품 수정 (관리자 전용)
 @router.put("/products/{product_id}", response_model=ProductResponse)
 def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.") 
+    if not has_permission(current_user, "shop.manage"): raise HTTPException(status_code=403, detail="관리자만 수정 가능합니다.")
     db_product = db.query(Product).filter(Product.id == product_id).populate_existing().with_for_update().first()
     if not db_product: raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     db_product.name = product.name; db_product.description = product.description; db_product.price = product.price; db_product.image_url = product.image_url; db_product.category = product.category
@@ -148,10 +149,11 @@ def sync_coupons_logic(db: Session):
     items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "COUPON").update({"is_active": False})
+    existing_products = {p.name: p for p in db.query(Product).filter(Product.category == "COUPON", Product.name.in_([item["title"] for item in items])).all()}
     
     added = 0
     for item in items:
-        existing = db.query(Product).filter(Product.name == item["title"], Product.category == "COUPON").first()
+        existing = existing_products.get(item["title"])
         if existing:
             existing.price = int(item["price"] * 100)
             existing.image_url = item["thumbnail"]
@@ -175,10 +177,11 @@ def sync_locals_logic(db: Session):
     items = fetch_catalog(skip_amount)
     
     db.query(Product).filter(Product.category == "LOCAL").update({"is_active": False})
+    existing_products = {p.name: p for p in db.query(Product).filter(Product.category == "LOCAL", Product.name.in_([item["title"] for item in items])).all()}
     
     added = 0
     for item in items:
-        existing = db.query(Product).filter(Product.name == item["title"], Product.category == "LOCAL").first()
+        existing = existing_products.get(item["title"])
         if existing:
             existing.price = int(item["price"] * 100)
             existing.image_url = item["thumbnail"]
@@ -197,17 +200,21 @@ def sync_locals_logic(db: Session):
     return added
 
 # API 엔드포인트 관리자 수동 연동
-@router.post("/products/sync/coupons")
+@router.post("/products/sync/coupons", status_code=202)
 def sync_coupons_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") 
-    added = sync_coupons_logic(db)
-    return {"message": f"쿠폰 연동 완료! {added}개 추가됨"}
+    if not has_permission(current_user, "shop.manage"): raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
+    from app.services.pipeline import enqueue
+    from datetime import datetime
+    job = enqueue(db, "COUPONS", "manual:COUPONS:" + datetime.utcnow().strftime("%Y-%m-%dT%H:%M"), current_user.id)
+    return {"job_id": job.id, "status": job.status, "message": "동기화 작업을 접수했습니다. 완료까지 잠시 기다려 주세요."}
 
-@router.post("/products/sync/locals")
+@router.post("/products/sync/locals", status_code=202)
 def sync_locals_api(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    if not current_user.is_admin: raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.") 
-    added = sync_locals_logic(db)
-    return {"message": f"특산물 연동 완료! {added}개 추가됨"}
+    if not has_permission(current_user, "shop.manage"): raise HTTPException(status_code=403, detail="관리자만 접근 가능합니다.")
+    from app.services.pipeline import enqueue
+    from datetime import datetime
+    job = enqueue(db, "LOCALS", "manual:LOCALS:" + datetime.utcnow().strftime("%Y-%m-%dT%H:%M"), current_user.id)
+    return {"job_id": job.id, "status": job.status, "message": "동기화 작업을 접수했습니다. 완료까지 잠시 기다려 주세요."}
     
 # 마이페이지용: 나의 활동 내역 가져오기
 @router.get("/my/activity")
@@ -215,22 +222,24 @@ def get_my_activity(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user)
 ):
-    my_posts = db.query(Post).filter(Post.user_id == current_user.id).order_by(Post.created_at.desc()).all()
-    my_comments = db.query(Comment).filter(Comment.user_id == current_user.id).order_by(Comment.created_at.desc()).all()
+    from sqlalchemy import func
+    posts = db.query(Post).filter(Post.user_id == current_user.id)
+    comments = db.query(Comment).filter(Comment.user_id == current_user.id)
+    counts = dict(posts.with_entities(Post.post_type, func.count(Post.id)).group_by(Post.post_type).all())
+    return {"stats": {"general_count": counts.get("GENERAL", 0), "issue_count": counts.get("ISSUE", 0), "comment_count": comments.count()},
+        "general_posts": posts.filter(Post.post_type == "GENERAL").order_by(Post.id.desc()).limit(100).all(),
+        "issue_posts": posts.filter(Post.post_type == "ISSUE").order_by(Post.id.desc()).limit(100).all(),
+        "comments": comments.order_by(Comment.id.desc()).limit(100).all(), "limit": 100}
 
-    general_posts = [post for post in my_posts if post.post_type == "GENERAL"]
-    issue_posts = [post for post in my_posts if post.post_type == "ISSUE"]
 
-    return {
-        "stats": {
-            "general_count": len(general_posts),
-            "issue_count": len(issue_posts),
-            "comment_count": len(my_comments)
-        },
-        "general_posts": general_posts,
-        "issue_posts": issue_posts,
-        "comments": my_comments
-    }
+@router.get("/sync-jobs/{job_id}")
+def sync_status(job_id: int, db: Session = Depends(get_db), user: User = Depends(permission_dependency("shop.manage"))):
+    from app.models import PipelineJob
+    job = db.query(PipelineJob).filter(PipelineJob.id == job_id, PipelineJob.kind.in_(["COUPONS", "LOCALS"])).first()
+    if job is None:
+        raise HTTPException(404, "상품 수집 작업을 찾을 수 없습니다.")
+    return {"job_id": job.id, "status": job.status, "result_count": job.result_count}
+
 
 # 🌟 [새로 추가] 앱 화면용 단건 쿠폰 실시간 조회 API (폴링용)
 @router.get("/my-coupons/{coupon_id}")
@@ -254,7 +263,7 @@ def get_single_my_coupon(coupon_id: int, db: Session = Depends(get_db), current_
 @router.patch("/coupons/barcode/{barcode_value}/deduct")
 def deduct_coupon_balance_api(barcode_value: str, req: DeductRequest,
     idempotency_key: str = Header(..., alias='Idempotency-Key', min_length=8, max_length=128),
-    db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    db: Session = Depends(get_db), admin: User = Depends(permission_dependency("shop.manage"))):
     return deduct_coupon_balance(barcode_value, req, db, admin, idempotency_key)
 
 

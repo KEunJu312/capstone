@@ -21,9 +21,15 @@ if not logger.handlers:
 logger.propagate = False
 
 
+def region_query(name):
+    if name and name.startswith("경기도 용인시 ") and name.rsplit(" ", 1)[-1] in ("기흥구", "수지구", "처인구"):
+        return name + " 뉴스"
+    return "용인시"
+
+
 def configured_queries():
-    return list(dict.fromkeys(q.strip() for q in os.getenv('NEWS_QUERIES',
-        '용인시,경기도 용인시 기흥구 뉴스').split(',') if q.strip()))[:30]
+    defaults = '용인시,경기도 용인시 기흥구 뉴스,경기도 용인시 수지구 뉴스,경기도 용인시 처인구 뉴스'
+    return list(dict.fromkeys(q.strip() for q in (defaults + ',' + os.getenv('NEWS_QUERIES', '')).split(',') if q.strip()))[:30]
 
 
 def normalize(item, query, now):
@@ -51,8 +57,7 @@ def collect_news(force=False):
         run_date = now.astimezone(ZoneInfo('Asia/Seoul')).date().isoformat()
         if not force and db.get(NewsSyncRun, run_date):
             return {'status': 'already_completed', 'upserted': 0}
-        rows = []
-        for query in configured_queries():
+        def fetch(query):
             response = requests.get('https://openapi.naver.com/v1/search/news.json',
                 headers={'X-Naver-Client-Id': key, 'X-Naver-Client-Secret': secret},
                 params={'query': query, 'display': 20, 'sort': 'date'}, timeout=(3, 10))
@@ -60,11 +65,15 @@ def collect_news(force=False):
             items = response.json()['items']
             if not isinstance(items, list):
                 raise ValueError('Invalid provider payload')
-            rows.extend(normalize(item, query, now) for item in items[:20])
-        for row in rows:
-            db.execute(insert(NewsArticle).values(**row).on_conflict_do_update(
-                constraint='uq_news_query_link',
-                set_={k: row[k] for k in ('title', 'published_at', 'fetched_at')}))
+            return [normalize(item, query, now) for item in items[:20]]
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            rows = [row for batch in pool.map(fetch, configured_queries()) for row in batch]
+        rows = list({(row['query'], row['link_hash']): row for row in rows}.values())
+        if rows:
+            statement = insert(NewsArticle).values(rows)
+            db.execute(statement.on_conflict_do_update(constraint='uq_news_query_link',
+                set_={key: getattr(statement.excluded, key) for key in ('title', 'published_at', 'fetched_at')}))
         db.query(NewsArticle).filter(NewsArticle.fetched_at < now-timedelta(days=30)).delete()
         db.merge(NewsSyncRun(run_date=run_date, completed_at=now))
         db.commit()

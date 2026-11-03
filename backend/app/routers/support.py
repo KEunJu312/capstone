@@ -1,3 +1,4 @@
+from app.permissions import has_permission, permission_dependency
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -52,7 +53,7 @@ def ticket_data(row, db, admin=False):
 
 def owned_ticket(ticket_id, db, user):
     row = db.query(SupportTicket).filter(SupportTicket.id == ticket_id).with_for_update().first()
-    if not row or (row.user_id != user.id and not user.is_admin):
+    if not row or (row.user_id != user.id and not has_permission(user, "support.manage")):
         raise HTTPException(404, "문의를 찾을 수 없습니다.")
     return row
 
@@ -64,14 +65,14 @@ def notices(db: Session = Depends(get_db)):
 
 
 @router.post("/admin/notices")
-def create_notice(payload: NoticeInput, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def create_notice(payload: NoticeInput, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("notices.manage"))):
     row = PlatformNotice(**payload.model_dump(), author_id=admin.id)
     db.add(row); db.commit(); db.refresh(row)
     return notice_data(row)
 
 
 @router.put("/admin/notices/{notice_id}")
-def update_notice(notice_id: int, payload: NoticeInput, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def update_notice(notice_id: int, payload: NoticeInput, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("notices.manage"))):
     row = db.get(PlatformNotice, notice_id)
     if not row:
         raise HTTPException(404, "공지사항을 찾을 수 없습니다.")
@@ -82,7 +83,7 @@ def update_notice(notice_id: int, payload: NoticeInput, db: Session = Depends(ge
 
 
 @router.delete("/admin/notices/{notice_id}")
-def delete_notice(notice_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def delete_notice(notice_id: int, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("notices.manage"))):
     row = db.get(PlatformNotice, notice_id)
     if not row:
         raise HTTPException(404, "공지사항을 찾을 수 없습니다.")
@@ -114,20 +115,20 @@ def ticket_detail(ticket_id: int, db: Session = Depends(get_db), user: User = De
     elif row.status == "OPEN":
         row.status = "REVIEWING"
     db.commit()
-    data = ticket_data(row, db, user.is_admin)
+    data = ticket_data(row, db, has_permission(user, "support.manage"))
     replies = db.query(SupportReply).filter(SupportReply.ticket_id == row.id).order_by(SupportReply.created_at).all()
     data["replies"] = [{"id": reply.id, "content": reply.content, "created_at": reply.created_at} for reply in replies]
     return data
 
 
 @router.get("/admin/tickets")
-def all_tickets(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def all_tickets(db: Session = Depends(get_db), admin: User = Depends(permission_dependency("support.manage"))):
     rows = db.query(SupportTicket).order_by(SupportTicket.updated_at.desc()).limit(200).all()
     return [ticket_data(row, db, True) for row in rows]
 
 
 @router.post("/admin/tickets/{ticket_id}/replies")
-def reply(ticket_id: int, payload: TextInput, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+def reply(ticket_id: int, payload: TextInput, db: Session = Depends(get_db), admin: User = Depends(permission_dependency("support.manage"))):
     row = owned_ticket(ticket_id, db, admin)
     db.add(SupportReply(ticket_id=row.id, author_id=admin.id, content=payload.content))
     row.status, row.updated_at = "ANSWERED", datetime.utcnow()

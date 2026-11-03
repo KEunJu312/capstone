@@ -1,4 +1,5 @@
 "use client";
+import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import { kstDateInput, activityDateUpdate } from "../../lib/activity";
@@ -106,7 +107,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
         if (!res.ok) throw new Error("Session unavailable");
         const data = await res.json();
         setCurrentUserId(data.id);
-        setIsAdmin(data.is_admin === true);
+        setIsAdmin(can(data, "activities.manage"));
         await fetchData(data.id);
       }).catch(() => { setIsAdmin(false); void fetchData(0); });
   }, [volunteerId, fetchData, router, showToast]);

@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, Date, UniqueConstraint, Float, Index, JSON
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, Date, UniqueConstraint, Float, Index, JSON, CheckConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
 import pytz
@@ -29,6 +29,8 @@ class IssueOutcome(Base):
     after = Column(Text, nullable=False)
     observed_on = Column(Date, nullable=False)
     next_check_on = Column(Date, nullable=True)
+    volunteer_id = Column(Integer, ForeignKey("volunteers.id", ondelete="SET NULL"), nullable=True)
+    evidence_url = Column(String(2000), nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
@@ -41,6 +43,10 @@ class IssueOutcomeCheck(Base):
     content = Column(Text, nullable=False)
     observed_on = Column(Date, nullable=False)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    review_status = Column(String(20), nullable=True)
+    review_note = Column(Text, nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
     __table_args__ = (UniqueConstraint("outcome_id", "user_id", name="uq_issue_outcome_checker"),)
 
 
@@ -51,6 +57,7 @@ class IssueBrief(Base):
     observed_on = Column(Date, nullable=False)
     affected = Column(Text, nullable=False)
     desired_change = Column(Text, nullable=False)
+    success_criterion = Column(Text, nullable=False, default="", server_default="")
     revision = Column(Integer, nullable=False)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
@@ -97,8 +104,12 @@ class User(Base):
     login_provider = Column(String, default="LOCAL", nullable=False)
     social_id = Column(String, unique=True, index=True, nullable=True)
     is_admin = Column(Boolean, default=False, nullable=False)
+    staff_role = Column(String(20), nullable=False, default="RESIDENT", server_default="RESIDENT")
+    interests = Column(JSON, nullable=False, default=list, server_default="[]")
+    analytics_opt_in = Column(Boolean, nullable=False, default=False, server_default="false")
 
     __table_args__ = (
+        CheckConstraint("staff_role IN ('RESIDENT','MODERATOR','COORDINATOR','SUPPORT','ANALYST','SHOP_MANAGER')", name="ck_users_staff_role"),
         Index("uq_users_identity_reference_hash", "identity_reference_hash", unique=True),
         Index("uq_users_verified_phone", "phone_number", unique=True,
               postgresql_where=phone_verified_at.isnot(None), sqlite_where=phone_verified_at.isnot(None)),
@@ -293,6 +304,7 @@ class Notification(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     link = Column(String, nullable=True)
+    dedupe_key = Column(String(160), nullable=True, unique=True)
 
 # (기존 코드들 유지)
 
@@ -327,6 +339,7 @@ class IssueFollow(Base):
     user_id = Column(Integer, index=True, nullable=False)  # 팔로우한 유저
     post_id = Column(Integer, index=True, nullable=False)  # 팔로우 대상 게시글(이슈)
     created_at = Column(DateTime, default=datetime.utcnow)
+    reminder_opt_in = Column(Boolean, nullable=False, default=False, server_default="false")
 
 def get_kst_now():
     return datetime.now(pytz.timezone('Asia/Seoul'))
@@ -489,3 +502,76 @@ class SecurityWindow(Base):
     key = Column(String(64), primary_key=True)
     count = Column(Integer, nullable=False)
     expires_at = Column(DateTime, nullable=False, index=True)
+
+
+class NewsFeedback(Base):
+    __tablename__ = "news_feedback"
+    article_id = Column(Integer, ForeignKey("news_articles.id", ondelete="CASCADE"), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
+    reaction = Column(String(20), nullable=False)
+    analytics_allowed = Column(Boolean, nullable=False, default=False, server_default="false")
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (CheckConstraint("reaction IN ('INTERESTED','LESS')", name="ck_news_feedback_reaction"),
+        Index("ix_news_feedback_region_updated", "region_id", "updated_at"), Index("ix_news_feedback_user", "user_id"))
+
+
+class RoleAudit(Base):
+    __tablename__ = "role_audits"
+    id = Column(Integer, primary_key=True)
+    actor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    target_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    previous_role = Column(String(20), nullable=False)
+    new_role = Column(String(20), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+
+
+class PipelineJob(Base):
+    __tablename__ = "pipeline_jobs"
+    id = Column(Integer, primary_key=True)
+    kind = Column(String(30), nullable=False)
+    job_key = Column(String(100), nullable=False, unique=True)
+    status = Column(String(20), nullable=False, default="PENDING")
+    requested_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    attempts = Column(Integer, nullable=False, default=0)
+    available_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    locked_until = Column(DateTime)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    completed_at = Column(DateTime)
+    result_count = Column(Integer, nullable=False, default=0)
+    error_code = Column(String(80))
+    __table_args__ = (Index("ix_pipeline_ready", "status", "available_at"),
+        CheckConstraint("status IN ('PENDING','RUNNING','SUCCEEDED','FAILED')", name="ck_pipeline_status"))
+
+
+class ApiMetric(Base):
+    __tablename__ = "api_metrics"
+    hour = Column(DateTime, primary_key=True)
+    method = Column(String(10), primary_key=True)
+    route = Column(String(200), primary_key=True)
+    status = Column(Integer, primary_key=True)
+    count = Column(Integer, nullable=False)
+    total_ms = Column(Float, nullable=False)
+    max_ms = Column(Float, nullable=False)
+
+
+class IssueSubmission(Base):
+    __tablename__ = "issue_submissions"
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    stage = Column(String(20), nullable=False)
+    agency = Column(String(100), nullable=False)
+    recorded_on = Column(Date, nullable=False)
+    summary = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (CheckConstraint("stage IN ('SUBMITTED','RESPONDED','FOLLOW_UP')", name="ck_submission_stage"),)
+
+
+# These access paths serve bounded lists, joins, and account deletion.
+for _model, _columns in (
+    (IssueReviewVersion, ("user_id",)), (IssueOutcome, ("user_id",)),
+    (IssueOutcomeCheck, ("user_id",)), (IssueSubmission, ("user_id",)),
+    (NewsArticle, ("query", "published_at", "id")),
+):
+    Index("ix_" + _model.__tablename__ + "_" + "_".join(_columns), *[_model.__table__.c[name] for name in _columns])
