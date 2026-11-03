@@ -7,8 +7,9 @@
 - 기존 EC2, Docker, PostgreSQL, Caddy HTTPS, 파일 저장, 별도 worker, 백업·마이그레이션 도구를 재사용한다.
 - 기존 GitHub CI-CD #2의 backend/frontend 성공과 deploy skipped는 사용자가 제공한 화면으로 확인했다.
 - 이번 변경으로 이미지 생성과 배포를 package/deploy 작업으로 분리했다. 새 코드의 GitHub 실행과 실제 CD는 별도로 확인해야 한다.
-- EC2에 공식 runner 2.338.2 Linux x64를 설치하고 SHA-256·실행 버전을 확인했다. 등록·서비스 시작은 아직 하지 않았다.
-- 서버 여유 공간이 부족하다. 설치 후 실제 여유와 배포 스크립트의 공간 검사를 확인한 뒤 첫 배포를 실행한다. 일괄 이미지 삭제는 수행하지 않았다.
+- EC2에 공식 runner 2.338.2 Linux x64를 설치하고 SHA-256·실행 버전, GitHub 등록·서비스 가동·작업 수신을 확인했다.
+- EBS를 30GiB로 확장했다. 실패 릴리스 이미지를 받은 뒤 서버 여유는 약 11GiB다. 일괄 이미지 삭제는 수행하지 않았다.
+- 첫 실제 CD는 이미지 검증 단계에서 중단됐다. Docker의 설정 파일 ID와 containerd의 manifest ID를 직접 비교한 것이 원인이며 기존 앱 중지 전이었다. 두 해시의 연결을 확인하는 수정의 서버 읽기 전용 검증은 통과했고, 새 실제 CD 완료는 별도로 확인한다.
 
 ## 실행 구조
 
@@ -43,6 +44,12 @@ flowchart TD
 PR은 backend/frontend 검사만 실행한다. DEPLOY_ENABLED=false이면 package/deploy는 건너뛴다. artifact는 같은 실행의 SHA와 attempt로 지정해 다른 실행의 이미지를 가져오지 않는다. artifact에는 이미지와 배포 도구·manifest만 포함하며 운영 DB나 환경변수는 포함하지 않는다.
 
 코드 위치: [워크플로](../../.github/workflows/ci-cd.yml), [기존 배포 도구](../../scripts/deploy_ec2.py), [runner 작업 검사](../../scripts/runner_guard.py), [등록 도우미](../../scripts/register_runner.sh), [actionlint 설정](../../.github/actionlint.yaml).
+
+GitHub runner는 작업을 실행하는 프로그램이다. backend/frontend/package는 GitHub가 제공하는 서버에서 실행하고, deploy만 기존 EC2에 설치한 runner가 받는다. EC2 runner가 artifact를 받아 systemd 배포 작업을 실행하면, 배포 도구가 이미지 검증·백업·교체·상태 확인을 수행한다.
+
+GitHub의 classic Docker는 이미지 설정 파일의 해시를 ID로 표시하지만, 서버 Docker 29의 containerd 저장소는 manifest 해시를 표시할 수 있다. 배포 도구는 전송 파일 전체 SHA-256과 커밋 라벨을 확인하고, ID가 다르면 archive 안의 manifest 원문 해시와 config digest 연결을 추가 검증한다. 이후 서버에서 검증된 ID로 실행하고 성공 manifest의 runtime_image_ids에 기록한다. 단순히 ID 검사를 생략하거나 커밋 라벨만으로 승인하지 않는다.
+
+Actions에는 DEPLOYMENT_STAGE로 마지막 시작 단계를 표시하고 실패 종료 코드를 그대로 전달한다. 출력은 고정된 진행 문구로 제한하며 서버의 설정·DB·상세 로그 원문을 Actions에 복사하지 않는다.
 
 ## runner와 운영 보존
 
