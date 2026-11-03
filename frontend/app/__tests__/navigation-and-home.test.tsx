@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import HomePage from "../page";
 import Navbar from "../components/Navbar";
 import NotificationsPage from "../notifications/page";
@@ -27,6 +27,31 @@ describe("홈, 알림, 내비게이션", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it("쪽지 배지는 편지 아이콘에만 표시하고 읽으면 해제하며 일반 알림은 유지한다", async () => {
+    setUserToken(); configureNavigation("/posts");
+    let messageRead = false;
+    jest.spyOn(globalThis, "fetch").mockImplementation(input => Promise.resolve(jsonResponse(
+      String(input).endsWith("/users/me") ? {is_admin:false} : [
+        {id:1,message:"쪽지 도착",link:"/messages?message=9",is_read:messageRead,created_at:"2026-11-03"},
+        {id:2,message:"댓글 도착",link:"/posts/1",is_read:false,created_at:"2026-11-03"},
+      ]
+    )));
+    const view = renderWithToast(<Navbar />);
+    const mailbox = await screen.findByRole("link", {name:"쪽지함"});
+    expect(await within(mailbox).findByLabelText("안 읽은 쪽지 1개")).toBeInTheDocument();
+    const bell = screen.getByRole("button", {name:"알림"});
+    expect(within(bell).getByText("1")).toBeInTheDocument();
+    fireEvent.click(bell);
+    expect(await screen.findByText("댓글 도착")).toBeInTheDocument();
+    expect(screen.queryByText("쪽지 도착")).not.toBeInTheDocument();
+    await act(async () => { messageRead = true; window.dispatchEvent(new Event("notifications-changed")); });
+    await waitFor(() => expect(within(mailbox).queryByLabelText(/안 읽은 쪽지/)).not.toBeInTheDocument());
+    expect(within(bell).getByText("1")).toBeInTheDocument();
+    view.unmount(); renderWithToast(<NotificationsPage />);
+    expect(await screen.findByText("댓글 도착")).toBeInTheDocument();
+    expect(screen.queryByText("쪽지 도착")).not.toBeInTheDocument();
   });
 
   it("쪽지함 링크를 표시하고 늦은 알림 응답이 쪽지 읽음 처리를 되돌리지 않는다", async () => {

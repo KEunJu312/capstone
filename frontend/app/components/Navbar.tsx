@@ -163,7 +163,9 @@ export default function Navbar() {
     return () => { document.removeEventListener("mousedown", handleClickOutside); document.removeEventListener("keydown", handleEscape); };
   }, [showNoti]);
   
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const regularNotifications = notifications.filter(n => !n.link?.startsWith("/messages?"));
+  const unreadCount = regularNotifications.filter(n => !n.is_read).length;
+  const unreadMessages = notifications.filter(n => n.link?.startsWith("/messages?") && !n.is_read).length;
 
   const isHome = pathname === "/";
   const links = [
@@ -203,7 +205,7 @@ export default function Navbar() {
         <div className="nav-account">
           {isLoggedIn ? (
             <>
-              <Link href="/messages" className="nav-icon" aria-label="쪽지함" title="쪽지함"><MessageIcon /></Link>
+              <Link href="/messages" className="nav-icon" aria-label="쪽지함" title="쪽지함"><MessageIcon />{unreadMessages > 0 && <span className="nav-unread-badge" aria-label={`안 읽은 쪽지 ${unreadMessages}개`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
               <div className="notification-container">
                 <button 
                   type="button"
@@ -224,7 +226,7 @@ export default function Navbar() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75v-.7V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
                   </svg>
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 bg-red-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                    <span className="nav-unread-badge">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
@@ -239,14 +241,14 @@ export default function Navbar() {
                     
                     {notificationError && <p role="status" className="seed-callout seed-callout-danger m-3">{notificationError} <button type="button" className="account-text-link" onClick={() => { const token = localStorage.getItem("token"); if (token) void fetchNotifications(token); }}>다시 불러오기</button></p>}
                     <div className="max-h-72 overflow-y-auto">
-                      {notifications.length === 0 ? (
+                      {regularNotifications.length === 0 ? (
                         <div className="p-8 text-center flex flex-col items-center">
 
                           <p className="text-xs font-bold text-gray-400">도착한 알림이 없습니다.</p>
                         </div>
                       ) : (
                         <div className="divide-y divide-gray-50">
-                          {notifications.map(n => {
+                          {regularNotifications.map(n => {
                             return (
                               <button type="button"
                                 key={n.id} 

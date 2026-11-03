@@ -21,7 +21,7 @@ export default function NotificationsPage() {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
       if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.replace("/login"); return; }
       if (!response.ok) throw new Error();
-      const rows = await response.json(); setNotifications(Array.isArray(rows) ? rows : []);
+      const rows = await response.json(); setNotifications(Array.isArray(rows) ? rows.filter((row: Notification) => !row.link?.startsWith("/messages?")) : []);
     } catch { setError("알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); } finally { setLoading(false); }
   }, [router, showToast]);
   useEffect(() => { void fetchNotifications(); }, [fetchNotifications]);

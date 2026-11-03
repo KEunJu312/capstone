@@ -84,9 +84,10 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
     {!signedIn && <p><Link className="account-text-link" href="/login">로그인하고 댓글 남기기</Link></p>}
     {signedIn && composer(null)}
     {data?.items.map(comment => <article key={comment.id} className={`comment-item ${comment.parent_id ? "comment-reply" : ""}`}>
-      <div className="comment-meta"><AuthorProfile nickname={comment.author_nickname} photo={comment.author_profile_image_url} label="댓글 작성자" /><time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(comment.created_at) ? comment.created_at : comment.created_at + "Z").toLocaleString("ko-KR")}</time>
+      <div className="comment-meta author-line"><AuthorProfile nickname={comment.author_nickname} photo={comment.author_profile_image_url} label="댓글 작성자" details={<time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(comment.created_at) ? comment.created_at : comment.created_at + "Z").toLocaleString("ko-KR", {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"})}</time>} />
+        <div className="author-line-actions">
         {signedIn && !comment.is_owner && !comment.deleted && <MessageButton target={{type:kind === "posts" ? "post_comment" : kind === "news" ? "news_comment" : "volunteer_comment", id:comment.id, name:comment.author_nickname}} />}
-        {comment.can_delete && !comment.deleted && <button className="account-text-link" disabled={busy} onClick={() => remove(comment)}>삭제</button>}</div>
+        {comment.can_delete && !comment.deleted && <button className="account-text-link" disabled={busy} onClick={() => remove(comment)}>삭제</button>}</div></div>
       {comment.reply_to && <span className="comment-mention">@{comment.reply_to}</span>}
       {signedIn && !comment.parent_id && !comment.deleted ? <button type="button" className="comment-body" disabled={busy} aria-label={`${comment.author_nickname} 댓글에 답글 달기`} onClick={() => setReply(comment)}>{comment.content}<span className="comment-reply-label">답글 달기</span></button> : <p className="comment-body">{comment.content}</p>}
       {reply?.id === comment.id && composer(comment)}

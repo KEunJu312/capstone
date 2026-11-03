@@ -324,7 +324,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             </div>
             <ActivityTypeIcon value={volunteer.service_category} />
           </div>
-          <div className="activity-detail-author">
+          <div className="activity-detail-author author-line">
             <AuthorProfile label="주최자" nickname={volunteer.author_nickname} photo={volunteer.author_profile_image_url} />
             {!isAuthor && <MessageButton target={{type:"volunteer", id:volunteer.id, name:volunteer.author_nickname || "동네 이웃"}} />}
           </div>

@@ -9,7 +9,7 @@ import { useToast } from "../components/ToastContext";
 
 type Message = { id: number; sender_name: string; recipient_name: string; content: string; is_anonymous: boolean; is_read: boolean; incoming: boolean; reply_anonymous: boolean; created_at: string };
 type Mailbox = { items: Message[]; total: number; current_page: number; total_pages: number };
-const dateLabel = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z").toLocaleString("ko-KR");
+const dateLabel = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z").toLocaleString("ko-KR", {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
 
 function MailboxPage() {
   const router = useRouter(), search = useSearchParams();
@@ -79,7 +79,7 @@ function MailboxPage() {
     </section>
     {data && data.total_pages > 1 && <nav className="comment-pagination" aria-label="쪽지 페이지"><button disabled={loading || data.current_page <= 1} onClick={() => router.push(mailboxUrl(box, data.current_page - 1))}>이전</button><span>{data.current_page} / {data.total_pages}</span><button disabled={loading || data.current_page >= data.total_pages} onClick={() => router.push(mailboxUrl(box, data.current_page + 1))}>다음</button></nav>}
     {message && !replying && <Modal title={message.incoming ? "받은 쪽지" : "보낸 쪽지"} onClose={close}>
-      <div className="message-detail"><p><strong>{message.incoming ? message.sender_name : message.recipient_name}</strong>{message.incoming ? "에게서" : "에게"}{message.is_anonymous && !message.incoming && " · 익명 발송"}</p><time className="seed-description">{dateLabel(message.created_at)}</time><p className="message-content">{message.content}</p>{message.incoming && <button className="seed-button seed-button-primary" onClick={() => setReplying(true)}>답장</button>}</div>
+      <div className="message-detail"><div className="message-detail-meta"><p><strong>{message.incoming ? message.sender_name : message.recipient_name}</strong>{message.incoming ? "에게서" : "에게"}{message.is_anonymous && !message.incoming && " · 익명 발송"}</p><time dateTime={message.created_at}>{dateLabel(message.created_at)}</time></div><p className="message-content">{message.content}</p>{message.incoming && <button className="seed-button seed-button-primary" onClick={() => setReplying(true)}>답장</button>}</div>
     </Modal>}
     {message && replying && <MessageComposer target={{type:"message", id:message.id, name:message.sender_name}} defaultAnonymous={message.reply_anonymous} onClose={() => setReplying(false)} onSent={() => { setReplying(false); showToast("답장을 보냈습니다.", "success"); refresh(); }} />}
   </main>;

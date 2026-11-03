@@ -346,13 +346,9 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               )}
 
               {/* [수정 후] */}
-              <div className="text-xs font-bold text-gray-400 flex flex-wrap items-center gap-3">
-                <AuthorProfile nickname={post.author_nickname} photo={post.author_profile_image_url} />
+              <div className="author-line">
+                <AuthorProfile nickname={post.author_nickname} photo={post.author_profile_image_url} details={<><time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + 'Z').toLocaleString('ko-KR', {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"})}</time>{post.updated_at && <span>수정됨</span>}</>} />
                 {!post.is_owner && currentUserId !== post.user_id && <MessageButton target={{type:"post", id:post.id, name:post.author_nickname || "동네 이웃"}} />}
-                <span> {new Date(post.created_at + 'Z').toLocaleString('ko-KR')}</span>
-                {post.updated_at && (
-                  <span className="ml-2 bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md">수정됨</span>
-                )}
               </div>
             </div>
 

@@ -1,9 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import SeedIcon from "./SeedIcon";
 
-export default function AuthorProfile({ nickname, photo, label = "작성자" }: {
-  nickname?: string | null; photo?: string | null; label?: string;
+export default function AuthorProfile({ nickname, photo, label = "작성자", details }: {
+  nickname?: string | null; photo?: string | null; label?: string; details?: ReactNode;
 }) {
   const [failedSrc, setFailedSrc] = useState("");
   const name = nickname?.trim() || "동네 이웃";
@@ -17,6 +17,7 @@ export default function AuthorProfile({ nickname, photo, label = "작성자" }: 
     </span>
     <span className="detail-author-copy">{label === "주최자" && <span className="detail-author-label">주최자</span>}
       <span className="detail-author-name">{name}</span>
+      {details && <span className="detail-author-meta">{details}</span>}
     </span>
   </div>;
 }
