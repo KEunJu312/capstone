@@ -196,3 +196,6 @@ def get_local_news(query: str = "용인시", db: Session = Depends(get_db)):
 
 from app.api_docs import install_api_docs
 install_api_docs(app)
+from app.test_api_docs import install_test_api_docs
+install_test_api_docs(app)
+

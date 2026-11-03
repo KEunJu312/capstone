@@ -10,6 +10,9 @@ TOKEN_PATHS = {"/auth/login", "/auth/social/exchange", "/auth/social/session", "
 
 
 def cookie_name():
+    from app.test_api_docs import test_docs_enabled
+    if test_docs_enabled():
+        return "__Host-moyeoyong-test-session"
     return "__Host-moyeoyong-session" if os.getenv("APP_ENV") == "production" else "moyeoyong-session"
 
 
@@ -25,8 +28,12 @@ class BrowserSessionMiddleware:
         has_cookie = cookie_name() in request.cookies
         unsafe = request.method not in ("GET", "HEAD", "OPTIONS")
         allowed = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+        from app.test_api_docs import test_docs_enabled, TEST_API
+        allowed_origins = {allowed}
+        if test_docs_enabled():
+            allowed_origins.add(TEST_API)
         # Exact Origin is mandatory even when the browser supplies no Origin at all.
-        if unsafe and (browser or has_cookie) and request.headers.get("origin") != allowed:
+        if unsafe and (browser or has_cookie) and request.headers.get("origin") not in allowed_origins:
             return await JSONResponse({"detail": "허용되지 않은 사이트의 요청입니다."}, status_code=403)(scope, receive, send)
         capture = (browser or has_cookie) and request.url.path.rstrip("/") in TOKEN_PATHS
         start, chunks = None, []
@@ -67,3 +74,4 @@ class BrowserSessionMiddleware:
             else:
                 await send(message)
         await self.app(scope, receive, session_send)
+

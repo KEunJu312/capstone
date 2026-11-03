@@ -27,6 +27,15 @@ class SecurityBoundary:
                 if production:
                     extra[b'content-security-policy'] = b"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
                     extra[b'strict-transport-security'] = b'max-age=15552000'
+                    from app.test_api_docs import test_docs_enabled
+                    nonce = scope.get('state', {}).get('test_docs_nonce')
+                    if test_docs_enabled() and scope.get('path') == '/docs' and nonce:
+                        extra[b'content-security-policy'] = (
+                            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
+                            f"script-src 'nonce-{nonce}' https://cdn.jsdelivr.net; "
+                            "style-src 'unsafe-inline' https://cdn.jsdelivr.net; "
+                            "img-src 'self' data:; connect-src 'self'"
+                        ).encode('ascii')
                 message = {**message, 'headers': [(k,v) for k,v in message.get('headers', []) if k.lower() not in extra] + list(extra.items())}
             await send(message)
 
@@ -37,6 +46,9 @@ class SecurityBoundary:
 
         if scope['method'] in ('POST', 'PUT', 'PATCH', 'DELETE') and b'origin' in values:
             allowed = {os.getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')}
+            from app.test_api_docs import test_docs_enabled, TEST_API
+            if test_docs_enabled():
+                allowed.add(TEST_API)
             if not production:
                 allowed.update(('http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1:3101', 'capacitor://localhost', 'http://localhost'))
             if values[b'origin'].decode('latin1') not in allowed:
@@ -75,3 +87,4 @@ class SecurityBoundary:
                 return {'type':'http.request', 'body':bytes(body), 'more_body':False}
             return await receive()
         await self.app(scope, replay, secure_send)
+
