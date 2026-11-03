@@ -29,6 +29,24 @@ describe("홈, 알림, 내비게이션", () => {
     jest.restoreAllMocks();
   });
 
+  it("쪽지함 링크를 표시하고 늦은 알림 응답이 쪽지 읽음 처리를 되돌리지 않는다", async () => {
+    setUserToken(); configureNavigation("/posts");
+    let old!: (value: Response) => void;
+    let calls = 0;
+    jest.spyOn(globalThis, "fetch").mockImplementation(input => {
+      if (String(input).endsWith("/users/me")) return Promise.resolve(jsonResponse({is_admin:false}));
+      if (++calls === 1) return new Promise(resolve => { old = resolve; });
+      return Promise.resolve(jsonResponse([{id:1,message:"쪽지 도착",is_read:true,created_at:"2026-11-03"}]));
+    });
+    renderWithToast(<Navbar />);
+    expect(await screen.findByRole("link",{name:"쪽지함"})).toHaveAttribute("href","/messages");
+    await waitFor(()=>expect(old).toBeDefined());
+    act(()=>window.dispatchEvent(new Event("notifications-changed")));
+    await waitFor(()=>expect(calls).toBe(2));
+    await act(async()=>old(jsonResponse([{id:1,message:"쪽지 도착",is_read:false,created_at:"2026-11-03"}])));
+    expect(screen.getByRole("button",{name:"알림",exact:true})).not.toHaveTextContent("1");
+  });
+
   it.each([200, 401])("이전 계정의 늦은 알림 응답 %s가 새 로그인과 알림을 덮어쓰지 않는다", async status => {
     configureNavigation('/posts');
     localStorage.setItem("token", "old-session");

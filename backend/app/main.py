@@ -141,8 +141,8 @@ def get_community_dragon_status(db: Session = Depends(get_db)):
     }
 
 
-from app.routers import news, staff, operations, community
-for router in (news.router, staff.router, operations.router, community.router):
+from app.routers import news, staff, operations, community, messages
+for router in (news.router, staff.router, operations.router, community.router, messages.router):
     app.include_router(router)
 
 # Outermost middleware counts security and CORS rejections as well as routed requests.

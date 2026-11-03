@@ -1,5 +1,5 @@
 """Explicit deletion order works with deployed FKs even when CASCADE is absent."""
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, cast, String, literal
 from fastapi import HTTPException
 from app import models as m
 from app.uploads import delete_post_image, delete_profile_image, delete_certification_image
@@ -11,6 +11,10 @@ def delete_account(db, user_id, reason="OTHER", detail=""):
         raise HTTPException(404, '사용자를 찾을 수 없습니다.')
     from app.services.withdrawals import record_withdrawal
     record_withdrawal(db, user, reason, detail)
+    message_keys = select(literal("message:") + cast(m.PrivateMessage.id, String)).where(or_(m.PrivateMessage.sender_id == user_id, m.PrivateMessage.recipient_id == user_id))
+    # Remove counterpart notifications too: they contain the departing sender's display name.
+    db.query(m.Notification).filter(m.Notification.dedupe_key.in_(message_keys)).delete(synchronize_session=False)
+    db.query(m.PrivateMessage).filter(or_(m.PrivateMessage.sender_id == user_id, m.PrivateMessage.recipient_id == user_id)).delete(synchronize_session=False)
     db.query(m.NewsFeedback).filter_by(user_id=user_id).delete(synchronize_session=False)
     db.query(m.NewsComment).filter_by(user_id=user_id).delete(synchronize_session=False)
     db.query(m.IssueSubmission).filter_by(user_id=user_id).delete(synchronize_session=False)

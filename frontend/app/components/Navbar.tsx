@@ -4,8 +4,9 @@ import { internalLink } from "../lib/safe-links";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { fetchCurrentUser } from "../lib/api";
+import MessageIcon from "./MessageIcon";
 interface Notification {
   id: number;
   message: string;
@@ -24,6 +25,7 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [showNoti, setShowNoti] = useState(false);
   const [notificationError, setNotificationError] = useState("");
+  const notificationRequest = useRef(0);
 
   const clearAuthState = useCallback(() => {
     localStorage.removeItem("token");
@@ -34,24 +36,25 @@ export default function Navbar() {
   }, []);
 
   const fetchNotifications = useCallback(async (token: string) => {
+    const sequence = ++notificationRequest.current;
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, {
         headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000)
       });
-      if (localStorage.getItem("token") !== token) return;
+      if (localStorage.getItem("token") !== token || sequence !== notificationRequest.current) return;
       if (res.status === 401) {
         clearAuthState();
         return;
       }
       if (res.ok) {
         const data = await res.json();
-        if (localStorage.getItem("token") !== token) return;
+        if (localStorage.getItem("token") !== token || sequence !== notificationRequest.current) return;
         setNotifications(Array.isArray(data) ? data : []); setNotificationError("");
       } else {
         setNotificationError("알림을 불러오지 못했습니다.");
       }
     } catch (e) {
-      if (localStorage.getItem("token") === token) setNotificationError("알림을 불러오지 못했습니다.");
+      if (localStorage.getItem("token") === token && sequence === notificationRequest.current) setNotificationError("알림을 불러오지 못했습니다.");
     }
   }, [clearAuthState]);
 
@@ -98,6 +101,17 @@ export default function Navbar() {
   }, [pathname, clearAuthState, fetchNotifications]);
 
 
+
+  useEffect(() => {
+    const refresh = () => {
+      const token = localStorage.getItem("token");
+      if (token && document.visibilityState !== "hidden") void fetchNotifications(token);
+    };
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener("notifications-changed", refresh);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("notifications-changed", refresh); window.removeEventListener("focus", refresh); };
+  }, [fetchNotifications]);
 
   const handleNotificationClick = async (noti: Notification) => {
     const token = localStorage.getItem("token");
@@ -189,6 +203,7 @@ export default function Navbar() {
         <div className="nav-account">
           {isLoggedIn ? (
             <>
+              <Link href="/messages" className="nav-icon" aria-label="쪽지함" title="쪽지함"><MessageIcon /></Link>
               <div className="notification-container">
                 <button 
                   type="button"

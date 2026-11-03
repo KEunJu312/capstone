@@ -297,6 +297,27 @@ class Purchase(Base):
     total_amount = Column(Integer, default=0)       # 총 발행 금액 (예: 100000)
     remaining_balance = Column(Integer, default=0)  # 현재 남은 잔액
 
+class PrivateMessage(Base):
+    __tablename__ = "private_messages"
+    id = Column(Integer, primary_key=True)
+    sender_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    recipient_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    sender_name = Column(String(100), nullable=False)
+    recipient_name = Column(String(100), nullable=False)
+    is_anonymous = Column(Boolean, nullable=False, default=False)
+    content = Column(String(2000), nullable=False)
+    request_key = Column(String(36), nullable=False)
+    request_hash = Column(String(64), nullable=False)
+    is_read = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (
+        UniqueConstraint("sender_id", "request_key", name="uq_message_sender_request"),
+        CheckConstraint("sender_id <> recipient_id", name="ck_message_different_users"),
+        Index("ix_message_recipient_created", "recipient_id", "created_at", "id"),
+        Index("ix_message_sender_created", "sender_id", "created_at", "id"),
+    )
+
+
 class Notification(Base):
     __tablename__ = "notifications"
 

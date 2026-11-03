@@ -4,6 +4,7 @@ import Link from "next/link";
 import { accountRequest } from "../lib/api";
 import { useToast } from "./ToastContext";
 import AuthorProfile from "./AuthorProfile";
+import MessageButton from "./MessageButton";
 
 type Comment = { id: number; content: string; author_nickname: string; author_profile_image_url?: string | null; created_at: string; parent_id: number | null; reply_to: string | null; deleted: boolean; is_owner: boolean; can_delete: boolean };
 type Page = { items: Comment[]; total: number; total_pages: number; current_page: number; page_size: number };
@@ -84,6 +85,7 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
     {signedIn && composer(null)}
     {data?.items.map(comment => <article key={comment.id} className={`comment-item ${comment.parent_id ? "comment-reply" : ""}`}>
       <div className="comment-meta"><AuthorProfile nickname={comment.author_nickname} photo={comment.author_profile_image_url} label="댓글 작성자" /><time>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(comment.created_at) ? comment.created_at : comment.created_at + "Z").toLocaleString("ko-KR")}</time>
+        {signedIn && !comment.is_owner && !comment.deleted && <MessageButton target={{type:kind === "posts" ? "post_comment" : kind === "news" ? "news_comment" : "volunteer_comment", id:comment.id, name:comment.author_nickname}} />}
         {comment.can_delete && !comment.deleted && <button className="account-text-link" disabled={busy} onClick={() => remove(comment)}>삭제</button>}</div>
       {comment.reply_to && <span className="comment-mention">@{comment.reply_to}</span>}
       {signedIn && !comment.parent_id && !comment.deleted ? <button type="button" className="comment-body" disabled={busy} aria-label={`${comment.author_nickname} 댓글에 답글 달기`} onClick={() => setReply(comment)}>{comment.content}<span className="comment-reply-label">답글 달기</span></button> : <p className="comment-body">{comment.content}</p>}
