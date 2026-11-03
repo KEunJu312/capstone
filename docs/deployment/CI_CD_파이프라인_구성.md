@@ -15,6 +15,8 @@
 | GitHub Secrets / production Environment / SSH 접근 허용 | 저장소·클라우드 관리자 설정 필요. 코드 작성과 설정 완료를 구분 |
 | GitHub에서 실행된 첫 운영 CD | 아직 수행하지 않음. 기존 수동 배포 성공과 다른 검증 항목 |
 
+로컬 고정 소스 검사 610개, 타입 검사, actionlint, 마이그레이션·운영 이미지 빌드/기동 검사는 통과했다. GitHub main에는 반영했으나 반영 직후 Actions API의 실행 기록은 0건이었다. 따라서 **GitHub에서 CI/CD가 실행되어 성공했다고 기록하지 않는다.** Actions 실행 허용과 최초 실행 결과는 가이드에 따라 확인해야 한다.
+
 파일은 [워크플로](../../.github/workflows/ci-cd.yml), [배포 스크립트](../../scripts/deploy_ec2.py), [실행 가이드](클라우드_서버_배포_가이드.md)다. 이번 작업은 제품 UI와 업무 API를 변경하지 않는다.
 
 ### 첫 자동 배포의 코드 기준
