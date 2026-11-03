@@ -3,6 +3,7 @@ import asyncio
 import os
 import uuid
 from starlette.responses import JSONResponse
+from app.docs_execution import docs_execution_enabled, TEST_API_ORIGIN
 
 JSON_LIMIT = 1024 * 1024
 UPLOAD_LIMIT = 6 * 1024 * 1024
@@ -27,6 +28,16 @@ class SecurityBoundary:
                 if production:
                     extra[b'content-security-policy'] = b"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
                     extra[b'strict-transport-security'] = b'max-age=15552000'
+                    nonce = scope.get('state', {}).get('swagger_nonce')
+                    if nonce and scope.get('path') == '/docs' and message['status'] == 200:
+                        from app.protected_docs import SWAGGER_ASSETS
+                        extra[b'content-security-policy'] = (
+                            f"default-src 'none'; script-src 'nonce-{nonce}' {SWAGGER_ASSETS}/swagger-ui-bundle.js; "
+                            f"style-src 'unsafe-inline' {SWAGGER_ASSETS}/swagger-ui.css; "
+                            "connect-src 'self'; img-src 'self' data:; font-src 'self'; "
+                            "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+                        ).encode()
+
                 message = {**message, 'headers': [(k,v) for k,v in message.get('headers', []) if k.lower() not in extra] + list(extra.items())}
             await send(message)
 
@@ -37,6 +48,8 @@ class SecurityBoundary:
 
         if scope['method'] in ('POST', 'PUT', 'PATCH', 'DELETE') and b'origin' in values:
             allowed = {os.getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')}
+            if docs_execution_enabled():
+                allowed.add(TEST_API_ORIGIN)
             if not production:
                 allowed.update(('http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1:3101', 'capacitor://localhost', 'http://localhost'))
             if values[b'origin'].decode('latin1') not in allowed:

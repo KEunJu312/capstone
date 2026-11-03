@@ -193,6 +193,9 @@ GET proposal에 저장 가능 여부·저장본·최근20개 버전 메타데이
 
 GET/POST `/posts/{id}/workspace/outcomes`와 PUT `/posts/{id}/workspace/outcomes/{outcome_id}/check`로 전후 관찰과 다른 인증 계정의 최신 결과 재확인을 기록한다. 조회는20건, 재확인은 현재 페이지 전체에서 최근200건+내 기록이다. 해결 조건은 표시 한도와 관계없이 모든 재확인을 검사한다. 새 결과 또는 비개선 재확인 시 해결 상태를 재개한다. PATCH `/posts/{id}/status`는 관리자와 정의된 세 상태만 허용하고 개선 결과/다른 계정 재확인/반대 결과 없음 조건을 검사한다. 기록에는 새 보상이 없다. 세 테이블·q117 migration, 필드·한도·권한은 [사용법 4단계](../생활의견_공동제안_사용법.md)를 따른다.
 
+## 2026-11-03 운영 관리자 전용 Swagger
+
+production에서도 `/docs`와 `/openapi.json`은 DB에서 확인한 관리자 계정에 한해 제공한다. 기존 HttpOnly 세션 쿠키 또는 유효한 관리자 Bearer 인증을 사용하며 비로그인/무효 토큰은 401, 일반 계정은 403이다. `/redoc`은 계속 404이다. `/docs`는 조회 전용(Swagger Try it out 비활성화)이며 앱의 쓰기 권한이나 Origin 정책을 확장하지 않는다. `/openapi.json`은 X-API-Envelope:1에도 표준 OpenAPI 문서를 반환한다. 문서의 응답별 nonce CSP 예외는 인증된 `/docs`에만 적용하며 일반 API의 기본 차단 CSP는 유지한다. 접근 방법과 배포 전제는 `docs/deployment/2026-11-03-protected-swagger.md`를 따른다.
 
 ## 2026-11-03 추가
 
@@ -202,3 +205,6 @@ GET/POST `/posts/{id}/workspace/outcomes`와 PUT `/posts/{id}/workspace/outcomes
 ## 2026-11-03 뉴스·답글 후속 변경
 
 앞선 관심 설정 계약은 폐기했다. `/users/me/interests`, `/admin/regional-interests`는 더 이상 제공하지 않는다. `/news`는 계정과 무관하게 용인시3개, `/news/board`는 조회 지역 필터를 받는다. 새 반응은 LIKE/DISLIKE이며 다른 구도 참여할 수 있다. posts/news/volunteers의 comment-page 및 parent_id 답글 계약, 집계 XLSX는 [최신 구현·검증 문서](../뉴스_답글_구현_검증_2026-11-03.md)를 따른다. 기사 교체 실패 시 보존하며 원자료30일·집계365일 상한이다.
+
+### 2026-11-03 테스트 Swagger 실행
+APP_ENV=production을 유지한 채 DEPLOYMENT_ENV=staging, SWAGGER_TRY_IT_OUT=1, FRONTEND_URL=https://moyeoyong-test.me, BACKEND_PUBLIC_URL=https://api.moyeoyong-test.me가 모두 맞을 때만 테스트 API 호스트의 관리자 Swagger 실행을 허용한다. 스키마 서버는 테스트 API로 고정한다. 이 경우에만 두 CSRF 미들웨어가 테스트 API Origin을 추가 허용하며 개별 API 인가는 유지한다. 그 외 보호된 Swagger는 조회 전용이다. 배포 절차는 deployment/2026-11-03-staging-swagger.md를 따른다.

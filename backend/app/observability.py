@@ -47,7 +47,7 @@ class APIMiddleware:
                     headers.append((b'cache-control', b'no-store'))
                     message = {**message, 'headers': headers}
                 content_type = dict(headers).get(b'content-type', b'')
-                if status >= 400 or (envelope and status != 204 and b'application/json' in content_type):
+                if status >= 400 or (envelope and not scope.get('state', {}).get('raw_openapi') and status != 204 and b'application/json' in content_type):
                     pending = message
                     return
             elif message['type'] == 'http.response.body' and pending:

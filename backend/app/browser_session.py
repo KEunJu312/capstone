@@ -3,6 +3,7 @@ import json
 import os
 import secrets
 from starlette.requests import Request
+from app.docs_execution import docs_execution_enabled, TEST_API_ORIGIN
 from starlette.responses import JSONResponse, Response
 
 MARKER = "cookie-session"
@@ -25,8 +26,11 @@ class BrowserSessionMiddleware:
         has_cookie = cookie_name() in request.cookies
         unsafe = request.method not in ("GET", "HEAD", "OPTIONS")
         allowed = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+        allowed_origins = {allowed}
+        if docs_execution_enabled():
+            allowed_origins.add(TEST_API_ORIGIN)
         # Exact Origin is mandatory even when the browser supplies no Origin at all.
-        if unsafe and (browser or has_cookie) and request.headers.get("origin") != allowed:
+        if unsafe and (browser or has_cookie) and request.headers.get("origin") not in allowed_origins:
             return await JSONResponse({"detail": "허용되지 않은 사이트의 요청입니다."}, status_code=403)(scope, receive, send)
         capture = (browser or has_cookie) and request.url.path.rstrip("/") in TOKEN_PATHS
         start, chunks = None, []
