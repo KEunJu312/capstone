@@ -190,6 +190,8 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .issue-optional p { margin: 8px 0 16px; color: #52657a; font-size: 14px; line-height: 1.75; }
 .issue-optional label, .issue-decision label, .issue-outcomes label { display: grid; gap: 8px; margin-top: 16px; font-size: 14px; }
 .issue-optional :is(input, textarea), .issue-outcomes :is(input, textarea, select), .issue-decision :is(input, textarea, select) { width: 100%; padding: 12px; }
+.issue-optional .account-checkbox, .issue-outcomes .account-checkbox { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.issue-optional .account-checkbox input[type="checkbox"], .issue-outcomes .account-checkbox input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; padding: 0; margin: 0; accent-color: #1d52c9; }
 .issue-check { padding: 12px 16px; border-left: 3px solid #bcd7f5; background: white; }
 .issue-outcomes fieldset { display: grid; gap: 12px; min-width: 0; }
 .issue-outcomes :is(dd, p), .issue-optional dd { overflow-wrap: anywhere; white-space: pre-wrap; }

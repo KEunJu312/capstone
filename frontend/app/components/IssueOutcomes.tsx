@@ -46,7 +46,7 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
     <p>전후 관찰과 다른 참여자의 재확인 후 관리자가 해결 상태를 변경합니다. 기록은 참여자의 관찰이며 기관의 공식 검증이 아닙니다.</p>
     {error && <div role="alert"><p>{error}</p><button className="seed-button seed-button-secondary" disabled={pending} onClick={load}>결과 다시 불러오기</button></div>}
     {notice && <p role="status">{notice}</p>}
-    {data && <label><input type="checkbox" disabled={pending} checked={Boolean(data.reminder_opt_in)} onChange={async e => {
+    {data && <label className="account-checkbox"><input type="checkbox" disabled={pending} checked={Boolean(data.reminder_opt_in)} onChange={async e => {
       const enabled = e.target.checked; setPending(true); setError("");
       try { await accountRequest(`/posts/${postId}/workspace/reminder`, { method: "PUT", body: JSON.stringify({enabled}) }); setNotice(enabled ? "스크랩하고 재확인 알림을 켰어요. 예정일에 사이트 알림으로 안내해요." : "재확인 알림을 껐어요."); await load(); }
       catch (e) { setError((e as Error).message); } finally { setPending(false); }

@@ -33,6 +33,8 @@ for (const width of [390, 1280]) {
     await page.getByText('내 관심 분야와 통계 참여 설정').click();
     await expect(page.getByLabel('지역별 관심 통계에 참여할게요 (선택)')).not.toBeChecked();
     await page.getByLabel('취미·체험',{exact:true}).check();
+    const checkbox = await page.getByLabel('취미·체험',{exact:true}).boundingBox();
+    expect(checkbox?.width).toBe(18);
     await page.getByRole('button',{name:'관심 설정 저장'}).click();
     await expect(page.getByText('관심 설정을 저장했어요.')).toBeVisible();
     expect(preferences.interests).toEqual(['HOBBY']); expect(preferences.analytics_opt_in).toBe(false);
