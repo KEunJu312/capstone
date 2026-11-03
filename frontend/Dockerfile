@@ -16,6 +16,8 @@ ARG NEXT_PUBLIC_KAKAO_MAP_KEY
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_KAKAO_MAP_KEY=$NEXT_PUBLIC_KAKAO_MAP_KEY
 RUN npm run build -- --webpack
+# Keep the existing runtime config without installing TypeScript in production.
+RUN node -e "const fs=require('node:fs'),ts=require('typescript');fs.writeFileSync('next.config.mjs',ts.transpileModule(fs.readFileSync('next.config.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText)"
 
 FROM node:22-alpine AS production
 WORKDIR /app
@@ -24,5 +26,6 @@ COPY --from=build /app/package.json /app/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/next.config.mjs ./next.config.mjs
 USER node
 CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]

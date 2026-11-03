@@ -39,7 +39,7 @@ def source_fingerprint():
                       'frontend/e2e', 'frontend/cypress', 'scripts'):
         paths.extend(p for p in (ROOT/directory).rglob('*')
                      if p.is_file() and p.suffix in ('.py','.js','.mjs','.cjs','.ts','.tsx','.json','.sql','.css'))
-    for pattern in ('package*.json','docker-compose.yml','backend/requirements*.txt','backend/Dockerfile',
+    for pattern in ('package*.json','docker-compose.yml','.github/workflows/*.yml','.github/workflows/*.yaml','backend/requirements*.txt','backend/Dockerfile',
                     'backend/pytest.ini','frontend/proxy.ts','frontend/security-policy.ts','frontend/playwright*.config.ts','frontend/package*.json','frontend/tsconfig*.json',
                     'frontend/next.config.*','frontend/jest*','frontend/Dockerfile'):
         paths.extend(p for p in ROOT.glob(pattern) if p.is_file())
