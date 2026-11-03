@@ -76,7 +76,7 @@ class DeploymentSafety(unittest.TestCase):
                     d.verified_image_id(image, SHA, path)
 
     def test_deploy_failures_restore_apps_and_only_success_changes_current_pointer(self):
-        for failing_step in ('backup', 'migrate', 'ready', 'environment', None):
+        for failing_step in ('storage', 'backup', 'migrate', 'ready', 'environment', None):
             with self.subTest(step=failing_step), tempfile.TemporaryDirectory() as root, ExitStack() as stack:
                 root = Path(root); incoming_root = root / 'incoming'; incoming_root.mkdir()
                 previous = root / 'previous'; previous.mkdir()
@@ -111,6 +111,14 @@ class DeploymentSafety(unittest.TestCase):
                     if args[:2] == ['docker', 'compose'] and 'up' in args: started = True
                 run = stack.enter_context(patch.object(d, 'run', side_effect=command))
                 restore = stack.enter_context(patch.object(d, 'restore'))
+                storage = stack.enter_context(patch.object(d, 'check_storage_access',
+                    side_effect=RuntimeError('storage unavailable') if failing_step == 'storage' else None))
+                if failing_step == 'storage':
+                    with self.assertRaisesRegex(RuntimeError, 'storage unavailable'): d.deploy(incoming)
+                    restore.assert_not_called()
+                    self.assertFalse(any(call.args[0][:2] == ['docker', 'stop'] for call in run.call_args_list))
+                    self.assertEqual(current.resolve(), previous)
+                    continue
                 for step in ('backup', 'migrate', 'ready'):
                     effect = RuntimeError('injected failure') if step == failing_step else (
                         (lambda old, release: (release / 'database.dump').write_bytes(b'backup')) if step == 'backup' else None)
@@ -211,6 +219,23 @@ class DeploymentSafety(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, patch.object(d, 'run', side_effect=subprocess.CalledProcessError(1, ['pg_dump'])) as run:
             with self.assertRaises(subprocess.CalledProcessError): d.backup({'backend': container()}, Path(root))
             self.assertEqual(run.call_count, 1)
+
+    def test_storage_probe_uses_verified_image_without_network_or_runtime_secrets(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(d, 'run') as run:
+            old = {'backend': container()}
+            old['backend']['Mounts'] = [{'Source': root, 'Destination': '/app/uploads'}]
+            config = {'services': {'backend': {'image': 'sha256:' + 'c' * 64, 'user': '10001:10001',
+                                               'environment': {'SECRET_KEY': 'synthetic-secret'}}}}
+            d.check_storage_access(old, config)
+            args = run.call_args.args[0]
+            self.assertEqual(args[args.index('--network') + 1], 'none')
+            self.assertIn('--read-only', args)
+            self.assertIn('10001:10001', args)
+            self.assertIn(config['services']['backend']['image'], args)
+            self.assertNotIn('synthetic-secret', ' '.join(args))
+            self.assertEqual(run.call_args.kwargs['timeout'], 30)
+            run.side_effect = subprocess.CalledProcessError(1, ['docker'])
+            with self.assertRaises(subprocess.CalledProcessError): d.check_storage_access(old, config)
 
     def test_rollback_restores_only_renamed_apps_and_never_removes_database(self):
         with patch.object(d.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)), patch.object(d, 'run') as run:

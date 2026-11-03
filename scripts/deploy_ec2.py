@@ -154,6 +154,25 @@ def backup(old, release):
             run(['tar', '-czf', str(release / (Path(mount['Destination']).name + '.tar.gz')), '-C', str(source), '.'])
 
 
+def check_storage_access(old, config):
+    service = config['services']['backend']
+    args = ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+            '--security-opt', 'no-new-privileges']
+    if service.get('user'):
+        args += ['--user', str(service['user'])]
+    paths = []
+    for mount in old['backend']['Mounts']:
+        if mount['Destination'] in ('/app/uploads', '/app/private'):
+            source = Path(mount['Source']).resolve()
+            if source == Path('/') or not source.is_dir():
+                raise ValueError('Invalid persistent data mount')
+            args += ['--mount', f'type=bind,src={source},dst={mount["Destination"]}']
+            paths.append(mount['Destination'])
+    if paths:
+        check = "import os,sys; assert all(os.access(p, os.R_OK|os.W_OK|os.X_OK) for p in sys.argv[1:]), 'Application storage is not accessible to the new image user'"
+        run(args + ['--entrypoint', 'python', service['image'], '-c', check, *paths], timeout=30)
+
+
 def restore(old, renamed, suffix):
     errors = []
     for name in reversed(renamed):
@@ -252,6 +271,8 @@ def deploy(incoming):
         run(args + ['config', '--quiet'])
         if CURRENT.resolve() != previous or any(inspect(name)['Id'] != value['Id'] for name, value in old.items()):
             raise RuntimeError('Production changed while preparing; nothing stopped')
+        print('DEPLOYMENT_STAGE verify-storage', flush=True)
+        check_storage_access(old, config)
         renamed = []
         try:
             print('DEPLOYMENT_STAGE backup-and-migrate', flush=True)
