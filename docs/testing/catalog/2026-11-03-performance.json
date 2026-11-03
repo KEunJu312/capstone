@@ -4,8 +4,8 @@
   "selects_before": 16,
   "selects_after": 2,
   "elapsed_ms_single_run": {
-    "before": 28.37,
-    "after": 9.725
+    "before": 38.911,
+    "after": 9.334
   },
   "limitation": "Single local run; not production latency or resident evidence."
 }
