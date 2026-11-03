@@ -99,7 +99,7 @@ def sql(query):
 
 
 def objects():
-    return set(sql("SELECT relkind || ':' || relname FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace "
+    return set(sql("SELECT relkind::text || ':' || relname::text FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace "
                    "WHERE n.nspname='public' AND relkind IN ('r','S')").splitlines())
 
 
@@ -210,6 +210,7 @@ def preflight():
         url = urlsplit(env[key])
         if url.scheme != 'https' or not url.hostname or url.username:
             raise ValueError('Existing HTTPS origins required')
+    objects()  # Check database/catalog access before stopping any application.
     return old, preserved
 
 
