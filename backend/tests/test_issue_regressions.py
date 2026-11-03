@@ -115,9 +115,9 @@ def test_mission_duplicate_approval_is_rejected_without_extra_points(db_session)
 
 @pytest.mark.parametrize(
     ("earned_points", "spent_points", "expected_energy"),
-    [(1700, -900, 500), (100, -500, 0)],
+    [(1700, -900, 1700), (100, -500, 100)],
 )
-def test_dragon_energy_uses_positive_logs_and_applies_decay_floor(
+def test_dragon_energy_preserves_earned_progress_after_time_and_spending(
     db_session, monkeypatch, earned_points, spent_points, expected_energy
 ):
     add_user(db_session)
@@ -141,7 +141,7 @@ def test_dragon_energy_uses_positive_logs_and_applies_decay_floor(
     assert result == {
         "current_dragon_point": expected_energy,
         "total_earned_all_time": earned_points,
-        "decay_penalty_applied": 1200,
+        "decay_penalty_applied": 0,
     }
 
 
