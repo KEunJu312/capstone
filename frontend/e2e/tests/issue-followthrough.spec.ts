@@ -70,7 +70,7 @@ for (const width of [390, 1280]) {
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole("button", { name: "결과 기록 저장" }).click();
     await expect(page.getByText("통행 가능", { exact: true })).toBeVisible();
-    await page.getByLabel("예정일에 재확인 알림 받기 (선택)").check();
+    await page.getByLabel("예정일에 재확인 알림 받기 (선택)").click();
     await expect(page.getByLabel("예정일에 재확인 알림 받기 (선택)")).toBeChecked();
     expect(reminder).toBe(true);
     await page.getByText("기관 제출·답변 기록", {exact:true}).click();
