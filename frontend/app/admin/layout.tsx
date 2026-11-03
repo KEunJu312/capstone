@@ -19,5 +19,5 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => { active = false; };
   }, [path]);
   if (allowedPath !== path) return <main className="support-page"><section className="seed-panel"><p role={error ? "alert" : "status"}>{error || "접근 권한을 확인하고 있어요."}</p><Link href="/">홈으로</Link></section></main>;
-  return <><nav className="max-w-[900px] mx-auto px-5 pt-4"><Link href="/admin/tools">내 운영 도구</Link></nav>{children}</>;
+  return <>{children}</>;
 }

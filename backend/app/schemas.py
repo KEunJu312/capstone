@@ -191,6 +191,7 @@ class CommentResponse(BaseModel):
     is_owner: bool = False
     created_at: datetime
     author_nickname: Optional[str] = None
+    author_profile_image_url: Optional[str] = None
     parent_id: Optional[int] = None
     reply_to: Optional[str] = None
     deleted: bool = False

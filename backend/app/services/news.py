@@ -78,15 +78,14 @@ def archive_edition(db, articles):
 def article_data(db, articles, user=None):
     ids = [a.id for a in articles]
     counts = {(a, r): n for a, r, n in db.query(NewsFeedback.article_id, NewsFeedback.reaction, func.count()).filter(
-        NewsFeedback.article_id.in_(ids), NewsFeedback.reaction.in_(['LIKE', 'DISLIKE'])).group_by(NewsFeedback.article_id, NewsFeedback.reaction)}
+        NewsFeedback.article_id.in_(ids), NewsFeedback.reaction.in_(['LIKE'])).group_by(NewsFeedback.article_id, NewsFeedback.reaction)}
     comments = dict(db.query(NewsComment.article_id, func.count()).filter(NewsComment.article_id.in_(ids),
         NewsComment.deleted.is_(False)).group_by(NewsComment.article_id))
     reactions = dict(db.query(NewsFeedback.article_id, NewsFeedback.reaction).filter(NewsFeedback.article_id.in_(ids),
-        NewsFeedback.user_id == user.id, NewsFeedback.reaction.in_(['LIKE', 'DISLIKE']))) if user else {}
+        NewsFeedback.user_id == user.id, NewsFeedback.reaction.in_(['LIKE']))) if user else {}
     return [dict(id=a.id, title=a.title, description=a.description, link=a.link, source=urlsplit(a.link).hostname,
         date=a.published_at.strftime('%d %b %Y'), published_at=a.published_at.isoformat(), region=source_region(a.query),
-        like_count=counts.get((a.id, 'LIKE'), 0), dislike_count=counts.get((a.id, 'DISLIKE'), 0),
-        comment_count=comments.get(a.id, 0), reaction=reactions.get(a.id)) for a in articles]
+        like_count=counts.get((a.id, 'LIKE'), 0), comment_count=comments.get(a.id, 0), reaction=reactions.get(a.id)) for a in articles]
 
 
 def collect_news(force=False):

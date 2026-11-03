@@ -31,11 +31,13 @@ def test_city_home_district_board_and_cross_region_reactions(client, db_session,
     assert client.get('/news/board?district=서울').status_code == 422
     target = rows[-1]
     assert client.put(f'/news/{target.id}/reaction', json={'reaction':'LIKE'}).status_code == 401
-    for reaction in ('LIKE', 'LIKE', 'DISLIKE'):
+    for reaction in ('LIKE', 'LIKE'):
         assert client.put(f'/news/{target.id}/reaction', headers=auth(user), json={'reaction':reaction}).status_code == 200
     assert db_session.query(models.NewsFeedback).count() == 1
     result = next(r for r in client.get('/news/board', headers=auth(user)).json()['items'] if r['id'] == target.id)
-    assert (result['like_count'], result['dislike_count'], result['reaction']) == (0, 1, 'DISLIKE')
+    assert (result['like_count'], result['reaction']) == (1, 'LIKE')
+    assert 'dislike_count' not in result
+    assert client.put(f'/news/{target.id}/reaction', headers=auth(user), json={'reaction':'DISLIKE'}).status_code == 422
     assert client.put(f'/news/{target.id}/reaction', headers=auth(user), json={'reaction':'INTERESTED'}).status_code == 422
     assert client.delete(f'/news/{target.id}/reaction', headers=auth(user)).status_code == 204
     assert client.get('/users/me/interests', headers=auth(user)).status_code == 404
@@ -45,6 +47,7 @@ def test_city_home_district_board_and_cross_region_reactions(client, db_session,
 @pytest.mark.parametrize('kind', ['posts', 'news', 'volunteers'])
 def test_one_level_replies_cross_region_pagination_and_deletion(client, db_session, user_factory, kind):
     author = user_factory(email='author@example.test', nickname='작성 이웃')
+    author.profile_image_url = '/uploads/profile_' + 'a'*32 + '.jpg'
     other = user_factory(email='other@example.test', nickname='다른 지역 이웃')
     region = models.Region(name='경기도 용인시 수지구'); db_session.add(region); db_session.flush()
     other.region_id = other.residence_region_id = region.id; db_session.flush()
@@ -59,6 +62,7 @@ def test_one_level_replies_cross_region_pagination_and_deletion(client, db_sessi
     path = f'/{kind}/{item.id}'
     roots = [client.post(path+'/comments', headers=auth(author), json={'content':f'댓글 {i}'}).json() for i in range(7)]
     assert 'id' in roots[0], roots[0]
+    assert roots[0]['author_profile_image_url'] == author.profile_image_url
     root = roots[0]['id']
     response = client.post(path+'/comments', headers=auth(other), json={'content':'함께 살펴볼게요', 'parent_id':root})
     assert response.status_code == 200, response.text
@@ -76,6 +80,8 @@ def test_one_level_replies_cross_region_pagination_and_deletion(client, db_sessi
     delete = f'/posts/comments/{root}' if kind == 'posts' else path+f'/comments/{root}'
     assert client.delete(delete, headers=auth(other)).status_code == 403
     assert client.delete(delete, headers=auth(author)).status_code == 204
+    deleted = client.get(path+'/comment-page', headers=auth(other)).json()['items'][0]
+    assert deleted['deleted'] and deleted['author_profile_image_url'] is None
     assert client.get(path+'/comment-page?page=2', headers=auth(other)).json()['items'][-1]['reply_to'] == '삭제된 댓글'
     assert client.post(path+'/comments', headers=auth(other), json={'content':'삭제 후 답글', 'parent_id':root}).status_code == 404
     if kind == 'posts':
@@ -85,13 +91,14 @@ def test_one_level_replies_cross_region_pagination_and_deletion(client, db_sessi
 
 def test_anonymous_reply_does_not_disclose_parent_account(client, db_session, user_factory):
     user = user_factory(nickname='비공개 작성자')
+    user.profile_image_url = '/uploads/profile_' + 'b'*32 + '.png'
     post = models.Post(title='익명', content='글', user_id=user.id, region_id=user.region_id, post_type='GENERAL')
     db_session.add(post); db_session.flush()
     root = client.post(f'/posts/{post.id}/comments', headers=auth(user), json={'content':'익명 원댓글', 'is_anonymous':True}).json()
     result = client.post(f'/posts/{post.id}/comments', headers=auth(user), json={'content':'답글', 'parent_id':root['id']}).json()
-    assert root['user_id'] is None and result['reply_to'] == '익명 주민'
+    assert root['user_id'] is None and root['author_profile_image_url'] is None and result['reply_to'] == '익명 주민'
     page = client.get(f'/posts/{post.id}/comment-page').json()
-    assert page['items'][0]['user_id'] is None
+    assert page['items'][0]['user_id'] is None and page['items'][0]['author_profile_image_url'] is None
     elsewhere = models.Post(title='다른 글', content='내용', user_id=user.id, region_id=user.region_id, post_type='GENERAL')
     db_session.add(elsewhere); db_session.flush()
     assert client.post(f'/posts/{elsewhere.id}/comments', headers=auth(user), json={'content':'다른 글에 연결 시도', 'parent_id':root['id']}).status_code == 404
@@ -136,7 +143,7 @@ def test_archive_threshold_export_numeric_cells_and_no_personal_data(client, db_
     db_session.flush(); news.archive_edition(db_session, [item]); db_session.flush()
     response = client.get('/admin/news/analytics', headers=auth(admin))
     local = next(r for r in response.json()['items'] if r['participant_region'] != '전체')
-    assert local['likes'] == 20 and local['dislikes'] is None and local['participants'] == 21
+    assert local['likes'] == 20 and 'dislikes' not in local and local['participants'] == 21
     assert all(word not in response.text for word in ('user_id', 'email', '비공개', 'content'))
     export = client.get('/admin/news/analytics/export', headers=auth(admin))
     assert export.status_code == 200

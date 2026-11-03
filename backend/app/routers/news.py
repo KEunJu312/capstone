@@ -4,7 +4,7 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
-from sqlalchemy import case
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 from sqlalchemy.dialects.postgresql import insert
 from app.database import get_db
@@ -47,7 +47,7 @@ def locked_article(db, article_id):
 
 
 class FeedbackInput(BaseModel):
-    reaction: Literal['LIKE', 'DISLIKE']
+    reaction: Literal['LIKE']
 
 
 @router.put('/news/{article_id}/reaction')
@@ -57,8 +57,9 @@ def feedback(article_id: int, data: FeedbackInput, db: Session = Depends(get_db)
     values = dict(region_id=user.region_id, reaction=data.reaction, analytics_allowed=False, updated_at=datetime.utcnow())
     db.execute(insert(NewsFeedback).values(article_id=article_id, user_id=user.id, **values)
         .on_conflict_do_update(index_elements=[NewsFeedback.article_id, NewsFeedback.user_id], set_=values))
+    count = db.query(func.count()).select_from(NewsFeedback).filter_by(article_id=article_id, reaction='LIKE').scalar()
     db.commit()
-    return {'reaction': data.reaction}
+    return {'reaction': data.reaction, 'like_count': count}
 
 
 @router.delete('/news/{article_id}/reaction', status_code=204)
@@ -113,7 +114,7 @@ def analytics_rows(db, start, end):
 @router.get('/admin/news/analytics', dependencies=[Depends(permission_dependency('analytics.read'))])
 def analytics(start: date | None = None, end: date | None = None, db: Session = Depends(get_db)):
     query = analytics_rows(db, start, end)
-    fields = ('edition_date', 'title', 'link', 'source_region', 'participant_region', 'likes', 'dislikes', 'comments', 'participants')
+    fields = ('edition_date', 'title', 'link', 'source_region', 'participant_region', 'likes', 'comments', 'participants')
     return dict(items=[{k: getattr(row, k) for k in fields} for row in query.limit(100)], total=query.count(),
         minimum_sample=20, retention_days=365,
         notice='갱신이 끝난 뉴스의 집계입니다. 지역별 소수 표본은 숨깁니다. 개인 성향·구매 의도·주민 전체 여론을 뜻하지 않습니다.')
@@ -121,8 +122,8 @@ def analytics(start: date | None = None, end: date | None = None, db: Session = 
 
 @router.get('/admin/news/analytics/export', dependencies=[Depends(permission_dependency('analytics.read'))])
 def export_analytics(start: date | None = None, end: date | None = None, db: Session = Depends(get_db)):
-    rows = [['뉴스 날짜', '제목', '원문 링크', '기사 지역', '참여자 지역', '좋아요', '싫어요', '댓글', '참여 인원']]
+    rows = [['뉴스 날짜', '제목', '원문 링크', '기사 지역', '참여자 지역', '좋아요', '댓글', '참여 인원']]
     rows += [[str(r.edition_date), r.title, r.link, r.source_region, r.participant_region,
-        *[v if v is not None else '표본 부족' for v in (r.likes, r.dislikes, r.comments, r.participants)]] for r in analytics_rows(db, start, end)]
+        *[v if v is not None else '표본 부족' for v in (r.likes, r.comments, r.participants)]] for r in analytics_rows(db, start, end)]
     return Response(workbook_bytes(rows, sheet_name='지역 뉴스 반응'), media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         headers={'Content-Disposition': 'attachment; filename="news-reactions.xlsx"', 'Cache-Control': 'no-store'})

@@ -5,7 +5,7 @@ import { accountRequest } from "../lib/api";
 import { renderWithToast } from "../testUtils";
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
-const article = { id:1, title:"용인시 문화 안내", description:"요약", link:"https://example.test/1", source:"example.test", published_at:"2026-11-03T00:00:00Z", region:"용인시", like_count:0, dislike_count:0, comment_count:0, reaction:null };
+const article = { id:1, title:"용인시 문화 안내", description:"요약", link:"https://example.test/1", source:"example.test", published_at:"2026-11-03T00:00:00Z", region:"용인시", like_count:0,  comment_count:0, reaction:null };
 const comment = { id:1, content:"산책길이 좋아요", author_nickname:"이웃", created_at:"2026-11-03T00:00:00", parent_id:null, reply_to:null, deleted:false, is_owner:false, can_delete:false };
 const page = { items:[comment], current_page:1, total_pages:1, total:1, page_size:6 };
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); window.history.replaceState(null,"","/"); });
@@ -17,36 +17,61 @@ it("선택 지역을 조회하고 뉴스에는 스크랩이나 글쓰기를 표�
   expect(request).toHaveBeenCalledWith(`/news/board?district=${encodeURIComponent("수지구")}`, expect.anything());
   expect(screen.queryByText("게시물 작성")).not.toBeInTheDocument();
   expect(screen.queryByText("스크랩")).not.toBeInTheDocument();
-  expect(screen.getByText(/갱신이 완료되면 이전 뉴스와 댓글은 사라져요/)).toBeInTheDocument();
+  expect(screen.getByText("매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.")).toBeInTheDocument();
 });
 
-it("좋아요와 싫어요를 교체하고 같은 반응을 취소한다", async () => {
-  localStorage.setItem("token","session"); let reaction: string | null = null;
+it("좋아요는 목록 재조회 없이 반영·취소되고 요약과 싫어요가 중복 표시되지 않는다", async () => {
+  localStorage.setItem("token","session");
   request.mockImplementation(async (path, options) => {
     if (path.includes('comment-page')) return {...page,items:[],total:0};
-    if (path.includes('/reaction')) { reaction = options?.method === 'DELETE' ? null : JSON.parse(String(options?.body)).reaction; return {reaction}; }
-    return {items:[{...article,reaction}],edition_date:"2026-11-03",delayed:false};
+    if (path.includes('/reaction')) return options?.method === 'DELETE' ? {} : {reaction:'LIKE',like_count:1};
+    return {items:[article],edition_date:"2026-11-03",delayed:false};
   });
   renderWithToast(<NewsBoard region="all" />);
   fireEvent.click(await screen.findByRole("button",{name:/용인시 문화 안내/}));
+  expect(screen.getAllByText('요약')).toHaveLength(1);
+  expect(screen.queryByRole('button',{name:/싫어요/})).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"좋아요 0",exact:true}));
-  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 0",exact:true})).toHaveAttribute('aria-pressed','true'));
-  fireEvent.click(screen.getByRole("button",{name:"싫어요 0",exact:true}));
-  await waitFor(() => expect(screen.getByRole("button",{name:"싫어요 0",exact:true})).toHaveAttribute('aria-pressed','true'));
-  expect(screen.getByRole("button",{name:"좋아요 0",exact:true})).toHaveAttribute('aria-pressed','false');
-  fireEvent.click(screen.getByRole("button",{name:"싫어요 0",exact:true}));
-  await waitFor(() => expect(request).toHaveBeenCalledWith('/news/1/reaction',{method:'DELETE'}));
+  expect(screen.getByRole("button",{name:"좋아요 1",exact:true})).toHaveAttribute('aria-pressed','true');
+  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 1",exact:true})).toBeEnabled());
+  fireEvent.click(screen.getByRole("button",{name:"좋아요 1",exact:true}));
+  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 0",exact:true})).toBeEnabled());
+  expect(request.mock.calls.filter(([path]) => path === '/news/board')).toHaveLength(1);
+});
+
+it("좋아요 저장 실패 시 즉시 반영한 숫자를 원복한다", async () => {
+  localStorage.setItem('token','session');
+  request.mockImplementation(async path => {
+    if (path.includes('/reaction')) throw new Error('저장 실패');
+    if (path.includes('comment-page')) return page;
+    return {items:[article],edition_date:'2026-11-03',delayed:false};
+  });
+  renderWithToast(<NewsBoard region="all" />);
+  fireEvent.click(await screen.findByRole('button',{name:/용인시 문화 안내/}));
+  fireEvent.click(screen.getByRole('button',{name:'좋아요 0',exact:true}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('저장 실패');
+  expect(screen.getByRole('button',{name:'좋아요 0',exact:true})).toHaveAttribute('aria-pressed','false');
 });
 
 it("선택 댓글 아래 답글 입력에 닉네임을 표시하고 부모 번호만 전달한다", async () => {
-  localStorage.setItem("token","session"); request.mockResolvedValue(page);
+  localStorage.setItem("token","session"); request.mockImplementation(async (path, options) => options?.method === 'POST' ? {...comment,id:2,parent_id:1,reply_to:'이웃',content:'저도 함께해요'} : page);
   renderWithToast(<CommentThread id={9} />);
-  fireEvent.click(await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'}));
+  const replyButton = await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'});
+  const mainField = screen.getByLabelText('댓글 내용');
+  fireEvent.change(mainField,{target:{value:'아직 작성 중인 댓글'}});
+  fireEvent.click(replyButton);
+  expect(screen.getByLabelText('댓글 내용')).toBe(mainField);
+  expect(mainField).toHaveValue('아직 작성 중인 댓글');
   expect(screen.getByText('@이웃')).toHaveClass('comment-mention');
   const field = screen.getByLabelText('답글 내용'); expect(field).toHaveFocus();
   fireEvent.change(field,{target:{value:'저도 함께해요'}});
   fireEvent.click(screen.getByRole('button',{name:'답글 등록'}));
   await waitFor(() => expect(request).toHaveBeenCalledWith('/posts/9/comments',expect.objectContaining({method:'POST',body:JSON.stringify({content:'저도 함께해요',parent_id:1,is_anonymous:false})})));
+  expect(await screen.findByText('저도 함께해요')).toBeInTheDocument();
+  expect(mainField).toHaveValue('아직 작성 중인 댓글');
+  expect(screen.queryByLabelText('답글 내용')).not.toBeInTheDocument();
+  expect(request.mock.calls.filter(([path]) => path.includes('comment-page'))).toHaveLength(1);
+  expect(screen.queryByText(/한 페이지에/)).not.toBeInTheDocument();
 });
 
 it("댓글 페이지만 갱신하고 답글에는 추가 답글 버튼을 표시하지 않는다", async () => {
@@ -69,4 +94,34 @@ it("로그아웃 뒤 도착한 이전 계정의 댓글 응답을 버린다", asy
   await act(async () => {finish(page);});
   expect(screen.queryByText('산책길이 좋아요')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('댓글 내용')).not.toBeInTheDocument();
+});
+
+it("댓글 페이지 응답을 기다리는 동안 기존 목록과 프로필을 유지한다", async () => {
+  localStorage.setItem('token','session'); let finish!: (value: unknown) => void;
+  request.mockImplementation(async path => path.endsWith('page=2') ? new Promise(resolve => {finish=resolve;}) : {
+    ...page,total:7,total_pages:2,items:[{...comment,author_profile_image_url:'/uploads/profile_'+'a'.repeat(32)+'.jpg'}]
+  });
+  renderWithToast(<CommentThread id={9} />);
+  const row = await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'});
+  const photo = screen.getByRole('img',{name:'프로필 사진'});
+  expect(photo).toHaveAttribute('src',expect.stringContaining('/uploads/profile_'));
+  fireEvent.click(screen.getByRole('button',{name:'댓글 2페이지'}));
+  expect(row).toBeInTheDocument(); expect(photo).toBeInTheDocument();
+  await act(async () => {finish({...page,current_page:2,total:7,total_pages:2,items:[{...comment,id:7,content:'다음 페이지'}]});});
+  expect(screen.getByText('다음 페이지')).toBeInTheDocument();
+  expect(screen.queryByRole('img',{name:'프로필 사진'})).not.toBeInTheDocument();
+  expect(screen.getByRole('group',{name:'댓글 작성자'}).querySelector('.seed-icon')).toHaveStyle({maskImage:'url(/icons/seed/profile.svg)'});
+});
+
+it("답글을 작성 중이어도 기본 댓글은 독립적으로 등록된다", async () => {
+  localStorage.setItem('token','session');
+  request.mockImplementation(async (path, options) => options?.method === 'POST' ? {...comment,id:2,content:'기본 댓글'} : page);
+  renderWithToast(<CommentThread id={9} />);
+  fireEvent.click(await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'}));
+  fireEvent.change(screen.getByLabelText('답글 내용'),{target:{value:'아직 작성 중인 답글'}});
+  fireEvent.change(screen.getByLabelText('댓글 내용'),{target:{value:'기본 댓글'}});
+  fireEvent.click(screen.getByRole('button',{name:'댓글 등록',exact:true}));
+  await waitFor(() => expect(request).toHaveBeenCalledWith('/posts/9/comments',expect.objectContaining({method:'POST',body:JSON.stringify({content:'기본 댓글',parent_id:null,is_anonymous:false})})));
+  await waitFor(() => expect(screen.getByLabelText('댓글 내용')).toHaveValue(''));
+  expect(screen.getByLabelText('답글 내용')).toHaveValue('아직 작성 중인 답글');
 });

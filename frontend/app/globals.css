@@ -552,3 +552,8 @@ button.comment-body { cursor: pointer; }
 .comment-pagination button { min-width: 40px; min-height: 40px; padding: 4px 8px; border-radius: 10px; }
 .comment-pagination [aria-current="page"] { color: white; background: #2563eb; }
 .comment-pagination button:disabled { opacity: .4; }
+
+.news-heading { display: grid; gap: 8px; }
+.news-heading h2 { font-size: 20px; font-weight: 700; }
+.news-summary { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; color: #374151; }
+.comment-meta .detail-author-profile { margin: 0; }

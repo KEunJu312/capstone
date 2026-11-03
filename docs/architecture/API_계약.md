@@ -208,3 +208,9 @@ production에서도 `/docs`와 `/openapi.json`은 DB에서 확인한 관리자 �
 
 ### 2026-11-03 테스트 Swagger 실행
 APP_ENV=production을 유지한 채 DEPLOYMENT_ENV=staging, SWAGGER_TRY_IT_OUT=1, FRONTEND_URL=https://moyeoyong-test.me, BACKEND_PUBLIC_URL=https://api.moyeoyong-test.me가 모두 맞을 때만 테스트 API 호스트의 관리자 Swagger 실행을 허용한다. 스키마 서버는 테스트 API로 고정한다. 이 경우에만 두 CSRF 미들웨어가 테스트 API Origin을 추가 허용하며 개별 API 인가는 유지한다. 그 외 보호된 Swagger는 조회 전용이다. 배포 절차는 deployment/2026-11-03-staging-swagger.md를 따른다.
+
+
+### 2026-11-03 뉴스·댓글 후속 변경
+- 뉴스 PUT /news/{id}/reaction: LIKE만 허용하며 {reaction, like_count}를 반환. DISLIKE는422, DELETE는204. 공개 기사/집계 JSON과 집계 Excel에서 싫어요 필드를 제거했다. 과거 DB 컬럼은 보존한다.
+- 세 게시판 댓글 작성/조회에 author_profile_image_url 추가. 익명·삭제·사진 미설정은 null. 프런트는 기존 안전한 프로필 경로 규칙과 SEED 기본 아이콘을 사용한다.
+- 기본 댓글과 답글은 각각 별도 입력창이다. parent_id는 제출한 입력창의 대상에 따라 결정하며 다른 입력창의 초안은 유지한다. 페이지 크기/한 단계 답글 API 계약은 동일하다.

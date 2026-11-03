@@ -23,6 +23,7 @@ def comment_data(comment, viewer, parent=None):
         can_delete=bool(viewer and (viewer.id == comment.user_id or has_permission(viewer,
             "activities.manage" if comment.__tablename__ == "volunteer_comments" else "posts.moderate"))),
         created_at=comment.created_at, author_nickname=nickname(comment), parent_id=comment.parent_id,
+        author_profile_image_url=None if anonymous or comment.deleted or not comment.author else comment.author.profile_image_url,
         reply_to=nickname(parent) if parent else None, deleted=comment.deleted)
 
 

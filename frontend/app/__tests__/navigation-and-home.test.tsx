@@ -121,13 +121,16 @@ describe("홈, 알림, 내비게이션", () => {
     expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("href", "/login");
   });
 
-  it("로그인 사용자는 중앙 관리자 메뉴와 알림·계정 아이콘을 확인한다", async () => {
+  it.each([
+    {is_admin:true,permissions:[],href:'/admin'},
+    {is_admin:false,permissions:['analytics.read'],href:'/admin/tools'},
+  ])("운영 권한에 맞는 관리자 메뉴 $href와 알림·계정 아이콘을 확인한다", async account => {
     setUserToken();
     configureNavigation("/posts");
     jest.spyOn(globalThis, "confirm").mockReturnValue(true);
     jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       if (String(input).endsWith("/users/me")) {
-        return Promise.resolve(jsonResponse({ is_admin: true }));
+        return Promise.resolve(jsonResponse(account));
       }
       return Promise.resolve(jsonResponse([
         { id: 1, message: "새 댓글이 등록되었습니다.", link: "/posts/1", is_read: false },
@@ -136,7 +139,7 @@ describe("홈, 알림, 내비게이션", () => {
     });
     renderWithToast(<Navbar />);
 
-    expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", "/admin/tools");
+    expect(await screen.findByRole("link", { name: /관리자/ })).toHaveAttribute("href", account.href);
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "내 계정" })).toHaveAttribute("href", "/mypage");
     expect(screen.getByRole("button", { name: "알림" })).toBeInTheDocument();

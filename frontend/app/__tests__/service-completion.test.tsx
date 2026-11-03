@@ -6,17 +6,17 @@ import { configureNavigation } from "../testUtils";
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 jest.mock("next/navigation", () => ({ usePathname: jest.fn(), useRouter: jest.fn(), useSearchParams: jest.fn() }));
 const request = jest.mocked(accountRequest);
-const articles = [{id:1,title:"동네 전시 안내",link:"https://example.test/news",region:"용인시",reaction:null,description:"짧은 설명",source:"example.test",published_at:"2026-11-03T00:00:00Z",like_count:0,dislike_count:0,comment_count:0}];
+const articles = [{id:1,title:"동네 전시 안내",link:"https://example.test/news",region:"용인시",reaction:null,description:"짧은 설명",source:"example.test",published_at:"2026-11-03T00:00:00Z",like_count:0,comment_count:0}];
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); configureNavigation(); });
 
 it("홈은 용인시 뉴스와 집계만 보여주고 뉴스 탭으로 연결한다", async () => {
   request.mockResolvedValue(articles);
   render(<LocalNews />);
   expect(await screen.findByRole("link", {name:/동네 전시 안내/})).toHaveAttribute("href", "/posts?tab=NEWS&article=1");
-  expect(screen.getByRole("link", {name:"더 보기"})).toHaveAttribute("href", "/posts?tab=NEWS");
+  expect(screen.getByRole("link", {name:"더 보기 →"})).toHaveAttribute("href", "/posts?tab=NEWS");
   expect(screen.queryByRole("button", {name:"관심 있어요"})).not.toBeInTheDocument();
   expect(screen.queryByText("내 관심 분야와 통계 참여 설정")).not.toBeInTheDocument();
-  expect(screen.getByRole("img", {name:"댓글 0개, 좋아요 0개, 싫어요 0개"})).toBeInTheDocument();
+  expect(screen.getByRole("img", {name:"댓글 0개, 좋아요 0개"})).toBeInTheDocument();
   expect(request).toHaveBeenCalledTimes(1);
 });
 
