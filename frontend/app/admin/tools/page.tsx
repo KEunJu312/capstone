@@ -31,7 +31,7 @@ export default function StaffTools() {
     try { await action(); setNotice("요청을 처리했습니다. 수집 작업은 아래 상태에서 완료 여부를 확인해 주세요."); await load(); }
     catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
-  return <main className="support-page account-form"><h1>내 운영 도구</h1>
+  return <main className="support-page account-form staff-tools"><h1>내 운영 도구</h1>
     <p>{roleNames[user?.role || ""] || "운영 권한"} · 부여받은 업무만 이용할 수 있어요.</p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <div className="issue-actions">

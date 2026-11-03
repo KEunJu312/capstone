@@ -291,6 +291,10 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .account-form textarea { resize: vertical; line-height: 1.7; }
 .account-form .seed-button { width: fit-content; }
 .account-form .account-checkbox { display: flex; align-items: center; gap: 8px; }
+.staff-tools .issue-actions .seed-button { flex: 0 0 auto; white-space: nowrap; }
+.staff-tools table { min-width: 620px; width: 100%; text-align: left; }
+.staff-tools caption { text-align: left; }
+.staff-tools :is(th, td) { padding: 8px; white-space: nowrap; }
 .account-info-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid #edf0f3; font-size: 14px; }
 .account-info-list dt { color: #52657a; }
 .account-info-list dd { text-align: right; overflow-wrap: anywhere; }
