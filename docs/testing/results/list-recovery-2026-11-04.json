@@ -5388,5 +5388,36 @@
       3101
     ],
     "production_data_modified": false
+  },
+  "publication": {
+    "documentation_commit": "e7e9cbd026b2bb4774f298be9fcdf43b5aa5f562",
+    "issues": [
+      {
+        "number": 129,
+        "state": "open",
+        "body_verified": true,
+        "pictures": 4
+      },
+      {
+        "number": 130,
+        "state": "open",
+        "body_verified": true,
+        "pictures": 4
+      },
+      {
+        "number": 131,
+        "state": "open",
+        "body_verified": true,
+        "pictures": 4
+      },
+      {
+        "number": 132,
+        "state": "open",
+        "body_verified": true,
+        "pictures": 6
+      }
+    ],
+    "draft_pr": 133,
+    "deployed": false
   }
 }

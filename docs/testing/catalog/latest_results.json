@@ -13126,7 +13126,7 @@
       "seconds": null,
       "line": 1,
       "checks": "[\n  {\n    \"name\": \"#129 products failure, retry and success 1280\",\n    \"at\": \"2026-11-04T11:14:55.875Z\",\n    \"errorScreenshot\": \"129-error-1280.png\",\n    \"successScreenshot\": \"129-success-1280.png\",\n    \"recovered\": true,\n    \"status\": \"passed\"\n  },\n  {\n    \"name\": \"#129 products failure, retry and success 390\",\n    \"at\": \"2026-11-04T11:14:59.595Z\",\n    \"errorScreenshot\": \"129-error-390.png\",\n    \"successScreenshot\": \"129-success-390.png\",\n    \"recovered\": true,\n    \"status\": \"passed\"\n  }\n]",
-      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 before-followup 스냅샷에 보존."
+      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 2026-11-04-before-list-recovery.json 스냅샷에 보존."
     },
     {
       "id": "SY-B8BC6B5984",
@@ -13140,7 +13140,7 @@
       "seconds": null,
       "line": 1,
       "checks": "[\n  {\n    \"name\": \"#130 home cards partial failure and retry 1280\",\n    \"at\": \"2026-11-04T11:14:56.696Z\",\n    \"errorScreenshot\": \"130-error-1280.png\",\n    \"successScreenshot\": \"130-success-1280.png\",\n    \"status\": \"passed\"\n  },\n  {\n    \"name\": \"#130 home cards partial failure and retry 390\",\n    \"at\": \"2026-11-04T11:15:00.304Z\",\n    \"errorScreenshot\": \"130-error-390.png\",\n    \"successScreenshot\": \"130-success-390.png\",\n    \"status\": \"passed\"\n  }\n]",
-      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 before-followup 스냅샷에 보존."
+      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 2026-11-04-before-list-recovery.json 스냅샷에 보존."
     },
     {
       "id": "SY-78EE374934",
@@ -13154,7 +13154,7 @@
       "seconds": null,
       "line": 1,
       "checks": "[\n  {\n    \"name\": \"#131 coupons failure hides empty count, retry succeeds 1280\",\n    \"at\": \"2026-11-04T11:14:57.545Z\",\n    \"errorScreenshot\": \"131-error-1280.png\",\n    \"successScreenshot\": \"131-success-1280.png\",\n    \"status\": \"passed\"\n  },\n  {\n    \"name\": \"#131 coupons failure hides empty count, retry succeeds 390\",\n    \"at\": \"2026-11-04T11:15:01.103Z\",\n    \"errorScreenshot\": \"131-error-390.png\",\n    \"successScreenshot\": \"131-success-390.png\",\n    \"status\": \"passed\"\n  }\n]",
-      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 before-followup 스냅샷에 보존."
+      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 2026-11-04-before-list-recovery.json 스냅샷에 보존."
     },
     {
       "id": "SY-490B58D692",
@@ -13168,7 +13168,7 @@
       "seconds": null,
       "line": 1,
       "checks": "[\n  {\n    \"name\": \"#132 read failure does not block detail or reply 1280\",\n    \"at\": \"2026-11-04T11:14:58.378Z\",\n    \"errorScreenshot\": \"132-read-failure-1280.png\",\n    \"successScreenshot\": \"132-success-1280.png\",\n    \"replySentOnce\": true,\n    \"allDialogsClosed\": true,\n    \"replyScreenshot\": \"reply-closed-1280.png\",\n    \"status\": \"passed\"\n  },\n  {\n    \"name\": \"#132 read failure does not block detail or reply 390\",\n    \"at\": \"2026-11-04T11:15:01.888Z\",\n    \"errorScreenshot\": \"132-read-failure-390.png\",\n    \"successScreenshot\": \"132-success-390.png\",\n    \"replySentOnce\": true,\n    \"allDialogsClosed\": true,\n    \"replyScreenshot\": \"reply-closed-390.png\",\n    \"status\": \"passed\"\n  }\n]",
-      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 before-followup 스냅샷에 보존."
+      "note": "최초 미수정 오류는 80c551b에서 수정. PC/모바일 회귀 통과. 운영 미배포. 최초 실패 기록은 2026-11-04-before-list-recovery.json 스냅샷에 보존."
     },
     {
       "id": "SY-DF70E98DF4",
