@@ -1,0 +1,303 @@
+{
+  "source_commit": "521a916436127d82a31e795c19ce4332b1304a64",
+  "merge_commit": "8cf552f7a1b009a5487c76d695667bd2195a931a",
+  "ci_pr": 41849072432,
+  "application_fingerprint": "827c566ae8f51aed4d77af5fde44f25848d8c1a952299728f418286330cd546b",
+  "local_flows": [
+    {
+      "name": "Incorrect password rejected without creating a session",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:27.342Z"
+    },
+    {
+      "name": "Two ordinary residents log in through real desktop and mobile pages",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:28.237Z"
+    },
+    {
+      "name": "Profile photo uploads and persists after refresh",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:28.641Z"
+    },
+    {
+      "name": "A resident publishes a new post with a photo through the page",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:29.327Z"
+    },
+    {
+      "name": "Another district sees the post and photo, adds a comment, and receives an inline reply",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:31.074Z"
+    },
+    {
+      "name": "Named private message reaches only the test recipient, with mailbox badge and read state",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:31.510Z"
+    },
+    {
+      "name": "Anonymous private message and reply preserve the anonymous display name",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:32.340Z"
+    },
+    {
+      "name": "Logout clears the browser session and protected data becomes unavailable",
+      "status": "passed",
+      "finished": "2026-11-04T14:31:32.513Z"
+    },
+    {
+      "name": "Authenticated resident and administrator page inventory",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:35.625Z"
+    },
+    {
+      "name": "My page account, profile, posts, comments, saved posts, activities, coupons and points tabs",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:37.178Z"
+    },
+    {
+      "name": "Post likes and bookmarks persist after refresh",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:38.010Z"
+    },
+    {
+      "name": "News real API region filtering, like and comment",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:38.289Z"
+    },
+    {
+      "name": "Support ticket submission and administrator reply",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:38.683Z"
+    },
+    {
+      "name": "Support timestamps use Korea time for UTC records",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:38.782Z"
+    },
+    {
+      "name": "Daily mission photo submission and approval credits points once",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:39.238Z"
+    },
+    {
+      "name": "Shop exchange deducts points and coupon barcode opens",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:39.641Z"
+    },
+    {
+      "name": "Volunteer application and cancellation through the page",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:44.275Z"
+    },
+    {
+      "name": "Delegated staff can open assigned tools",
+      "status": "passed",
+      "finished": "2026-11-04T14:22:50.543Z"
+    },
+    {
+      "name": "Actual mascot API energy rendered",
+      "status": "passed",
+      "finished": "2026-11-04T14:27:26.532Z"
+    },
+    {
+      "name": "Activity photo rejection, resubmission and approval",
+      "status": "passed",
+      "finished": "2026-11-04T14:27:28.487Z"
+    }
+  ],
+  "page_inventory": {
+    "count": 26,
+    "page_errors": 0,
+    "http5xx": 0,
+    "overflow": 0,
+    "broken_images": 0
+  },
+  "load": {
+    "duration_seconds": 1800.2,
+    "requests": 31217,
+    "http_statuses": {
+      "200": 31217
+    },
+    "p95_ms": 22.49,
+    "p99_ms": 41.79,
+    "failures": [],
+    "started_at": "2026-11-04T13:50:43.752218+00:00",
+    "finished_at": "2026-11-04T14:20:43.975130+00:00",
+    "target": "isolated local PostgreSQL/FastAPI; not production",
+    "backend_fingerprint": "27521896b1fd39ee90d2d252ac12a9121fa93ed14ee27e2e73dcc745b4f8ba7a",
+    "backend_unchanged": true,
+    "concurrency_stages": [
+      2,
+      8,
+      16,
+      4
+    ],
+    "think_time_seconds": 0.5,
+    "idempotency_cycles": 50,
+    "point_invariant": true,
+    "mocked": false,
+    "passed": true,
+    "rss_mib_min": 97.41,
+    "rss_mib_max": 103.5,
+    "rss_mib_final": 103.41
+  },
+  "external": [
+    {
+      "kind": "kakao",
+      "redirect_status": 307,
+      "provider_host": "kauth.kakao.com",
+      "state_present": true,
+      "https_callback": true,
+      "landing_status": 200,
+      "completed_user_authentication": false
+    },
+    {
+      "kind": "naver",
+      "redirect_status": 307,
+      "provider_host": "nid.naver.com",
+      "state_present": true,
+      "https_callback": true,
+      "landing_status": 200,
+      "completed_user_authentication": false
+    },
+    {
+      "kind": "portone_sdk",
+      "status": 200,
+      "bytes": 245886
+    },
+    {
+      "kind": "smtp",
+      "authentication_status": 235,
+      "noop_status": 250,
+      "message_sent": false
+    },
+    {
+      "kind": "portone_read_nonexistent",
+      "status": 404,
+      "type": "IDENTITY_VERIFICATION_NOT_FOUND",
+      "mode": "test",
+      "identity_created": false
+    }
+  ],
+  "production": {
+    "commit": "8cf552f7a1b009a5487c76d695667bd2195a931a",
+    "containers": [
+      {
+        "name": "frontend",
+        "running": true,
+        "health": null,
+        "image": "sha256:15eed0849f87f8599e5e3b4761c40c18a55f0ea1abf106e07279489de9ef72e6",
+        "revision": "8cf552f7a1b009a5487c76d695667bd2195a931a"
+      },
+      {
+        "name": "backend",
+        "running": true,
+        "health": "healthy",
+        "image": "sha256:23198af5ad9e165af1ba0aab66550cbf1d89055986d5669b810aa36564ee7bd0",
+        "revision": "8cf552f7a1b009a5487c76d695667bd2195a931a"
+      },
+      {
+        "name": "worker",
+        "running": true,
+        "health": "healthy",
+        "image": "sha256:23198af5ad9e165af1ba0aab66550cbf1d89055986d5669b810aa36564ee7bd0",
+        "revision": "8cf552f7a1b009a5487c76d695667bd2195a931a"
+      },
+      {
+        "name": "db",
+        "running": true,
+        "health": null,
+        "image": "postgres:16-alpine"
+      },
+      {
+        "name": "moyeoyong-proxy",
+        "running": true,
+        "health": null,
+        "image": "caddy@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5"
+      }
+    ],
+    "pages": [
+      {
+        "path": "/",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/posts?tab=NEWS",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/missions",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/volunteers",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/shop",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/messages",
+        "status": 200,
+        "security_headers_present": true
+      },
+      {
+        "path": "/health/live",
+        "status": 200
+      },
+      {
+        "path": "/health/ready",
+        "status": 200
+      }
+    ],
+    "free_bytes": 1847074816,
+    "read_only": true
+  },
+  "public_browser": {
+    "finished": "2026-11-04T14:52:57.276Z",
+    "pages": 58,
+    "unhandled_errors": 0,
+    "http5xx": 0,
+    "horizontal_overflow": 0,
+    "broken_images": 0,
+    "mocked": false,
+    "read_only": true,
+    "physical_device": false,
+    "csp_bypass": false
+  },
+  "main_ci": {
+    "run": 41849802329,
+    "jobs": [
+      "backend",
+      "frontend",
+      "package",
+      "deploy"
+    ],
+    "conclusion": "success"
+  },
+  "issues": {
+    "145": "closed",
+    "146": "closed",
+    "147": "closed"
+  },
+  "cleanup": {
+    "isolated_schema_removed": true,
+    "temporary_credentials_removed": true,
+    "test_ports_closed": [
+      3109,
+      18008
+    ],
+    "emulator_stopped": true
+  }
+}
