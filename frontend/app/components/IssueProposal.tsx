@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { accountRequest } from "../lib/api";
+import { formatApiDateTime } from "../lib/date-time";
 type Source = { ref: string; label: string; kind: string; text: string; observed_on: string | null; updated_at: string };
 type Candidate = { ref: string; label: string; text: string };
 type Review = { candidate_ref: string; support_refs: string[]; concern_refs: string[]; question: string; resident_action: string; administration_request: string; volunteer_id: number | null };
@@ -132,7 +133,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
       <label className="account-checkbox"><input type="checkbox" checked={reviewed} disabled={pending} onChange={e => setReviewed(e.target.checked)} />내용·출처 연결·개인정보를 검토했습니다.</label>
       <div className="issue-actions">{draft.can_save && <button className="seed-button seed-button-primary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={save}>공동 검토본 저장</button>}<button className="seed-button seed-button-secondary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={download}>검토 초안 내려받기 (.txt)</button></div>
       <div className="issue-callout"><strong>공식 제출은 직접 진행해 주세요</strong><p>여기서 저장하거나 내려받아도 용인시에 접수되지 않습니다. 개인정보를 확인하고, 요청 성격에 맞는 접수 경로를 선택해 주세요.</p><a href="https://yongin.go.kr/citizen/index.do" target="_blank" rel="noopener noreferrer">용인시 시민참여 안내 (새 창)</a></div>
-      {Boolean(draft.history?.length) && <details><summary>저장 이력 (최근 20개)</summary><ul>{draft.history!.map(item => <li key={item.revision}>v{item.revision} · {item.mine ? "내가 저장" : item.editor_role} · {new Date(item.created_at.endsWith("Z") ? item.created_at : item.created_at + "Z").toLocaleString("ko-KR")}</li>)}</ul></details>}
+      {Boolean(draft.history?.length) && <details><summary>저장 이력 (최근 20개)</summary><ul>{draft.history!.map(item => <li key={item.revision}>v{item.revision} · {item.mine ? "내가 저장" : item.editor_role} · {formatApiDateTime(item.created_at)}</li>)}</ul></details>}
     </div>}
   </section>;
 }
