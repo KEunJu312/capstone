@@ -1,0 +1,2573 @@
+{
+  "fix_commit": "1788ecc1329f5a655a823bc8eac4f83ec515e6e4",
+  "source_capture": {
+    "application_fingerprint": "f1246eeff31625d9bc592b7128d7490274eb40de8b5753a9535a7e3718131193",
+    "commit": "3dd569045ca555a99c91fb9857f81145c3334efd",
+    "captured_at": "2026-11-04T10:07:45.300071+00:00"
+  },
+  "ci": {
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/41812711812",
+    "tests": 663,
+    "backend": 436,
+    "sqlite": 10,
+    "jest": 194,
+    "operations_mocked": 23
+  },
+  "local_api": {
+    "matrix": 140,
+    "boundary": 13,
+    "smoke": 3
+  },
+  "browser_flows": [
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Incorrect password rejected without creating a session",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:29.767Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Two ordinary residents log in through real desktop and mobile pages",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:34.738Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Profile photo uploads and persists after refresh",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:36.840Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "A resident publishes a new post with a photo through the page",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:40.671Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Another district sees the post and photo, adds a comment, and receives an inline reply",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:42.716Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Named private message reaches only the test recipient, with mailbox badge and read state",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:45.041Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Anonymous private message and reply preserve the anonymous display name",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:47.259Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "기본 사용자 흐름",
+      "name": "Logout clears the browser session and protected data becomes unavailable",
+      "status": "passed",
+      "finished": "2026-11-04T09:52:47.956Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Authenticated resident and administrator page inventory",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:25.544Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "My page account, profile, posts, comments, saved posts, activities, coupons and points tabs",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:27.644Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Post likes and bookmarks persist after refresh",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:28.939Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "News real API region filtering, like and comment",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:29.727Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Support ticket submission and administrator reply",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:31.551Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Support timestamps use Korea time for UTC records",
+      "expected": "2026. 11. 4. 오후 6:54:30",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:32.092Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Daily mission photo submission and approval credits points once",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:33.492Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Shop exchange deducts points and coupon barcode opens",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:34.851Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Volunteer application and cancellation through the page",
+      "status": "passed",
+      "finished": "2026-11-04T09:54:39.812Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "확장 사용자 흐름",
+      "name": "Delegated staff can open assigned tools",
+      "status": "passed",
+      "finished": "2026-11-04T09:55:08.055Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "생활 의견 흐름",
+      "name": "Issue proposal linked volunteer opens correctly through legacy URL compatibility",
+      "actual": "동네 소식\n지역 참여\n데일리 미션\n포인트 상점\n3\n← 목록으로 돌아가기\n주민 활동\n모집중\n수정\n삭제\n\n기타 활동\n\n건의 초안 연결 활동\n주최자\n점검주민1\n모집 기간\n2026. 11. 4. ~ 2026. 11. 5.\n활동 장소\n테스트 공원\n\n지도를 불러오지 못했습니다. 카카오 지도 도메인 설정과 네트워크를 확인해 주세요.\n\n카카오맵에서 위치 확인 →\n모집 인원\n0명 / 5명\n참여 혜택\n포인트 없음 (자율 참여)\n독립 로컬 점검\n댓글 0\n댓글 내용\n댓글 등록\n\n등록된 댓글이 없습니다.\n\n참여 현황\n\n현재 0명 참여 중\n\n내가 등록한 활동",
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "생활 의견 흐름",
+      "name": "Issue proposal saves, reloads and downloads the review",
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "생활 의견 흐름",
+      "name": "Issue agency record, outcome and independent reconfirmation persist",
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Whitespace-only activity fields",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Reduce capacity below existing applications",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Activity host applies to own activity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Host self-application on open capacity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Activity linked to nonexistent issue",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Whitespace-only activity update",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Whitespace-only product text",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Equal activity dates rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Negative product price rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Missing resource /posts/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Missing resource /volunteers/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Missing resource /news/999999999/comment-page",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "기존 오류 API 경계값",
+      "name": "Missing resource /messages/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /admin/roles",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /admin/operations",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ADMIN GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role RESIDENT GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role MODERATOR GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role COORDINATOR GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SUPPORT GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANALYST GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role SHOP_MANAGER GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /admin/roles",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /admin/operations",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Role ANONYMOUS GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /shop/products",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /news/board",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /support/notices",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /regions",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Public GET /community/dragon-status",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/posts",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/comments",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/comments",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/points",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/points",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/applications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/applications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/hosted-volunteers",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/hosted-volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /users/me/followed-issues",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /users/me/followed-issues",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /shop/my-coupons",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /shop/my-coupons",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /messages",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /messages",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /support/tickets",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /support/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private anonymous GET /posts/my/notifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Private resident GET /posts/my/notifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /posts?page=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /posts?page_size=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /posts?page_size=100000",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /volunteers?page=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /volunteers?limit=100000",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /messages?page=-1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid pagination /news/1/comment-page?page=-1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Search boundary /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Search boundary /volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Search boundary /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /support/tickets case 0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /support/tickets case 1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /support/tickets case 2",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /support/tickets case 3",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /messages case 4",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid input /messages case 5",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Other resident cannot read ticket",
+      "status": "passed",
+      "actual_status": 404,
+      "expected_status": [
+        404
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Other resident cannot edit post",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Other resident cannot delete post",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid upload /account/profile-photo image/svg+xml",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid upload /account/profile-photo image/jpeg",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid upload /posts/with-image image/svg+xml",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "API 권한·입력 행렬",
+      "name": "Invalid upload /posts/with-image image/jpeg",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ],
+      "service_result": "통과"
+    },
+    {
+      "group": "문의 회귀",
+      "name": "#127 resident/admin failure and recovery 1280",
+      "listRecovered": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:51.273Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "문의 회귀",
+      "name": "#128 saved ticket survives list failure 1280",
+      "savedOnce": true,
+      "receiptPreserved": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:52.698Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "문의 회귀",
+      "name": "#127 resident/admin failure and recovery 390",
+      "listRecovered": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:54.799Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "문의 회귀",
+      "name": "#128 saved ticket survives list failure 390",
+      "savedOnce": true,
+      "receiptPreserved": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:56.158Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /posts on /posts?tab=GENERAL",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:56.829Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /volunteers on /volunteers",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:57.407Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /news/board on /posts?tab=NEWS",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:58.025Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /messages on /messages",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:07:59.297Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /posts/my/notifications on /notifications",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:00.241Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /support/notices on /support/notices",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:01.413Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /community/dragon-status on /",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:01.976Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "503 handled /news on /",
+      "errorVisible": true,
+      "falseEmptyHidden": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:02.636Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "조회 실패 대조",
+      "name": "Search rejects failed categories without claiming zero results",
+      "failedCategories": 3,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:03.597Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "추가 실제 흐름",
+      "name": "Actual mascot API energy rendered",
+      "numericEnergyMatched": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:18:11.827Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "추가 실제 흐름",
+      "name": "Activity photo rejection, resubmission and approval",
+      "rejectedWithoutReward": true,
+      "approvedReward": 25,
+      "status": "passed",
+      "finished": "2026-11-04T10:18:16.246Z",
+      "service_result": "통과"
+    },
+    {
+      "group": "새 오류 재현",
+      "name": "NEW-13 shop errors shown as empty inventory",
+      "id": "NEW-13",
+      "errorVisible": false,
+      "actualItemsExist": true,
+      "falseEmptyVisible": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:04.935Z",
+      "service_result": "실패"
+    },
+    {
+      "group": "새 오류 재현",
+      "name": "NEW-14 home board failures shown as empty",
+      "id": "NEW-14",
+      "actualItemsExist": true,
+      "falseEmptyVisible": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:05.922Z",
+      "service_result": "실패"
+    },
+    {
+      "group": "새 오류 재현",
+      "name": "NEW-15 my coupons error and empty state together",
+      "id": "NEW-15",
+      "actualCouponsExist": true,
+      "errorAndEmptyVisible": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:08:07.443Z",
+      "service_result": "실패"
+    },
+    {
+      "group": "새 오류 재현",
+      "name": "NEW-16 message body blocked by read-receipt failure",
+      "id": "NEW-16",
+      "detailGetStatus": 200,
+      "readPatchStatus": 503,
+      "bodyModalVisible": false,
+      "normalReadRecovered": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:18:17.177Z",
+      "service_result": "실패"
+    }
+  ],
+  "production_pages": [
+    {
+      "route": "/",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=GENERAL",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/posts?tab=GENERAL",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=ISSUE",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/posts?tab=ISSUE",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=NEWS",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/posts?tab=NEWS",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/volunteers",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/volunteers",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/missions",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/shop",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/shop",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/search?q=용인",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/search?q=%EC%9A%A9%EC%9D%B8",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/search?q=zzzz-audit-no-result",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/search?q=zzzz-audit-no-result",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/support",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/notices",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/support/notices",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/policies",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/support/policies",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/contact",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/withdraw",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/login",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/signup",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/signup",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/find-id",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/account/find-id",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/recovery",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/account/recovery",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/identity/callback",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/account/identity/callback",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/messages",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/notifications",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/mypage",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/tools",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/missions",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/support",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts/999999999",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/volunteers/999999999",
+      "width": 1280,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/missing-audit-page",
+      "width": 1280,
+      "status": 404,
+      "final_path": "/missing-audit-page",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "final_path": "/",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=GENERAL",
+      "width": 390,
+      "status": 200,
+      "final_path": "/posts?tab=GENERAL",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=ISSUE",
+      "width": 390,
+      "status": 200,
+      "final_path": "/posts?tab=ISSUE",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts?tab=NEWS",
+      "width": 390,
+      "status": 200,
+      "final_path": "/posts?tab=NEWS",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/volunteers",
+      "width": 390,
+      "status": 200,
+      "final_path": "/volunteers",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/missions",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/shop",
+      "width": 390,
+      "status": 200,
+      "final_path": "/shop",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/search?q=용인",
+      "width": 390,
+      "status": 200,
+      "final_path": "/search?q=%EC%9A%A9%EC%9D%B8",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/search?q=zzzz-audit-no-result",
+      "width": 390,
+      "status": 200,
+      "final_path": "/search?q=zzzz-audit-no-result",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support",
+      "width": 390,
+      "status": 200,
+      "final_path": "/support",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/notices",
+      "width": 390,
+      "status": 200,
+      "final_path": "/support/notices",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/policies",
+      "width": 390,
+      "status": 200,
+      "final_path": "/support/policies",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/contact",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/support/withdraw",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/signup",
+      "width": 390,
+      "status": 200,
+      "final_path": "/signup",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/find-id",
+      "width": 390,
+      "status": 200,
+      "final_path": "/account/find-id",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/recovery",
+      "width": 390,
+      "status": 200,
+      "final_path": "/account/recovery",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/account/identity/callback",
+      "width": 390,
+      "status": 200,
+      "final_path": "/account/identity/callback",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/messages",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/notifications",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/mypage",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/tools",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/missions",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/admin/support",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/posts/999999999",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/volunteers/999999999",
+      "width": 390,
+      "status": 200,
+      "final_path": "/login",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    },
+    {
+      "route": "/missing-audit-page",
+      "width": 390,
+      "status": 404,
+      "final_path": "/missing-audit-page",
+      "errors": 0,
+      "overflow": 0,
+      "broken_images": 0
+    }
+  ],
+  "new_bugs": [
+    {
+      "name": "NEW-13 shop errors shown as empty inventory",
+      "id": "NEW-13",
+      "errorVisible": false,
+      "actualItemsExist": true,
+      "falseEmptyVisible": true,
+      "screenshots": [
+        "new-13-shop-error-empty.png"
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T10:08:04.935Z"
+    },
+    {
+      "name": "NEW-14 home board failures shown as empty",
+      "id": "NEW-14",
+      "actualItemsExist": true,
+      "falseEmptyVisible": true,
+      "screenshots": [
+        "new-14-home-error-empty.png"
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T10:08:05.922Z"
+    },
+    {
+      "name": "NEW-15 my coupons error and empty state together",
+      "id": "NEW-15",
+      "actualCouponsExist": true,
+      "errorAndEmptyVisible": true,
+      "screenshots": [
+        "new-15-coupons-error-empty.png"
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T10:08:07.443Z"
+    },
+    {
+      "name": "NEW-16 message body blocked by read-receipt failure",
+      "id": "NEW-16",
+      "detailGetStatus": 200,
+      "readPatchStatus": 503,
+      "bodyModalVisible": false,
+      "screenshots": [
+        "new-16-message-read-failure.png"
+      ],
+      "normalReadRecovered": true,
+      "status": "passed",
+      "finished": "2026-11-04T10:18:17.177Z"
+    }
+  ],
+  "cypress": {
+    "passed": 3,
+    "failed": 4
+  },
+  "playwright": {
+    "fixture_passed": 7,
+    "live_passed": 1,
+    "skipped": 3
+  },
+  "typecheck_production": "passed",
+  "typecheck_all": "failed: legacy Cypress/Jest global type collision",
+  "lint": {
+    "errors": 137,
+    "warnings": 4041,
+    "changed_file_preexisting_errors": 1,
+    "changed_file_preexisting_warnings": 2,
+    "new_lint_errors": 0
+  },
+  "cleanup": "temporary schema and credentials removed; task app/proxy processes stopped; pre-existing Docker untouched",
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "base": "3dd569045ca555a99c91fb9857f81145c3334efd",
+    "commit": "1788ecc1329f5a655a823bc8eac4f83ec515e6e4",
+    "verdict": "Existing issues fixed; new findings intentionally deferred",
+    "external_analyzer": false
+  },
+  "catalog": {
+    "total": 978,
+    "status": {
+      "통과": 967,
+      "건너뜀": 3,
+      "실패": 8
+    }
+  },
+  "deployment": {
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/41812711812",
+    "attempt": 2,
+    "deployed_commit": "1788ecc1329f5a655a823bc8eac4f83ec515e6e4",
+    "jobs": [
+      {
+        "name": "package",
+        "id": 126522600085,
+        "conclusion": "success"
+      },
+      {
+        "name": "frontend",
+        "id": 126522600669,
+        "conclusion": "success"
+      },
+      {
+        "name": "backend",
+        "id": 126522602314,
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "id": 126523786481,
+        "conclusion": "success"
+      }
+    ],
+    "markers": [
+      "DEPLOYMENT_STAGE validate-release",
+      "DEPLOYMENT_STAGE load-images",
+      "DEPLOYMENT_STAGE verify-images",
+      "DEPLOYMENT_STAGE validate-runtime",
+      "DEPLOYMENT_STAGE verify-storage",
+      "DEPLOYMENT_STAGE backup-and-migrate",
+      "DEPLOYMENT_STAGE start-services",
+      "DEPLOYMENT_STAGE health-check",
+      "DEPLOYMENT_STAGE verify-runtime",
+      "DEPLOYMENT_SUCCESS 1788ecc1329f5a655a823bc8eac4f83ec515e6e4"
+    ],
+    "first_attempt": {
+      "conclusion": "failure",
+      "reason": "Insufficient space for images and rollback; nothing stopped"
+    },
+    "cache_cleanup": {
+      "removed_downloads": 6,
+      "bytes": 2028454442,
+      "free_bytes_after": 3982454784,
+      "production_data_changed": false
+    }
+  },
+  "github_issues": [
+    127,
+    128
+  ],
+  "production_after_deploy": {
+    "checked_at": "2026-11-04T10:39:01.913088+00:00",
+    "method": "unauthenticated GET only; no production writes",
+    "results": [
+      {
+        "url": "https://moyeoyong.me/",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/login",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/volunteers",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/shop",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support/notices",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/missions",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/messages",
+        "status": 200
+      },
+      {
+        "url": "https://api.moyeoyong.me/support/notices",
+        "status": 200,
+        "notice_count": 1,
+        "utc_offsets_verified": true
+      },
+      {
+        "url": "https://api.moyeoyong.me/health/ready",
+        "status": 200,
+        "ready": true
+      }
+    ]
+  }
+}
