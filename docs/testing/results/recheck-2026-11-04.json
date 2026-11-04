@@ -1702,11 +1702,698 @@
     }
   ],
   "deployment": {
-    "status": "pending"
+    "status": "success",
+    "run": 41837726994,
+    "attempt": 1,
+    "merge_commit": "f375eebeb8b3db0656bb497271f0c184ae1ff9a2",
+    "code_commit": "43967d7d51384f7977b8d08f6ece8653041cc64b",
+    "jobs": {
+      "backend": 126600891867,
+      "frontend": 126600891405,
+      "package": 126602653787,
+      "deploy": 126604126625
+    },
+    "ci_passed": 778,
+    "log": "DEPLOYMENT_SUCCESS f375eebeb8b3db0656bb497271f0c184ae1ff9a2",
+    "service_finished_utc": "2026-11-04T13:33:40Z"
   },
   "notes": [
     "수정 전 알림 오류 안내 개수는 잘못된 CSS 선택자 측정이므로 제거. 0건/빈 목록 표시와 사진으로 재현 확인.",
     "로컬 SQLite 첫 실행은 PYTHONPATH 누락으로 수집 실패. 환경 보완 후10통과. 브라우저 초기 sandbox 차단 및 준비 대기/선택자 오류는 앱 오류와 구분.",
-    "외부 인증/메일/지도/POS, 실기기/타브라우저, 장기부하/운영복원 미검증. 기존 E2E3·외부설정6건너뜀은 과거 근거 유지."
+    "외부 인증/메일/지도/POS, 실기기/타브라우저, 장기부하/운영복원 미검증. 기존 E2E3·외부설정6건너뜀은 과거 근거 유지.",
+    "운영 상세 날짜 확인은 비로그인 접근 시 로그인 이동으로 미검증. 관리자 상태 변경과 날짜 표시는 실제 로컬 API로 검증. 운영 사용자/글/알림 변경 없음."
+  ],
+  "production_readonly": {
+    "checked_at": "2026-11-04T13:34:18.368409+00:00",
+    "method": "unauthenticated GET only; no production writes",
+    "results": [
+      {
+        "url": "https://moyeoyong.me/",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/login",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/volunteers",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/shop",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support/notices",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/missions",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/messages",
+        "status": 200
+      },
+      {
+        "url": "https://api.moyeoyong.me/support/notices",
+        "status": 200,
+        "notice_count": 1,
+        "utc_offsets_verified": true
+      },
+      {
+        "url": "https://api.moyeoyong.me/health/ready",
+        "status": 200,
+        "ready": true
+      }
+    ]
+  },
+  "production_pages": [
+    {
+      "route": "/",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=GENERAL",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=ISSUE",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=NEWS",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/volunteers",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/missions",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/shop",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/search?q=용인",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/search?q=zzzz-audit-no-result",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/notices",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/policies",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/contact",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/withdraw",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/login",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/signup",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/find-id",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/recovery",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/identity/callback",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/messages",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/notifications",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/mypage",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/tools",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/missions",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/support",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts/999999999",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/volunteers/999999999",
+      "width": 1280,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/missing-audit-page",
+      "width": 1280,
+      "status": 404,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://moyeoyong.me/missing-audit-page",
+          "status": 404,
+          "type": "document"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=GENERAL",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=ISSUE",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts?tab=NEWS",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/volunteers",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/missions",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/shop",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/search?q=용인",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/search?q=zzzz-audit-no-result",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/notices",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/policies",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/contact",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/support/withdraw",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/signup",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/find-id",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/recovery",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/account/identity/callback",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/messages",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/notifications",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/mypage",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/tools",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/missions",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/admin/support",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://api.moyeoyong.me/users/me",
+          "status": 401,
+          "type": "fetch"
+        }
+      ],
+      "failedRequests": []
+    },
+    {
+      "route": "/posts/999999999",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/volunteers/999999999",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "responses": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/missing-audit-page",
+      "width": 390,
+      "status": 404,
+      "overflow": 0,
+      "errors": [],
+      "responses": [
+        {
+          "url": "https://moyeoyong.me/missing-audit-page",
+          "status": 404,
+          "type": "document"
+        }
+      ],
+      "failedRequests": []
+    }
+  ],
+  "cleanup": {
+    "schema_removed": true,
+    "temporary_connection_removed": true,
+    "test_ports_listening": 0
+  },
+  "cache_cleanup": {
+    "candidate_images": [],
+    "archives": [
+      {
+        "release": "1bdfc0083a591620f5b7f3fdb10055f69526161d-41829550706-2",
+        "bytes": 338160651
+      },
+      {
+        "release": "1bdfc0083a591620f5b7f3fdb10055f69526161d-41829550706-1",
+        "bytes": 338155192
+      }
+    ],
+    "free_before": 2085150720,
+    "mode": "applied",
+    "all_containers_preserved": true,
+    "free_after": 2761478144
+  },
+  "issues": [
+    {
+      "number": 142,
+      "state": "closed",
+      "reason": "completed",
+      "body_matches": true,
+      "sections": 9,
+      "photos": 3
+    },
+    {
+      "number": 143,
+      "state": "closed",
+      "reason": "completed",
+      "body_matches": true,
+      "sections": 9,
+      "photos": 4
+    }
   ]
 }

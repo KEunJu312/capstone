@@ -4,7 +4,7 @@
   "source_capture_base_commit": "f2f5086debed15c4b884b077282421187c74b9f8",
   "application_fingerprint": "a320e3a68a14d40c78bb5a5776fde1468f7e9856465fdfba8fae9226083854c4",
   "run_started_at": "2026-11-04T13:16:08.754828+00:00",
-  "observed_at": "2026-11-04 22:23:21",
+  "observed_at": "2026-11-04 22:38:01",
   "runs": [
     {
       "runner": "pytest",
@@ -315,6 +315,13 @@
       "count": 1503,
       "observed_at": "2026-11-04 22:23:21",
       "note": "이번 Jest309·PG436·SQLite10·실제 로컬23흐름·수정6흐름·API153. 이전 실행은 별도 시각/근거 유지."
+    },
+    {
+      "runner": "배포 후 운영 읽기 확인",
+      "report": "docs/testing/results/recheck-2026-11-04.json",
+      "count": 68,
+      "observed_at": "2026-11-04 22:38:01",
+      "note": "공개 PC/모바일58경로 및 상태/공개API10요청. 계정/기존 데이터 변경 없음. 누적 고유 사례와 별도 실행 건수."
     }
   ],
   "cases": [
