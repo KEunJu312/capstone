@@ -1,0 +1,5392 @@
+{
+  "at": "2026-11-04 20:29:18 KST",
+  "commit": "80c551b377f99cccd20d2c9ef1e1419114fe2064",
+  "pr": "https://github.com/KEunJu312/capstone/pull/133",
+  "deployed": false,
+  "source": {
+    "application_fingerprint": "ed8834f741210646c52da79f6fd3cfc3840b8c90fce68da14a09f4ac95dbcaaf",
+    "commit": "cd6da2c9ca3d718bb520adb508e82453debeb9c6",
+    "captured_at": "2026-11-04T11:18:02.325330+00:00"
+  },
+  "fixed_browser": [
+    {
+      "name": "#129 products failure, retry and success 1280",
+      "at": "2026-11-04T11:14:55.875Z",
+      "errorScreenshot": "129-error-1280.png",
+      "successScreenshot": "129-success-1280.png",
+      "recovered": true,
+      "status": "passed"
+    },
+    {
+      "name": "#130 home cards partial failure and retry 1280",
+      "at": "2026-11-04T11:14:56.696Z",
+      "errorScreenshot": "130-error-1280.png",
+      "successScreenshot": "130-success-1280.png",
+      "status": "passed"
+    },
+    {
+      "name": "#131 coupons failure hides empty count, retry succeeds 1280",
+      "at": "2026-11-04T11:14:57.545Z",
+      "errorScreenshot": "131-error-1280.png",
+      "successScreenshot": "131-success-1280.png",
+      "status": "passed"
+    },
+    {
+      "name": "#132 read failure does not block detail or reply 1280",
+      "at": "2026-11-04T11:14:58.378Z",
+      "errorScreenshot": "132-read-failure-1280.png",
+      "successScreenshot": "132-success-1280.png",
+      "replySentOnce": true,
+      "allDialogsClosed": true,
+      "replyScreenshot": "reply-closed-1280.png",
+      "status": "passed"
+    },
+    {
+      "name": "#129 products failure, retry and success 390",
+      "at": "2026-11-04T11:14:59.595Z",
+      "errorScreenshot": "129-error-390.png",
+      "successScreenshot": "129-success-390.png",
+      "recovered": true,
+      "status": "passed"
+    },
+    {
+      "name": "#130 home cards partial failure and retry 390",
+      "at": "2026-11-04T11:15:00.304Z",
+      "errorScreenshot": "130-error-390.png",
+      "successScreenshot": "130-success-390.png",
+      "status": "passed"
+    },
+    {
+      "name": "#131 coupons failure hides empty count, retry succeeds 390",
+      "at": "2026-11-04T11:15:01.103Z",
+      "errorScreenshot": "131-error-390.png",
+      "successScreenshot": "131-success-390.png",
+      "status": "passed"
+    },
+    {
+      "name": "#132 read failure does not block detail or reply 390",
+      "at": "2026-11-04T11:15:01.888Z",
+      "errorScreenshot": "132-read-failure-390.png",
+      "successScreenshot": "132-success-390.png",
+      "replySentOnce": true,
+      "allDialogsClosed": true,
+      "replyScreenshot": "reply-closed-390.png",
+      "status": "passed"
+    }
+  ],
+  "new_bugs": [
+    {
+      "id": "NEW-17",
+      "name": "포인트 내역 조회 실패",
+      "at": "2026-11-04T11:21:51.894Z",
+      "baselineCount": 2,
+      "endpoint": "/users/me/points",
+      "visibleText": "포인트 내역을 불러오지 못했습니다.\n\n다시 불러오기\n포인트 적립/사용 내역\n\n아직 적립/사용된 포인트가 없습니다.",
+      "screenshot": "new-17-0.png",
+      "normalControl": true,
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-17",
+      "name": "내가 쓴 게시물 조회 실패",
+      "at": "2026-11-04T11:21:53.115Z",
+      "baselineCount": 3,
+      "endpoint": "/users/me/posts",
+      "visibleText": "게시물 내역을 불러오지 못했습니다.\n\n다시 불러오기\n내 활동 기록\n내가 쓴 글\n내가 쓴 댓글\n\n작성한 글이 없습니다.",
+      "screenshot": "new-17-1.png",
+      "normalControl": true,
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-17",
+      "name": "내가 쓴 댓글 조회 실패",
+      "at": "2026-11-04T11:21:54.126Z",
+      "baselineCount": 1,
+      "endpoint": "/users/me/comments",
+      "visibleText": "댓글 내역을 불러오지 못했습니다.\n\n다시 불러오기\n내 활동 기록\n내가 쓴 글\n내가 쓴 댓글\n\n작성한 댓글이 없습니다.",
+      "screenshot": "new-17-2.png",
+      "normalControl": true,
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-17",
+      "name": "스크랩한 게시물 조회 실패",
+      "at": "2026-11-04T11:21:55.186Z",
+      "baselineCount": 1,
+      "endpoint": "/users/me/followed-issues",
+      "visibleText": "스크랩 내역을 불러오지 못했습니다.\n\n다시 불러오기\n스크랩한 게시물\n\n아직 스크랩한 게시물이 없습니다.",
+      "screenshot": "new-17-3.png",
+      "normalControl": true,
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-18",
+      "name": "상품 등록의 실제 422 응답에 오류 안내 없음",
+      "at": "2026-11-04T11:21:56.246Z",
+      "statusCode": 422,
+      "alerts": 0,
+      "inputPreserved": true,
+      "screenshot": "new-18-product-validation.png",
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-19",
+      "name": "미션 등록 및 내역 조회 실패",
+      "at": "2026-11-04T11:21:57.754Z",
+      "baselineCount": 1,
+      "endpoint": "/missions/admin/list",
+      "emptyVisible": true,
+      "screenshot": "new-19-list.png",
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-19",
+      "name": "사진 심사 대기열 조회 실패",
+      "at": "2026-11-04T11:21:58.625Z",
+      "baselineCount": 1,
+      "endpoint": "/missions/verifications",
+      "emptyVisible": true,
+      "screenshot": "new-19-verification.png",
+      "reproduced": true,
+      "service_result": "failed"
+    },
+    {
+      "id": "NEW-20",
+      "name": "관리자 대시보드 연결 실패를 빈 의견·신고로 표시",
+      "at": "2026-11-04T11:21:59.670Z",
+      "actualIssueCount": 1,
+      "alerts": 0,
+      "screenshot": "new-20-admin-network.png",
+      "normalControl": true,
+      "reproduced": true,
+      "service_result": "failed"
+    }
+  ],
+  "api_matrix": {
+    "finished": "2026-11-04T11:13:29.730828+00:00",
+    "cases": [
+      {
+        "name": "Role ADMIN GET /admin/roles",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /admin/operations",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ADMIN GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role RESIDENT GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role MODERATOR GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role COORDINATOR GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role SUPPORT GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANALYST GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /admin/roles",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /admin/operations",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role SHOP_MANAGER GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /admin/roles",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /admin/operations",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /admin/news/analytics",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /admin/news/analytics/export",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /posts/admin/stats",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /posts/admin/reports",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /missions/admin/list",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /missions/verifications",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /users/admin/certifications",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /support/admin/tickets",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Role ANONYMOUS GET /users/admin/withdrawals/export",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Public GET /posts",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /volunteers",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /shop/products",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /news/board",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /support/notices",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /regions",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Public GET /community/dragon-status",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/posts",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/posts",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/comments",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/comments",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/points",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/points",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/applications",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/applications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/hosted-volunteers",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/hosted-volunteers",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /users/me/followed-issues",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /users/me/followed-issues",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /shop/my-coupons",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /shop/my-coupons",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /messages",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /messages",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /support/tickets",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /support/tickets",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Private anonymous GET /posts/my/notifications",
+        "status": "passed",
+        "actual_status": 401,
+        "expected_status": [
+          401
+        ]
+      },
+      {
+        "name": "Private resident GET /posts/my/notifications",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200
+        ]
+      },
+      {
+        "name": "Invalid pagination /posts?page=0",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /posts?page_size=0",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /posts?page_size=100000",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /volunteers?page=0",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /volunteers?limit=100000",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /messages?page=-1",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid pagination /news/1/comment-page?page=-1",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Search boundary /posts",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200,
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Search boundary /volunteers",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200,
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Search boundary /posts",
+        "status": "passed",
+        "actual_status": 200,
+        "expected_status": [
+          200,
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /support/tickets case 0",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /support/tickets case 1",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /support/tickets case 2",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /support/tickets case 3",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /messages case 4",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Invalid input /messages case 5",
+        "status": "passed",
+        "actual_status": 422,
+        "expected_status": [
+          422
+        ]
+      },
+      {
+        "name": "Other resident cannot read ticket",
+        "status": "passed",
+        "actual_status": 404,
+        "expected_status": [
+          404
+        ]
+      },
+      {
+        "name": "Other resident cannot edit post",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Other resident cannot delete post",
+        "status": "passed",
+        "actual_status": 403,
+        "expected_status": [
+          403
+        ]
+      },
+      {
+        "name": "Invalid upload /account/profile-photo image/svg+xml",
+        "status": "passed",
+        "actual_status": 400,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid upload /account/profile-photo image/jpeg",
+        "status": "passed",
+        "actual_status": 400,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid upload /posts/with-image image/svg+xml",
+        "status": "passed",
+        "actual_status": 400,
+        "expected_status": [
+          400,
+          422
+        ]
+      },
+      {
+        "name": "Invalid upload /posts/with-image image/jpeg",
+        "status": "passed",
+        "actual_status": 400,
+        "expected_status": [
+          400,
+          422
+        ]
+      }
+    ]
+  },
+  "edge_api": [
+    {
+      "name": "Whitespace-only activity fields",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_blank_fields": false
+      }
+    },
+    {
+      "name": "Reduce capacity below existing applications",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 5,
+        "applications": 2,
+        "capacity_after": 3
+      }
+    },
+    {
+      "name": "Activity host applies to own activity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 5,
+        "note": "Check on separate activity if capacity already prevents application"
+      }
+    },
+    {
+      "name": "Host self-application on open capacity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 6,
+        "host_is_registered": false
+      }
+    },
+    {
+      "name": "Activity linked to nonexistent issue",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_nonexistent_link": false
+      }
+    },
+    {
+      "name": "Whitespace-only activity update",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "activity_id": 5
+      }
+    },
+    {
+      "name": "Whitespace-only product text",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_blank_name": false
+      }
+    },
+    {
+      "name": "Equal activity dates rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "Negative product price rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "Missing resource /posts/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /volunteers/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /news/999999999/comment-page",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /messages/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    }
+  ],
+  "route_matrix": {
+    "at": "2026-11-04T11:11:43.708923+00:00",
+    "scope": "All OpenAPI operations: anonymous invalid/absent input. Authenticated GET with missing IDs. This is a boundary sweep, not every successful mutation or external-provider path.",
+    "operations": 161,
+    "results": [
+      {
+        "path": "/uploads/{name}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/uploads/{name}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/uploads/{name}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/health/live",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/health/live",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/health/live",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/health/ready",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/health/ready",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/health/ready",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/signup/identity/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/signup/identity/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/signup/email/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/signup/email/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/signup",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/login",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/kakao/login",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/kakao/login",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/kakao/login",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/naver/login",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/naver/login",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/naver/login",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 503,
+        "result": "blocked",
+        "note": "External/unconfigured service availability; not a successful functional check"
+      },
+      {
+        "path": "/auth/{provider}/callback",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/{provider}/callback",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/{provider}/callback",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/social/existing",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/social/exchange",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/social/session",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/social/info",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/social/signup",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/auth/logout",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/with-image",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/hot",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/hot",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/hot",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comment-page",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comment-page",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comment-page",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comments",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comments",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comments",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/comments",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/comments/{comment_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/like",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/like/status",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/like/status",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/like/status",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/status",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/stats",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/stats",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/stats",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/my/notifications",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/my/notifications",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/my/notifications",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/my/notifications/{noti_id}/read",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/history",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/history",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/history",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/report",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/reports",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/reports",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/reports",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/volunteers",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/volunteers",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/volunteers",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/follow",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/follow/status",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/follow/status",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/follow/status",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/admin/reports/{report_id}",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/brief",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/contributions/{kind}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/contributions/{contribution_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/proposal",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/proposal",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/proposal",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/proposal/export",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/proposal/review",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/outcomes",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/outcomes",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/outcomes",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/outcomes",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/outcomes/{outcome_id}/check",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/reminder",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/checks/{check_id}/review",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/submissions",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/submissions",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/submissions",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/posts/{post_id}/workspace/submissions",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/comment-page",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/comment-page",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/comment-page",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/comments",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/comments/{comment_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/promote",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/apply",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/apply",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/status",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/status",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/status",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/complete",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/certifications",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/certifications",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/certifications",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/{volunteer_id}/certifications",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/certifications/{cert_id}/approve",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/volunteers/certifications/{cert_id}/reject",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/posts",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/posts",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/posts",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/applications",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/applications",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/applications",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/points",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/points",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/points",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/certifications",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/certifications",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/certifications",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/comments",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/comments",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/comments",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/hosted-volunteers",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/hosted-volunteers",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/hosted-volunteers",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/followed-issues",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/followed-issues",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/followed-issues",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/users/me/nickname",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/withdrawals/export",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/withdrawals/export",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/users/admin/withdrawals/export",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products/{product_id}/buy",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products/{product_id}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products/sync/coupons",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/products/sync/locals",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my/activity",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my/activity",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my/activity",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/sync-jobs/{job_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/sync-jobs/{job_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/sync-jobs/{job_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons/{coupon_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons/{coupon_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/my-coupons/{coupon_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/shop/coupons/barcode/{barcode_value}/deduct",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/daily",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/daily",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/daily",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/{mission_id}/verify",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/verifications/{verify_id}/approve",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/verifications/{verify_id}/reject",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/schedule",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/schedule/{mission_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/create",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/{mission_id}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/{mission_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/verifications",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/verifications",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/verifications",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/list",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/list",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/missions/admin/list",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/regions/location",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/regions/location",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/regions/location",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/residence-verification",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/verification-options",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/verification-options",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/verification-options",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/admin-region",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/profile-photo",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/profile-photo",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/profile",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/phone-verification",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/phone-verification/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/password",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/email-verification/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/email-verification/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/password-reset/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/password-reset/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-preferences",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-preferences",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-preferences",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-search",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-search",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-search",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/account/user-preferences/{target_id}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/account/recovery/email/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/recovery/email/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/recovery/phone/request",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/recovery/phone/confirm",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/account/recovery/phone/reset",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 422,
+        "result": "passed"
+      },
+      {
+        "path": "/support/notices",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/notices",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/notices",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/notices",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/notices/{notice_id}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/notices/{notice_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets/{ticket_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets/{ticket_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/support/tickets/{ticket_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/tickets",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/tickets",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/tickets",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/support/admin/tickets/{ticket_id}/replies",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/regions",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/regions",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/regions",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/community/dragon-status",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/community/dragon-status",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/community/dragon-status",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news/board",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news/board",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news/board",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/reaction",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/reaction",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/comment-page",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/comment-page",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/comment-page",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/comments",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/news/{article_id}/comments/{comment_id}",
+        "method": "DELETE",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics/export",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics/export",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/news/analytics/export",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/roles",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/roles",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/roles",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/roles/{user_id}",
+        "method": "PUT",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/operations",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/operations",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/operations",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/operations/jobs/{kind}",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/community/me",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/community/me",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/community/me",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/messages",
+        "method": "POST",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/messages",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/messages",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/messages",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      },
+      {
+        "path": "/messages/{message_id}",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/messages/{message_id}",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/messages/{message_id}",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 404,
+        "result": "passed"
+      },
+      {
+        "path": "/messages/{message_id}/read",
+        "method": "PATCH",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/api-metrics",
+        "method": "GET",
+        "role": "ANONYMOUS",
+        "status_code": 401,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/api-metrics",
+        "method": "GET",
+        "role": "RESIDENT",
+        "status_code": 403,
+        "result": "passed"
+      },
+      {
+        "path": "/admin/api-metrics",
+        "method": "GET",
+        "role": "ADMIN",
+        "status_code": 200,
+        "result": "passed"
+      }
+    ]
+  },
+  "public_pages": {
+    "started": "2026-11-04T11:16:43.974Z",
+    "target": "https://moyeoyong.me",
+    "readOnly": true,
+    "mocked": false,
+    "pages": [
+      {
+        "route": "/",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/",
+        "title": "모여용",
+        "headings": [
+          "우리 동네, 모여용",
+          "지금 관심받는 이야기",
+          "이웃들의 생활 의견",
+          "새로운 동네 소식",
+          "오늘의 지역 뉴스",
+          "데일리 미션",
+          "지역 참여",
+          "함께 키우는 우리 동네 마스코트"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/18",
+          "/posts/17",
+          "/posts/16"
+        ]
+      },
+      {
+        "route": "/posts?tab=GENERAL",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=GENERAL",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/6",
+          "/posts/17",
+          "/posts/12"
+        ]
+      },
+      {
+        "route": "/posts?tab=ISSUE",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=ISSUE",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/18",
+          "/posts/16",
+          "/posts/15"
+        ]
+      },
+      {
+        "route": "/posts?tab=NEWS",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=NEWS",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식",
+          "오늘의 뉴스"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/volunteers",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/volunteers",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 지역 참여"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/volunteers/4",
+          "/volunteers/3",
+          "/volunteers/2"
+        ]
+      },
+      {
+        "route": "/missions",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/shop",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/shop",
+        "title": "모여용",
+        "headings": [
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/search?q=용인",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/search?q=%EC%9A%A9%EC%9D%B8",
+        "title": "모여용",
+        "headings": [
+          "통합 검색",
+          "동네 소식",
+          "지역 참여",
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/search?q=zzzz-audit-no-result",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/search?q=zzzz-audit-no-result",
+        "title": "모여용",
+        "headings": [
+          "통합 검색",
+          "동네 소식",
+          "지역 참여",
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support",
+        "title": "모여용",
+        "headings": [
+          "고객지원"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/notices",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support/notices",
+        "title": "모여용",
+        "headings": [
+          "공지사항"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/policies",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support/policies",
+        "title": "모여용",
+        "headings": [
+          "약관 및 정책"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/contact",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/withdraw",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/login",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/signup",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/signup",
+        "title": "모여용",
+        "headings": [
+          "회원가입",
+          "휴대폰 본인확인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/find-id",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/find-id",
+        "title": "모여용",
+        "headings": [
+          "아이디 찾기"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/recovery",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/recovery",
+        "title": "모여용",
+        "headings": [
+          "비밀번호 재설정"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/identity/callback",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/identity/callback",
+        "title": "모여용",
+        "headings": [
+          "본인확인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/messages",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/notifications",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/mypage",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin",
+        "width": 1280,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/tools",
+        "width": 1280,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/missions",
+        "width": 1280,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/support",
+        "width": 1280,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/posts/999999999",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/volunteers/999999999",
+        "width": 1280,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/missing-audit-page",
+        "width": 1280,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://moyeoyong.me/missing-audit-page",
+            "status": 404,
+            "type": "document"
+          }
+        ],
+        "failedRequests": [],
+        "status": 404,
+        "path": "/missing-audit-page",
+        "title": "모여용",
+        "headings": [
+          "404",
+          "This page could not be found."
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/",
+        "title": "모여용",
+        "headings": [
+          "우리 동네, 모여용",
+          "지금 관심받는 이야기",
+          "이웃들의 생활 의견",
+          "새로운 동네 소식",
+          "오늘의 지역 뉴스",
+          "데일리 미션",
+          "지역 참여",
+          "함께 키우는 우리 동네 마스코트"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/18",
+          "/posts/17",
+          "/posts/16"
+        ]
+      },
+      {
+        "route": "/posts?tab=GENERAL",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=GENERAL",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/6",
+          "/posts/17",
+          "/posts/12"
+        ]
+      },
+      {
+        "route": "/posts?tab=ISSUE",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=ISSUE",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/posts/18",
+          "/posts/16",
+          "/posts/15"
+        ]
+      },
+      {
+        "route": "/posts?tab=NEWS",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/posts?tab=NEWS",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 동네 소식",
+          "오늘의 뉴스"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/volunteers",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/volunteers",
+        "title": "모여용",
+        "headings": [
+          "용인시 전체 지역 참여"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": [
+          "/volunteers/4",
+          "/volunteers/3",
+          "/volunteers/2"
+        ]
+      },
+      {
+        "route": "/missions",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/shop",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/shop",
+        "title": "모여용",
+        "headings": [
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/search?q=용인",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/search?q=%EC%9A%A9%EC%9D%B8",
+        "title": "모여용",
+        "headings": [
+          "통합 검색",
+          "동네 소식",
+          "지역 참여",
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/search?q=zzzz-audit-no-result",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/search?q=zzzz-audit-no-result",
+        "title": "모여용",
+        "headings": [
+          "통합 검색",
+          "동네 소식",
+          "지역 참여",
+          "포인트 상점"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support",
+        "title": "모여용",
+        "headings": [
+          "고객지원"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/notices",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support/notices",
+        "title": "모여용",
+        "headings": [
+          "공지사항"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/policies",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/support/policies",
+        "title": "모여용",
+        "headings": [
+          "약관 및 정책"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/contact",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/support/withdraw",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/login",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/signup",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/signup",
+        "title": "모여용",
+        "headings": [
+          "회원가입",
+          "휴대폰 본인확인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/find-id",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/find-id",
+        "title": "모여용",
+        "headings": [
+          "아이디 찾기"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/recovery",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/recovery",
+        "title": "모여용",
+        "headings": [
+          "비밀번호 재설정"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/account/identity/callback",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/account/identity/callback",
+        "title": "모여용",
+        "headings": [
+          "본인확인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/messages",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/notifications",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/mypage",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin",
+        "width": 390,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/tools",
+        "width": 390,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/missions",
+        "width": 390,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/admin/support",
+        "width": 390,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://api.moyeoyong.me/users/me",
+            "status": 401,
+            "type": "fetch"
+          }
+        ],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/posts/999999999",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/volunteers/999999999",
+        "width": 390,
+        "errors": [],
+        "responses": [],
+        "failedRequests": [],
+        "status": 200,
+        "path": "/login",
+        "title": "모여용",
+        "headings": [
+          "모여용",
+          "우리 동네를 더 가깝게,이웃과 함께하는 우리 동네",
+          "모여용",
+          "로그인"
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      },
+      {
+        "route": "/missing-audit-page",
+        "width": 390,
+        "errors": [],
+        "responses": [
+          {
+            "url": "https://moyeoyong.me/missing-audit-page",
+            "status": 404,
+            "type": "document"
+          }
+        ],
+        "failedRequests": [],
+        "status": 404,
+        "path": "/missing-audit-page",
+        "title": "모여용",
+        "headings": [
+          "404",
+          "This page could not be found."
+        ],
+        "overflow": 0,
+        "brokenImages": [],
+        "links": []
+      }
+    ],
+    "finished": "2026-11-04T11:19:26.769Z"
+  },
+  "basic_browser": {
+    "started": "2026-11-04T11:07:50.394Z",
+    "target": "http://127.0.0.1:3109",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "name": "Incorrect password rejected without creating a session",
+        "started": "2026-11-04T11:07:50.853Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:07:56.530Z"
+      },
+      {
+        "name": "Two ordinary residents log in through real desktop and mobile pages",
+        "started": "2026-11-04T11:07:56.531Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:01.514Z"
+      },
+      {
+        "name": "Profile photo uploads and persists after refresh",
+        "started": "2026-11-04T11:08:01.515Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:03.564Z"
+      },
+      {
+        "name": "A resident publishes a new post with a photo through the page",
+        "started": "2026-11-04T11:08:03.565Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:06.753Z"
+      },
+      {
+        "name": "Another district sees the post and photo, adds a comment, and receives an inline reply",
+        "started": "2026-11-04T11:08:06.754Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:08.728Z"
+      },
+      {
+        "name": "Named private message reaches only the test recipient, with mailbox badge and read state",
+        "started": "2026-11-04T11:08:08.729Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:10.968Z"
+      },
+      {
+        "name": "Anonymous private message and reply preserve the anonymous display name",
+        "started": "2026-11-04T11:08:10.969Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:13.133Z"
+      },
+      {
+        "name": "Logout clears the browser session and protected data becomes unavailable",
+        "started": "2026-11-04T11:08:13.134Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:08:13.825Z"
+      }
+    ],
+    "serverErrors": [],
+    "pageErrors": [],
+    "postId": 3,
+    "finished": "2026-11-04T11:08:13.825Z",
+    "status": "passed"
+  },
+  "deep_browser": {
+    "started": "2026-11-04T11:09:24.878Z",
+    "target": "isolated local app and PostgreSQL",
+    "mocked": false,
+    "steps": [
+      {
+        "name": "Authenticated resident and administrator page inventory",
+        "started": "2026-11-04T11:09:29.824Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:01.743Z"
+      },
+      {
+        "name": "My page account, profile, posts, comments, saved posts, activities, coupons and points tabs",
+        "started": "2026-11-04T11:11:01.743Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:03.856Z"
+      },
+      {
+        "name": "Post likes and bookmarks persist after refresh",
+        "started": "2026-11-04T11:11:03.856Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:05.256Z"
+      },
+      {
+        "name": "News real API region filtering, like and comment",
+        "started": "2026-11-04T11:11:05.257Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:06.046Z"
+      },
+      {
+        "name": "Support ticket submission and administrator reply",
+        "started": "2026-11-04T11:11:06.047Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:07.790Z"
+      },
+      {
+        "name": "Support timestamps use Korea time for UTC records",
+        "started": "2026-11-04T11:11:07.790Z",
+        "observed": "2026. 11. 4. 오후 8:11:06",
+        "expected": "2026. 11. 4. 오후 8:11:06",
+        "apiTimestamp": "2026-11-04T11:11:06.598808+00:00",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:08.326Z"
+      },
+      {
+        "name": "Daily mission photo submission and approval credits points once",
+        "started": "2026-11-04T11:11:08.327Z",
+        "pointsAdded": 20,
+        "status": "passed",
+        "finished": "2026-11-04T11:11:09.734Z"
+      },
+      {
+        "name": "Shop exchange deducts points and coupon barcode opens",
+        "started": "2026-11-04T11:11:09.735Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:11.021Z"
+      },
+      {
+        "name": "Volunteer application and cancellation through the page",
+        "started": "2026-11-04T11:11:11.022Z",
+        "status": "passed",
+        "finished": "2026-11-04T11:11:15.927Z"
+      },
+      {
+        "name": "Delegated staff can open assigned tools",
+        "started": "2026-11-04T11:11:15.927Z",
+        "roles": [
+          {
+            "role": "MODERATOR",
+            "headings": [
+              "내 운영 도구"
+            ],
+            "overflow": 0
+          },
+          {
+            "role": "COORDINATOR",
+            "headings": [
+              "내 운영 도구"
+            ],
+            "overflow": 0
+          },
+          {
+            "role": "SUPPORT",
+            "headings": [
+              "내 운영 도구"
+            ],
+            "overflow": 0
+          },
+          {
+            "role": "ANALYST",
+            "headings": [
+              "내 운영 도구",
+              "지역 뉴스 반응 집계"
+            ],
+            "overflow": 0
+          },
+          {
+            "role": "SHOP_MANAGER",
+            "headings": [
+              "내 운영 도구"
+            ],
+            "overflow": 0
+          }
+        ],
+        "status": "passed",
+        "finished": "2026-11-04T11:11:44.914Z"
+      }
+    ],
+    "pages": [
+      {
+        "route": "/",
+        "role": "RESIDENT",
+        "path": "/",
+        "overflow": 0,
+        "headings": [
+          "우리 동네, 모여용",
+          "지금 관심받는 이야기",
+          "이웃들의 생활 의견",
+          "새로운 동네 소식",
+          "오늘의 지역 뉴스",
+          "데일리 미션",
+          "지역 참여",
+          "함께 키우는 우리 동네 마스코트"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/posts?tab=GENERAL",
+        "role": "RESIDENT",
+        "path": "/posts",
+        "overflow": 0,
+        "headings": [
+          "기흥구 동네 소식"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/posts?tab=ISSUE",
+        "role": "RESIDENT",
+        "path": "/posts",
+        "overflow": 0,
+        "headings": [
+          "기흥구 동네 소식"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/posts?tab=NEWS",
+        "role": "RESIDENT",
+        "path": "/posts",
+        "overflow": 0,
+        "headings": [
+          "기흥구 동네 소식",
+          "오늘의 뉴스"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/posts/1",
+        "role": "RESIDENT",
+        "path": "/posts/1",
+        "overflow": 0,
+        "headings": [
+          "격리 환경 동네 이야기",
+          "댓글 0"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/posts/2",
+        "role": "RESIDENT",
+        "path": "/posts/2",
+        "overflow": 0,
+        "headings": [
+          "격리 환경 생활 의견",
+          "함께 만드는 지역 제안",
+          "댓글 0"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/volunteers",
+        "role": "RESIDENT",
+        "path": "/volunteers",
+        "overflow": 0,
+        "headings": [
+          "기흥구 지역 참여"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/volunteers/1",
+        "role": "RESIDENT",
+        "path": "/volunteers/1",
+        "overflow": 0,
+        "headings": [
+          "격리 활동 RECRUITING 1",
+          "댓글 0"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/missions",
+        "role": "RESIDENT",
+        "path": "/missions",
+        "overflow": 0,
+        "headings": [
+          "데일리 미션",
+          "격리 데일리 미션",
+          "인증 사진"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/shop",
+        "role": "RESIDENT",
+        "path": "/shop",
+        "overflow": 0,
+        "headings": [
+          "포인트 상점"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/mypage",
+        "role": "RESIDENT",
+        "path": "/mypage",
+        "overflow": 0,
+        "headings": [
+          "마이페이지",
+          "내 정보",
+          "계정",
+          "커뮤니티",
+          "활동·혜택",
+          "고객지원"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/messages",
+        "role": "RESIDENT",
+        "path": "/messages",
+        "overflow": 0,
+        "headings": [
+          "쪽지함"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/notifications",
+        "role": "RESIDENT",
+        "path": "/notifications",
+        "overflow": 0,
+        "headings": [
+          "내 알림 보관함"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/support/contact",
+        "role": "RESIDENT",
+        "path": "/support/contact",
+        "overflow": 0,
+        "headings": [
+          "고객센터",
+          "어떤 점이 불편하셨나요?"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/support/withdraw",
+        "role": "RESIDENT",
+        "path": "/support/withdraw",
+        "overflow": 0,
+        "headings": [
+          "회원 탈퇴"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin",
+        "role": "ADMIN",
+        "path": "/admin",
+        "overflow": 0,
+        "headings": [
+          "관리자 통합 대시보드",
+          "데일리 미션 심사",
+          "상점 재고 관리",
+          "고객지원 관리",
+          "지역 커뮤니티 현황",
+          "최근 접수된 생활 의견",
+          "주민 신고 접수 내역"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/missions",
+        "role": "ADMIN",
+        "path": "/admin/missions",
+        "overflow": 0,
+        "headings": [
+          "데일리 미션 관리",
+          "유저 인증 심사"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/support",
+        "role": "ADMIN",
+        "path": "/admin/support",
+        "overflow": 0,
+        "headings": [
+          "고객지원 관리"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "ADMIN",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구",
+          "업무 권한 배정",
+          "수집 작업과 API 상태",
+          "지역 뉴스 반응 집계"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/shop",
+        "role": "ADMIN",
+        "path": "/shop",
+        "overflow": 0,
+        "headings": [
+          "포인트 상점"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/mypage",
+        "role": "ADMIN",
+        "path": "/mypage",
+        "overflow": 0,
+        "headings": [
+          "마이페이지",
+          "내 정보",
+          "계정",
+          "커뮤니티",
+          "활동·혜택",
+          "관리자",
+          "고객지원"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "MODERATOR",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "COORDINATOR",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "SUPPORT",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "ANALYST",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구",
+          "지역 뉴스 반응 집계"
+        ],
+        "brokenImages": []
+      },
+      {
+        "route": "/admin/tools",
+        "role": "SHOP_MANAGER",
+        "path": "/admin/tools",
+        "overflow": 0,
+        "headings": [
+          "내 운영 도구"
+        ],
+        "brokenImages": []
+      }
+    ],
+    "errors": [],
+    "http5xx": [],
+    "notes": [],
+    "finished": "2026-11-04T11:11:44.915Z"
+  },
+  "issue_browser": [
+    {
+      "name": "Issue proposal linked volunteer opens correctly through legacy URL compatibility",
+      "href": "/volunteers/detail?id=7",
+      "actual": "동네 소식\n지역 참여\n데일리 미션\n포인트 상점\n2\n3\n← 목록으로 돌아가기\n주민 활동\n모집중\n수정\n삭제\n\n기타 활동\n\n건의 초안 연결 활동\n주최자\n점검주민1\n모집 기간\n2026. 11. 4. ~ 2026. 11. 5.\n활동 장소\n테스트 공원\n\n지도를 불러오지 못했습니다. 카카오 지도 도메인 설정과 네트워크를 확인해 주세요.\n\n카카오맵에서 위치 확인 →\n모집 인원\n0명 / 5명\n참여 혜택\n포인트 없음 (자율 참여)\n독립 로컬 점검\n댓글 0\n댓글 내용\n댓글 등록\n\n등록된 댓글이 없습니다.\n\n참여 현황\n\n현재 0명 참여 중\n\n내가 등록한 활동",
+      "correctPath": "/volunteers/7",
+      "status": "passed"
+    },
+    {
+      "name": "Issue proposal saves, reloads and downloads the review",
+      "savedAndReloaded": true,
+      "downloaded": "모여용_생활의견_2_검토초안.txt",
+      "status": "passed"
+    },
+    {
+      "name": "Issue agency record, outcome and independent reconfirmation persist",
+      "independentCheckVisible": true,
+      "outcome": "IMPROVED",
+      "checks": 1,
+      "status": "passed"
+    }
+  ],
+  "extra_browser_checks": [
+    {
+      "name": "Actual mascot API energy rendered",
+      "numericEnergyMatched": true,
+      "status": "passed",
+      "finished": "2026-11-04T11:12:20.426Z"
+    },
+    {
+      "name": "Activity photo rejection, resubmission and approval",
+      "rejectedWithoutReward": true,
+      "approvedReward": 25,
+      "screenshots": [
+        "activity-approved.png"
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T11:12:25.632Z"
+    }
+  ],
+  "failure_controls": {
+    "started": "2026-11-04T11:12:17.187Z",
+    "regressions": [
+      {
+        "name": "#127 resident/admin failure and recovery 1280",
+        "issue": 127,
+        "screenshots": [
+          "support-resident-error-1280.png",
+          "support-admin-error-1280.png"
+        ],
+        "listRecovered": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:21.908Z"
+      },
+      {
+        "name": "#128 saved ticket survives list failure 1280",
+        "issue": 128,
+        "screenshots": [
+          "support-saved-with-read-error-1280.png",
+          "support-saved-recovered-1280.png"
+        ],
+        "savedOnce": true,
+        "receiptPreserved": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:23.283Z"
+      },
+      {
+        "name": "#127 resident/admin failure and recovery 390",
+        "issue": 127,
+        "screenshots": [
+          "support-resident-error-390.png",
+          "support-admin-error-390.png"
+        ],
+        "listRecovered": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:25.300Z"
+      },
+      {
+        "name": "#128 saved ticket survives list failure 390",
+        "issue": 128,
+        "screenshots": [
+          "support-saved-with-read-error-390.png",
+          "support-saved-recovered-390.png"
+        ],
+        "savedOnce": true,
+        "receiptPreserved": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:26.634Z"
+      }
+    ],
+    "checks": [
+      {
+        "name": "503 handled /posts on /posts?tab=GENERAL",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:27.258Z"
+      },
+      {
+        "name": "503 handled /volunteers on /volunteers",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:28.404Z"
+      },
+      {
+        "name": "503 handled /news/board on /posts?tab=NEWS",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:28.944Z"
+      },
+      {
+        "name": "503 handled /messages on /messages",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:29.487Z"
+      },
+      {
+        "name": "503 handled /posts/my/notifications on /notifications",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:30.448Z"
+      },
+      {
+        "name": "503 handled /support/notices on /support/notices",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:31.431Z"
+      },
+      {
+        "name": "503 handled /community/dragon-status on /",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:31.985Z"
+      },
+      {
+        "name": "503 handled /news on /",
+        "errorVisible": true,
+        "falseEmptyHidden": true,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:32.563Z"
+      },
+      {
+        "name": "Search rejects failed categories without claiming zero results",
+        "failedCategories": 3,
+        "status": "passed",
+        "finished": "2026-11-04T11:12:33.614Z"
+      }
+    ],
+    "newBugs": [],
+    "finished": "2026-11-04T11:12:33.615Z"
+  },
+  "lint_comparison": [
+    {
+      "path": "app/page.tsx",
+      "before": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "path": "app/shop/page.tsx",
+      "before": {
+        "errors": 3,
+        "warnings": 7
+      },
+      "after": {
+        "errors": 3,
+        "warnings": 7
+      }
+    },
+    {
+      "path": "app/mypage/page.tsx",
+      "before": {
+        "errors": 10,
+        "warnings": 4
+      },
+      "after": {
+        "errors": 10,
+        "warnings": 4
+      }
+    },
+    {
+      "path": "app/messages/page.tsx",
+      "before": {
+        "errors": 2,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 2,
+        "warnings": 0
+      }
+    },
+    {
+      "path": "app/__tests__/private-messages.test.tsx",
+      "before": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  ],
+  "ci": {
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/41820716067",
+    "head_sha": "80c551b377f99cccd20d2c9ef1e1419114fe2064",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 126542841382,
+        "name": "backend",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T11:28:40Z"
+      },
+      {
+        "id": 126542841792,
+        "name": "frontend",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T11:26:58Z"
+      },
+      {
+        "id": 126544401279,
+        "name": "package",
+        "conclusion": "skipped",
+        "completed_at": "2026-11-04T11:28:40Z"
+      },
+      {
+        "id": 126544401883,
+        "name": "deploy",
+        "conclusion": "skipped",
+        "completed_at": "2026-11-04T11:28:40Z"
+      }
+    ],
+    "tests": {
+      "postgres": 436,
+      "sqlite": 10,
+      "jest": 210,
+      "operations": 23
+    },
+    "deployed": false
+  },
+  "catalog": {
+    "total": 1360,
+    "states": {
+      "통과": 1343,
+      "건너뜀": 9,
+      "실패": 8
+    }
+  },
+  "cleanup": {
+    "isolated_schema_removed": true,
+    "temporary_connection_file_removed": true,
+    "test_ports_closed": [
+      18008,
+      3109,
+      3101
+    ],
+    "production_data_modified": false
+  }
+}
