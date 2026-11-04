@@ -1,0 +1,1712 @@
+{
+  "code_commit": "43967d7d51384f7977b8d08f6ece8653041cc64b",
+  "fingerprint": "a320e3a68a14d40c78bb5a5776fde1468f7e9856465fdfba8fae9226083854c4",
+  "before": [
+    {
+      "name": "관리자 실제 상태 변경·이력 날짜 1280",
+      "phase": "before",
+      "width": 1280,
+      "apiDate": "2026-11-04T13:09:11.564285Z",
+      "invalidDates": 2,
+      "passed": false,
+      "screenshot": "before-history-1280.png"
+    },
+    {
+      "name": "알림 503 실패·복구 1280",
+      "phase": "before",
+      "width": 1280,
+      "falseZero": 1,
+      "falseEmpty": 0,
+      "passed": false,
+      "screenshots": [
+        "before-notifications-503-1280.png",
+        "before-notifications-restored-503-1280.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "알림 object 실패·복구 1280",
+      "phase": "before",
+      "width": 1280,
+      "falseZero": 1,
+      "falseEmpty": 1,
+      "passed": false,
+      "screenshots": [
+        "before-notifications-object-1280.png",
+        "before-notifications-restored-object-1280.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "관리자 실제 상태 변경·이력 날짜 390",
+      "phase": "before",
+      "width": 390,
+      "apiDate": "2026-11-04T13:09:24.724106Z",
+      "invalidDates": 3,
+      "passed": false,
+      "screenshot": "before-history-390.png"
+    },
+    {
+      "name": "알림 503 실패·복구 390",
+      "phase": "before",
+      "width": 390,
+      "falseZero": 1,
+      "falseEmpty": 0,
+      "passed": false,
+      "screenshots": [
+        "before-notifications-503-390.png",
+        "before-notifications-restored-503-390.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "알림 object 실패·복구 390",
+      "phase": "before",
+      "width": 390,
+      "falseZero": 1,
+      "falseEmpty": 1,
+      "passed": false,
+      "screenshots": [
+        "before-notifications-object-390.png",
+        "before-notifications-restored-object-390.png"
+      ],
+      "recovered": true
+    }
+  ],
+  "after": [
+    {
+      "name": "관리자 실제 상태 변경·이력 날짜 1280",
+      "phase": "after",
+      "width": 1280,
+      "apiDate": "2026-11-04T13:16:58.259656Z",
+      "invalidDates": 0,
+      "passed": true,
+      "screenshot": "after-history-1280.png"
+    },
+    {
+      "name": "알림 503 실패·복구 1280",
+      "phase": "after",
+      "width": 1280,
+      "errorVisible": true,
+      "falseZero": 0,
+      "falseEmpty": 0,
+      "passed": true,
+      "screenshots": [
+        "after-notifications-503-1280.png",
+        "after-notifications-restored-503-1280.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "알림 object 실패·복구 1280",
+      "phase": "after",
+      "width": 1280,
+      "errorVisible": true,
+      "falseZero": 0,
+      "falseEmpty": 0,
+      "passed": true,
+      "screenshots": [
+        "after-notifications-object-1280.png",
+        "after-notifications-restored-object-1280.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "관리자 실제 상태 변경·이력 날짜 390",
+      "phase": "after",
+      "width": 390,
+      "apiDate": "2026-11-04T13:17:10.170971Z",
+      "invalidDates": 0,
+      "passed": true,
+      "screenshot": "after-history-390.png"
+    },
+    {
+      "name": "알림 503 실패·복구 390",
+      "phase": "after",
+      "width": 390,
+      "errorVisible": true,
+      "falseZero": 0,
+      "falseEmpty": 0,
+      "passed": true,
+      "screenshots": [
+        "after-notifications-503-390.png",
+        "after-notifications-restored-503-390.png"
+      ],
+      "recovered": true
+    },
+    {
+      "name": "알림 object 실패·복구 390",
+      "phase": "after",
+      "width": 390,
+      "errorVisible": true,
+      "falseZero": 0,
+      "falseEmpty": 0,
+      "passed": true,
+      "screenshots": [
+        "after-notifications-object-390.png",
+        "after-notifications-restored-object-390.png"
+      ],
+      "recovered": true
+    }
+  ],
+  "local_flows": [
+    {
+      "name": "Incorrect password rejected without creating a session",
+      "started": "2026-11-04T13:17:13.724Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:14.550Z"
+    },
+    {
+      "name": "Two ordinary residents log in through real desktop and mobile pages",
+      "started": "2026-11-04T13:17:14.551Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:18.132Z"
+    },
+    {
+      "name": "Profile photo uploads and persists after refresh",
+      "started": "2026-11-04T13:17:18.133Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:21.036Z"
+    },
+    {
+      "name": "A resident publishes a new post with a photo through the page",
+      "started": "2026-11-04T13:17:21.037Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:23.155Z"
+    },
+    {
+      "name": "Another district sees the post and photo, adds a comment, and receives an inline reply",
+      "started": "2026-11-04T13:17:23.156Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:25.283Z"
+    },
+    {
+      "name": "Named private message reaches only the test recipient, with mailbox badge and read state",
+      "started": "2026-11-04T13:17:25.284Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:27.766Z"
+    },
+    {
+      "name": "Anonymous private message and reply preserve the anonymous display name",
+      "started": "2026-11-04T13:17:27.766Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:29.966Z"
+    },
+    {
+      "name": "Logout clears the browser session and protected data becomes unavailable",
+      "started": "2026-11-04T13:17:29.967Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:17:30.653Z"
+    },
+    {
+      "name": "Authenticated resident and administrator page inventory",
+      "started": "2026-11-04T13:17:36.454Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:07.709Z"
+    },
+    {
+      "name": "My page account, profile, posts, comments, saved posts, activities, coupons and points tabs",
+      "started": "2026-11-04T13:19:07.710Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:09.803Z"
+    },
+    {
+      "name": "Post likes and bookmarks persist after refresh",
+      "started": "2026-11-04T13:19:09.803Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:11.114Z"
+    },
+    {
+      "name": "News real API region filtering, like and comment",
+      "started": "2026-11-04T13:19:11.114Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:11.998Z"
+    },
+    {
+      "name": "Support ticket submission and administrator reply",
+      "started": "2026-11-04T13:19:11.999Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:13.791Z"
+    },
+    {
+      "name": "Support timestamps use Korea time for UTC records",
+      "started": "2026-11-04T13:19:13.791Z",
+      "observed": "2026. 11. 4. 오후 10:19:12",
+      "expected": "2026. 11. 4. 오후 10:19:12",
+      "apiTimestamp": "2026-11-04T13:19:12.576529+00:00",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:14.508Z"
+    },
+    {
+      "name": "Daily mission photo submission and approval credits points once",
+      "started": "2026-11-04T13:19:14.508Z",
+      "pointsAdded": 20,
+      "status": "passed",
+      "finished": "2026-11-04T13:19:15.915Z"
+    },
+    {
+      "name": "Shop exchange deducts points and coupon barcode opens",
+      "started": "2026-11-04T13:19:15.916Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:17.228Z"
+    },
+    {
+      "name": "Volunteer application and cancellation through the page",
+      "started": "2026-11-04T13:19:17.229Z",
+      "status": "passed",
+      "finished": "2026-11-04T13:19:22.195Z"
+    },
+    {
+      "name": "Delegated staff can open assigned tools",
+      "started": "2026-11-04T13:19:22.196Z",
+      "roles": [
+        {
+          "role": "MODERATOR",
+          "headings": [
+            "내 운영 도구"
+          ],
+          "overflow": 0
+        },
+        {
+          "role": "COORDINATOR",
+          "headings": [
+            "내 운영 도구"
+          ],
+          "overflow": 0
+        },
+        {
+          "role": "SUPPORT",
+          "headings": [
+            "내 운영 도구"
+          ],
+          "overflow": 0
+        },
+        {
+          "role": "ANALYST",
+          "headings": [
+            "내 운영 도구",
+            "지역 뉴스 반응 집계"
+          ],
+          "overflow": 0
+        },
+        {
+          "role": "SHOP_MANAGER",
+          "headings": [
+            "내 운영 도구"
+          ],
+          "overflow": 0
+        }
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T13:19:51.652Z"
+    },
+    {
+      "name": "Actual mascot API energy rendered",
+      "numericEnergyMatched": true,
+      "status": "passed",
+      "finished": "2026-11-04T13:20:02.615Z"
+    },
+    {
+      "name": "Activity photo rejection, resubmission and approval",
+      "rejectedWithoutReward": true,
+      "approvedReward": 25,
+      "screenshots": [
+        "activity-approved.png"
+      ],
+      "status": "passed",
+      "finished": "2026-11-04T13:20:07.158Z"
+    },
+    {
+      "name": "Issue proposal linked volunteer opens correctly through legacy URL compatibility",
+      "href": "/volunteers/detail?id=4",
+      "actual": "동네 소식\n지역 참여\n데일리 미션\n포인트 상점\n9\n← 목록으로 돌아가기\n주민 활동\n모집중\n수정\n삭제\n\n기타 활동\n\n건의 초안 연결 활동\n주최자\n점검주민1\n모집 기간\n2026. 11. 4. ~ 2026. 11. 5.\n활동 장소\n테스트 공원\n\n지도를 불러오지 못했습니다. 카카오 지도 도메인 설정과 네트워크를 확인해 주세요.\n\n카카오맵에서 위치 확인 →\n모집 인원\n0명 / 5명\n참여 혜택\n포인트 없음 (자율 참여)\n독립 로컬 점검\n댓글 0\n댓글 내용\n댓글 등록\n\n등록된 댓글이 없습니다.\n\n참여 현황\n\n현재 0명 참여 중\n\n내가 등록한 활동",
+      "correctPath": "/volunteers/4",
+      "status": "passed"
+    },
+    {
+      "name": "Issue proposal saves, reloads and downloads the review",
+      "savedAndReloaded": true,
+      "downloaded": "모여용_생활의견_2_검토초안.txt",
+      "status": "passed"
+    },
+    {
+      "name": "Issue agency record, outcome and independent reconfirmation persist",
+      "independentCheckVisible": true,
+      "outcome": "IMPROVED",
+      "checks": 1,
+      "status": "passed"
+    }
+  ],
+  "api_cases": [
+    {
+      "name": "Role ADMIN GET /admin/roles",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /admin/operations",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ADMIN GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role RESIDENT GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role MODERATOR GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role COORDINATOR GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role SUPPORT GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANALYST GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /admin/roles",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /admin/operations",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role SHOP_MANAGER GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /admin/roles",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /admin/operations",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /admin/news/analytics",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /admin/news/analytics/export",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /posts/admin/stats",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /posts/admin/reports",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /missions/admin/list",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /missions/verifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /users/admin/certifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /support/admin/tickets",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Role ANONYMOUS GET /users/admin/withdrawals/export",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Public GET /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /shop/products",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /news/board",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /support/notices",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /regions",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Public GET /community/dragon-status",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/posts",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/comments",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/comments",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/points",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/points",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/applications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/applications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/hosted-volunteers",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/hosted-volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /users/me/followed-issues",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /users/me/followed-issues",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /shop/my-coupons",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /shop/my-coupons",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /messages",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /messages",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /support/tickets",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /support/tickets",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Private anonymous GET /posts/my/notifications",
+      "status": "passed",
+      "actual_status": 401,
+      "expected_status": [
+        401
+      ]
+    },
+    {
+      "name": "Private resident GET /posts/my/notifications",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "name": "Invalid pagination /posts?page=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /posts?page_size=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /posts?page_size=100000",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /volunteers?page=0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /volunteers?limit=100000",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /messages?page=-1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid pagination /news/1/comment-page?page=-1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Search boundary /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Search boundary /volunteers",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Search boundary /posts",
+      "status": "passed",
+      "actual_status": 200,
+      "expected_status": [
+        200,
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /support/tickets case 0",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /support/tickets case 1",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /support/tickets case 2",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /support/tickets case 3",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /messages case 4",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Invalid input /messages case 5",
+      "status": "passed",
+      "actual_status": 422,
+      "expected_status": [
+        422
+      ]
+    },
+    {
+      "name": "Other resident cannot read ticket",
+      "status": "passed",
+      "actual_status": 404,
+      "expected_status": [
+        404
+      ]
+    },
+    {
+      "name": "Other resident cannot edit post",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Other resident cannot delete post",
+      "status": "passed",
+      "actual_status": 403,
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "name": "Invalid upload /account/profile-photo image/svg+xml",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid upload /account/profile-photo image/jpeg",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid upload /posts/with-image image/svg+xml",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Invalid upload /posts/with-image image/jpeg",
+      "status": "passed",
+      "actual_status": 400,
+      "expected_status": [
+        400,
+        422
+      ]
+    },
+    {
+      "name": "Whitespace-only activity fields",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_blank_fields": false
+      }
+    },
+    {
+      "name": "Reduce capacity below existing applications",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 6,
+        "applications": 2,
+        "capacity_after": 3
+      }
+    },
+    {
+      "name": "Activity host applies to own activity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 6,
+        "note": "Check on separate activity if capacity already prevents application"
+      }
+    },
+    {
+      "name": "Host self-application on open capacity",
+      "actual": 400,
+      "expected": 400,
+      "status": "passed",
+      "details": {
+        "activity_id": 7,
+        "host_is_registered": false
+      }
+    },
+    {
+      "name": "Activity linked to nonexistent issue",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_nonexistent_link": false
+      }
+    },
+    {
+      "name": "Whitespace-only activity update",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "activity_id": 6
+      }
+    },
+    {
+      "name": "Whitespace-only product text",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {
+        "accepted_blank_name": false
+      }
+    },
+    {
+      "name": "Equal activity dates rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "Negative product price rejected",
+      "actual": 422,
+      "expected": 422,
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "Missing resource /posts/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /volunteers/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /news/999999999/comment-page",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    },
+    {
+      "name": "Missing resource /messages/999999999",
+      "actual": 404,
+      "expected": 404,
+      "status": "passed",
+      "details": {
+        "has_detail": true
+      }
+    }
+  ],
+  "ci": {
+    "status": "success",
+    "run": 41837000656,
+    "jobs": {
+      "backend": 126598384964,
+      "frontend": 126598385544
+    },
+    "passed": 778,
+    "parts": {
+      "postgresql": 436,
+      "sqlite": 10,
+      "jest": 309,
+      "mocked_cli_operations": 23
+    },
+    "migration": "passed",
+    "types_and_build": "passed",
+    "package_and_deploy": "skipped (PR)"
+  },
+  "catalog": {
+    "total": 1503,
+    "states": {
+      "통과": 1494,
+      "건너뜀": 9
+    }
+  },
+  "lint": [
+    {
+      "path": "app/admin/page.tsx",
+      "before": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "rules": [
+        "react-hooks/set-state-in-effect"
+      ]
+    },
+    {
+      "path": "app/components/IssueProposal.tsx",
+      "before": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "rules": [
+        "react-hooks/set-state-in-effect"
+      ]
+    },
+    {
+      "path": "app/notifications/page.tsx",
+      "before": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "warnings": 0
+      },
+      "rules": [
+        "react-hooks/set-state-in-effect"
+      ]
+    },
+    {
+      "path": "app/posts/[id]/ClientPage.tsx",
+      "before": {
+        "errors": 8,
+        "warnings": 3
+      },
+      "after": {
+        "errors": 8,
+        "warnings": 3
+      },
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "@typescript-eslint/no-unused-vars",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "@next/next/no-img-element"
+      ]
+    },
+    {
+      "path": "app/lib/date-time.ts",
+      "after": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "path": "app/__tests__/issue-history-dates.test.tsx",
+      "after": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "path": "app/__tests__/notifications-recovery.test.tsx",
+      "after": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  ],
+  "deployment": {
+    "status": "pending"
+  },
+  "notes": [
+    "수정 전 알림 오류 안내 개수는 잘못된 CSS 선택자 측정이므로 제거. 0건/빈 목록 표시와 사진으로 재현 확인.",
+    "로컬 SQLite 첫 실행은 PYTHONPATH 누락으로 수집 실패. 환경 보완 후10통과. 브라우저 초기 sandbox 차단 및 준비 대기/선택자 오류는 앱 오류와 구분.",
+    "외부 인증/메일/지도/POS, 실기기/타브라우저, 장기부하/운영복원 미검증. 기존 E2E3·외부설정6건너뜀은 과거 근거 유지."
+  ]
+}
