@@ -38,6 +38,10 @@ export default function AdminMissionPage() {
   const [verifications, setVerifications] = useState<Verification[]>([]);
   const [loading, setLoading] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [missionsLoading, setMissionsLoading] = useState(true);
+  const [verificationsLoading, setVerificationsLoading] = useState(true);
+  const [missionsError, setMissionsError] = useState("");
+  const [verificationsError, setVerificationsError] = useState("");
 
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -56,7 +60,6 @@ export default function AdminMissionPage() {
       router.replace(status === 401 ? "/login" : "/");
       return;
     }
-    showToast("관리자 목록을 불러오지 못했습니다. 다시 시도해주세요.", "error");
   };
 
   useEffect(() => {
@@ -74,17 +77,23 @@ export default function AdminMissionPage() {
   }, [router]);
 
   const fetchMissions = async (token: string) => {
+    setMissionsLoading(true);
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/list`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }, timeout: 8000
       });
-      setMissions(res.data.items || res.data || []);
+      const items = res.data.items ?? res.data;
+      if (!Array.isArray(items)) throw new Error("미션 목록 응답 오류");
+      setMissions(items);
+      setMissionsError("");
     } catch (err) {
+      setMissionsError("미션 목록을 불러오지 못했습니다.");
       handleLoadError(err);
-    }
+    } finally { setMissionsLoading(false); }
   };
 
   const fetchVerifications = async (token: string) => {
+    setVerificationsLoading(true);
     try {
       setVerifications(await readAllPages<Verification>(async page => {
         const suffix = page > 1 ? `?page=${page}&limit=100` : "";
@@ -95,9 +104,11 @@ export default function AdminMissionPage() {
         if (!Array.isArray(items)) throw new Error("심사 목록 응답 오류");
         return items;
       }));
+      setVerificationsError("");
     } catch (err) {
+      setVerificationsError("심사 목록을 불러오지 못했습니다.");
       handleLoadError(err);
-    }
+    } finally { setVerificationsLoading(false); }
   };
 
   const handleCreateMission = async (e: React.FormEvent) => {
@@ -238,7 +249,7 @@ export default function AdminMissionPage() {
             onClick={() => setActiveTab("VERIFY")} 
             aria-pressed={activeTab === "VERIFY"}
           >
-            사진 심사 대기열 <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{verifications.length}</span>
+            사진 심사 대기열 {!verificationsLoading && !verificationsError && <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{verifications.length}</span>}
           </button>
           <button 
             onClick={() => setActiveTab("CREATE")} 
@@ -258,7 +269,9 @@ export default function AdminMissionPage() {
                  유저 인증 심사
               </h2>
               
-              {verifications.length === 0 ? (
+              {verificationsLoading ? <p role="status">심사 목록을 불러오는 중입니다...</p> : verificationsError ? (
+                <div role="alert" className="seed-callout seed-callout-danger"><p>{verificationsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchVerifications(localStorage.getItem('token') || '')}>다시 불러오기</button></div>
+              ) : verifications.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl">
 
                   <p className="text-sm font-bold text-gray-500">현재 대기 중인 인증 사진이 없습니다.</p>
@@ -355,7 +368,9 @@ export default function AdminMissionPage() {
                 </h3>
                 <p className="seed-description mb-4">참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정·삭제할 수 없습니다.</p>
                 
-                {missions.length === 0 ? (
+                {missionsLoading ? <p role="status">미션 목록을 불러오는 중입니다...</p> : missionsError ? (
+                  <div role="alert" className="seed-callout seed-callout-danger"><p>{missionsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchMissions(localStorage.getItem('token') || '')}>다시 불러오기</button></div>
+                ) : missions.length === 0 ? (
                   <div className="text-center py-12 bg-gray-50 rounded-2xl">
                     <p className="text-sm font-bold text-gray-500">등록된 데일리 미션이 없습니다.</p>
                   </div>

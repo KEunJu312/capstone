@@ -47,7 +47,7 @@ describe("지역 참여", () => {
     fireEvent.change(container.querySelectorAll('input[type="date"]')[0], { target: { value: "2026-11-02" } });
     fireEvent.change(container.querySelectorAll('input[type="date"]')[1], { target: { value: "2026-11-03" } });
     fireEvent.change(screen.getByPlaceholderText("활동 일시, 준비물 등 상세 내용을 적어주세요."), { target: { value: "주변 정리" } });
-    fireEvent.click(screen.getByRole("button", { name: "공식 활동 등록", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "공식 활동 등록" }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/volunteers") && init?.method === "POST");
       expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ issue_id: 42, activity_type: "OFFICIAL", reward_point: 30 });

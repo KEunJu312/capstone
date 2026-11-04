@@ -94,7 +94,7 @@ it.each([true,false])('관리자 목록 실패 중에는 빈 결과와 0건을 �
  });
  renderWithToast(<AdminSupportPage/>);expect(await screen.findByRole('alert')).toHaveTextContent('관리자 조회 실패');
  expect(screen.queryByText('접수된 문의가 없습니다.')).not.toBeInTheDocument();
- expect(screen.getByRole('button',{name:'고객센터 문의',exact:true})).toBeVisible();
+ expect(screen.getByRole('button',{name:'고객센터 문의'})).toBeVisible();
  failed=false;fireEvent.click(screen.getByRole('button',{name:'다시 불러오기'}));
  expect(await screen.findByText(hasRows?ticket.title:'접수된 문의가 없습니다.')).toBeVisible();
  expect(screen.getByRole('button',{name:`고객센터 문의 (${hasRows?1:0})`})).toBeVisible();
@@ -108,7 +108,7 @@ it('관리자 권한 확인 후 목록 로딩 중에는 빈 결과와 0건을 �
  });
  renderWithToast(<AdminSupportPage/>);expect(await screen.findByText('문의 내역을 불러오는 중입니다...')).toBeVisible();
  expect(screen.queryByText('접수된 문의가 없습니다.')).not.toBeInTheDocument();
- expect(screen.getByRole('button',{name:'고객센터 문의',exact:true})).toBeVisible();
+ expect(screen.getByRole('button',{name:'고객센터 문의'})).toBeVisible();
  await act(async()=>resolve([]));expect(await screen.findByText('접수된 문의가 없습니다.')).toBeVisible();
 });
 

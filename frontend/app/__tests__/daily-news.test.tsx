@@ -31,11 +31,11 @@ it("좋아요는 목록 재조회 없이 반영·취소되고 요약과 싫어�
   fireEvent.click(await screen.findByRole("button",{name:/용인시 문화 안내/}));
   expect(screen.getAllByText('요약')).toHaveLength(1);
   expect(screen.queryByRole('button',{name:/싫어요/})).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button",{name:"좋아요 0",exact:true}));
-  expect(screen.getByRole("button",{name:"좋아요 1",exact:true})).toHaveAttribute('aria-pressed','true');
-  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 1",exact:true})).toBeEnabled());
-  fireEvent.click(screen.getByRole("button",{name:"좋아요 1",exact:true}));
-  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 0",exact:true})).toBeEnabled());
+  fireEvent.click(screen.getByRole("button",{name:"좋아요 0"}));
+  expect(screen.getByRole("button",{name:"좋아요 1"})).toHaveAttribute('aria-pressed','true');
+  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 1"})).toBeEnabled());
+  fireEvent.click(screen.getByRole("button",{name:"좋아요 1"}));
+  await waitFor(() => expect(screen.getByRole("button",{name:"좋아요 0"})).toBeEnabled());
   expect(request.mock.calls.filter(([path]) => path === '/news/board')).toHaveLength(1);
 });
 
@@ -48,9 +48,9 @@ it("좋아요 저장 실패 시 즉시 반영한 숫자를 원복한다", async 
   });
   renderWithToast(<NewsBoard region="all" />);
   fireEvent.click(await screen.findByRole('button',{name:/용인시 문화 안내/}));
-  fireEvent.click(screen.getByRole('button',{name:'좋아요 0',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'좋아요 0'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('저장 실패');
-  expect(screen.getByRole('button',{name:'좋아요 0',exact:true})).toHaveAttribute('aria-pressed','false');
+  expect(screen.getByRole('button',{name:'좋아요 0'})).toHaveAttribute('aria-pressed','false');
 });
 
 it("선택 댓글 아래 답글 입력에 닉네임을 표시하고 부모 번호만 전달한다", async () => {
@@ -120,7 +120,7 @@ it("답글을 작성 중이어도 기본 댓글은 독립적으로 등록된다"
   fireEvent.click(await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'}));
   fireEvent.change(screen.getByLabelText('답글 내용'),{target:{value:'아직 작성 중인 답글'}});
   fireEvent.change(screen.getByLabelText('댓글 내용'),{target:{value:'기본 댓글'}});
-  fireEvent.click(screen.getByRole('button',{name:'댓글 등록',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'댓글 등록'}));
   await waitFor(() => expect(request).toHaveBeenCalledWith('/posts/9/comments',expect.objectContaining({method:'POST',body:JSON.stringify({content:'기본 댓글',parent_id:null,is_anonymous:false})})));
   await waitFor(() => expect(screen.getByLabelText('댓글 내용')).toHaveValue(''));
   expect(screen.getByLabelText('답글 내용')).toHaveValue('아직 작성 중인 답글');

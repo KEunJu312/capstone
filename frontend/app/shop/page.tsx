@@ -57,6 +57,9 @@ export default function ShopPage() {
   const [price, setPrice] = useState<number | "">("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("COUPON");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const savingRef = useRef(false);
 
   const fetchData = async () => {
     setProductsLoading(true);
@@ -139,6 +142,10 @@ export default function ShopPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError("");
     const token = localStorage.getItem("token");
     const payload = { name, description, price: Number(price), image_url: imageUrl, category };
     const method = editingId ? "PUT" : "POST";
@@ -146,19 +153,29 @@ export default function ShopPage() {
       ? `${process.env.NEXT_PUBLIC_API_URL}/shop/products/${editingId}` 
       : `${process.env.NEXT_PUBLIC_API_URL}/shop/products`;
 
-    const res = await fetch(url, {
-      method, 
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) { 
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) {
+        setSaveError(await readApiError(res, "상품을 저장하지 못했습니다."));
+        return;
+      }
       showToast(editingId ? "상품 수정이 완료되었습니다." : "상품 등록이 완료되었습니다.", 'success');
       resetForm(); 
       fetchData(); 
+    } catch {
+      setSaveError("저장 결과를 확인할 수 없습니다. 상품 목록을 새로고침해 확인해 주세요.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
   const resetForm = () => { 
+    setSaveError("");
     setEditingId(null); 
     setName(""); 
     setDescription(""); 
@@ -169,6 +186,8 @@ export default function ShopPage() {
   };
 
   const handleEditClick = (product: Product) => { 
+    if (savingRef.current) return;
+    setSaveError("");
     setEditingId(product.id); 
     setName(product.name); 
     setDescription(product.description); 
@@ -317,6 +336,7 @@ export default function ShopPage() {
                 {isSyncingLocal ? " 연동 처리 중..." : " 특산물 데이터 동기화"}
               </button>
               <button 
+                disabled={saving}
                 onClick={() => { setIsFormOpen(!isFormOpen); if(isFormOpen) resetForm(); }} 
                 className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-sm"
               >
@@ -326,7 +346,7 @@ export default function ShopPage() {
 
             {isFormOpen && (
               <form onSubmit={handleSubmit} className="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 mt-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <fieldset disabled={saving} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="text-xs font-bold text-gray-700 block mb-1">카테고리</label>
                     {/*  옵션에 스페셜 수동 쿠폰 추가 */}
@@ -353,9 +373,9 @@ export default function ShopPage() {
                     <label className="text-xs font-bold text-gray-700 block mb-1">가격 (P)</label>
                     <input 
                       required 
-                      type="number" 
+                      type="number" min="0"
                       value={price} 
-                      onChange={e => setPrice(Number(e.target.value))} 
+                      onChange={e => setPrice(e.target.value === "" ? "" : Number(e.target.value))}
                       className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none font-bold"
                     />
                   </div>
@@ -376,22 +396,23 @@ export default function ShopPage() {
                       className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none"
                     />
                   </div>
-                </div>
+                </fieldset>
+                {saveError && <p role="alert" className="seed-callout seed-callout-danger">{saveError}</p>}
                 <div className="flex justify-end gap-2 pt-2">
                   {editingId && (
                     <button 
                       type="button" 
-                      onClick={resetForm} 
+                      onClick={resetForm} disabled={saving}
                       className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 text-sm"
                     >
                       취소
                     </button>
                   )}
                   <button 
-                    type="submit" 
+                    type="submit" disabled={saving}
                     className="px-7 py-2.5 bg-[#1D52C9] text-white rounded-xl font-bold hover:bg-[#1742A4] shadow-md text-sm transition"
                   >
-                    {editingId ? "수정 완료" : "상품 등록하기"}
+                    {saving ? "저장 중..." : editingId ? "수정 완료" : "상품 등록하기"}
                   </button>
                 </div>
               </form>
