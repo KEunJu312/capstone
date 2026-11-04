@@ -11,7 +11,11 @@ export default function ContactPage() {
   const [tab, setTab] = useState<"FORM" | "HISTORY">("FORM");
   const [category, setCategory] = useState(""), [title, setTitle] = useState(""), [content, setContent] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const load = () => accountRequest<Ticket[]>("/support/tickets").then(setRows);
+  const [loading, setLoading] = useState(true), [listError, setListError] = useState("");
+  const load = () => accountRequest<Ticket[]>("/support/tickets")
+    .then(rows => { setRows(rows); setListError(""); })
+    .catch(error => setListError(error.message))
+    .finally(() => setLoading(false));
   const open = async (id: number) => {
     setError(""); setBusy(true);
     try { setSelected(await accountRequest<Ticket>(`/support/tickets/${id}`)); setTab("HISTORY"); await load(); }
@@ -19,16 +23,17 @@ export default function ContactPage() {
   };
   useEffect(() => {
     if (!localStorage.getItem("token")) { router.replace("/login"); return; }
-    load().catch(error => setError(error.message));
+    void load();
     const id = new URLSearchParams(window.location.search).get("ticket");
     if (id && /^\d+$/.test(id)) void open(Number(id));
   }, [router]);
   return <SupportFrame title="고객센터" onBack={() => selected ? setSelected(null) : router.push("/support")}>
     <div className="seed-tabs mb-6" role="group" aria-label="고객센터 메뉴"><button type="button" aria-pressed={tab === "FORM"} onClick={() => { setTab("FORM"); setSelected(null); }}>문의하기</button><button type="button" aria-pressed={tab === "HISTORY"} onClick={() => { setTab("HISTORY"); setSelected(null); }}>문의 내역 {rows.some(row => row.unread) && <span className="seed-chip">새 답변</span>}</button></div>
     {error && <p role="alert" className="seed-callout seed-callout-danger mb-6">{error}</p>}
+    {listError && <div role="alert" className="seed-callout seed-callout-danger mb-6">문의 목록을 불러오지 못했습니다. {listError}<button type="button" className="seed-button seed-button-secondary ml-3" disabled={busy || loading} onClick={() => { setLoading(true); void load(); }}>다시 불러오기</button></div>}
     {tab === "FORM" ? <form className="seed-panel account-form" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError("");
-      try { const row = await accountRequest<Ticket>("/support/tickets", { method: "POST", body: JSON.stringify({ category, title, content }) }); setTitle(""); setContent(""); setCategory(""); await load(); await open(row.id); }
+      try { const row = await accountRequest<Ticket>("/support/tickets", { method: "POST", body: JSON.stringify({ category, title, content }) }); setSelected(row); setTab("HISTORY"); setTitle(""); setContent(""); setCategory(""); await load(); }
       catch (error) { setError((error as Error).message); } finally { setBusy(false); }
     }}>
       <h2>어떤 점이 불편하셨나요?</h2>
@@ -40,6 +45,6 @@ export default function ContactPage() {
     </form> : selected ? <section className="seed-panel account-form support-article"><span className="seed-chip">{ticketStatus(selected.status)}</span><h2>{selected.title}</h2><time>{new Date(selected.created_at).toLocaleString("ko-KR")}</time><p>{selected.content}</p>
       {selected.replies?.map(reply => <article className="support-reply" key={reply.id}><strong>관리자 답변</strong><time>{new Date(reply.created_at).toLocaleString("ko-KR")}</time><p>{reply.content}</p></article>)}
       {!selected.replies?.length && <p className="seed-description">문의가 접수되었습니다. 관리자가 확인한 뒤 이곳에서 답변을 확인할 수 있습니다.</p>}
-    </section> : <section className="seed-panel account-form">{!rows.length && <p className="seed-description">아직 등록한 문의가 없습니다.</p>}{rows.map(row => <button type="button" key={row.id} disabled={busy} className="support-menu-row" onClick={() => void open(row.id)}><div><span className="seed-chip mb-2">{row.unread ? "새 답변" : ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{new Date(row.updated_at).toLocaleDateString("ko-KR")}</p></div><span aria-hidden="true">›</span></button>)}</section>}
+    </section> : <section className="seed-panel account-form">{loading ? <p role="status">문의 내역을 불러오는 중입니다...</p> : !listError && !rows.length && <p className="seed-description">아직 등록한 문의가 없습니다.</p>}{rows.map(row => <button type="button" key={row.id} disabled={busy} className="support-menu-row" onClick={() => void open(row.id)}><div><span className="seed-chip mb-2">{row.unread ? "새 답변" : ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{new Date(row.updated_at).toLocaleDateString("ko-KR")}</p></div><span aria-hidden="true">›</span></button>)}</section>}
   </SupportFrame>;
 }
