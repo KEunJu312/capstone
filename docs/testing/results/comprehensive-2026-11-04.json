@@ -2569,5 +2569,26 @@
         "ready": true
       }
     ]
+  },
+  "publication": {
+    "docs_commit": "1954d6468a54d6cca4ab454e7760f196bf0f97ad",
+    "issues": [
+      {
+        "number": 127,
+        "url": "https://github.com/KEunJu312/capstone/issues/127",
+        "state": "closed",
+        "reason": "completed",
+        "updated_at": "2026-11-04T10:40:24Z",
+        "images": 5
+      },
+      {
+        "number": 128,
+        "url": "https://github.com/KEunJu312/capstone/issues/128",
+        "state": "closed",
+        "reason": "completed",
+        "updated_at": "2026-11-04T10:40:29Z",
+        "images": 4
+      }
+    ]
   }
 }
