@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import MessagesPage from "../messages/page";
 import MessageButton from "../components/MessageButton";
 import MessageComposer from "../components/MessageComposer";
@@ -44,7 +44,7 @@ it("전송 실패 시 내용을 유지하며 동일 요청 재시도는 같은 �
 });
 
 it("받은 쪽지를 열면 읽음 처리하고 익명 상대에게 답장한다", async () => {
-  configureNavigation("/messages","message=9");
+  const router = configureNavigation("/messages","message=9");
   request.mockImplementation(async path => path.startsWith("/messages?") ? mailbox : path.endsWith("/read") ? {...message,is_read:true} : message);
   renderWithToast(<MessagesPage />);
   expect(await screen.findByRole("dialog",{name:"받은 쪽지"})).toBeInTheDocument();
@@ -53,6 +53,81 @@ it("받은 쪽지를 열면 읽음 처리하고 익명 상대에게 답장한다
   fireEvent.change(screen.getByLabelText("쪽지 내용"),{target:{value:"네, 좋아요"}});
   fireEvent.click(screen.getByRole("button",{name:"보내기",exact:true}));
   await waitFor(()=>expect(request).toHaveBeenCalledWith("/messages",expect.objectContaining({body:expect.stringContaining('"target_type":"message"')})));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(router.replace).toHaveBeenCalledWith("/messages?box=received&page=1");
+  expect(await screen.findByText("답장을 보냈습니다.")).toBeInTheDocument();
+});
+
+it("읽음 저장 실패에도 상세·답장을 열고 재시도로 읽음만 복구한다", async () => {
+  configureNavigation("/messages", "message=9");
+  let failed = true;
+  request.mockImplementation(async path => {
+    if (path.startsWith("/messages?")) return mailbox;
+    if (path.endsWith("/read")) { if (failed) throw new Error("503"); return {...message, is_read:true}; }
+    return message;
+  });
+  renderWithToast(<MessagesPage />);
+  await screen.findByText("쪽지는 열었지만 읽음 상태를 저장하지 못했습니다.");
+  const dialog = screen.getByRole("dialog", {name:"받은 쪽지"});
+  expect(within(dialog).getByText(message.content)).toBeInTheDocument();
+  expect(within(dialog).getByRole("button", {name:"답장"})).toBeInTheDocument();
+  expect(screen.getByText("안 읽음")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", {name:"읽음 상태 다시 저장"}));
+  await screen.findByRole("alert");
+  failed = false;
+  fireEvent.click(screen.getByRole("button", {name:"읽음 상태 다시 저장"}));
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  expect(screen.queryByText("안 읽음")).not.toBeInTheDocument();
+  expect(screen.getByRole("dialog", {name:"받은 쪽지"})).toBeInTheDocument();
+});
+
+it("읽음 저장 지연 중에도 상세를 열고 닫은 뒤 늦은 응답으로 다시 열지 않는다", async () => {
+  configureNavigation("/messages", "message=9");
+  let finish!: (value: unknown) => void;
+  request.mockImplementation(path => path.endsWith("/read") ? new Promise(resolve => {finish=resolve;}) : Promise.resolve(path.startsWith("/messages?") ? mailbox : message));
+  renderWithToast(<MessagesPage />);
+  await screen.findByRole("dialog", {name:"받은 쪽지"});
+  fireEvent.click(screen.getByRole("button", {name:"닫기"}));
+  await act(async () => finish({...message,is_read:true}));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("답장 실패는 내용을 유지하고 재전송 성공 시 상세까지 닫는다", async () => {
+  configureNavigation("/messages", "message=9");
+  let failed = true;
+  request.mockImplementation(async (path, options) => {
+    if (options?.method === "POST" && failed) throw new Error("전송 연결 실패");
+    return path.startsWith("/messages?") ? mailbox : {...message, is_read:true};
+  });
+  renderWithToast(<MessagesPage />);
+  fireEvent.click(await screen.findByRole("button", {name:"답장"}));
+  fireEvent.change(screen.getByLabelText("쪽지 내용"), {target:{value:"재전송할 답장"}});
+  fireEvent.click(screen.getByRole("button", {name:"보내기", exact:true}));
+  await screen.findByRole("alert");
+  expect(screen.getByLabelText("쪽지 내용")).toHaveValue("재전송할 답장");
+  failed = false;
+  fireEvent.click(screen.getByRole("button", {name:"보내기", exact:true}));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  const posts = request.mock.calls.filter(([, options]) => options?.method === "POST");
+  expect(posts).toHaveLength(2);
+  expect(posts[0][1]?.body).toBe(posts[1][1]?.body);
+});
+
+it("답장 연속 제출은 한 번만 보내고 취소는 기존 상세로 돌아간다", async () => {
+  configureNavigation("/messages", "message=9");
+  let finish!: (value: unknown) => void;
+  request.mockImplementation((path, options) => options?.method === "POST" ? new Promise(resolve => {finish=resolve;}) : Promise.resolve(path.startsWith("/messages?") ? mailbox : {...message, is_read:true}));
+  renderWithToast(<MessagesPage />);
+  fireEvent.click(await screen.findByRole("button", {name:"답장"}));
+  fireEvent.click(screen.getByRole("button", {name:"취소"}));
+  expect(screen.getByRole("dialog", {name:"받은 쪽지"})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", {name:"답장"}));
+  fireEvent.change(screen.getByLabelText("쪽지 내용"), {target:{value:"한 번만 보내는 답장"}});
+  const form = screen.getByLabelText("쪽지 내용").closest("form")!;
+  fireEvent.submit(form); fireEvent.submit(form);
+  expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).toHaveLength(1);
+  await act(async () => finish(message));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 it("익명 글 작성자에게 온 쪽지의 답장은 익명 기본값을 유지한다", async () => {

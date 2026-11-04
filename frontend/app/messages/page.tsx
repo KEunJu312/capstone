@@ -22,6 +22,7 @@ function MailboxPage() {
   const [message, setMessage] = useState<Message | null>(null), [replying, setReplying] = useState(false), [opening, setOpening] = useState(false);
   const [revision, setRevision] = useState(0);
   const [detailRevision, setDetailRevision] = useState(0);
+  const [readError, setReadError] = useState("");
   const active = useRef<AbortController | null>(null);
   const refresh = useCallback(() => setRevision(value => value + 1), []);
   useEffect(() => {
@@ -44,7 +45,7 @@ function MailboxPage() {
     active.current?.abort();
     const controller = new AbortController(); active.current = controller;
     const token = localStorage.getItem("token");
-    setMessage(null); setReplying(false); setOpening(false);
+    setMessage(null); setReplying(false); setOpening(false); setReadError("");
     if (!selected || !token) return;
     if (!/^[1-9]\d*$/.test(selected) || !Number.isSafeInteger(Number(selected))) { setError("쪽지를 찾을 수 없습니다."); return; }
     setOpening(true);
@@ -52,9 +53,18 @@ function MailboxPage() {
       try {
         let row = await accountRequest<Message>(`/messages/${selected}`, { signal: controller.signal });
         if (controller.signal.aborted || localStorage.getItem("token") !== token) return;
-        if (row.incoming) row = await accountRequest<Message>(`/messages/${selected}/read`, { method: "PATCH", signal: controller.signal });
-        if (controller.signal.aborted || localStorage.getItem("token") !== token) return;
         setMessage(row); setError("");
+        setOpening(false);
+        if (row.incoming && !row.is_read) {
+          try {
+            row = await accountRequest<Message>(`/messages/${selected}/read`, { method: "PATCH", signal: controller.signal });
+          } catch {
+            if (!controller.signal.aborted && localStorage.getItem("token") === token) setReadError("쪽지는 열었지만 읽음 상태를 저장하지 못했습니다.");
+            return;
+          }
+        }
+        if (controller.signal.aborted || localStorage.getItem("token") !== token) return;
+        setMessage(row);
         setData(current => current && ({ ...current, items: current.items.map(item => item.id === row.id ? row : item) }));
         window.dispatchEvent(new Event("notifications-changed"));
       } catch (e) { if (!controller.signal.aborted && localStorage.getItem("token") === token) setError((e as Error).message); }
@@ -63,7 +73,7 @@ function MailboxPage() {
     return () => controller.abort();
   }, [selected, detailRevision]);
   const mailboxUrl = (nextBox = box, nextPage = page) => `/messages?box=${nextBox}&page=${nextPage}`;
-  const close = () => router.replace(mailboxUrl());
+  const close = () => { active.current?.abort(); setMessage(null); setReplying(false); setOpening(false); setReadError(""); router.replace(mailboxUrl()); };
   return <main className="seed-page messages-page">
     <header className="board-heading"><h1 className="service-title"><MessageIcon /><span>쪽지함</span></h1></header>
     <nav className="message-tabs" aria-label="쪽지함 구분">
@@ -79,9 +89,10 @@ function MailboxPage() {
     </section>
     {data && data.total_pages > 1 && <nav className="comment-pagination" aria-label="쪽지 페이지"><button disabled={loading || data.current_page <= 1} onClick={() => router.push(mailboxUrl(box, data.current_page - 1))}>이전</button><span>{data.current_page} / {data.total_pages}</span><button disabled={loading || data.current_page >= data.total_pages} onClick={() => router.push(mailboxUrl(box, data.current_page + 1))}>다음</button></nav>}
     {message && !replying && <Modal title={message.incoming ? "받은 쪽지" : "보낸 쪽지"} onClose={close}>
+      {readError && <p role="alert">{readError} <button type="button" className="account-text-link" onClick={() => setDetailRevision(value => value + 1)}>읽음 상태 다시 저장</button></p>}
       <div className="message-detail"><div className="message-detail-meta"><p><strong>{message.incoming ? message.sender_name : message.recipient_name}</strong>{message.incoming ? "에게서" : "에게"}{message.is_anonymous && !message.incoming && " · 익명 발송"}</p><time dateTime={message.created_at}>{dateLabel(message.created_at)}</time></div><p className="message-content">{message.content}</p>{message.incoming && <button className="seed-button seed-button-primary" onClick={() => setReplying(true)}>답장</button>}</div>
     </Modal>}
-    {message && replying && <MessageComposer target={{type:"message", id:message.id, name:message.sender_name}} defaultAnonymous={message.reply_anonymous} onClose={() => setReplying(false)} onSent={() => { setReplying(false); showToast("답장을 보냈습니다.", "success"); refresh(); }} />}
+    {message && replying && <MessageComposer target={{type:"message", id:message.id, name:message.sender_name}} defaultAnonymous={message.reply_anonymous} onClose={() => setReplying(false)} onSent={() => { close(); showToast("답장을 보냈습니다.", "success"); refresh(); }} />}
   </main>;
 }
 

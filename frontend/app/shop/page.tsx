@@ -31,6 +31,8 @@ export default function ShopPage() {
   const router = useRouter();
   const { showToast, confirmAction } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -57,11 +59,15 @@ export default function ShopPage() {
   const [category, setCategory] = useState("COUPON");
 
   const fetchData = async () => {
+    setProductsLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error("상품 목록을 불러오지 못했습니다.");
       if (res.ok) {
         const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("상품 목록을 불러오지 못했습니다.");
         setProducts(data);
+        setProductsError("");
         
         //  수동 등록된 쿠폰 필터링 적용
         setDisplayManualCoupons(data.filter((p: Product) => p.category === "MANUAL_COUPON"));
@@ -69,9 +75,9 @@ export default function ShopPage() {
         setDisplayCoupons(shuffleArray(data.filter((p: Product) => p.category === "COUPON")).slice(0, 4));
         setDisplayLocals(shuffleArray(data.filter((p: Product) => p.category === "LOCAL")).slice(0, 6));
       }
-    } catch (e) { 
-      console.error(e); 
-    }
+    } catch {
+      setProductsError("상품 목록을 불러오지 못했습니다.");
+    } finally { setProductsLoading(false); }
 
     const token = localStorage.getItem("token");
     if (token) {
@@ -393,6 +399,9 @@ export default function ShopPage() {
           </div>
         )}
 
+        {productsError && <div className="seed-callout seed-callout-danger" role="alert"><p>{productsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" disabled={productsLoading} onClick={() => void fetchData()}>다시 불러오기</button></div>}
+        {productsLoading && <p role="status">상품을 불러오는 중입니다.</p>}
+        {!productsLoading && !productsError && <>
         {/*  추가된 수동 쿠폰 전용 섹션 */}
         {(finalManualCoupons.length > 0 || isAdmin) && (
           <section className="seed-panel space-y-6">
@@ -614,6 +623,7 @@ export default function ShopPage() {
           </div>
         </section>
 
+        </>}
       </main>
     </div>
   );

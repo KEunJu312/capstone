@@ -498,7 +498,7 @@ export default function MyPage() {
               ] },
               { title: "활동·혜택", items: [
                 { label: "나의 봉사 (신청/주최)", tab: "MY_VOLUNTEERS", detail: `${myApps.length + myHostedVols.length}개` },
-                { label: "내 쿠폰함", tab: "COUPONS", detail: `${myCoupons.filter(coupon => !coupon.is_used).length}개 사용 가능` },
+                { label: "내 쿠폰함", tab: "COUPONS", detail: sectionErrors.COUPONS ? undefined : `${myCoupons.filter(coupon => !coupon.is_used).length}개 사용 가능` },
                 { label: "포인트 내역", tab: "POINTS" },
               ] },
               ...(isAdminUser ? [{ title: "관리자", items: [{ label: "전체 인증 승인 관리", tab: "ADMIN_CERTS", detail: `${adminCerts.length}건 대기` }] }] : []),
@@ -745,7 +745,7 @@ export default function MyPage() {
           )}
 
           {/* 내 쿠폰함 */}
-          {activeTab === "COUPONS" && (
+          {activeTab === "COUPONS" && !isRefreshing && !sectionErrors.COUPONS && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  내 쿠폰함
