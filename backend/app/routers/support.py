@@ -1,5 +1,5 @@
 from app.permissions import has_permission, permission_dependency
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -43,7 +43,8 @@ def notice_data(row):
 
 def ticket_data(row, db, admin=False):
     data = {"id": row.id, "category": row.category, "title": row.title, "content": row.content,
-        "status": row.status, "created_at": row.created_at, "updated_at": row.updated_at,
+        "status": row.status, "created_at": row.created_at.replace(tzinfo=timezone.utc),
+        "updated_at": row.updated_at.replace(tzinfo=timezone.utc),
         "unread": row.status == "ANSWERED" and (row.user_read_at is None or row.user_read_at < row.updated_at)}
     if admin:
         owner = db.get(User, row.user_id)
@@ -117,7 +118,7 @@ def ticket_detail(ticket_id: int, db: Session = Depends(get_db), user: User = De
     db.commit()
     data = ticket_data(row, db, has_permission(user, "support.manage"))
     replies = db.query(SupportReply).filter(SupportReply.ticket_id == row.id).order_by(SupportReply.created_at).all()
-    data["replies"] = [{"id": reply.id, "content": reply.content, "created_at": reply.created_at} for reply in replies]
+    data["replies"] = [{"id": reply.id, "content": reply.content, "created_at": reply.created_at.replace(tzinfo=timezone.utc)} for reply in replies]
     return data
 
 

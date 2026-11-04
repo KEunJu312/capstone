@@ -14,7 +14,7 @@ import uuid
 
 import math
 from app.database import get_db
-from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory, Region
+from app.models import Volunteer, VolunteerApplication, User, VolunteerCertification, PointHistory, Region, Post
 from app.schemas import VolunteerCreate, VolunteerResponse, VolunteerDetailResponse, VolunteerApplicationResponse, VolunteerUpdate, VolunteerCertificationCreate, VolunteerCertificationResponse, VolunteerListResponse
 from app.security import get_current_user, get_optional_user, visible_authors, ensure_not_blocked
 from app.dependencies import get_current_admin
@@ -123,6 +123,11 @@ def create_volunteer(
 ):
     # 🌟 하드코딩 제거: DB의 진짜 is_admin 값을 확인
     require_community_access(current_user)
+    if vol_in.issue_id is not None:
+        issue = db.query(Post).filter(Post.id == vol_in.issue_id).with_for_update(read=True).first()
+        if not issue or issue.post_type != "ISSUE":
+            raise HTTPException(422, "연결할 생활 의견을 찾을 수 없습니다.")
+        ensure_not_blocked(db, current_user.id, issue.user_id)
     if not has_permission(current_user, "activities.manage"):
         vol_in.activity_type = "COMMUNITY"
         vol_in.reward_point = 0
@@ -178,6 +183,8 @@ def apply_volunteer(
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
 
     ensure_not_blocked(db, current_user.id, vol.user_id)
+    if vol.user_id == current_user.id:
+        raise HTTPException(400, "본인이 등록한 활동은 신청할 수 없습니다.")
     now = datetime.utcnow() # 👈 현재 시간 확인
 
     if now < vol.start_date:
@@ -287,6 +294,11 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     end = vol_in.end_date if vol_in.end_date is not None else vol.end_date
     if start >= end:
         raise HTTPException(422, '종료일은 시작일 이후여야 합니다.')
+
+    if vol_in.capacity is not None:
+        applicants = db.query(VolunteerApplication).filter_by(volunteer_id=volunteer_id).count()
+        if vol_in.capacity < applicants:
+            raise HTTPException(400, "모집 정원은 현재 신청 인원보다 작게 설정할 수 없습니다.")
 
     if vol_in.title is not None: vol.title = vol_in.title
     if vol_in.content is not None: vol.content = vol_in.content

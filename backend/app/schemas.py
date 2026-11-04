@@ -1,10 +1,12 @@
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from pydantic_core import PydanticCustomError
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
-from typing import Literal
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict, StringConstraints
+from typing import Annotated, Literal
 from typing import Optional, List
 from app.passwords import validate_password
+
+NonBlankText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 # Normalize identity once for signup and login; validate bcrypt's byte limit.
 class UserLogin(BaseModel):
@@ -250,9 +252,9 @@ class ActivityDates(BaseModel):
 
 class VolunteerCreate(ActivityPlace, ActivityDates):
     service_category: ServiceCategory = "OTHER"
-    title: str
-    content: str
-    location: str
+    title: NonBlankText
+    content: NonBlankText
+    location: NonBlankText
     capacity: int = Field(gt=0, le=100000)
     activity_type: str = "COMMUNITY" # 기본값은 주민 활동
     reward_point: int = Field(default=0, ge=0, le=1000000000)
@@ -262,9 +264,9 @@ class VolunteerCreate(ActivityPlace, ActivityDates):
 
 class VolunteerUpdate(ActivityPlace, ActivityDates):
     service_category: Optional[ServiceCategory] = None
-    title: Optional[str] = None
-    content: Optional[str] = None
-    location: Optional[str] = None
+    title: Optional[NonBlankText] = None
+    content: Optional[NonBlankText] = None
+    location: Optional[NonBlankText] = None
     capacity: Optional[int] = Field(default=None, gt=0, le=100000)
     start_date: Optional[datetime] = None # 👈 추가
     end_date: Optional[datetime] = None   # 👈 추가
@@ -329,7 +331,7 @@ class VolunteerListResponse(BaseModel):
     items: List[VolunteerResponse]
 
 class ProductCreate(BaseModel):
-    name: str
+    name: NonBlankText
     description: str
     price: int = Field(gt=0, le=1000000000)
     image_url: Optional[str] = None

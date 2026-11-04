@@ -33,6 +33,8 @@ export default function DailyMissionPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetched, setIsFetched] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -43,16 +45,21 @@ export default function DailyMissionPage() {
         return; 
     }
 
+    let active = true;
+    setIsFetched(false);
+    setLoadError(false);
     axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, { 
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => {
+      if (!active) return;
       setMission(res.data.mission);
       setVerification(res.data.verification);
     })
-    .catch(err => console.error('미션 로딩 실패', err))
-    .finally(() => setIsFetched(true)); 
-  }, [router, showToast]);
+    .catch(() => { if (active) setLoadError(true); })
+    .finally(() => { if (active) setIsFetched(true); });
+    return () => { active = false; };
+  }, [router, showToast, retry]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -92,6 +99,18 @@ export default function DailyMissionPage() {
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
       <p className="text-gray-500 font-bold">데일리 미션을 불러오는 중입니다...</p>
     </div>
+  );
+
+  if (loadError) return (
+    <main className="seed-page mission-page">
+      <VerificationNotice />
+      <header className="seed-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
+      <section className="seed-panel text-center" role="alert">
+        <h2 className="text-xl font-black text-gray-900 mb-2">미션을 불러오지 못했습니다.</h2>
+        <p className="text-sm font-medium text-gray-500">잠시 후 다시 시도해 주세요.</p>
+        <button type="button" onClick={() => setRetry(value => value + 1)} className="seed-button seed-button-primary mt-6">다시 시도</button>
+      </section>
+    </main>
   );
 
   if (!mission) return (

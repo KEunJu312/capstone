@@ -65,6 +65,34 @@ describe("데일리 미션", () => {
     expect(get).toHaveBeenCalledTimes(1);
   });
 
+  it.each([true, false])("조회 실패 후 재시도 성공을 미션 유무(%s)에 맞게 표시한다", async hasMission => {
+    setUserToken();
+    const get = jest.spyOn(axios, "get")
+      .mockRejectedValueOnce({ isAxiosError: true, response: { status: 503 } })
+      .mockResolvedValueOnce(axiosResponse({
+        mission: hasMission ? { id: 14, title: "복구된 미션", description: "미션 내용", reward_points: 25, mission_date: "2026-11-04" } : null,
+        verification: null,
+      }));
+    renderWithToast(<DailyMissionPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("미션을 불러오지 못했습니다.");
+    expect(screen.queryByText("미션이 없습니다.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(await screen.findByRole("heading", { name: hasMission ? "복구된 미션" : "미션이 없습니다." })).toBeInTheDocument();
+    expect(screen.queryByText("미션을 불러오지 못했습니다.")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("네트워크 오류가 반복되어도 미등록 안내로 바꾸지 않고 재시도를 제공한다", async () => {
+    setUserToken();
+    const get = jest.spyOn(axios, "get").mockRejectedValue(new Error("Network Error"));
+    renderWithToast(<DailyMissionPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("미션을 불러오지 못했습니다.");
+    fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("button", { name: "다시 시도" })).toBeEnabled();
+    expect(screen.queryByText("미션이 없습니다.")).not.toBeInTheDocument();
+  });
+
   it("선택한 사진을 제출하고 승인 대기 상태로 전환한다", async () => {
     setUserToken();
     const get = jest.spyOn(axios, "get").mockResolvedValue(
