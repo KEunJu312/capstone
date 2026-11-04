@@ -3,6 +3,7 @@
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { readApiError } from "../lib/api";
+import { formatApiDateTime } from "../lib/date-time";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SeedIcon from "../components/SeedIcon";
@@ -245,7 +246,7 @@ export default function AdminDashboardPage() {
                       }`}>
                         {issue.issue_status === 'RESOLVED' ? '해결완료' : issue.issue_status === 'PARTICIPATING' ? '참여 중' : '검토 중'}
                       </span>
-                      <span className="text-[11px] font-bold text-gray-400">{new Date(issue.created_at + 'Z').toLocaleString('ko-KR')}</span>
+                      <span className="text-[11px] font-bold text-gray-400">{formatApiDateTime(issue.created_at)}</span>
                     </div>
                     <h3 className="text-sm font-bold text-gray-800 truncate group-hover:text-blue-600 transition-colors">{issue.title}</h3>
                   </Link>

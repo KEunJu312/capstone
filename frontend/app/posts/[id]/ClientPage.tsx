@@ -2,6 +2,7 @@
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
+import { formatApiDateTime } from "@/app/lib/date-time";
 import CommentThread from "../../components/CommentThread";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
@@ -452,7 +453,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                       {h.status === 'RESOLVED' ? ' 해결됨' : h.status === 'PARTICIPATING' ? ' 참여 중' : ' 검토 중'}
                     </span>
                     <span className="text-xs text-gray-400 font-bold">
-                      {new Date(h.created_at + 'Z').toLocaleString('ko-KR')}
+                      {formatApiDateTime(h.created_at)}
                     </span>
                   </div>
                   {h.admin_memo && (
