@@ -1,7 +1,8 @@
 "use client";
 
 import { browserFetch as fetch } from "@/app/lib/browser-request";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { readApiError } from "../lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SeedIcon from "../components/SeedIcon";
@@ -43,31 +44,42 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [recentIssues, setRecentIssues] = useState<RecentIssue[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [processingId, setProcessingId] = useState<number | null>(null);
+  const processing = useRef(false);
 
   const { showToast, confirmAction, requestText } = useToast();
 
   const fetchAdminData = useCallback(async (token: string) => {
+    setLoading(true);
     try {
       const [reportRes, statsRes] = await Promise.all([
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/stats`, { headers: { Authorization: `Bearer ${token}` } })
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/stats`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) })
       ]);
-
+      if ([reportRes, statsRes].some(res => res.status === 401 || res.status === 403)) {
+        setAccessDenied(true);
+        router.replace([reportRes, statsRes].some(res => res.status === 401) ? "/login" : "/");
+        return;
+      }
       if (reportRes.ok && statsRes.ok) {
-        setReports(await reportRes.json());
+        const reportsData = await reportRes.json();
         const statsData = await statsRes.json();
+        if (!Array.isArray(reportsData) || !statsData.stats || !Array.isArray(statsData.recent_issues)) throw new Error("대시보드 응답 오류");
+        setReports(reportsData);
         setStats(statsData.stats);
         setRecentIssues(statsData.recent_issues);
+        setLoadError("");
       } else {
-        showToast("관리자 권한이 없거나 데이터를 불러오지 못했습니다.", "error");
-        router.push("/");
+        throw new Error("대시보드 조회 오류");
       }
-    } catch (err) {
-      console.error("대시보드 데이터 불러오기 실패:", err);
+    } catch {
+      setLoadError("관리자 현황을 불러오지 못했습니다.");
     } finally {
       setLoading(false);
     }
-  }, [router, showToast]);
+  }, [router]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -83,40 +95,53 @@ export default function AdminDashboardPage() {
   }, [fetchAdminData, router, showToast]);
 
   const handleReportAction = async (reportId: number, action: "REJECT" | "RESOLVE") => {
-    const actionText = action === "REJECT" ? "반려" : "게시물 삭제 및 승인";
-    if (!(await confirmAction(`이 신고 내역을 '${actionText}' 처리하시겠습니까?`, { title: "신고 처리", danger: action === "RESOLVE" }))) return;
+    if (processing.current) return;
+    processing.current = true;
+    setProcessingId(reportId);
+    try {
+      const actionText = action === "REJECT" ? "반려" : "게시물 삭제 및 승인";
+      if (!(await confirmAction(`이 신고 내역을 '${actionText}' 처리하시겠습니까?`, { title: "신고 처리", danger: action === "RESOLVE" }))) return;
     
-    let adminMemo = "";
-    if (action === "REJECT") {
-      const memo = (await requestText("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시물로 확인됨"));
-      if (memo === null) return;
-      adminMemo = memo;
-    } else {
-      const memo = (await requestText("게시물 삭제 사유를 입력해 주세요.", "운영원칙 위반에 따른 강제 삭제", { title: "게시물 삭제", confirmLabel: "삭제", danger: true }));
-      if (memo === null) return;
-      adminMemo = memo;
-    }
+      let adminMemo = "";
+      if (action === "REJECT") {
+        const memo = (await requestText("신고 반려 사유를 간략히 입력해주세요 (선택):", "문제가 없는 게시물로 확인됨"));
+        if (memo === null) return;
+        adminMemo = memo;
+      } else {
+        const memo = (await requestText("게시물 삭제 사유를 입력해 주세요.", "운영원칙 위반에 따른 강제 삭제", { title: "게시물 삭제", confirmLabel: "삭제", danger: true }));
+        if (memo === null) return;
+        adminMemo = memo;
+      }
     
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports/${reportId}?action=${action}&admin_memo=${encodeURIComponent(adminMemo)}`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` }
-    });
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports/${reportId}?action=${action}&admin_memo=${encodeURIComponent(adminMemo)}`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12000)
+      });
 
-    if (res.ok) {
-      showToast(`성공적으로 ${actionText} 처리되었습니다.`, "success");
-      fetchAdminData(token!); 
-    } else {
-      showToast("신고 처리에 실패했습니다.", "error");
+      if (res.ok) {
+        showToast(`성공적으로 ${actionText} 처리되었습니다.`, "success");
+        fetchAdminData(token!);
+      } else {
+        showToast(await readApiError(res, "신고 처리에 실패했습니다."), "error");
+      }
+    } catch {
+      showToast("신고 처리 결과를 확인하지 못했습니다. 목록을 다시 확인해 주세요.", "error");
+    } finally {
+      processing.current = false;
+      setProcessingId(null);
     }
   };
 
+  if (accessDenied) return null;
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F8]">
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mb-4"></div>
       <p className="text-gray-500 font-bold">대시보드 구성 중...</p>
     </div>
   );
+
+  if (loadError) return <main className="seed-page max-w-[1000px] mx-auto p-6"><div role="alert" className="seed-callout seed-callout-danger"><p>{loadError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchAdminData(localStorage.getItem("token") || "")}>다시 불러오기</button></div></main>;
 
   return (
     <div className="seed-page min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
@@ -262,13 +287,13 @@ export default function AdminDashboardPage() {
                         </Link>
                         <div className="flex gap-2">
                           <button
-                            onClick={() => handleReportAction(r.report_id, "REJECT")}
+                            onClick={() => handleReportAction(r.report_id, "REJECT")} disabled={processingId !== null}
                             className="flex-1 bg-white border-2 border-gray-200 text-gray-600 text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-gray-100 hover:text-gray-800 transition shadow-sm"
                           >
                             내역 반려
                           </button>
                           <button
-                            onClick={() => handleReportAction(r.report_id, "RESOLVE")}
+                            onClick={() => handleReportAction(r.report_id, "RESOLVE")} disabled={processingId !== null}
                             className="flex-1 bg-red-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-red-700 transition shadow-sm"
                           >
                             게시물 삭제 (승인)
@@ -279,7 +304,7 @@ export default function AdminDashboardPage() {
                       <div className="mt-1">
                         <p className="text-xs font-medium text-gray-500 bg-gray-100 p-3 rounded-xl mb-2 text-center">이미 삭제 조치된 게시물입니다.</p>
                         <button
-                          onClick={() => handleReportAction(r.report_id, "RESOLVE")}
+                          onClick={() => handleReportAction(r.report_id, "RESOLVE")} disabled={processingId !== null}
                           className="w-full bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-gray-900 transition shadow-sm"
                         >
                           신고함에서 지우기

@@ -94,6 +94,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm test -- --json --outputFile=jest-results.json
+      - run: npx tsc --noEmit
+      - run: npx tsc --noEmit -p cypress/tsconfig.json
       - run: npx tsc --noEmit -p tsconfig.build.json
       - run: npm run build -- --webpack
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

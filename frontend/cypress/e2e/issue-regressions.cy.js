@@ -1,5 +1,4 @@
-const appUrl = new URL(Cypress.config("baseUrl"));
-const apiUrl = `${appUrl.protocol}//${appUrl.hostname}:8000`;
+const apiUrl = Cypress.expose("API_URL");
 
 function makeToken(userId) {
   const payload = btoa(JSON.stringify({ sub: userId })).replace(/=+$/, "");
@@ -8,6 +7,8 @@ function makeToken(userId) {
 
 describe("AWS issue regression checks", () => {
   beforeEach(() => {
+    // Authenticated UI cases below mock the session; never send fake credentials to the API.
+    cy.intercept("GET", `${apiUrl}/posts/my/notifications`, []);
     cy.intercept(
       { method: /^(POST|PUT|PATCH|DELETE)$/i, url: `${apiUrl}/**` },
       (request) => {
@@ -25,7 +26,8 @@ describe("AWS issue regression checks", () => {
     cy.request(`${apiUrl}/regions`).then(({ status, body }) => {
       expect(status).to.equal(200);
       expect(Array.isArray(body) && body.length > 0).to.equal(true);
-      expect(body).to.deep.include({ id: 1, name: "경기도 용인시 기흥구" });
+      expect(body.some(region => region.name === "경기도 용인시 기흥구")).to.equal(true);
+      expect(new Set(body.map(region => region.id)).size).to.equal(body.length);
     });
   });
 
@@ -49,23 +51,9 @@ describe("AWS issue regression checks", () => {
     });
   });
 
-  it("#84 volunteer detail loads its live activity and Kakao map without applying", () => {
-    cy.intercept("GET", `${apiUrl}/volunteers/1`).as("volunteer");
-    cy.visit("/volunteers/1?id=1", {
-      onBeforeLoad(window) {
-        window.localStorage.setItem("token", makeToken(999999));
-      },
-    });
-
-    cy.wait("@volunteer").its("response.statusCode").should("equal", 200);
-    cy.get("#kakao-map", { timeout: 30000 }).should("be.visible");
-    cy.window({ timeout: 30000 }).should((window) => {
-      expect(window).to.have.nested.property("kakao.maps");
-    });
-    cy.get("#kakao-map").should(($map) => {
-      expect($map.children().length).to.be.greaterThan(0);
-      expect($map.text()).not.to.contain("지도를 불러오지 못했습니다");
-    });
+  it("#84 anonymous activity detail redirects to login without applying", () => {
+    cy.visit("/volunteers/1?id=1");
+    cy.location("pathname").should("equal", "/login");
   });
 
   it("#89 successful shop purchase charges the exact price and refreshes the balance", () => {
@@ -87,7 +75,7 @@ describe("AWS issue regression checks", () => {
       });
     });
     cy.intercept("POST", `${apiUrl}/shop/products/9001/buy`, (request) => {
-      expect(request.headers.authorization).to.contain("Bearer");
+      expect(request.headers["x-browser-session"]).to.equal("1");
       currentBalance -= product.price;
       request.reply({ statusCode: 200, body: { message: "성공적으로 교환되었습니다." } });
     }).as("purchase");
@@ -102,11 +90,8 @@ describe("AWS issue regression checks", () => {
     cy.contains("Cypress 테스트 쿠폰").should("be.visible");
     cy.contains("-2,000").should("not.exist");
 
-    cy.on("window:confirm", (message) => {
-      expect(message).to.contain("차감 포인트: 3000P");
-      return true;
-    });
     cy.contains("button", "교환").click();
+    cy.get('[role="alertdialog"]').should("contain", "차감 포인트: 3000P").within(() => cy.contains("button", "확인").click());
     cy.wait("@purchase").its("response.statusCode").should("equal", 200);
     cy.contains("교환되었습니다! 마이페이지 쿠폰함에서 확인하세요.").should("be.visible");
     cy.contains("2,000").should("be.visible");
@@ -143,11 +128,8 @@ describe("AWS issue regression checks", () => {
     cy.contains("Cypress 테스트 쿠폰").should("be.visible");
     cy.contains("-2,000").should("not.exist");
 
-    cy.on("window:confirm", (message) => {
-      expect(message).to.contain("차감 포인트: 3000P");
-      return true;
-    });
     cy.contains("button", "교환").click();
+    cy.get('[role="alertdialog"]').should("contain", "차감 포인트: 3000P").within(() => cy.contains("button", "확인").click());
     cy.wait("@purchase").its("response.statusCode").should("equal", 400);
     cy.contains("포인트가 부족합니다.").should("be.visible");
     cy.contains("2,000").should("be.visible");

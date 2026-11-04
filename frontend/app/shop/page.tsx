@@ -31,6 +31,8 @@ export default function ShopPage() {
   const router = useRouter();
   const { showToast, confirmAction } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -55,13 +57,20 @@ export default function ShopPage() {
   const [price, setPrice] = useState<number | "">("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState("COUPON");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const savingRef = useRef(false);
 
   const fetchData = async () => {
+    setProductsLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/products`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error("상품 목록을 불러오지 못했습니다.");
       if (res.ok) {
         const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("상품 목록을 불러오지 못했습니다.");
         setProducts(data);
+        setProductsError("");
         
         //  수동 등록된 쿠폰 필터링 적용
         setDisplayManualCoupons(data.filter((p: Product) => p.category === "MANUAL_COUPON"));
@@ -69,9 +78,9 @@ export default function ShopPage() {
         setDisplayCoupons(shuffleArray(data.filter((p: Product) => p.category === "COUPON")).slice(0, 4));
         setDisplayLocals(shuffleArray(data.filter((p: Product) => p.category === "LOCAL")).slice(0, 6));
       }
-    } catch (e) { 
-      console.error(e); 
-    }
+    } catch {
+      setProductsError("상품 목록을 불러오지 못했습니다.");
+    } finally { setProductsLoading(false); }
 
     const token = localStorage.getItem("token");
     if (token) {
@@ -133,6 +142,10 @@ export default function ShopPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError("");
     const token = localStorage.getItem("token");
     const payload = { name, description, price: Number(price), image_url: imageUrl, category };
     const method = editingId ? "PUT" : "POST";
@@ -140,19 +153,29 @@ export default function ShopPage() {
       ? `${process.env.NEXT_PUBLIC_API_URL}/shop/products/${editingId}` 
       : `${process.env.NEXT_PUBLIC_API_URL}/shop/products`;
 
-    const res = await fetch(url, {
-      method, 
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) { 
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) {
+        setSaveError(await readApiError(res, "상품을 저장하지 못했습니다."));
+        return;
+      }
       showToast(editingId ? "상품 수정이 완료되었습니다." : "상품 등록이 완료되었습니다.", 'success');
       resetForm(); 
       fetchData(); 
+    } catch {
+      setSaveError("저장 결과를 확인할 수 없습니다. 상품 목록을 새로고침해 확인해 주세요.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
   const resetForm = () => { 
+    setSaveError("");
     setEditingId(null); 
     setName(""); 
     setDescription(""); 
@@ -163,6 +186,8 @@ export default function ShopPage() {
   };
 
   const handleEditClick = (product: Product) => { 
+    if (savingRef.current) return;
+    setSaveError("");
     setEditingId(product.id); 
     setName(product.name); 
     setDescription(product.description); 
@@ -311,6 +336,7 @@ export default function ShopPage() {
                 {isSyncingLocal ? " 연동 처리 중..." : " 특산물 데이터 동기화"}
               </button>
               <button 
+                disabled={saving}
                 onClick={() => { setIsFormOpen(!isFormOpen); if(isFormOpen) resetForm(); }} 
                 className="flex-1 py-3 px-4 rounded-xl font-bold shadow-sm transition bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-sm"
               >
@@ -320,7 +346,7 @@ export default function ShopPage() {
 
             {isFormOpen && (
               <form onSubmit={handleSubmit} className="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 mt-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <fieldset disabled={saving} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="text-xs font-bold text-gray-700 block mb-1">카테고리</label>
                     {/*  옵션에 스페셜 수동 쿠폰 추가 */}
@@ -347,9 +373,9 @@ export default function ShopPage() {
                     <label className="text-xs font-bold text-gray-700 block mb-1">가격 (P)</label>
                     <input 
                       required 
-                      type="number" 
+                      type="number" min="0"
                       value={price} 
-                      onChange={e => setPrice(Number(e.target.value))} 
+                      onChange={e => setPrice(e.target.value === "" ? "" : Number(e.target.value))}
                       className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none font-bold"
                     />
                   </div>
@@ -370,22 +396,23 @@ export default function ShopPage() {
                       className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none"
                     />
                   </div>
-                </div>
+                </fieldset>
+                {saveError && <p role="alert" className="seed-callout seed-callout-danger">{saveError}</p>}
                 <div className="flex justify-end gap-2 pt-2">
                   {editingId && (
                     <button 
                       type="button" 
-                      onClick={resetForm} 
+                      onClick={resetForm} disabled={saving}
                       className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 text-sm"
                     >
                       취소
                     </button>
                   )}
                   <button 
-                    type="submit" 
+                    type="submit" disabled={saving}
                     className="px-7 py-2.5 bg-[#1D52C9] text-white rounded-xl font-bold hover:bg-[#1742A4] shadow-md text-sm transition"
                   >
-                    {editingId ? "수정 완료" : "상품 등록하기"}
+                    {saving ? "저장 중..." : editingId ? "수정 완료" : "상품 등록하기"}
                   </button>
                 </div>
               </form>
@@ -393,6 +420,9 @@ export default function ShopPage() {
           </div>
         )}
 
+        {productsError && <div className="seed-callout seed-callout-danger" role="alert"><p>{productsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" disabled={productsLoading} onClick={() => void fetchData()}>다시 불러오기</button></div>}
+        {productsLoading && <p role="status">상품을 불러오는 중입니다.</p>}
+        {!productsLoading && !productsError && <>
         {/*  추가된 수동 쿠폰 전용 섹션 */}
         {(finalManualCoupons.length > 0 || isAdmin) && (
           <section className="seed-panel space-y-6">
@@ -614,6 +644,7 @@ export default function ShopPage() {
           </div>
         </section>
 
+        </>}
       </main>
     </div>
   );

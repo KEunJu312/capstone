@@ -55,6 +55,8 @@ export default function HomePage() {
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [recentIssues, setRecentIssues] = useState<Post[]>([]); 
   const [recentVolunteers, setRecentVolunteers] = useState<Volunteer[]>([]);
+  const [loadState, setLoadState] = useState<Record<"hot" | "posts" | "volunteers", "loading" | "ready" | "error">>({hot: "loading", posts: "loading", volunteers: "loading"});
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let isActive = true;
@@ -69,6 +71,7 @@ export default function HomePage() {
     };
 
     const loadHomeData = async () => {
+      setLoadState({hot: "loading", posts: "loading", volunteers: "loading"});
       const token = localStorage.getItem("token");
       let regionId: number | null = null;
       if (token) {
@@ -99,22 +102,27 @@ export default function HomePage() {
       const requests = [
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts/hot`)
           .then((data) => {
-            if (isActive) setHotIssues(Array.isArray(data) ? data as Post[] : []);
+            if (!isActive) return;
+            setHotIssues(Array.isArray(data) ? data as Post[] : []);
+            setLoadState(current => ({...current, hot: "ready"}));
           })
-          .catch((error: unknown) => console.error("핫 이슈 불러오기 실패:", error)),
+          .catch(() => { if (isActive) setLoadState(current => ({...current, hot: "error"})); }),
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts${regionQuery}`)
           .then((data) => {
             if (!isActive) return;
             const posts = getItems<Post>(data);
             setRecentPosts(posts.filter((post) => post.post_type !== "ISSUE").slice(0, 4));
             setRecentIssues(posts.filter((post) => post.post_type === "ISSUE").slice(0, 4));
+            setLoadState(current => ({...current, posts: "ready"}));
           })
-          .catch((error: unknown) => console.error("게시물 불러오기 실패:", error)),
+          .catch(() => { if (isActive) setLoadState(current => ({...current, posts: "error"})); }),
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/volunteers${regionQuery}`)
           .then((data) => {
-            if (isActive) setRecentVolunteers(getItems<Volunteer>(data).slice(0, 4));
+            if (!isActive) return;
+            setRecentVolunteers(getItems<Volunteer>(data).slice(0, 4));
+            setLoadState(current => ({...current, volunteers: "ready"}));
           })
-          .catch((error: unknown) => console.error("참여활동 불러오기 실패:", error)),
+          .catch(() => { if (isActive) setLoadState(current => ({...current, volunteers: "error"})); }),
       ];
 
       await Promise.all(requests);
@@ -124,7 +132,7 @@ export default function HomePage() {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [revision]);
 
   return (
   <div className="home-blue">
@@ -151,16 +159,16 @@ export default function HomePage() {
       <div className="home-columns">
         <div className="home-stack">
           {[
-            { title: "지금 관심받는 이야기", items: hotIssues, href: "/posts" },
-            { title: "이웃들의 생활 의견", items: recentIssues, href: "/posts?tab=ISSUE" },
-            { title: "새로운 동네 소식", items: recentPosts, href: "/posts?tab=GENERAL" },
-          ].map(({ title, items, href }) => (
+            { title: "지금 관심받는 이야기", items: hotIssues, href: "/posts", state: loadState.hot },
+            { title: "이웃들의 생활 의견", items: recentIssues, href: "/posts?tab=ISSUE", state: loadState.posts },
+            { title: "새로운 동네 소식", items: recentPosts, href: "/posts?tab=GENERAL", state: loadState.posts },
+          ].map(({ title, items, href, state }) => (
             <section className="home-card" key={title}>
               <header>
                 <h2>{title}</h2>
                 <Link href={href} aria-label={`${title} 더 보기`}>더 보기 →</Link>
               </header>
-              {items.length ? (
+              {state === "loading" ? <p className="home-empty" role="status">게시물을 불러오는 중입니다.</p> : state === "error" ? <p className="home-empty" role="alert">게시물을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : items.length ? (
                 <ul>
                   {items.map((post) => (
                     <li key={post.id}>
@@ -194,6 +202,7 @@ export default function HomePage() {
               <h2>지역 참여</h2>
               <Link href="/volunteers">전체 보기 →</Link>
             </header>
+            {loadState.volunteers === "loading" ? <p className="home-empty" role="status">참여 활동을 불러오는 중입니다.</p> : loadState.volunteers === "error" ? <p className="home-empty" role="alert">참여 활동을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : <>
             <ul>
               {recentVolunteers.map((activity) => (
                 <li key={activity.id}>
@@ -208,6 +217,7 @@ export default function HomePage() {
               ))}
             </ul>
             {!recentVolunteers.length && <p className="home-empty">모집 중인 활동이 없습니다.</p>}
+            </>}
           </section>
           <CommunityDragon />
         </aside>

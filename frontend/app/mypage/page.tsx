@@ -1,7 +1,7 @@
 "use client";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
-import { readAllPages } from "../lib/api";
+import { readAllPages, readApiError } from "../lib/api";
 import CertificationImage from "../components/CertificationImage";
 
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -323,6 +323,10 @@ export default function MyPage() {
         router.replace("/login");
         return null;
       }
+      if (!response.ok) {
+        showToast(await readApiError(response, "요청을 완료하지 못했습니다."), "error");
+        return null;
+      }
       return response;
     } catch {
       showToast("서버와 연결하지 못했습니다. 내역을 확인한 후 다시 시도해 주세요.", "error");
@@ -348,8 +352,6 @@ export default function MyPage() {
       showToast("인증글과 사진이 성공적으로 등록되었습니다!", "success");
       setCertifyingVolId(null); setCertContent(""); setCertFile(null);
       fetchMyData();
-    } else {
-      const err = await res.json(); showToast(err.detail, "error");
     }
   };
 
@@ -364,7 +366,6 @@ export default function MyPage() {
     const res = await sendRequest(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (!res) return;
     if (res.ok) { showToast("활동이 성공적으로 마감되었습니다!", "success"); fetchMyData(); } 
-    else { const err = await res.json(); showToast(err.detail, "error"); }
   };
 
   const handleCancelApp = async (volunteerId: number) => {
@@ -373,7 +374,6 @@ export default function MyPage() {
     const res = await sendRequest(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/apply`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     if (!res) return;
     if (res.ok) { showToast("취소되었습니다.", "success"); fetchMyData(); } 
-    else { const err = await res.json(); showToast(err.detail, "error"); }
   };
 
   const handleApprove = async (certId: number) => {
@@ -382,7 +382,6 @@ export default function MyPage() {
     const res = await sendRequest(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/certifications/${certId}/approve`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (!res) return;
     if (res.ok) { showToast("승인 완료!", "success"); fetchMyData(); }
-    else { const error = await res.json().catch(() => ({})); showToast(error.detail || "승인 처리에 실패했습니다.", "error"); }
   };
 
   const handleReject = async (certId: number) => {
@@ -399,9 +398,6 @@ export default function MyPage() {
     if (res.ok) { 
       showToast("반려 처리 및 알림 전송이 완료되었습니다.", "info"); 
       fetchMyData(); 
-    } else {
-      const err = await res.json();
-      showToast(err.detail || "반려 처리에 실패했습니다.", "error");
     }
   };
 
@@ -498,7 +494,7 @@ export default function MyPage() {
               ] },
               { title: "활동·혜택", items: [
                 { label: "나의 봉사 (신청/주최)", tab: "MY_VOLUNTEERS", detail: `${myApps.length + myHostedVols.length}개` },
-                { label: "내 쿠폰함", tab: "COUPONS", detail: `${myCoupons.filter(coupon => !coupon.is_used).length}개 사용 가능` },
+                { label: "내 쿠폰함", tab: "COUPONS", detail: sectionErrors.COUPONS ? undefined : `${myCoupons.filter(coupon => !coupon.is_used).length}개 사용 가능` },
                 { label: "포인트 내역", tab: "POINTS" },
               ] },
               ...(isAdminUser ? [{ title: "관리자", items: [{ label: "전체 인증 승인 관리", tab: "ADMIN_CERTS", detail: `${adminCerts.length}건 대기` }] }] : []),
@@ -508,7 +504,7 @@ export default function MyPage() {
                 <nav aria-label={group.title}>{group.items.map(item => (
                   <button type="button" key={item.label} aria-current={activeTab === item.tab && (!item.subTab || postSubTab === item.subTab) ? "page" : undefined}
                     onClick={() => openTab(item.tab, item.subTab)} className="mypage-menu-row">
-                    <span>{item.label}</span><span className="mypage-menu-detail">{isRefreshing ? "" : item.detail}<span aria-hidden="true">›</span></span>
+                    <span>{item.label}</span><span className="mypage-menu-detail">{isRefreshing || sectionErrors[item.tab] ? "" : item.detail}<span aria-hidden="true">›</span></span>
                   </button>
                 ))}</nav>
                 {group.title === "관리자" && <Link href="/admin" className="mypage-menu-row">관리자 대시보드<span aria-hidden="true">›</span></Link>}
@@ -524,7 +520,7 @@ export default function MyPage() {
 
           {isRefreshing && <p role="status" className="text-sm text-gray-500">내역을 불러오는 중입니다...</p>}
           {/* 나의 봉사 */}
-          {activeTab === "MY_VOLUNTEERS" && (
+          {activeTab === "MY_VOLUNTEERS" && !isRefreshing && !sectionErrors.MY_VOLUNTEERS && (
             <div className="space-y-8">
               
               {/* --- 1. 내가 신청한 봉사 --- */}
@@ -672,7 +668,7 @@ export default function MyPage() {
           )}
 
           {/* 전체 인증 승인 관리 (관리자) */}
-          {activeTab === "ADMIN_CERTS" && isAdminUser && (
+          {activeTab === "ADMIN_CERTS" && isAdminUser && !isRefreshing && !sectionErrors.ADMIN_CERTS && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  전체 활동 인증 승인 대기열
@@ -722,7 +718,7 @@ export default function MyPage() {
           )}
 
           {/* 포인트 내역 */}
-          {activeTab === "POINTS" && (
+          {activeTab === "POINTS" && !isRefreshing && !sectionErrors.POINTS && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  포인트 적립/사용 내역
@@ -745,7 +741,7 @@ export default function MyPage() {
           )}
 
           {/* 내 쿠폰함 */}
-          {activeTab === "COUPONS" && (
+          {activeTab === "COUPONS" && !isRefreshing && !sectionErrors.COUPONS && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  내 쿠폰함
@@ -796,7 +792,7 @@ export default function MyPage() {
           )}
 
           {/* 관심 이슈 */}
-          {activeTab === "FOLLOWED_ISSUES" && (
+          {activeTab === "FOLLOWED_ISSUES" && !isRefreshing && !sectionErrors.FOLLOWED_ISSUES && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
  스크랩한 게시물
@@ -819,7 +815,7 @@ export default function MyPage() {
           )}
 
           {/* 내가 쓴 글/댓글 */}
-          {activeTab === "POSTS" && (
+          {activeTab === "POSTS" && !isRefreshing && !sectionErrors.POSTS && (
             <div className="seed-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  내 활동 기록

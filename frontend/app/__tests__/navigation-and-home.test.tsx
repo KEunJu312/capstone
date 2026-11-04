@@ -69,7 +69,7 @@ describe("홈, 알림, 내비게이션", () => {
     act(()=>window.dispatchEvent(new Event("notifications-changed")));
     await waitFor(()=>expect(calls).toBe(2));
     await act(async()=>old(jsonResponse([{id:1,message:"쪽지 도착",is_read:false,created_at:"2026-11-03"}])));
-    expect(screen.getByRole("button",{name:"알림",exact:true})).not.toHaveTextContent("1");
+    expect(screen.getByRole("button",{name:"알림"})).not.toHaveTextContent("1");
   });
 
   it.each([200, 401])("이전 계정의 늦은 알림 응답 %s가 새 로그인과 알림을 덮어쓰지 않는다", async status => {
@@ -92,7 +92,7 @@ describe("홈, 알림, 내비게이션", () => {
     await act(async()=>{resolveOld(jsonResponse([{id:1,message:'이전 계정 알림',is_read:false}],status));});
     expect(localStorage.getItem('token')).toBe('new-session');
     expect(screen.getByRole('link',{name:'관리자'})).toBeInTheDocument();
-    expect(screen.getByRole('button',{name:'알림',exact:true})).toHaveTextContent('2');
+    expect(screen.getByRole('button',{name:'알림'})).toHaveTextContent('2');
     fireEvent.click(screen.getByRole('button',{name:/알림/}));
     expect(await screen.findByText('새 계정 알림')).toBeInTheDocument();
     expect(screen.queryByText('이전 계정 알림')).not.toBeInTheDocument();
