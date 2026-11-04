@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import axios, { AxiosHeaders, type AxiosResponse } from "axios";
 import HomeMissionWidget from "../HomeMissionWidget";
@@ -111,24 +111,57 @@ describe("HomeMissionWidget", () => {
     expect(screen.getByText(badge)).toBeInTheDocument();
   });
 
-  it("요청이 실패해도 로딩을 끝내고 빈 미션 상태를 유지한다", async () => {
+  it.each([true, false])("503 안내에서 재시도하면 정상 조회 결과로 전환된다: 미션 있음 %s", async (hasMission) => {
     localStorage.setItem("token", "test-token");
-    axiosGet.mockRejectedValue(new Error("network error"));
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    axiosGet.mockRejectedValueOnce({isAxiosError:true,response:{status:503}})
+      .mockResolvedValueOnce(response({mission:hasMission ? {id:1,title:"다시 불러온 미션",reward_points:20} : null,verification:null}));
 
     const { container } = render(<HomeMissionWidget />);
-
-    await waitFor(() =>
-      expect(consoleError).toHaveBeenCalledWith(
-        "미션 정보를 불러오지 못했습니다.",
-        expect.any(Error),
-      ),
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("미션을 불러오지 못했습니다.");
     expect(container.querySelector(".animate-pulse")).not.toBeInTheDocument();
-    expect(screen.queryByText("network error")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: /데일리 미션/ }),
-    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name:"다시 시도"}));
+    await waitFor(() => expect(axiosGet).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    if (hasMission) expect(await screen.findByText("다시 불러온 미션")).toBeInTheDocument();
+    else expect(container.querySelector(".home-mission")).not.toBeInTheDocument();
+    expect(localStorage.getItem("token")).toBe("test-token");
+  });
+
+  it.each(["network error", "timeout"])("반복 %s에도 오류 카드와 재시도 경로를 유지한다", async (message) => {
+    localStorage.setItem("token", "test-token");
+    axiosGet.mockRejectedValue(message === "timeout" ? {isAxiosError:true,code:"ECONNABORTED"} : new Error(message));
+    render(<HomeMissionWidget />);
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", {name:"다시 시도"}));
+    expect(await screen.findByRole("alert")).toHaveTextContent("미션을 불러오지 못했습니다.");
+    expect(axiosGet).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("button", {name:"다시 시도"})).toBeEnabled();
+    expect(localStorage.getItem("token")).toBe("test-token");
+  });
+
+  it("재시도 중 401은 오류 카드 대신 로그인 안내로 전환한다", async () => {
+    localStorage.setItem("token", "expired-token");
+    axiosGet.mockRejectedValueOnce(new Error("network error"))
+      .mockRejectedValueOnce({isAxiosError:true,response:{status:401}});
+    render(<HomeMissionWidget />);
+    fireEvent.click(await screen.findByRole("button", {name:"다시 시도"}));
+    expect(await screen.findByRole("link", {name:"로그인하기"})).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(localStorage.getItem("token")).toBeNull();
+  });
+
+  it("페이지 이탈 후 도착한 실패 응답은 로그인 상태를 변경하지 않는다", async () => {
+    localStorage.setItem("token", "test-token");
+    let reject!: (reason: unknown) => void;
+    axiosGet.mockReturnValue(new Promise((_, failure) => { reject = failure; }));
+    const authChanged=jest.fn();
+    window.addEventListener("auth-changed",authChanged);
+    const {unmount}=render(<HomeMissionWidget />);
+    unmount();
+    await act(async () => reject({isAxiosError:true,response:{status:401}}));
+    expect(localStorage.getItem("token")).toBe("test-token");
+    expect(authChanged).not.toHaveBeenCalled();
+    window.removeEventListener("auth-changed",authChanged);
   });
 
   it("401이면 만료 토큰을 지우고 오류 대신 로그인 안내를 표시한다", async () => {

@@ -1,4 +1,4 @@
-"""Regression coverage for GitHub issues #117 through #122."""
+"""Regression coverage for GitHub issues #117 through #122 and #124."""
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -129,3 +129,33 @@ def test_ticket_and_reply_timestamps_include_utc_for_all_readers(client, db_sess
             assert parsed == stamp.replace(tzinfo=timezone.utc)
             assert parsed.astimezone(ZoneInfo("Asia/Seoul")).replace(tzinfo=None) == stamp + timedelta(hours=9)
     assert ticket.created_at == stamp  # Existing naive UTC storage is not rewritten.
+
+
+@pytest.mark.parametrize("stamp", [
+    datetime(2026, 11, 4, 14, 59), datetime(2026, 11, 4, 15),
+    datetime(2026, 11, 4, 15, 30), datetime(2026, 12, 31, 15),
+])
+def test_notice_timestamps_keep_utc_across_create_list_and_update(client, db_session, user_factory, stamp):
+    admin = user_factory(is_admin=True)
+    payload = {"title": "공지 날짜 확인", "content": "한국 시간 경계를 확인합니다.", "pinned": True}
+    response = client.post("/support/admin/notices", headers=auth(admin), json=payload)
+    assert response.status_code == 200
+    assert datetime.fromisoformat(response.json()["created_at"]).utcoffset() == timedelta(0)
+    row = db_session.get(models.PlatformNotice, response.json()["id"])
+    row.created_at = row.updated_at = stamp
+    db_session.flush()
+    listed = next(item for item in client.get("/support/notices").json() if item["id"] == row.id)
+    for field in ("created_at", "updated_at"):
+        parsed = datetime.fromisoformat(listed[field])
+        assert parsed.utcoffset() == timedelta(0)
+        assert parsed.astimezone(ZoneInfo("Asia/Seoul")).replace(tzinfo=None) == stamp + timedelta(hours=9)
+    db_session.refresh(row)
+    assert row.created_at == row.updated_at == stamp
+    updated = client.put(f"/support/admin/notices/{row.id}", headers=auth(admin), json={**payload, "title": "수정된 공지"})
+    assert updated.status_code == 200
+    assert updated.json()["title"] == "수정된 공지"
+    assert updated.json()["pinned"] is True
+    for field in ("created_at", "updated_at"):
+        assert datetime.fromisoformat(updated.json()[field]).utcoffset() == timedelta(0)
+    db_session.refresh(row)
+    assert row.created_at == stamp

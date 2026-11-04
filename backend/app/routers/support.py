@@ -38,7 +38,8 @@ class TicketInput(TextInput):
 
 def notice_data(row):
     return {"id": row.id, "title": row.title, "content": row.content, "pinned": row.pinned,
-            "created_at": row.created_at, "updated_at": row.updated_at}
+            "created_at": row.created_at.replace(tzinfo=timezone.utc),
+            "updated_at": row.updated_at.replace(tzinfo=timezone.utc)}
 
 
 def ticket_data(row, db, admin=False):

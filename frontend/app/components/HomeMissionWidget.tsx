@@ -19,6 +19,8 @@ export default function HomeMissionWidget() {
   const [verification, setVerification] = useState<Verification | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -28,15 +30,20 @@ export default function HomeMissionWidget() {
       return;
     }
     setIsLoggedIn(true);
+    setIsLoading(true);
+    setLoadError(false);
+    let active = true;
 
     const fetchDailyMission = async () => {
       try {
         const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, {
           headers: { Authorization: `Bearer ${token}` }, timeout: 8000
         });
+        if (!active) return;
         setMission(res.data.mission);
         setVerification(res.data.verification);
       } catch (error) {
+        if (!active) return;
         if (axios.isAxiosError(error) && error.response?.status === 401) {
           if (localStorage.getItem('token') === token) {
             localStorage.removeItem('token');
@@ -47,14 +54,15 @@ export default function HomeMissionWidget() {
           setVerification(null);
           return;
         }
-        console.error("미션 정보를 불러오지 못했습니다.", error);
+        setLoadError(true);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     fetchDailyMission();
-  }, []);
+    return () => { active = false; };
+  }, [retry]);
 
   if (isLoading) {
     return <div className="animate-pulse bg-gray-100 rounded-2xl h-28 w-full mb-6"></div>;
@@ -71,6 +79,20 @@ export default function HomeMissionWidget() {
         <Link href="/login" className="home-button">
           로그인하기
         </Link>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="home-card home-mission" role="alert">
+        <div>
+          <h2 className="text-lg font-bold text-blue-900 mb-1">데일리 미션</h2>
+          <p className="text-sm text-blue-700">미션을 불러오지 못했습니다.</p>
+        </div>
+        <button type="button" className="home-button" onClick={() => setRetry(value => value + 1)}>
+          다시 시도
+        </button>
       </div>
     );
   }
