@@ -3,7 +3,7 @@
   "tested_commit": "19cfc64aafbc8944311437a44c413d39b7a1c172",
   "application_fingerprint": "f13e6d3e235841e5ac406afd29944b90a71d41579300d324e3b224aff9dd329a",
   "run_started_at": "2026-11-04T07:14:39.749723+00:00",
-  "observed_at": "2026-11-04 16:19:59",
+  "observed_at": "2026-11-04 16:46:34",
   "runs": [
     {
       "runner": "pytest",
@@ -118,6 +118,20 @@
       "count": 2,
       "observed_at": "2026-11-04 16:19:59",
       "note": "새 오류 2건 확인, 미수정. NEW-09는 503 주입."
+    },
+    {
+      "runner": "GitHub Actions Linux CI",
+      "report": "https://github.com/KEunJu312/capstone/actions/runs/41793374052",
+      "count": 637,
+      "observed_at": "2026-11-04 16:46:34",
+      "note": "PostgreSQL432 + SQLite10 + Jest172 + 운영 CLI 모의23 통과. 타입·빌드·마이그레이션 검사 통과. 기존 케이스의 재실행으로 중복 케이스를 추가하지 않음."
+    },
+    {
+      "runner": "실제 EC2 자동 배포 및 외부 GET",
+      "report": "docs/testing/results/bugfix-2026-11-04.json",
+      "count": 8,
+      "observed_at": "2026-11-04 16:46:34",
+      "note": "배포 성공 마커와 commit 확인. 공개 7페이지·API ready HTTP200. 읽기 전용 경로 확인이며 로그인/쓰기 인수 시험 아님. 사례 집계에 중복 추가하지 않음."
     }
   ],
   "cases": [
@@ -6093,11 +6107,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.001763452999995252,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 177,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-9D441A65A5",
@@ -6107,11 +6121,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.000478022999999439,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 218,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-E29C50227B",
@@ -6121,11 +6135,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.00015170400001807138,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 34,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-D4941337F6",
@@ -6135,11 +6149,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.004147279999983766,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 42,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-C9B6FEF833",
@@ -6149,11 +6163,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0027270749999956934,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 57,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-0148667964",
@@ -6163,11 +6177,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.015167702000013605,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 78,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-0E3F74FADE",
@@ -6177,11 +6191,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0006751390000090396,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 191,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-1A2987000C",
@@ -6191,11 +6205,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.00031785300001274663,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 186,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-FF297B8D86",
@@ -6205,11 +6219,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 6.51990000051228e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 148,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-8DFA2E17D5",
@@ -6219,11 +6233,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0007808820000150263,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 207,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-55025620F3",
@@ -6233,11 +6247,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.00016533499999127343,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 248,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-936AD284AB",
@@ -6247,11 +6261,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0001914160000069387,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 253,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-806D7A6651",
@@ -6261,11 +6275,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0002936759999840888,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 240,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-5D418EBD69",
@@ -6275,11 +6289,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 9.95249999959924e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 156,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-8BABF472E3",
@@ -6289,11 +6303,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0004104779999920538,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 223,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-D0E3A3A05E",
@@ -6303,11 +6317,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 5.289500001026681e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 173,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-384295A5A9",
@@ -6317,11 +6331,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.00042757899998946414,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 35,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-0949C6181C",
@@ -6331,11 +6345,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.000823405999994975,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 15,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-903AA9A87F",
@@ -6345,11 +6359,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.00040205700000228717,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 63,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-DC824E722C",
@@ -6359,11 +6373,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 0.0017105139999955554,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 44,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-AF9921A6FF",
@@ -6373,11 +6387,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 4.1780999993079604e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 16,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-E6E668F657",
@@ -6387,11 +6401,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 7.827799998949558e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 27,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "SY-EF1897815A",
@@ -6401,11 +6415,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 14:01:05",
-      "seconds": 7.384799999954339e-05,
+      "at": "2026-11-04 16:39:10",
+      "seconds": null,
       "line": 20,
       "checks": "",
-      "note": "이전 코드 버전 실행 이력(이번 수정 후 재실행 아님). Linux unittest 실행 근거; 외부 CLI 모의. 원문 로그 미포함."
+      "note": "GitHub Actions 41793374052, 3f1a06e의 scripts/tests 전체 23건 통과. 외부 CLI 모의이며 실제 백업/배포 검증은 별도 deploy 결과 참조."
     },
     {
       "id": "FE-DF3AC2413A",

@@ -136,11 +136,122 @@
     "external_analyzer": false
   },
   "cleanup": "completed: isolated schema absence verified, temporary connection file removed, local test ports closed",
-  "deployment": "pending",
+  "deployment": {
+    "run_id": 41793374052,
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/41793374052",
+    "commit": "3f1a06eefe46c65b8fa345cb3adca06dd28581cd",
+    "deployed_commit": "3f1a06eefe46c65b8fa345cb3adca06dd28581cd",
+    "conclusion": "success",
+    "checked_at": "2026-11-04T07:45:40Z",
+    "jobs": [
+      {
+        "name": "backend",
+        "id": 126451664950,
+        "conclusion": "success",
+        "completed_at": "2026-11-04T07:39:17Z"
+      },
+      {
+        "name": "frontend",
+        "id": 126451665421,
+        "conclusion": "success",
+        "completed_at": "2026-11-04T07:37:30Z"
+      },
+      {
+        "name": "package",
+        "id": 126452946558,
+        "conclusion": "success",
+        "completed_at": "2026-11-04T07:42:06Z"
+      },
+      {
+        "name": "deploy",
+        "id": 126453971233,
+        "conclusion": "success",
+        "completed_at": "2026-11-04T07:45:39Z"
+      }
+    ],
+    "deployment_success_marker_verified": true,
+    "deployment_markers": [
+      "DEPLOYMENT_STAGE validate-release",
+      "DEPLOYMENT_STAGE load-images",
+      "DEPLOYMENT_STAGE verify-images",
+      "DEPLOYMENT_STAGE validate-runtime",
+      "DEPLOYMENT_STAGE verify-storage",
+      "DEPLOYMENT_STAGE backup-and-migrate",
+      "DEPLOYMENT_STAGE start-services",
+      "DEPLOYMENT_STAGE health-check",
+      "DEPLOYMENT_STAGE verify-runtime",
+      "DEPLOYMENT_SUCCESS 3f1a06eefe46c65b8fa345cb3adca06dd28581cd"
+    ],
+    "automated_tests": {
+      "postgresql": 432,
+      "sqlite": 10,
+      "jest": 172,
+      "operations_mocked_cli": 23,
+      "total": 637
+    },
+    "operations_checked_at_kst": "2026-11-04 16:39:10"
+  },
   "not_reexecuted": [
     "real identity providers",
     "real map provider",
-    "production write scenarios",
-    "Linux operations CLI tests (CI will execute)"
-  ]
+    "production write scenarios"
+  ],
+  "production_readonly": {
+    "checked_at": "2026-11-04T07:46:34.247096+00:00",
+    "method": "unauthenticated GET only; no production writes",
+    "results": [
+      {
+        "url": "https://moyeoyong.me/",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/login",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/volunteers",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/shop",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/missions",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/messages",
+        "status": 200
+      },
+      {
+        "url": "https://api.moyeoyong.me/health/ready",
+        "status": 200,
+        "ready": true
+      }
+    ]
+  },
+  "github_issues": {
+    "numbers": [
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123
+    ],
+    "status": "closed-completed",
+    "updated_sections": [
+      7,
+      8,
+      9
+    ],
+    "screenshots": 11,
+    "verified": true
+  }
 }
