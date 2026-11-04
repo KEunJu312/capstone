@@ -13,9 +13,9 @@
     }
   },
   "catalog": {
-    "total": 1472,
+    "total": 1473,
     "states": {
-      "통과": 1463,
+      "통과": 1464,
       "건너뜀": 9
     }
   },
@@ -4163,8 +4163,29 @@
     }
   ],
   "deployment": {
+    "success": true,
     "run": 41829550706,
-    "status": "in_progress"
+    "attempt": 2,
+    "job": 126580681908,
+    "deployed_sha": "1bdfc0083a591620f5b7f3fdb10055f69526161d",
+    "markers": [
+      "2026-11-04T12:47:30.7945180Z DEPLOYMENT_STAGE validate-release",
+      "2026-11-04T12:47:30.7949920Z DEPLOYMENT_STAGE load-images",
+      "2026-11-04T12:47:30.7950905Z DEPLOYMENT_STAGE verify-images",
+      "2026-11-04T12:47:30.7951787Z DEPLOYMENT_STAGE validate-runtime",
+      "2026-11-04T12:47:30.7952712Z DEPLOYMENT_STAGE verify-storage",
+      "2026-11-04T12:47:30.7954391Z DEPLOYMENT_STAGE backup-and-migrate",
+      "2026-11-04T12:47:30.7955302Z DEPLOYMENT_STAGE start-services",
+      "2026-11-04T12:47:30.7956170Z DEPLOYMENT_STAGE health-check",
+      "2026-11-04T12:47:30.7957455Z DEPLOYMENT_STAGE verify-runtime",
+      "2026-11-04T12:47:30.7958418Z DEPLOYMENT_SUCCESS 1bdfc0083a591620f5b7f3fdb10055f69526161d"
+    ],
+    "first_attempt": {
+      "status": "failure",
+      "reason": "Insufficient space for images and rollback; nothing stopped",
+      "job": 126576161432
+    },
+    "at": "2026-11-04T12:47:56.603Z"
   },
   "issues": {
     "numbers": [
@@ -4178,8 +4199,716 @@
       137,
       138,
       139,
-      140
+      140,
+      141
     ],
-    "status": "awaiting_deployment"
+    "status": "closed",
+    "verified": [
+      {
+        "number": 129,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:51:50Z"
+      },
+      {
+        "number": 130,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:51:56Z"
+      },
+      {
+        "number": 131,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:52:02Z"
+      },
+      {
+        "number": 132,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 6,
+        "closed_at": "2026-11-04T12:52:19Z"
+      },
+      {
+        "number": 134,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:52:29Z"
+      },
+      {
+        "number": 135,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:52:35Z"
+      },
+      {
+        "number": 136,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:52:57Z"
+      },
+      {
+        "number": 137,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:53:03Z"
+      },
+      {
+        "number": 138,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 0,
+        "closed_at": "2026-11-04T12:53:08Z"
+      },
+      {
+        "number": 139,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:53:30Z"
+      },
+      {
+        "number": 140,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 4,
+        "closed_at": "2026-11-04T12:53:36Z"
+      },
+      {
+        "number": 141,
+        "state": "closed",
+        "reason": "completed",
+        "body_verified": true,
+        "photos": 0,
+        "closed_at": "2026-11-04T12:53:48Z"
+      }
+    ],
+    "photos_commit": "0f227e8af97ae3cf37523d94a370ceb12b21495b"
+  },
+  "production_checks": {
+    "pages": [
+      {
+        "route": "/",
+        "width": 1280,
+        "status": 200,
+        "path": "/",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=GENERAL",
+        "width": 1280,
+        "status": 200,
+        "path": "/posts?tab=GENERAL",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=ISSUE",
+        "width": 1280,
+        "status": 200,
+        "path": "/posts?tab=ISSUE",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=NEWS",
+        "width": 1280,
+        "status": 200,
+        "path": "/posts?tab=NEWS",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/volunteers",
+        "width": 1280,
+        "status": 200,
+        "path": "/volunteers",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/missions",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/shop",
+        "width": 1280,
+        "status": 200,
+        "path": "/shop",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/search?q=용인",
+        "width": 1280,
+        "status": 200,
+        "path": "/search?q=%EC%9A%A9%EC%9D%B8",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/search?q=zzzz-audit-no-result",
+        "width": 1280,
+        "status": 200,
+        "path": "/search?q=zzzz-audit-no-result",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support",
+        "width": 1280,
+        "status": 200,
+        "path": "/support",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/notices",
+        "width": 1280,
+        "status": 200,
+        "path": "/support/notices",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/policies",
+        "width": 1280,
+        "status": 200,
+        "path": "/support/policies",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/contact",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/withdraw",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/login",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/signup",
+        "width": 1280,
+        "status": 200,
+        "path": "/signup",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/find-id",
+        "width": 1280,
+        "status": 200,
+        "path": "/account/find-id",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/recovery",
+        "width": 1280,
+        "status": 200,
+        "path": "/account/recovery",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/identity/callback",
+        "width": 1280,
+        "status": 200,
+        "path": "/account/identity/callback",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/messages",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/notifications",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/mypage",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/tools",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/missions",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/support",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts/999999999",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/volunteers/999999999",
+        "width": 1280,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/missing-audit-page",
+        "width": 1280,
+        "status": 404,
+        "path": "/missing-audit-page",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "status": 200,
+        "path": "/",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=GENERAL",
+        "width": 390,
+        "status": 200,
+        "path": "/posts?tab=GENERAL",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=ISSUE",
+        "width": 390,
+        "status": 200,
+        "path": "/posts?tab=ISSUE",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts?tab=NEWS",
+        "width": 390,
+        "status": 200,
+        "path": "/posts?tab=NEWS",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/volunteers",
+        "width": 390,
+        "status": 200,
+        "path": "/volunteers",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/missions",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/shop",
+        "width": 390,
+        "status": 200,
+        "path": "/shop",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/search?q=용인",
+        "width": 390,
+        "status": 200,
+        "path": "/search?q=%EC%9A%A9%EC%9D%B8",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/search?q=zzzz-audit-no-result",
+        "width": 390,
+        "status": 200,
+        "path": "/search?q=zzzz-audit-no-result",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support",
+        "width": 390,
+        "status": 200,
+        "path": "/support",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/notices",
+        "width": 390,
+        "status": 200,
+        "path": "/support/notices",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/policies",
+        "width": 390,
+        "status": 200,
+        "path": "/support/policies",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/contact",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/support/withdraw",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/login",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/signup",
+        "width": 390,
+        "status": 200,
+        "path": "/signup",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/find-id",
+        "width": 390,
+        "status": 200,
+        "path": "/account/find-id",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/recovery",
+        "width": 390,
+        "status": 200,
+        "path": "/account/recovery",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/account/identity/callback",
+        "width": 390,
+        "status": 200,
+        "path": "/account/identity/callback",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/messages",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/notifications",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/mypage",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/tools",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/missions",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/admin/support",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/posts/999999999",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/volunteers/999999999",
+        "width": 390,
+        "status": 200,
+        "path": "/login",
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "route": "/missing-audit-page",
+        "width": 390,
+        "status": 404,
+        "path": "/missing-audit-page",
+        "overflow": 0,
+        "errors": []
+      }
+    ],
+    "health": [
+      {
+        "url": "https://moyeoyong.me/",
+        "status": 200,
+        "at": "2026-11-04T12:48:22.935Z"
+      },
+      {
+        "url": "https://moyeoyong.me/login",
+        "status": 200,
+        "at": "2026-11-04T12:48:23.552Z"
+      },
+      {
+        "url": "https://moyeoyong.me/volunteers",
+        "status": 200,
+        "at": "2026-11-04T12:48:23.782Z"
+      },
+      {
+        "url": "https://moyeoyong.me/shop",
+        "status": 200,
+        "at": "2026-11-04T12:48:24.004Z"
+      },
+      {
+        "url": "https://moyeoyong.me/support",
+        "status": 200,
+        "at": "2026-11-04T12:48:24.227Z"
+      },
+      {
+        "url": "https://moyeoyong.me/support/notices",
+        "status": 200,
+        "at": "2026-11-04T12:48:24.455Z"
+      },
+      {
+        "url": "https://moyeoyong.me/missions",
+        "status": 200,
+        "at": "2026-11-04T12:48:24.678Z"
+      },
+      {
+        "url": "https://moyeoyong.me/messages",
+        "status": 200,
+        "at": "2026-11-04T12:48:24.890Z"
+      },
+      {
+        "url": "https://api.moyeoyong.me/support/notices",
+        "status": 200,
+        "at": "2026-11-04T12:48:25.579Z"
+      },
+      {
+        "url": "https://api.moyeoyong.me/health/ready",
+        "status": 200,
+        "at": "2026-11-04T12:48:26.188Z",
+        "body": {
+          "status": "ready"
+        }
+      }
+    ],
+    "read_only": true,
+    "finished": "2026-11-04T12:50:44.267Z"
+  },
+  "cleanup": {
+    "isolated_schema_removed": true,
+    "temporary_connection_removed": true,
+    "test_listeners_remaining": 0
+  },
+  "cache_cleanup": {
+    "candidate_images": [
+      {
+        "id": "sha256:0ab62f547e38d87e7e7594140a38ae0a1eb3ba5f6da4b210ebea1bae7270b85f",
+        "tags": [
+          "moyeoyong-frontend:e5507a0e864359bf4e8c001713c9f8c66473bec9"
+        ]
+      },
+      {
+        "id": "sha256:21b4dfd20f5a63179aaf071fbad5ee3a3ed15be772e996cf106ad0cb200ea8f4",
+        "tags": [
+          "moyeoyong-backend:e5507a0e864359bf4e8c001713c9f8c66473bec9"
+        ]
+      },
+      {
+        "id": "sha256:321d8f3df4abfa0f00a444f5ad9eebc877c103538c4b31443ddbfe6da6e52d3b",
+        "tags": [
+          "moyeoyong-backend:a7d1f68b070530fe6a5948809f74925bbb90f86d"
+        ]
+      },
+      {
+        "id": "sha256:42817fc965b78c3d80146a3ffea603f848790c355c8e4bf67b307277786a7994",
+        "tags": [
+          "moyeoyong-backend:participation-integrated-20261102"
+        ]
+      },
+      {
+        "id": "sha256:462a6ea76737d25b98ff1f391e505176eea63fd796a54097543235c2e1de1607",
+        "tags": [
+          "moyeoyong-frontend:private-messages-20261103"
+        ]
+      },
+      {
+        "id": "sha256:476f7ac6c637116b23151ab231533a2898fe9839d7670570b1fdb1a924c941ab",
+        "tags": [
+          "moyeoyong-backend:private-messages-20261103"
+        ]
+      },
+      {
+        "id": "sha256:66e9b00b60ed55e82a16a516c6d427f6879041529c9d3749ea1aafd730eda537",
+        "tags": [
+          "moyeoyong-backend:action-plan-integrated-20261102"
+        ]
+      },
+      {
+        "id": "sha256:a7e0ca50db318ba003edf830edfc28d29a21669ebadd8b02f645ed35abfdcd46",
+        "tags": [
+          "moyeoyong-frontend:a7d1f68b070530fe6a5948809f74925bbb90f86d"
+        ]
+      },
+      {
+        "id": "sha256:ea54da920a95f30f3ced229315341c77671c195980df25d895795771f996cb98",
+        "tags": [
+          "moyeoyong-frontend:participation-integrated-20261102"
+        ]
+      },
+      {
+        "id": "sha256:ec34247dfb407e3eb2b0deae47f978c6fd4a098e632982d6079e05e2bf9ff254",
+        "tags": [
+          "moyeoyong-backend:volunteer-link-integrated-20261102"
+        ]
+      }
+    ],
+    "archives": [
+      {
+        "release": "1788ecc1329f5a655a823bc8eac4f83ec515e6e4-41812711812-1",
+        "bytes": 338110666
+      },
+      {
+        "release": "1788ecc1329f5a655a823bc8eac4f83ec515e6e4-41812711812-2",
+        "bytes": 338078944
+      }
+    ],
+    "free_before": 1806901248,
+    "mode": "applied",
+    "all_containers_preserved": true,
+    "free_after": 5745115136
   }
 }

@@ -4,7 +4,7 @@
   "source_capture_base_commit": "6cac83b52d40c2ba2f6af6663532a915f63fb274",
   "application_fingerprint": "c114792a6d7c4e01c7563cd857d8e4bcb7346732bc872e1d161f7886cba93ae4",
   "run_started_at": "2026-11-04T12:16:23.822219+00:00",
-  "observed_at": "2026-11-04 21:32:57",
+  "observed_at": "2026-11-04 21:51:03",
   "runs": [
     {
       "runner": "pytest",
@@ -293,7 +293,21 @@
       "report": "docs/testing/results/closure-2026-11-04.json",
       "count": 1472,
       "observed_at": "2026-11-04 21:32:57",
-      "note": "누적 고유 사례. 이전 실행은 개별 시각/근거 유지. CI754 통과(436PG+10SQLite+285Jest+23운영CLI모의). 실제 로컬74흐름·API156·경계295. Cypress7통과. 제공자6·기존E2E3건너뜀. 배포 진행 중."
+      "note": "누적 고유 사례. 이전 실행은 개별 시각/근거 유지. CI754 통과(436PG+10SQLite+285Jest+23운영CLI모의). 실제 로컬74흐름·API156·경계295. Cypress7통과. 제공자6·기존E2E3건너뜀. main CI754·자동 배포 성공; 운영58경로 및 별도10GET 확인. 전용 테스트환경 정리."
+    },
+    {
+      "runner": "실제 자동 배포·운영 읽기",
+      "report": "docs/testing/results/closure-2026-11-04.json",
+      "count": 68,
+      "observed_at": "2026-11-04 21:51:03",
+      "note": "Actions41829550706 / 1bdfc0083a591620f5b7f3fdb10055f69526161d: backend/frontend/package/deploy 성공. GET 전용58브라우저+10스모크. 운영 쓰기 없음. 누적 사례에 중복 추가하지 않음."
+    },
+    {
+      "runner": "GitHub Issues 완료 검증",
+      "report": "docs/testing/results/closure-2026-11-04.json",
+      "count": 12,
+      "observed_at": "2026-11-04 21:53:50",
+      "note": "12건 closed/completed, 본문1~9 일치, 사진42장(테스트 구성·운영 용량2건은 로그). 새 시험 사례로 중복 합산하지 않음."
     }
   ],
   "cases": [
@@ -305,11 +319,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 177,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-9D441A65A5",
@@ -319,11 +333,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 218,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-E29C50227B",
@@ -333,11 +347,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 34,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-D4941337F6",
@@ -347,11 +361,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 42,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-C9B6FEF833",
@@ -361,11 +375,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 57,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-0148667964",
@@ -375,11 +389,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 78,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-0E3F74FADE",
@@ -389,11 +403,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 191,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-1A2987000C",
@@ -403,11 +417,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 186,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-FF297B8D86",
@@ -417,11 +431,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 148,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-8DFA2E17D5",
@@ -431,11 +445,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 207,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-55025620F3",
@@ -445,11 +459,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 248,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-936AD284AB",
@@ -459,11 +473,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 253,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-806D7A6651",
@@ -473,11 +487,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 240,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-5D418EBD69",
@@ -487,11 +501,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 156,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-8BABF472E3",
@@ -501,11 +515,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 223,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-D0E3A3A05E",
@@ -515,11 +529,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_deploy_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 173,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-384295A5A9",
@@ -529,11 +543,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 35,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-0949C6181C",
@@ -543,11 +557,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 15,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-903AA9A87F",
@@ -557,11 +571,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 63,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-DC824E722C",
@@ -571,11 +585,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_backup_ec2 -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 44,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-AF9921A6FF",
@@ -585,11 +599,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 16,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-E6E668F657",
@@ -599,11 +613,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 27,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-EF1897815A",
@@ -613,11 +627,11 @@
       "level": "운영 자동화(모의 CLI)",
       "command": "python -m unittest scripts.tests.test_runner_guard -v",
       "status": "통과",
-      "at": "2026-11-04 21:32:57",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 20,
       "checks": "",
-      "note": "CI 41828279306 / backend job 126568551703: 23 passed, 23 subtests passed. 외부 CLI 모의. subtests를 별도 건수로 합산하지 않음."
+      "note": "main CI41829550706 backend job126572881281:23 passed/23 subtests. 외부CLI모의; 실제 배포 성공은별도."
     },
     {
       "id": "SY-4B286E8E75",
@@ -14137,11 +14151,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-B559ADFDA3",
@@ -14151,11 +14165,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=GENERAL\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/posts?tab=GENERAL\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-C54760F1C6",
@@ -14165,11 +14179,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=ISSUE\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/posts?tab=ISSUE\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-1090B5ECE8",
@@ -14179,11 +14193,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=NEWS\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/posts?tab=NEWS\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-CC716E0DAF",
@@ -14193,11 +14207,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/volunteers\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/volunteers\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-253C3F8DBD",
@@ -14207,11 +14221,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/missions\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-497D758373",
@@ -14221,11 +14235,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/shop\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/shop\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-DE274378E3",
@@ -14235,11 +14249,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/search?q=용인\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/search?q=%EC%9A%A9%EC%9D%B8\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-31C3143077",
@@ -14249,11 +14263,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/search?q=zzzz-audit-no-result\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/search?q=zzzz-audit-no-result\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-ADF351778E",
@@ -14263,11 +14277,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/support\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-CB8467BABD",
@@ -14277,11 +14291,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/notices\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/support/notices\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-270B2539CB",
@@ -14291,11 +14305,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/policies\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/support/policies\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-245CE4073F",
@@ -14305,11 +14319,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/contact\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-ECC4F03DEF",
@@ -14319,11 +14333,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/withdraw\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-27FCD9F6AE",
@@ -14333,11 +14347,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/login\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-9B7F3BA4DD",
@@ -14347,11 +14361,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/signup\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/signup\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-561B0C0C41",
@@ -14361,11 +14375,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/find-id\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/account/find-id\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-D31E025847",
@@ -14375,11 +14389,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/recovery\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/account/recovery\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-33D087D83C",
@@ -14389,11 +14403,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/identity/callback\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/account/identity/callback\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-CD811B514B",
@@ -14403,11 +14417,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/messages\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-083C4BDB30",
@@ -14417,11 +14431,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/notifications\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-530C41B95E",
@@ -14431,11 +14445,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/mypage\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-888A47DB30",
@@ -14445,11 +14459,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-F5E373CC03",
@@ -14459,11 +14473,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/tools\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-8FF0B23FA5",
@@ -14473,11 +14487,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/missions\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-AE61F51072",
@@ -14487,11 +14501,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/support\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-11758F785F",
@@ -14501,11 +14515,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts/999999999\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-763A24BE95",
@@ -14515,11 +14529,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/volunteers/999999999\",\n  \"width\": 1280,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-42401FC17E",
@@ -14529,11 +14543,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/missing-audit-page\",\n  \"width\": 1280,\n  \"status\": 404,\n  \"path\": \"/missing-audit-page\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-1E912E9A63",
@@ -14543,11 +14557,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-EBB490E726",
@@ -14557,11 +14571,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=GENERAL\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/posts?tab=GENERAL\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-1BA2DE25E1",
@@ -14571,11 +14585,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=ISSUE\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/posts?tab=ISSUE\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-0CA0558CC4",
@@ -14585,11 +14599,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts?tab=NEWS\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/posts?tab=NEWS\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-93956F798C",
@@ -14599,11 +14613,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/volunteers\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/volunteers\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-91A6BBD6BC",
@@ -14613,11 +14627,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/missions\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-A553D92134",
@@ -14627,11 +14641,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/shop\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/shop\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-14F5493007",
@@ -14641,11 +14655,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/search?q=용인\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/search?q=%EC%9A%A9%EC%9D%B8\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-1E9F2FE6A9",
@@ -14655,11 +14669,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/search?q=zzzz-audit-no-result\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/search?q=zzzz-audit-no-result\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-3B51408EB3",
@@ -14669,11 +14683,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/support\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-F350E38EB2",
@@ -14683,11 +14697,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/notices\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/support/notices\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-27B804251C",
@@ -14697,11 +14711,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/policies\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/support/policies\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-972FDAF4B6",
@@ -14711,11 +14725,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/contact\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-B5A4966173",
@@ -14725,11 +14739,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/support/withdraw\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-11BB75D2CA",
@@ -14739,11 +14753,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/login\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-055B59DF17",
@@ -14753,11 +14767,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/signup\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/signup\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-E392BE25E6",
@@ -14767,11 +14781,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/find-id\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/account/find-id\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-7B8B14BEF6",
@@ -14781,11 +14795,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/recovery\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/account/recovery\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-259D09A243",
@@ -14795,11 +14809,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/account/identity/callback\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/account/identity/callback\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-C476724A24",
@@ -14809,11 +14823,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/messages\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-055FB008DF",
@@ -14823,11 +14837,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/notifications\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-92D3DBF7E8",
@@ -14837,11 +14851,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/mypage\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-58577E8252",
@@ -14851,11 +14865,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-364B8AE7FB",
@@ -14865,11 +14879,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/tools\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-83A5A077BF",
@@ -14879,11 +14893,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/missions\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-4B2080803E",
@@ -14893,11 +14907,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/admin/support\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-9BDEFE2332",
@@ -14907,11 +14921,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/posts/999999999\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-88751A8158",
@@ -14921,11 +14935,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/volunteers/999999999\",\n  \"width\": 390,\n  \"status\": 200,\n  \"path\": \"/login\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "SY-954C9A3A1E",
@@ -14935,11 +14949,11 @@
       "level": "전체 경로 회귀",
       "command": "보고서 재현 절차",
       "status": "통과",
-      "at": "2026-11-04 20:33:09",
+      "at": "2026-11-04 21:51:03",
       "seconds": null,
       "line": 1,
       "checks": "{\n  \"route\": \"/missing-audit-page\",\n  \"width\": 390,\n  \"status\": 404,\n  \"path\": \"/missing-audit-page\",\n  \"overflow\": 0,\n  \"errors\": []\n}",
-      "note": "이전 실행 근거 유지(이번 재실행 아님). 운영 GET 전용. 기존 배포 코드의 공개·보호 진입 상태 점검. 로컬 수정 배포 증거가 아님."
+      "note": "최종 자동 배포1bdfc00 이후 실제 운영 읽기. 권한 보호/없는 페이지404는 기대 결과. 운영 쓰기 없음."
     },
     {
       "id": "IT-F7EB5BCECA",
@@ -20904,6 +20918,20 @@
       "line": 1,
       "checks": "{\n  \"name\": \"my activity cancellation non-JSON 503\",\n  \"at\": \"2026-11-04T12:10:10.920Z\",\n  \"pageErrors\": [],\n  \"completed\": true,\n  \"alerts\": [\n    \"서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.\"\n  ],\n  \"screenshot\": \"mutation-after-3.png\"\n}",
       "note": "로컬 Chrome. 지정 API 응답만 모의. 네 경로 모두 안내 표시·미처리 예외 없음."
+    },
+    {
+      "id": "SY-8302D68DB8",
+      "path": "docs/testing/오류_수정_전체_회귀_및_배포_2026-11-04.md",
+      "name": "오류 #141 저장 공간 복구·컨테이너 보존·배포 재시도",
+      "category": "시스템",
+      "level": "실제 운영 조치",
+      "command": "공간/컨테이너 비교 후 package/deploy 재실행",
+      "status": "통과",
+      "at": "2026-11-04 21:51:03",
+      "seconds": null,
+      "line": 1,
+      "checks": "미참조이미지10/이전압축본2만정리,3.67GiB확보,컨테이너동일,반복후보0,배포2성공",
+      "note": "실제 EC2. DB/업로드/백업/모든롤백컨테이너보존. 보존기간자동정책은변경하지않음."
     }
   ]
 }
