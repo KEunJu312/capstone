@@ -418,7 +418,7 @@ export default function ShopPage() {
           </div>
         )}
 
-        {productsError && <div className="seed-callout seed-callout-danger" role="alert"><p>{productsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" disabled={productsLoading} onClick={() => void fetchData()}>다시 불러오기</button></div>}
+        {productsError && <div className="seed-callout seed-callout-danger" role="alert"><p>{productsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" disabled={productsLoading} onClick={() => { setProductsLoading(true); void fetchData(); }}>다시 불러오기</button></div>}
         {productsLoading && <p role="status">상품을 불러오는 중입니다.</p>}
         {!productsLoading && !productsError && <>
         {/*  추가된 수동 쿠폰 전용 섹션 */}
