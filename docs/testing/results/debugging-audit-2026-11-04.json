@@ -1,0 +1,324 @@
+{
+  "date": "2026-11-04",
+  "recorded_at_kst": "2026-11-04 14:27:27",
+  "tested_commit": "83d8bec221c7389e601e45cd1254ef29e4dfc0fe",
+  "application_fingerprint": "8781a6f7e43d0c66388f1ae1a68444de5301fd6388b73fb6a6bd3bd833b7d127",
+  "production_writes": false,
+  "application_changes": false,
+  "deployment": false,
+  "existing_tests": {
+    "postgres": 416,
+    "sqlite": 10,
+    "jest": 169,
+    "linux_mocked_operations": 23,
+    "playwright_mocked_api": 7,
+    "total_passed": 625
+  },
+  "production_read_only": {
+    "visits": 58,
+    "routes": [
+      "/",
+      "/account/find-id",
+      "/account/identity/callback",
+      "/account/recovery",
+      "/admin",
+      "/admin/missions",
+      "/admin/support",
+      "/admin/tools",
+      "/login",
+      "/messages",
+      "/missing-audit-page",
+      "/missions",
+      "/mypage",
+      "/notifications",
+      "/posts/999999999",
+      "/posts?tab=GENERAL",
+      "/posts?tab=ISSUE",
+      "/posts?tab=NEWS",
+      "/search?q=zzzz-audit-no-result",
+      "/search?q=용인",
+      "/shop",
+      "/signup",
+      "/support",
+      "/support/contact",
+      "/support/notices",
+      "/support/policies",
+      "/support/withdraw",
+      "/volunteers",
+      "/volunteers/999999999"
+    ],
+    "widths": [
+      1280,
+      390
+    ],
+    "javascript_errors": 0,
+    "api_5xx": 0,
+    "broken_images": 0,
+    "horizontal_overflow": 0,
+    "news": {
+      "checked_at": "2026-11-04T14:23:35.2028540+09:00",
+      "count": 12,
+      "edition_date": "2026-11-04",
+      "delayed": false,
+      "unique_links": 12,
+      "groups": [
+        {
+          "Name": "기흥구",
+          "Count": 3
+        },
+        {
+          "Name": "수지구",
+          "Count": 3
+        },
+        {
+          "Name": "용인시",
+          "Count": 3
+        },
+        {
+          "Name": "처인구",
+          "Count": 3
+        }
+      ]
+    }
+  },
+  "local_authenticated_page_visits": 26,
+  "local_flows": [
+    {
+      "name": "잘못된 비밀번호 거절",
+      "result": "통과",
+      "at": "2026-11-04 14:09:56",
+      "environment": "local real API"
+    },
+    {
+      "name": "일반 주민 두 계정 로그인·세션 유지",
+      "result": "통과",
+      "at": "2026-11-04 14:10:01",
+      "environment": "local real API"
+    },
+    {
+      "name": "프로필 사진 업로드·재조회",
+      "result": "통과",
+      "at": "2026-11-04 14:10:03",
+      "environment": "local real API"
+    },
+    {
+      "name": "사진 첨부 글 등록",
+      "result": "통과",
+      "at": "2026-11-04 14:10:07",
+      "environment": "local real API"
+    },
+    {
+      "name": "다른 지역 댓글·인라인 답글·프로필",
+      "result": "통과",
+      "at": "2026-11-04 14:10:09",
+      "environment": "local real API"
+    },
+    {
+      "name": "닉네임 쪽지·배지·읽음",
+      "result": "통과",
+      "at": "2026-11-04 14:10:11",
+      "environment": "local real API"
+    },
+    {
+      "name": "익명 쪽지·답장",
+      "result": "통과",
+      "at": "2026-11-04 14:10:13",
+      "environment": "local real API"
+    },
+    {
+      "name": "로그아웃 후 접근 제한",
+      "result": "통과",
+      "at": "2026-11-04 14:10:14",
+      "environment": "local real API"
+    },
+    {
+      "name": "주민·관리자 페이지 탐색",
+      "result": "통과",
+      "at": "2026-11-04 14:12:49",
+      "environment": "local real API"
+    },
+    {
+      "name": "마이페이지 주요 탭",
+      "result": "통과",
+      "at": "2026-11-04 14:12:51",
+      "environment": "local real API"
+    },
+    {
+      "name": "게시글 좋아요·스크랩 유지",
+      "result": "통과",
+      "at": "2026-11-04 14:12:53",
+      "environment": "local real API"
+    },
+    {
+      "name": "뉴스 지역 선택·좋아요·댓글",
+      "result": "통과",
+      "at": "2026-11-04 14:12:54",
+      "environment": "local real API"
+    },
+    {
+      "name": "문의 등록·관리자 답변 저장",
+      "result": "통과",
+      "at": "2026-11-04 14:12:56",
+      "environment": "local real API"
+    },
+    {
+      "name": "미션 사진 승인·포인트 1회 지급",
+      "result": "통과",
+      "at": "2026-11-04 14:12:58",
+      "environment": "local real API"
+    },
+    {
+      "name": "지역 활동 신청·취소",
+      "result": "통과",
+      "at": "2026-11-04 14:13:09",
+      "environment": "local real API"
+    },
+    {
+      "name": "위임 역할 5종 담당 도구",
+      "result": "통과",
+      "at": "2026-11-04 14:13:38",
+      "environment": "local real API"
+    },
+    {
+      "name": "100P 상품 교환·쿠폰 바코드",
+      "result": "통과",
+      "at": "2026-11-04 14:27:27",
+      "environment": "local real API",
+      "time_note": "증거 확인·기록 시각"
+    },
+    {
+      "name": "초안의 활동 링크 호환",
+      "result": "통과",
+      "at": "2026-11-04 14:27:27",
+      "environment": "local real API",
+      "time_note": "증거 확인·기록 시각"
+    },
+    {
+      "name": "제안 초안 저장·재조회·다운로드",
+      "result": "통과",
+      "at": "2026-11-04 14:27:27",
+      "environment": "local real API",
+      "time_note": "증거 확인·기록 시각"
+    },
+    {
+      "name": "기관 진행·활동 결과·독립 재확인",
+      "result": "통과",
+      "at": "2026-11-04 14:27:27",
+      "environment": "local real API",
+      "time_note": "증거 확인·기록 시각"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "공백뿐인 지역 활동 필수값 저장",
+      "path": "backend/app/schemas.py",
+      "line": 251,
+      "kind": "UI+API",
+      "expected": "공백 필수값 거절",
+      "actual": "등록·수정 200; title/content/location은 공백 유지",
+      "cause": "VolunteerCreate/Update 텍스트 공백·길이 검증 부재",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-02",
+      "title": "신청 수보다 작은 정원으로 수정",
+      "path": "backend/app/routers/volunteers.py",
+      "line": 294,
+      "kind": "UI+API",
+      "expected": "신청 2명일 때 정원 1명 변경 거절",
+      "actual": "200; 화면 2명 / 1명",
+      "cause": "정원 수정 시 기존 신청 수와 비교하지 않음",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-03",
+      "title": "문의 생성 시각이 한국 시간보다 9시간 빠름",
+      "path": "frontend/app/support/contact/page.tsx",
+      "line": 40,
+      "kind": "UI PC+mobile",
+      "expected": "2026-11-04 14:12:54 KST",
+      "actual": "2026-11-04 05:12:54 표시",
+      "cause": "UTC 표시 없는 서버 시각을 new Date가 현지 시간으로 해석",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-04",
+      "title": "활동 작성자의 자기 신청 API 허용",
+      "path": "backend/app/routers/volunteers.py",
+      "line": 170,
+      "kind": "API only",
+      "expected": "화면과 동일하게 작성자 신청 거절",
+      "actual": "정원이 남은 자기 활동에 신청 200",
+      "cause": "작성자와 신청자 동일 여부 검사 부재",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-05",
+      "title": "없는 생활 의견 ID와 활동 연결",
+      "path": "backend/app/routers/volunteers.py",
+      "line": 135,
+      "kind": "API only",
+      "expected": "없는 생활 의견 연결 거절",
+      "actual": "issue_id=999999999인 활동 생성 200",
+      "cause": "연결 글 존재 검증과 issue_id 외래키가 없음",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-06",
+      "title": "공백뿐인 상품명 저장",
+      "path": "backend/app/schemas.py",
+      "line": 331,
+      "kind": "admin API only",
+      "expected": "공백 상품명 거절",
+      "actual": "공백 상품명·설명 생성 200",
+      "cause": "ProductCreate에 이름 공백 검증 부재",
+      "status": "미수정",
+      "test_result": "실패"
+    },
+    {
+      "id": "BUG-07",
+      "title": "미션 조회 503을 미션 없음으로 안내",
+      "path": "frontend/app/missions/page.tsx",
+      "line": 53,
+      "kind": "local fault injection",
+      "expected": "조회 실패와 재시도 안내",
+      "actual": "미션이 없습니다·내일 다시 와주세요 안내",
+      "cause": "실패 상태 없이 로딩 종료 후 null을 빈 목록으로 처리",
+      "status": "미수정",
+      "test_result": "실패"
+    }
+  ],
+  "validation": {
+    "typecheck": "passed",
+    "production_build": "passed",
+    "disposable_database_migrations": "passed; head repeat; metadata diff 0"
+  },
+  "cleanup": {
+    "isolated_schema_removed_and_absence_verified": true,
+    "temporary_connection_file_removed": true,
+    "audit_servers_stopped": 3,
+    "remaining_audit_listeners": 0,
+    "production_data_writes": false
+  },
+  "limits": [
+    "운영 쓰기 검사 미실행",
+    "외부 인증·이메일·OAuth 실연동 미검증",
+    "POS·배송·결제·실기기·부하 미검증",
+    "미션 503은 로컬 주입",
+    "지난 운영 인수 검사와 오늘 실행을 분리"
+  ],
+  "catalog_totals": {
+    "total": 676,
+    "passed": 655,
+    "failed": 7,
+    "unrun": 14,
+    "planned_separate": 7,
+    "historical_production_passed_included": 8
+  }
+}
