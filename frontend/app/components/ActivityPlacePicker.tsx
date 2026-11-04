@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import type { ActivityPlace } from "../lib/activity";
 
-type PlaceResult = { id: string; place_name: string; road_address_name: string; address_name: string; x: string; y: string };
+import type { KakaoMap, KakaoMarker, PlaceResult } from "../lib/kakao-map";
 
 export default function ActivityPlacePicker({ value, onChange }: { value: ActivityPlace; onChange: (value: ActivityPlace) => void }) {
   const container = useRef<HTMLDivElement>(null);
-  const map = useRef<any>(null);
-  const marker = useRef<any>(null);
+  const map = useRef<KakaoMap | null>(null);
+  const marker = useRef<KakaoMarker | null>(null);
   const latest = useRef({ value, onChange });
-  latest.current = { value, onChange };
+  useEffect(() => { latest.current = { value, onChange }; }, [value, onChange]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [error, setError] = useState("");
@@ -20,7 +20,7 @@ export default function ActivityPlacePicker({ value, onChange }: { value: Activi
   const searchId = useRef(0);
 
   const initMap = useCallback(() => {
-    const kakao = (window as any).kakao;
+    const kakao = window.kakao;
     if (!kakao?.maps || map.current) return;
     kakao.maps.load(() => {
       if (!container.current || map.current) return;
@@ -28,12 +28,12 @@ export default function ActivityPlacePicker({ value, onChange }: { value: Activi
       const center = new kakao.maps.LatLng(place.latitude ?? 37.2411, place.longitude ?? 127.1776);
       map.current = new kakao.maps.Map(container.current, { center, level: 4 });
       marker.current = new kakao.maps.Marker({ position: center, ...(place.latitude !== null && place.longitude !== null ? { map: map.current } : {}) });
-      kakao.maps.event.addListener(map.current, "click", (event: any) => {
+      kakao.maps.event.addListener(map.current, "click", (event) => {
         searchId.current++;
         setResults([]);
         const latitude = event.latLng.getLat(), longitude = event.latLng.getLng();
         latest.current.onChange({ location_address: "", latitude, longitude });
-        new kakao.maps.services.Geocoder().coord2Address(longitude, latitude, (addresses: any[], status: string) => {
+        new kakao.maps.services.Geocoder().coord2Address(longitude, latitude, (addresses, status) => {
           const current = latest.current.value;
           if (status !== kakao.maps.services.Status.OK || !addresses.length || current.latitude !== latitude || current.longitude !== longitude || current.location_address) return;
           latest.current.onChange({ ...current, location_address: addresses[0].road_address?.address_name || addresses[0].address?.address_name || "" });
@@ -44,24 +44,25 @@ export default function ActivityPlacePicker({ value, onChange }: { value: Activi
   }, []);
 
   useEffect(() => {
+    const sequence = searchId;
     initMap();
     const timeout = setTimeout(() => {
       if (!map.current) setError("지도를 사용할 수 없습니다. 주소·좌표를 직접 입력해 주세요.");
     }, 8000);
-    return () => { clearTimeout(timeout); searchId.current++; };
+    return () => { clearTimeout(timeout); sequence.current++; };
   }, [initMap]);
   useEffect(() => {
-    if (!ready || !map.current) return;
+    if (!ready || !map.current || !marker.current || !window.kakao) return;
     if (value.latitude === null || value.longitude === null) { marker.current.setMap(null); return; }
-    const point = new (window as any).kakao.maps.LatLng(value.latitude, value.longitude);
+    const point = new window.kakao.maps.LatLng(value.latitude, value.longitude);
     marker.current.setPosition(point);
     marker.current.setMap(map.current);
     map.current.setCenter(point);
   }, [ready, value.latitude, value.longitude]);
 
   const search = () => {
-    const kakao = (window as any).kakao;
-    if (!ready || !query.trim()) return;
+    const kakao = window.kakao;
+    if (!ready || !query.trim() || !kakao) return;
     const id = ++searchId.current;
     setError(""); setResults([]); setSearching(true);
     const timeout = setTimeout(() => {
@@ -73,7 +74,7 @@ export default function ActivityPlacePicker({ value, onChange }: { value: Activi
       if (status === kakao.maps.services.Status.OK) {
         clearTimeout(timeout); setSearching(false); setResults(data.slice(0, 5));
       } else {
-        new kakao.maps.services.Geocoder().addressSearch(query.trim(), (addresses: any[], addressStatus: string) => {
+        new kakao.maps.services.Geocoder().addressSearch(query.trim(), (addresses, addressStatus) => {
           clearTimeout(timeout);
           if (id !== searchId.current) return;
           setSearching(false);

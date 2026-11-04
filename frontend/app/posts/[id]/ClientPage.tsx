@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
@@ -17,6 +18,8 @@ import MessageButton from "../../components/MessageButton";
 import { postImageUrl } from "../../components/PostPreview";
 import { useToast } from '@/app/components/ToastContext';
 
+type History = { status: string; created_at: string | null; admin_memo?: string | null };
+type RelatedVolunteer = { id: number; title: string; capacity: number; reward_point: number };
 interface Post {
   id: number;
   title: string;
@@ -46,7 +49,8 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const [post, setPost] = useState<Post | null>(null);
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [detailError, setDetailError] = useState("");
+  const [requestError, setDetailError] = useState("");
+  const detailError = !postId || !/^\d+$/.test(postId) ? "유효하지 않은 상세 주소입니다." : requestError;
 
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
@@ -57,19 +61,19 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   const [adminStatusInput, setAdminStatusInput] = useState("REVIEW");
   const [adminMemoInput, setAdminMemoInput] = useState("");
 
-  const [histories, setHistories] = useState<any[]>([]);
+  const [histories, setHistories] = useState<History[]>([]);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("욕설/비방");
   const [reporting, setReporting] = useState(false);
   const [customReason, setCustomReason] = useState("");
 
-  const [relatedVolunteers, setRelatedVolunteers] = useState<any[]>([]);
+  const [relatedVolunteers, setRelatedVolunteers] = useState<RelatedVolunteer[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
   const [scrapCount, setScrapCount] = useState(0);
   const [reactionPending, setReactionPending] = useState(false);
 
 
-  const fetchData = useCallback(async (userId: number) => {
+  const fetchData = useCallback(async () => {
     setDetailError("");
     try {
       const token = localStorage.getItem("token");
@@ -85,10 +89,10 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       setAdminMemoInput(postData.admin_memo || "");
 
       const reads = [
-        { path: `like/status`, apply: (data: any) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
-        { path: "history", apply: (data: any) => setHistories(data) },
-        { path: "volunteers", apply: (data: any) => setRelatedVolunteers(data) },
-        { path: `follow/status`, apply: (data: any) => { setIsFollowing(data.following); setScrapCount(data.scrap_count ?? 0); } },
+        { path: `like/status`, apply: (data: { like_count: number; liked: boolean }) => { setLikeCount(data.like_count); setIsLiked(data.liked); } },
+        { path: "history", apply: (data: History[]) => setHistories(data) },
+        { path: "volunteers", apply: (data: RelatedVolunteer[]) => setRelatedVolunteers(data) },
+        { path: `follow/status`, apply: (data: { following: boolean; scrap_count?: number }) => { setIsFollowing(data.following); setScrapCount(data.scrap_count ?? 0); } },
       ];
       const results = await Promise.allSettled(reads.map(async ({ path, apply }) => {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/${path}`, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.timeout(8000) });
@@ -96,10 +100,10 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         apply(await response.json());
       }));
       if (results.some(result => result.status === "rejected")) showToast("일부 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.", "info");
-    } catch (err: any) {
+    } catch (err) {
       setDetailError(err instanceof Error ? err.message : "게시물을 불러오지 못했습니다.");
     }
-  }, [postId, router, showToast]);
+  }, [postId, showToast]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -113,7 +117,6 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
     // 토큰 확인 후 ID 대기
     if (!postId || !/^\d+$/.test(postId)) {
-      setDetailError("유효하지 않은 상세 주소입니다.");
       return;
     }
 
@@ -123,8 +126,8 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         const data = await res.json();
         setCurrentUserId(data.id);
         setIsAdmin(can(data, "posts.moderate"));
-        await fetchData(data.id);
-      }).catch(() => { setIsAdmin(false); void fetchData(0); });
+        await fetchData();
+      }).catch(() => { setIsAdmin(false); void fetchData(); });
   }, [postId, fetchData, router, showToast]);
 
   const handleDeletePost = async () => {
@@ -165,7 +168,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
       if (res.ok) {
         showToast("수정되었습니다.", "success");
         setIsEditing(false);
-        fetchData(currentUserId);
+        fetchData();
       } else {
         showToast(await readApiError(res, "게시물을 수정하지 못했습니다."), "error");
       }
@@ -187,7 +190,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
       if (res.ok) {
         showToast("이슈 상태와 메모가 업데이트되었습니다.", "success");
-        fetchData(currentUserId);
+        fetchData();
       } else {
         showToast(await readApiError(res, "상태를 변경하지 못했습니다."), "error");
       }
@@ -252,7 +255,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
   if (detailError) return (
     <div className="home-blue"><section className="home-shell home-card" role="alert">
       <h1>게시물을 불러오지 못했습니다.</h1><p>{detailError}</p>
-      <button type="button" className="nav-auth mt-4" onClick={() => fetchData(currentUserId)}>다시 시도</button>
+      <button type="button" className="nav-auth mt-4" onClick={() => fetchData()}>다시 시도</button>
       <Link href="/posts" className="nav-auth ml-2">목록으로</Link>
     </section></div>
   );
@@ -396,7 +399,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             )}
           </div>
 
-          {post.image_url && <img className="post-full-image mb-8" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} />}
+          {post.image_url && <Image unoptimized width={1200} height={800} className="post-full-image mb-8" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} />}
 
           <div className="pt-6 border-t border-gray-100 flex flex-wrap gap-4 justify-between items-center">
             <div className="flex flex-wrap items-center gap-3">
@@ -434,7 +437,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </div>
         </article>
 
-        {post.post_type === 'ISSUE' && !post.is_notice && <IssueWorkspace key={post.id} postId={post.id} onProgressChange={() => void fetchData(currentUserId)} />}
+        {post.post_type === 'ISSUE' && !post.is_notice && <IssueWorkspace key={post.id} postId={post.id} onProgressChange={() => void fetchData()} />}
 
         {post.post_type === 'ISSUE' && histories.length > 0 && (
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">

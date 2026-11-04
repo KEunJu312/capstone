@@ -23,10 +23,9 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const path = `/posts/${postId}/workspace/outcomes`;
-  const load = useCallback(async () => {
-    try { setData(await accountRequest<Data>(`${path}?page=${page}`)); setError(""); }
-    catch (e) { setError((e as Error).message); }
-  }, [path, page]);
+  const load = useCallback(() => accountRequest<Data>(`${path}?page=${page}`)
+    .then(result => { setData(result); setError(""); })
+    .catch((e: Error) => setError(e.message)), [path, page]);
   useEffect(() => { void load(); }, [load]);
   async function submit(isCheck: boolean) {
     setPending(true); setError(""); setNotice("");

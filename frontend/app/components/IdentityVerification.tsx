@@ -19,7 +19,8 @@ export default function IdentityVerification({ disabled, onComplete, purpose = "
     setBusy(true); setError("");
     try {
       if (!window.PortOne) throw new Error("본인확인 화면을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
-      const { test_mode: _test, ticket, ...request } = await accountRequest<IdentityRequest>(purpose === "SIGNUP" ? "/auth/signup/identity/request" : purpose === "LINK" ? "/account/phone-verification" : "/account/recovery/phone/request", { method: "POST", ...(purpose === "SIGNUP" ? { credentials: "include", body: JSON.stringify({ ...signupCredential, terms_accepted: true, privacy_accepted: true, policy_version: POLICY_VERSION }) } : purpose !== "LINK" ? { body: JSON.stringify({ purpose }) } : {}) });
+      const { ticket, identityVerificationId, storeId, channelKey, redirectUrl } = await accountRequest<IdentityRequest>(purpose === "SIGNUP" ? "/auth/signup/identity/request" : purpose === "LINK" ? "/account/phone-verification" : "/account/recovery/phone/request", { method: "POST", ...(purpose === "SIGNUP" ? { credentials: "include", body: JSON.stringify({ ...signupCredential, terms_accepted: true, privacy_accepted: true, policy_version: POLICY_VERSION }) } : purpose !== "LINK" ? { body: JSON.stringify({ purpose }) } : {}) });
+      const request = { identityVerificationId, storeId, channelKey, redirectUrl };
       if (new URL(request.redirectUrl).origin !== window.location.origin) throw new Error("현재 접속 주소와 본인확인 복귀 주소가 다릅니다. 관리자에게 FRONTEND_URL 설정을 확인해 주세요.");
       const state: IdentityState = { id: request.identityVerificationId, purpose, ticket };
       if (purpose === "RESET_PASSWORD") sessionStorage.removeItem("phone-reset-ticket");

@@ -13,16 +13,13 @@ export default function StaffTools() {
   const [page, setPage] = useState(1);
   const [operations, setOperations] = useState<Operations | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
-  const load = useCallback(async () => {
-    setError(""); setRoles(null); setOperations(null);
-    try {
-      const me = await accountRequest<StaffInfo>("/users/me"); setUser(me);
+  const load = useCallback(() => accountRequest<StaffInfo>("/users/me").then(async me => {
+      setError(""); setRoles(null); setOperations(null); setUser(me);
       await Promise.all([
         can(me, "roles.manage") ? accountRequest<Roles>(`/admin/roles?page=${page}`).then(setRoles) : Promise.resolve(),
         can(me, "operations.manage") ? accountRequest<Operations>("/admin/operations").then(setOperations) : Promise.resolve(),
       ]);
-    } catch (e) { setError((e as Error).message); }
-  }, [page]);
+    }).catch((e: Error) => setError(e.message)), [page]);
   useEffect(() => { void load(); }, [load]);
   async function mutate(action: () => Promise<unknown>) {
     setBusy(true); setError(""); setNotice("");

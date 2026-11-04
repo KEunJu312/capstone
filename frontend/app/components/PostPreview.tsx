@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import PostReactions from "./PostReactions";
 
@@ -14,7 +15,7 @@ export default function PostPreview({ post, region, showAuthor = false, children
       <PostReactions comments={post.comment_count} likes={post.like_count} />
     </div>
     <aside className="post-preview-aside">
-      {post.image_url && <img className="post-preview-image" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} loading="lazy" />}
+      {post.image_url && <Image unoptimized width={112} height={112} className="post-preview-image" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} loading="lazy" />}
       <time dateTime={post.created_at}>{date.toLocaleDateString("ko-KR")}</time>
     </aside>
   </div>;

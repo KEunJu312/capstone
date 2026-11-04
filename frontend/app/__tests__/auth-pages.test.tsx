@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import LoginPage from "../login/page";
 import SignupPage from "../signup/page";
 import { accountRequest } from "../lib/api";

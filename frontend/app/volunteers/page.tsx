@@ -6,7 +6,6 @@ import Modal from "../components/Modal";
 import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import RegionPicker from "../components/RegionPicker";
 import ServiceTitle from "../components/ServiceTitle";
@@ -17,13 +16,13 @@ import { type RegionFilter } from "../lib/region";
 import { useToast } from "@/app/components/ToastContext"; 
 
 interface Volunteer { id: number; title: string; content: string; location: string; service_category?: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
+type Issue = { id: number; title: string; issue_status: string; post_type: string; is_notice: boolean };
 interface Region { id: number; name: string; }
 
 export default function VolunteerPage() {
-  const router = useRouter();
   const { showToast } = useToast(); 
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
-  const previousRegion = useRef({ district: "기흥구" });
+  const [previousRegion, setPreviousRegion] = useState({ district: "기흥구" });
   const request = useRef<AbortController | null>(null);
   
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
@@ -45,7 +44,7 @@ export default function VolunteerPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
-  const [issues, setIssues] = useState<any[]>([]);
+  const [issues, setIssues] = useState<Issue[]>([]);
   const [selectedIssueId, setSelectedIssueId] = useState<string>("");
   const [issueSearch, setIssueSearch] = useState("");
   const [issuePage, setIssuePage] = useState(1);
@@ -55,7 +54,7 @@ export default function VolunteerPage() {
   const [selectedIssue, setSelectedIssue] = useState<{ id: number; title: string; issue_status: string } | null>(null);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [, setCurrentUserId] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -75,11 +74,11 @@ export default function VolunteerPage() {
         if (res.ok) {
           const data = await res.json();
           const posts = data.items || [];
-          const issuePosts = posts.filter((post: any) => post.post_type === 'ISSUE' && !post.is_notice);
+          const issuePosts = posts.filter((post: Issue) => post.post_type === 'ISSUE' && !post.is_notice);
           setIssues(issuePosts);
           setIssuePages(data.total_pages || 1);
         } else throw new Error("생활 의견 목록을 불러오지 못했습니다.");
-      } catch (e) {
+      } catch {
         if (!controller.signal.aborted) setIssueError("생활 의견 목록을 불러오지 못했습니다. 검색을 다시 시도해 주세요.");
       } finally { if (!controller.signal.aborted) setIssueLoading(false); }
     };
@@ -111,7 +110,7 @@ export default function VolunteerPage() {
       } else {
         setError("활동 목록을 불러오지 못했습니다.");
       }
-    } catch (err) { 
+    } catch { 
       if (controller.signal.aborted) return;
       setError("서버 응답이 지연되거나 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
@@ -148,7 +147,7 @@ export default function VolunteerPage() {
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {
               defaultRegion = { district };
-              previousRegion.current = { district };
+              setPreviousRegion({ district });
             }
           }
         } catch (e) { console.error(e); }
@@ -162,7 +161,7 @@ export default function VolunteerPage() {
   }, [fetchVolunteers]);
 
   const handleRegionChange = (area: RegionFilter) => {
-    if (area !== "all") previousRegion.current = area;
+    if (area !== "all") setPreviousRegion(area);
     setSelectedRegion(area);
     setCurrentPage(1);
     fetchVolunteers(area, filterType, 1, searchQuery);
@@ -241,7 +240,7 @@ const executePromote = async () => {
         //  백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
         showToast(await readApiError(res, "공식 활동으로 전환하지 못했습니다."), 'error');
       }
-    } catch (error) {
+    } catch {
       showToast("서버와 통신하는 중 오류가 발생했습니다.", 'error');
     }
   };
@@ -260,7 +259,7 @@ const executePromote = async () => {
       {promoteModal.isOpen && (
         <Modal title="공식 활동 전환" onClose={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })}>
             <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              '<strong className="text-[#1D52C9]">{promoteModal.title}</strong>' 활동을 지역 사회에 기여하는 공식 활동으로 전환하시겠습니까?
+              &apos;<strong className="text-[#1D52C9]">{promoteModal.title}</strong>&apos; 활동을 지역 사회에 기여하는 공식 활동으로 전환하시겠습니까?
             </p>
             
             <div className="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100">
@@ -285,10 +284,10 @@ const executePromote = async () => {
         
         <header className="board-heading">
           <ServiceTitle icon="user_group">{regionLabel} 지역 참여</ServiceTitle>
-          <RegionPicker currentName={previousRegion.current.district} onSelect={handleRegionChange} />
+          <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
-            onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion.current : "all")}>
-            {selectedRegion === "all" ? `${previousRegion.current.district}만 보기` : "용인시 전체 보기"}
+            onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
+            {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
         </header>
 
@@ -302,7 +301,7 @@ const executePromote = async () => {
 
         <div className="activity-filters">
           {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 활동" }, { id: "OFFICIAL", label: " 공식 활동" }].map(tab => (
-            <button key={tab.id} onClick={() => { setFilterType(tab.id as any); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
+            <button key={tab.id} onClick={() => { setFilterType(tab.id as typeof filterType); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
             aria-pressed={filterType === tab.id}>
               {tab.label}
             </button>

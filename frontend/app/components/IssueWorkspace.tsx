@@ -28,16 +28,16 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
   const [error, setError] = useState("");
   const [proposalVersion, setProposalVersion] = useState(0);
   const path = `/posts/${postId}/workspace`;
-  const load = useCallback(async () => {
-    setError("");
-    try { setData(await accountRequest<Workspace>(`${path}?page=${page}`)); }
-    catch (e) { setError((e as Error).message); }
-  }, [path, page]);
+  const load = useCallback(() => accountRequest<Workspace>(`${path}?page=${page}`)
+    .then(result => { setData(result); setError(""); })
+    .catch((e: Error) => setError(e.message)), [path, page]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
+  const [previousInput, setPreviousInput] = useState({ kind, data });
+  if (previousInput.kind !== kind || previousInput.data !== data) {
+    setPreviousInput({ kind, data });
     const own = data?.mine.find(item => item.kind === kind);
     setContent(own?.content || ""); setObservedOn(own?.observed_on || "");
-  }, [kind, data]);
+  }
 
   async function mutate(action: () => Promise<unknown>, message: string) {
     setPending(true);

@@ -1,8 +1,9 @@
 "use client";
-import { readAllPages } from "../../lib/api";
+import { todayInKorea } from "../../components/IssueBriefFields";
+import { apiErrorMessage, readAllPages } from "../../lib/api";
 import CertificationImage from "../../components/CertificationImage";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { browserAxios as axios } from "@/app/lib/browser-request";
 import ServiceTitle from '../../components/ServiceTitle';
 import { useRouter } from 'next/navigation';
@@ -46,21 +47,51 @@ export default function AdminMissionPage() {
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newPoints, setNewPoints] = useState(20);
-  const [newDate, setNewDate] = useState(() => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  const [newDate, setNewDate] = useState(() => todayInKorea());
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const [rejectReason, setRejectReason] = useState('');
   const [rejectingId, setRejectingId] = useState<number | null>(null);
 
-  const handleLoadError = (error: unknown) => {
+  const handleLoadError = useCallback((error: unknown) => {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     if (status === 401 || status === 403) {
       setAccessDenied(true);
       router.replace(status === 401 ? "/login" : "/");
       return;
     }
-  };
+  }, [router]);
+
+  const fetchMissions = useCallback(async (token: string) => {
+    return axios.get<Mission[] | { items: Mission[] }>(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/list`, {
+        headers: { Authorization: `Bearer ${token}` }, timeout: 8000
+      }).then(res => {
+      const items = Array.isArray(res.data) ? res.data : res.data.items;
+      if (!Array.isArray(items)) throw new Error("미션 목록 응답 오류");
+      setMissions(items);
+      setMissionsError("");
+    }).catch(err => {
+      setMissionsError("미션 목록을 불러오지 못했습니다.");
+      handleLoadError(err);
+    }).finally(() => { setMissionsLoading(false); });
+  }, [handleLoadError]);
+
+  const fetchVerifications = useCallback(async (token: string) => {
+    return readAllPages<Verification>(async page => {
+        const suffix = page > 1 ? `?page=${page}&limit=100` : "";
+        const res = await axios.get<Verification[] | { items: Verification[] }>(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications${suffix}`, {
+          headers: { Authorization: `Bearer ${token}` }, timeout: 8000
+        });
+        const items = Array.isArray(res.data) ? res.data : res.data.items;
+        if (!Array.isArray(items)) throw new Error("심사 목록 응답 오류");
+        return items;
+      }).then(items => { setVerifications(items); setVerificationsError("");
+    }).catch(err => {
+      setVerificationsError("심사 목록을 불러오지 못했습니다.");
+      handleLoadError(err);
+    }).finally(() => { setVerificationsLoading(false); });
+  }, [handleLoadError]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -74,42 +105,7 @@ export default function AdminMissionPage() {
     // 관리자가 아니면 서버에서 403 에러 등을 반환하며 방어합니다.
     fetchMissions(token);
     fetchVerifications(token);
-  }, [router]);
-
-  const fetchMissions = async (token: string) => {
-    setMissionsLoading(true);
-    try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/admin/list`, {
-        headers: { Authorization: `Bearer ${token}` }, timeout: 8000
-      });
-      const items = res.data.items ?? res.data;
-      if (!Array.isArray(items)) throw new Error("미션 목록 응답 오류");
-      setMissions(items);
-      setMissionsError("");
-    } catch (err) {
-      setMissionsError("미션 목록을 불러오지 못했습니다.");
-      handleLoadError(err);
-    } finally { setMissionsLoading(false); }
-  };
-
-  const fetchVerifications = async (token: string) => {
-    setVerificationsLoading(true);
-    try {
-      setVerifications(await readAllPages<Verification>(async page => {
-        const suffix = page > 1 ? `?page=${page}&limit=100` : "";
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/verifications${suffix}`, {
-          headers: { Authorization: `Bearer ${token}` }, timeout: 8000
-        });
-        const items = res.data.items || res.data;
-        if (!Array.isArray(items)) throw new Error("심사 목록 응답 오류");
-        return items;
-      }));
-      setVerificationsError("");
-    } catch (err) {
-      setVerificationsError("심사 목록을 불러오지 못했습니다.");
-      handleLoadError(err);
-    } finally { setVerificationsLoading(false); }
-  };
+  }, [router, fetchMissions, fetchVerifications]);
 
   const handleCreateMission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,7 +149,7 @@ export default function AdminMissionPage() {
 
   const cancelEdit = () => {
     setEditingId(null); setNewTitle(''); setNewDesc(''); setNewPoints(20);
-    setNewDate(new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]);
+    setNewDate(todayInKorea());
   };
 
   const deleteMission = async (id: number) => {
@@ -201,9 +197,9 @@ export default function AdminMissionPage() {
       setRejectingId(null);
       setRejectReason('');
       fetchVerifications(token!);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      const errorMsg = err.response?.data?.detail || '처리 중 서버 오류가 발생했습니다.';
+      const errorMsg = apiErrorMessage(axios.isAxiosError(err) ? err.response?.data : null, '처리 중 서버 오류가 발생했습니다.');
       showToast(errorMsg, 'error');
     }
   };
@@ -270,7 +266,7 @@ export default function AdminMissionPage() {
               </h2>
               
               {verificationsLoading ? <p role="status">심사 목록을 불러오는 중입니다...</p> : verificationsError ? (
-                <div role="alert" className="seed-callout seed-callout-danger"><p>{verificationsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchVerifications(localStorage.getItem('token') || '')}>다시 불러오기</button></div>
+                <div role="alert" className="seed-callout seed-callout-danger"><p>{verificationsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => { setVerificationsLoading(true); void fetchVerifications(localStorage.getItem('token') || ''); }}>다시 불러오기</button></div>
               ) : verifications.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl">
 
@@ -369,7 +365,7 @@ export default function AdminMissionPage() {
                 <p className="seed-description mb-4">참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정·삭제할 수 없습니다.</p>
                 
                 {missionsLoading ? <p role="status">미션 목록을 불러오는 중입니다...</p> : missionsError ? (
-                  <div role="alert" className="seed-callout seed-callout-danger"><p>{missionsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchMissions(localStorage.getItem('token') || '')}>다시 불러오기</button></div>
+                  <div role="alert" className="seed-callout seed-callout-danger"><p>{missionsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => { setMissionsLoading(true); void fetchMissions(localStorage.getItem('token') || ''); }}>다시 불러오기</button></div>
                 ) : missions.length === 0 ? (
                   <div className="text-center py-12 bg-gray-50 rounded-2xl">
                     <p className="text-sm font-bold text-gray-500">등록된 데일리 미션이 없습니다.</p>

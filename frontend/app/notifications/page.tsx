@@ -16,15 +16,13 @@ export default function NotificationsPage() {
   const fetchNotifications = useCallback(async () => {
     const token = localStorage.getItem("token");
     if (!token) { showToast("로그인이 필요합니다.", "info"); router.replace("/login"); return; }
-    setError(""); setLoading(true);
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+    return fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/my/notifications`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }).then(async response => {
       if (response.status === 401) { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); router.replace("/login"); return; }
       if (!response.ok) throw new Error();
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("알림 응답 오류");
-      setNotifications(rows.filter((row: Notification) => !row.link?.startsWith("/messages?")));
-    } catch { setError("알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); } finally { setLoading(false); }
+      setError(""); setNotifications(rows.filter((row: Notification) => !row.link?.startsWith("/messages?")));
+    }).catch(() => { setError("알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); }).finally(() => { setLoading(false); });
   }, [router, showToast]);
   useEffect(() => { void fetchNotifications(); }, [fetchNotifications]);
   async function openNotification(notification: Notification) {
@@ -48,7 +46,7 @@ export default function NotificationsPage() {
   }
   const unreadCount = notifications.filter(row => !row.is_read).length;
   return <main className="seed-page notifications-page"><header className="board-heading"><ServiceTitle icon="note">내 알림 보관함</ServiceTitle>{!loading && !error && <span className="seed-chip">안 읽은 알림 {unreadCount}개</span>}</header>
-    {error && <Callout tone="error" action={<button type="button" className="seed-button seed-button-secondary" onClick={() => void fetchNotifications()}>다시 불러오기</button>}>{error}</Callout>}
+    {error && <Callout tone="error" action={<button type="button" className="seed-button seed-button-secondary" onClick={() => { setLoading(true); setError(""); void fetchNotifications(); }}>다시 불러오기</button>}>{error}</Callout>}
     <section className="notification-list" aria-label="알림 목록">
       {loading ? <p role="status" className="notification-empty">알림을 불러오고 있습니다.</p> : !notifications.length && !error ? <div className="notification-empty"><strong>도착한 알림이 없습니다</strong><p>활동과 계정에 관한 새로운 소식을 이곳에서 확인할 수 있습니다.</p></div> : notifications.map(row => <button type="button" key={row.id} className={`notification-row${row.is_read ? "" : " notification-unread"}`} disabled={opening === row.id} onClick={() => void openNotification(row)}>
       <span className="notification-read-dot" aria-label={row.is_read ? "읽음" : "읽지 않음"} /><span className="notification-copy"><strong>{row.message}</strong><time dateTime={row.created_at}>{new Date(/Z$|[+-]\d{2}:\d{2}$/.test(row.created_at) ? row.created_at : row.created_at + "Z").toLocaleString("ko-KR")}</time></span>

@@ -2,7 +2,7 @@
 import { can, StaffInfo } from "../../lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useToast } from "../../components/ToastContext";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SupportFrame from "../../components/SupportFrame";
 import { accountRequest, readApiError } from "../../lib/api";
@@ -18,23 +18,23 @@ export default function AdminSupportPage() {
   const [staff, setStaff] = useState<StaffInfo | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true), [listError, setListError] = useState("");
-  const load = async (user = staff) => {
+  const load = useCallback(async (user: StaffInfo | null) => {
     setLoading(true); setListError("");
     try {
       const [tickets, notices] = await Promise.all([can(user, "support.manage") ? accountRequest<Ticket[]>("/support/admin/tickets") : Promise.resolve([]), accountRequest<Notice[]>("/support/notices")]);
       setTickets(tickets); setNotices(notices);
     } catch (error) { setListError((error as Error).message); }
     finally { setLoading(false); }
-  };
+  }, []);
   useEffect(() => { accountRequest<StaffInfo>("/users/me").then(async user => {
     if (!can(user, "support.manage") && !can(user, "notices.manage")) { router.replace("/"); return; } setStaff(user); setTab(can(user, "support.manage") ? "TICKETS" : "NOTICES"); setReady(true); await load(user);
-  }).catch(error => setError(error.message)); }, [router]);
+  }).catch(error => setError(error.message)); }, [router, load]);
   const perform = async (action: () => Promise<void>) => {
     setError(""); setBusy(true); try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
   };
   return <SupportFrame title="고객지원 관리" backHref="/admin" onBack={selected ? () => setSelected(null) : undefined}>
     {error && <p role="alert" className="seed-callout seed-callout-danger mb-6">{error}</p>}
-    {listError && <div role="alert" className="seed-callout seed-callout-danger mb-6">목록을 불러오지 못했습니다. {listError}<button type="button" className="seed-button seed-button-secondary ml-3" disabled={busy || loading} onClick={() => void load()}>다시 불러오기</button></div>}
+    {listError && <div role="alert" className="seed-callout seed-callout-danger mb-6">목록을 불러오지 못했습니다. {listError}<button type="button" className="seed-button seed-button-secondary ml-3" disabled={busy || loading} onClick={() => void load(staff)}>다시 불러오기</button></div>}
     {!ready ? <p role="status">관리자 권한을 확인하고 있습니다...</p> : <>
       {staff?.is_admin && <button type="button" className="seed-button seed-button-secondary mb-6" disabled={busy} onClick={() => void perform(async () => {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/admin/withdrawals/export`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }, signal: AbortSignal.timeout(15000) });
@@ -48,16 +48,16 @@ export default function AdminSupportPage() {
         {selected.replies?.map(row => <article key={row.id} className="support-reply"><strong>관리자 답변</strong><time>{new Date(row.created_at).toLocaleString("ko-KR")}</time><p>{row.content}</p></article>)}
         <form onSubmit={event => { event.preventDefault(); void perform(async () => {
           await accountRequest(`/support/admin/tickets/${selected.id}/replies`, { method: "POST", body: JSON.stringify({ content: reply }) });
-          setReply(""); setSelected(await accountRequest<Ticket>(`/support/tickets/${selected.id}`)); await load();
+          setReply(""); setSelected(await accountRequest<Ticket>(`/support/tickets/${selected.id}`)); await load(staff);
         }); }}><label>답변 작성<textarea required maxLength={10000} rows={6} value={reply} onChange={event => setReply(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-primary">답변 등록</button></form>
-      </section> : <section className="seed-panel account-form">{loading ? <p role="status">문의 내역을 불러오는 중입니다...</p> : !listError && !tickets.length && <p className="seed-description">접수된 문의가 없습니다.</p>}{tickets.map(row => <button type="button" disabled={busy} key={row.id} className="support-menu-row" onClick={() => void perform(async () => { setReply(""); setSelected(await accountRequest<Ticket>(`/support/tickets/${row.id}`)); await load(); })}><div><span className="seed-chip mb-2">{ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{row.nickname} · {inquiryCategories.find(([value]) => value === row.category)?.[1]}</p></div><span aria-hidden="true">›</span></button>)}</section> : <div className="space-y-6">
+      </section> : <section className="seed-panel account-form">{loading ? <p role="status">문의 내역을 불러오는 중입니다...</p> : !listError && !tickets.length && <p className="seed-description">접수된 문의가 없습니다.</p>}{tickets.map(row => <button type="button" disabled={busy} key={row.id} className="support-menu-row" onClick={() => void perform(async () => { setReply(""); setSelected(await accountRequest<Ticket>(`/support/tickets/${row.id}`)); await load(staff); })}><div><span className="seed-chip mb-2">{ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{row.nickname} · {inquiryCategories.find(([value]) => value === row.category)?.[1]}</p></div><span aria-hidden="true">›</span></button>)}</section> : <div className="space-y-6">
         <form className="seed-panel account-form" onSubmit={event => { event.preventDefault(); void perform(async () => {
           await accountRequest(editing ? `/support/admin/notices/${editing}` : "/support/admin/notices", { method: editing ? "PUT" : "POST", body: JSON.stringify({ title, content, pinned }) });
-          setTitle(""); setContent(""); setPinned(false); setEditing(null); await load();
+          setTitle(""); setContent(""); setPinned(false); setEditing(null); await load(staff);
         }); }}><h2>{editing ? "공지사항 수정" : "공지사항 등록"}</h2><label>제목<input required maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label><label>내용<textarea required rows={8} maxLength={10000} value={content} onChange={event => setContent(event.target.value)} /></label>
           <label className="account-checkbox"><input type="checkbox" checked={pinned} onChange={event => setPinned(event.target.checked)} />중요 공지로 상단 고정</label><div className="flex gap-2"><button disabled={busy} className="seed-button seed-button-primary">{editing ? "수정 저장" : "공지 등록"}</button>{editing && <button type="button" className="seed-button seed-button-secondary" onClick={() => { setEditing(null); setTitle(""); setContent(""); setPinned(false); }}>취소</button>}</div>
         </form>
-        <section className="seed-panel account-form"><h2>등록된 플랫폼 공지</h2>{notices.map(row => <article key={row.id} className="account-user-row"><strong>{row.title}</strong><div className="flex gap-2"><button type="button" disabled={busy} className="seed-button seed-button-secondary" onClick={() => { setEditing(row.id); setTitle(row.title); setContent(row.content); setPinned(row.pinned); window.scrollTo({ top: 0, behavior: "smooth" }); }}>수정</button><button type="button" disabled={busy} className="seed-button seed-button-secondary" onClick={async () => { if ((await confirmAction("이 플랫폼 공지사항을 삭제하시겠습니까?", { title: "공지사항 삭제", confirmLabel: "삭제", danger: true }))) void perform(async () => { await accountRequest(`/support/admin/notices/${row.id}`, { method: "DELETE" }); await load(); }); }}>삭제</button></div></article>)}</section>
+        <section className="seed-panel account-form"><h2>등록된 플랫폼 공지</h2>{notices.map(row => <article key={row.id} className="account-user-row"><strong>{row.title}</strong><div className="flex gap-2"><button type="button" disabled={busy} className="seed-button seed-button-secondary" onClick={() => { setEditing(row.id); setTitle(row.title); setContent(row.content); setPinned(row.pinned); window.scrollTo({ top: 0, behavior: "smooth" }); }}>수정</button><button type="button" disabled={busy} className="seed-button seed-button-secondary" onClick={async () => { if ((await confirmAction("이 플랫폼 공지사항을 삭제하시겠습니까?", { title: "공지사항 삭제", confirmLabel: "삭제", danger: true }))) void perform(async () => { await accountRequest(`/support/admin/notices/${row.id}`, { method: "DELETE" }); await load(staff); }); }}>삭제</button></div></article>)}</section>
       </div>}
     </>}
   </SupportFrame>;

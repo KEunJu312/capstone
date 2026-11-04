@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readAllPages, readApiError } from "../lib/api";
@@ -15,7 +16,7 @@ import BackButton from "../components/BackButton";
 import SeedIcon from "../components/SeedIcon";
 import Modal from "../components/Modal";
 import ProfilePhoto from "../components/ProfilePhoto";
-const BarcodeComponent = Barcode as any;
+const BarcodeComponent = Barcode;
 type MyPageTab = "POINTS" | "MY_VOLUNTEERS" | "ADMIN_CERTS" | "POSTS" | "COUPONS" | "FOLLOWED_ISSUES" | "SETTINGS" | "ACCOUNT";
 const asDate = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z");
 const uploadUrl = (path?: string | null) => !path ? "" : /^https?:\/\//.test(path) ? path : `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || ""}/${path.replace(/^\/?(?:static\/)?/, "")}`;
@@ -93,7 +94,7 @@ function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupo
     }, 3000);
 
     return () => { clearInterval(interval); controller.abort(); };
-  }, [coupon.id, coupon.remaining_balance, isFullyUsed, onUpdate]);
+  }, [coupon.id, coupon.remaining_balance, coupon.is_used, isFullyUsed, onUpdate]);
 
   const barcodeValue = `CPN-${coupon.user_id}-${coupon.id}`;
 
@@ -176,10 +177,8 @@ export default function MyPage() {
     }
     const headers = { Authorization: `Bearer ${token}` };
 
-    try {
+    return fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers, signal: AbortSignal.timeout(8000) }).then(async infoRes => {
       setLoadError(null);
-      setIsRefreshing(true);
-      const infoRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers, signal: AbortSignal.timeout(8000) });
 
       //  1. 만료되거나 유효하지 않은 토큰(401) 처리 -> 토큰 삭제 후 로그인 이동
       if (infoRes.status === 401) {
@@ -233,10 +232,10 @@ export default function MyPage() {
         ...(isAdminUser ? [load("/users/admin/certifications", "인증 심사", "ADMIN_CERTS", setAdminCerts)] : []),
       ]);
       setSectionErrors(failed);
-    } catch (err) {
+    }).catch(err => {
       console.error(err);
       setLoadError("서버 응답이 지연되거나 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
-    } finally { setIsRefreshing(false); }
+    }).finally(() => { setIsRefreshing(false); });
   }, [router, showToast]);
 
   useEffect(() => { fetchMyData(); }, [fetchMyData]);
@@ -306,7 +305,7 @@ export default function MyPage() {
       } else {
         showToast(data.detail || "닉네임 변경에 실패했습니다.", "error");
       }
-    } catch (err) {
+    } catch {
       showToast("서버와 통신 중 오류가 발생했습니다.", "error");
     } finally {
       setIsUpdatingNickname(false);
@@ -439,7 +438,7 @@ export default function MyPage() {
       <p className="text-red-600 font-semibold text-lg mb-2"> 연결 오류</p>
       <p className="text-gray-600 font-medium text-sm mb-6">{loadError}</p>
       <div className="flex gap-3">
-        <button onClick={fetchMyData} className="bg-[#1D52C9] text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-[#1742A4] transition">다시 시도</button>
+        <button onClick={() => { setIsRefreshing(true); setLoadError(null); void fetchMyData(); }} className="bg-[#1D52C9] text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-[#1742A4] transition">다시 시도</button>
         <Link href="/" className="bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-300 transition">홈으로 이동</Link>
       </div>
     </div>
@@ -475,7 +474,7 @@ export default function MyPage() {
             <section className="mypage-menu-card">
               <header className="mypage-profile-heading"><h2>내 정보</h2><button type="button" className="mypage-logout" onClick={handleLogout}>로그아웃</button></header>
               <div className="mypage-identity">
-                <span className="mypage-avatar">{myInfo.profile_image_url ? <img src={uploadUrl(myInfo.profile_image_url)} alt="내 프로필" /> : <SeedIcon name="profile" />}</span>
+                <span className="mypage-avatar">{myInfo.profile_image_url ? <Image unoptimized width={64} height={64} src={uploadUrl(myInfo.profile_image_url)} alt="내 프로필" /> : <SeedIcon name="profile" />}</span>
                 <div className="min-w-0"><strong>{myInfo.nickname || (myInfo.email ? myInfo.email.split('@')[0] : '동네 이웃')}</strong>
                   <p>{myInfo.email || '소셜 연동 계정'}</p>
                 </div>
@@ -516,7 +515,7 @@ export default function MyPage() {
           </aside>
           <section ref={contentRef} id="mypage-content" className="mypage-content space-y-6" aria-label="선택한 내역">
             <button type="button" className="mypage-back-menu" onClick={() => document.querySelector(".mypage-sidebar")?.scrollIntoView({ behavior: "smooth", block: "start" })}>← 계정 메뉴로 돌아가기</button>
-            {sectionErrors[activeTab] && <div className="seed-callout seed-callout-danger" role="status"><p>{sectionErrors[activeTab]}</p><button type="button" disabled={isRefreshing} onClick={fetchMyData} className="seed-button seed-button-secondary mt-3">다시 불러오기</button></div>}
+            {sectionErrors[activeTab] && <div className="seed-callout seed-callout-danger" role="status"><p>{sectionErrors[activeTab]}</p><button type="button" disabled={isRefreshing} onClick={() => { setIsRefreshing(true); setLoadError(null); void fetchMyData(); }} className="seed-button seed-button-secondary mt-3">다시 불러오기</button></div>}
 
           {isRefreshing && <p role="status" className="text-sm text-gray-500">내역을 불러오는 중입니다...</p>}
           {/* 나의 봉사 */}
@@ -567,7 +566,7 @@ export default function MyPage() {
                           {app.cert_status && app.cert_status !== 'REJECTED' && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
                               {app.cert_image_url && <CertificationImage src={uploadUrl(app.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(app.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
-                              <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{app.cert_content}"</p></div>
+                              <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{app.cert_content}&quot;</p></div>
                             </div>
                           )}
 
@@ -638,7 +637,7 @@ export default function MyPage() {
                               {vol.cert_image_url && <CertificationImage src={uploadUrl(vol.cert_image_url)} onClick={() => setPreviewImg(uploadUrl(vol.cert_image_url))} className="w-20 h-20 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition shadow-sm shrink-0" />}
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs text-gray-500 font-bold mb-1">제출한 보고서</p>
-                                <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">"{vol.cert_content}"</p>
+                                <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{vol.cert_content}&quot;</p>
                               </div>
                             </div>
                           )}
@@ -701,7 +700,7 @@ export default function MyPage() {
                             <p className="text-[11px] text-gray-500 font-semibold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
                               {adminCertTab === "REPORTS" ? "주최자" : "참여자"} [{cert.user_email || '동네 이웃'}] 님의 제출 내용
                             </p>
-                            <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">"{cert.content}"</p>
+                            <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">&quot;{cert.content}&quot;</p>
                             <p className="text-xs font-bold text-gray-400 mt-3">{asDate(cert.created_at).toLocaleString('ko-KR')}</p>
                           </div>
                           <div className="mt-5 flex gap-2 justify-end pt-4 border-t border-gray-100">
@@ -752,7 +751,7 @@ export default function MyPage() {
                   <div key={coupon.id} className={`p-6 rounded-2xl shadow-sm border flex flex-col justify-between ${coupon.is_used ? 'bg-gray-50 opacity-70 border-gray-200' : 'bg-white border-blue-200 hover:shadow-md transition-shadow'}`}>
                     <div className="flex gap-4 items-start">
                       {coupon.image_url ? (
-                        <img 
+                        <Image unoptimized width={64} height={64} 
                           src={uploadUrl(coupon.image_url)}
                           alt={coupon.name} 
                           className="w-16 h-16 rounded-2xl object-cover shadow-sm border border-gray-100 shrink-0 bg-white" 
@@ -846,7 +845,7 @@ export default function MyPage() {
                 <ul className="space-y-4">
                   {myComments.map(comment => (
                     <li key={comment.id} className="p-5 border border-gray-100 bg-white rounded-2xl hover:border-blue-300 hover:shadow-md transition-all cursor-pointer group" role="link" tabIndex={0} onKeyDown={event => { if (event.key === "Enter") router.push(`/posts/${comment.post_id}`); }} onClick={() => router.push(`/posts/${comment.post_id}`)}>
-                      <p className="text-sm font-medium text-gray-800 line-clamp-2 mb-3 bg-gray-50 p-3 rounded-xl border border-gray-100 group-hover:border-blue-100 transition-colors">"{comment.content}"</p>
+                      <p className="text-sm font-medium text-gray-800 line-clamp-2 mb-3 bg-gray-50 p-3 rounded-xl border border-gray-100 group-hover:border-blue-100 transition-colors">&quot;{comment.content}&quot;</p>
                       <div className="flex flex-col sm:flex-row justify-between sm:items-center text-[11px] gap-2">
                         <span className="text-gray-500 truncate font-bold bg-gray-100 px-2 py-1 rounded-md">원문: {comment.post_title}</span>
                         <span className="text-gray-400 font-bold shrink-0">{asDate(comment.created_at).toLocaleString('ko-KR')}</span>

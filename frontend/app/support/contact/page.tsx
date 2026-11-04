@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SupportFrame from "../../components/SupportFrame";
 import { accountRequest } from "../../lib/api";
@@ -12,21 +12,20 @@ export default function ContactPage() {
   const [category, setCategory] = useState(""), [title, setTitle] = useState(""), [content, setContent] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [loading, setLoading] = useState(true), [listError, setListError] = useState("");
-  const load = () => accountRequest<Ticket[]>("/support/tickets")
+  const load = useCallback(() => accountRequest<Ticket[]>("/support/tickets")
     .then(rows => { setRows(rows); setListError(""); })
     .catch(error => setListError(error.message))
-    .finally(() => setLoading(false));
-  const open = async (id: number) => {
-    setError(""); setBusy(true);
-    try { setSelected(await accountRequest<Ticket>(`/support/tickets/${id}`)); setTab("HISTORY"); await load(); }
-    catch (error) { setError((error as Error).message); } finally { setBusy(false); }
-  };
+    .finally(() => setLoading(false)), []);
+  const open = useCallback(async (id: number) => {
+    return accountRequest<Ticket>(`/support/tickets/${id}`).then(async ticket => { setSelected(ticket); setTab("HISTORY"); setError(""); await load(); })
+      .catch((error: Error) => setError(error.message)).finally(() => setBusy(false));
+  }, [load]);
   useEffect(() => {
     if (!localStorage.getItem("token")) { router.replace("/login"); return; }
     void load();
     const id = new URLSearchParams(window.location.search).get("ticket");
     if (id && /^\d+$/.test(id)) void open(Number(id));
-  }, [router]);
+  }, [router, load, open]);
   return <SupportFrame title="고객센터" onBack={() => selected ? setSelected(null) : router.push("/support")}>
     <div className="seed-tabs mb-6" role="group" aria-label="고객센터 메뉴"><button type="button" aria-pressed={tab === "FORM"} onClick={() => { setTab("FORM"); setSelected(null); }}>문의하기</button><button type="button" aria-pressed={tab === "HISTORY"} onClick={() => { setTab("HISTORY"); setSelected(null); }}>문의 내역 {rows.some(row => row.unread) && <span className="seed-chip">새 답변</span>}</button></div>
     {error && <p role="alert" className="seed-callout seed-callout-danger mb-6">{error}</p>}

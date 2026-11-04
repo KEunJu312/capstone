@@ -1,13 +1,16 @@
 "use client";
+import Image from "next/image";
 
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useState, useEffect, useRef } from "react";
 import { accountRequest } from "../lib/api";
 import { prepareLoginHistory } from "../lib/loginHistory";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
 
 export default function LoginPage() {
+  const router = useRouter();
   const handled = useRef(false);
   const { showToast } = useToast();
 
@@ -30,7 +33,8 @@ export default function LoginPage() {
         const data = await res.json();
         localStorage.setItem("token", data.access_token);
         showToast("로그인되었습니다.", "success");
-        window.location.href = "/";
+        window.dispatchEvent(new Event("auth-changed"));
+        router.replace("/");
       } else {
         //  500 에러 등으로 JSON 파싱이 실패해도 앱이 뻗지 않도록 방어
         const errorData = await res.json().catch(() => null);
@@ -40,7 +44,7 @@ export default function LoginPage() {
           showToast(errorData?.message || (typeof errorData?.detail === "string" ? errorData.detail : "이메일 또는 비밀번호를 확인해주세요."), "error");
         }
       }
-    } catch (error) {
+    } catch {
       showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setLoading(false);
@@ -49,7 +53,7 @@ export default function LoginPage() {
 
   const handleOAuthLogin = (provider: string) => {
     const endpoint = provider === '카카오' ? '/auth/kakao/login' : '/auth/naver/login';
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
+    window.location.assign(new URL(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`));
   };
   
   useEffect(() => {
@@ -63,6 +67,7 @@ export default function LoginPage() {
       ? "소셜 로그인 설정을 확인 중입니다. 잠시 후 다시 시도해 주세요."
       : "소셜 로그인이 취소되었거나 만료되었습니다. 다시 시도해 주세요.", "error");
     if (code || ticket) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- A one-time provider redirect starts session exchange after mount.
       setLoading(true);
       accountRequest<{ access_token: string }>(code ? "/auth/social/exchange" : "/auth/social/session", { method: "POST", credentials: "include", body: JSON.stringify(code ? { code } : { ticket }) })
         .then(data => { localStorage.setItem("token", data.access_token); window.dispatchEvent(new Event("auth-changed")); window.location.replace("/"); })
@@ -80,7 +85,7 @@ export default function LoginPage() {
         <div className="hidden md:flex md:w-1/2 bg-[#E8F3FF] text-[#1C2D42] p-12 flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <img src="/MoyeoYong.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
+              <Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
               <h1 className="text-3xl font-black">모여용</h1>
             </div>
             <h2 className="text-2xl font-bold mb-6 leading-snug">
@@ -107,7 +112,7 @@ export default function LoginPage() {
           
           <div className="md:hidden text-center mb-8 mt-4">
             <div className="flex justify-center items-center gap-2 mb-2">
-              <img src="/MoyeoYong.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
+              <Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
               <h1 className="text-2xl font-black text-[#1D52C9]">모여용</h1>
             </div>
             <p className="text-gray-500 text-sm font-medium">우리 동네를 더 가깝게</p>
