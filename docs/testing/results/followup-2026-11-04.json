@@ -1,0 +1,244 @@
+{
+  "fix_commit": "386626ee312445ad12ed0b38951b543799c94ed6",
+  "source_capture": {
+    "application_fingerprint": "54eb225407a7d031a46109969b6101601a8e65df10abc776fae1eab78c799268",
+    "commit": "6b51d92fc2554869703aedd698d300baa91dbcdf",
+    "captured_at": "2026-11-04T08:41:28.856665+00:00"
+  },
+  "automated": {
+    "postgresql": 436,
+    "sqlite": 10,
+    "jest": 177,
+    "total": 623,
+    "status": "passed"
+  },
+  "typecheck": "passed",
+  "production_build": "passed",
+  "browser": {
+    "started": "2026-11-04T08:46:39.216Z",
+    "cases": [
+      {
+        "id": "NEW-08",
+        "issue": 124,
+        "checks": [
+          {
+            "width": 1280,
+            "apiTimestamp": "2026-11-04T14:59:00+00:00",
+            "expected": "2026. 11. 4.",
+            "actual": "2026. 11. 4."
+          },
+          {
+            "width": 1280,
+            "apiTimestamp": "2026-11-04T15:00:00+00:00",
+            "expected": "2026. 11. 5.",
+            "actual": "2026. 11. 5."
+          },
+          {
+            "width": 1280,
+            "apiTimestamp": "2026-11-04T15:30:00+00:00",
+            "expected": "2026. 11. 5.",
+            "actual": "2026. 11. 5."
+          },
+          {
+            "width": 1280,
+            "apiTimestamp": "2026-12-31T15:00:00+00:00",
+            "expected": "2027. 1. 1.",
+            "actual": "2027. 1. 1."
+          },
+          {
+            "width": 390,
+            "apiTimestamp": "2026-11-04T14:59:00+00:00",
+            "expected": "2026. 11. 4.",
+            "actual": "2026. 11. 4."
+          },
+          {
+            "width": 390,
+            "apiTimestamp": "2026-11-04T15:00:00+00:00",
+            "expected": "2026. 11. 5.",
+            "actual": "2026. 11. 5."
+          },
+          {
+            "width": 390,
+            "apiTimestamp": "2026-11-04T15:30:00+00:00",
+            "expected": "2026. 11. 5.",
+            "actual": "2026. 11. 5."
+          },
+          {
+            "width": 390,
+            "apiTimestamp": "2026-12-31T15:00:00+00:00",
+            "expected": "2027. 1. 1.",
+            "actual": "2027. 1. 1."
+          }
+        ],
+        "screenshots": [
+          "notice-fixed-1280.png",
+          "notice-fixed-390.png"
+        ],
+        "status": "passed",
+        "finished": "2026-11-04T08:46:43.911Z"
+      },
+      {
+        "id": "NEW-09",
+        "issue": 125,
+        "checks": [
+          {
+            "width": 1280,
+            "injectedStatus": 503,
+            "errorCardVisible": true,
+            "realApiRecovered": true
+          },
+          {
+            "width": 390,
+            "injectedStatus": 503,
+            "errorCardVisible": true,
+            "realApiRecovered": true
+          }
+        ],
+        "screenshots": [
+          "home-error-1280.png",
+          "home-recovered-1280.png",
+          "home-error-390.png",
+          "home-recovered-390.png"
+        ],
+        "status": "passed",
+        "finished": "2026-11-04T08:46:47.522Z"
+      }
+    ],
+    "newBugs": [
+      {
+        "id": "NEW-10",
+        "status": "reproduced-unfixed",
+        "injectedStatus": 503,
+        "actualNoticesInDatabase": 4,
+        "errorVisible": true,
+        "emptyNoticeVisible": true,
+        "screenshots": [
+          "new-10-notice-error-empty.png"
+        ],
+        "observed_at": "2026-11-04T08:46:48.082Z"
+      }
+    ],
+    "finished": "2026-11-04T08:46:48.083Z"
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "base_commit": "6b51d92fc2554869703aedd698d300baa91dbcdf",
+    "reviewed_commit": "386626ee312445ad12ed0b38951b543799c94ed6",
+    "verdict": "Ship issues 124/125; NEW-10 deliberately deferred",
+    "external_analyzer": false
+  },
+  "cleanup": "verified: isolated schema and temporary credentials removed; local server ports closed",
+  "deployment": {
+    "run_id": 41802341430,
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/41802341430",
+    "commit": "386626ee312445ad12ed0b38951b543799c94ed6",
+    "deployed_commit": "386626ee312445ad12ed0b38951b543799c94ed6",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 126480897095,
+        "name": "backend",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T08:51:11Z"
+      },
+      {
+        "id": 126480897299,
+        "name": "frontend",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T08:50:12Z"
+      },
+      {
+        "id": 126482034180,
+        "name": "package",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T08:53:34Z"
+      },
+      {
+        "id": 126483062919,
+        "name": "deploy",
+        "conclusion": "success",
+        "completed_at": "2026-11-04T08:57:11Z"
+      }
+    ],
+    "deployment_success_marker_verified": true,
+    "deployment_markers": [
+      "DEPLOYMENT_STAGE validate-release",
+      "DEPLOYMENT_STAGE load-images",
+      "DEPLOYMENT_STAGE verify-images",
+      "DEPLOYMENT_STAGE validate-runtime",
+      "DEPLOYMENT_STAGE verify-storage",
+      "DEPLOYMENT_STAGE backup-and-migrate",
+      "DEPLOYMENT_STAGE start-services",
+      "DEPLOYMENT_STAGE health-check",
+      "DEPLOYMENT_STAGE verify-runtime",
+      "DEPLOYMENT_SUCCESS 386626ee312445ad12ed0b38951b543799c94ed6"
+    ],
+    "automated_tests": {
+      "postgresql": 436,
+      "sqlite": 10,
+      "jest": 177,
+      "operations_mocked_cli": 23,
+      "total": 646
+    },
+    "operations_checked_at_kst": "2026-11-04 17:51:06"
+  },
+  "github_issues": [
+    124,
+    125
+  ],
+  "not_checked": [
+    "production writes",
+    "real identity providers",
+    "real map provider"
+  ],
+  "production_readonly": {
+    "checked_at": "2026-11-04T08:57:56.873716+00:00",
+    "method": "unauthenticated GET only; no production writes",
+    "results": [
+      {
+        "url": "https://moyeoyong.me/",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/login",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/volunteers",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/shop",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/support/notices",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/missions",
+        "status": 200
+      },
+      {
+        "url": "https://moyeoyong.me/messages",
+        "status": 200
+      },
+      {
+        "url": "https://api.moyeoyong.me/support/notices",
+        "status": 200,
+        "notice_count": 1,
+        "utc_offsets_verified": true
+      },
+      {
+        "url": "https://api.moyeoyong.me/health/ready",
+        "status": 200,
+        "ready": true
+      }
+    ]
+  },
+  "issue_publication": "pending screenshots publication; issues stay open until completed"
+}
