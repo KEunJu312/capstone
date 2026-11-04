@@ -233,5 +233,16 @@
       }
     ]
   },
-  "issue_publication": "pending screenshot publication and final issue update"
+  "issue_publication": {
+    "number": 126,
+    "state": "closed",
+    "state_reason": "completed",
+    "url": "https://github.com/KEunJu312/capstone/issues/126",
+    "updated_at": "2026-11-04T09:34:29Z",
+    "sections": 9,
+    "screenshot_count": 4,
+    "screenshots_commit": "4cf0b169b6ccbb05e43b26397326b6c1c4b27fc5",
+    "body_roundtrip_verified": true,
+    "original_sections_1_to_6_preserved": true
+  }
 }
