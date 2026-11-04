@@ -31,8 +31,8 @@ function options(url: string, config: AxiosRequestConfig = {}): AxiosRequestConf
 
 export const browserAxios = {
   isAxiosError: axios.isAxiosError,
-  get: <T = any>(url: string, config?: AxiosRequestConfig) => axios.get<T>(url, options(url, config)),
-  post: <T = any>(url: string, data?: unknown, config?: AxiosRequestConfig) => axios.post<T>(url, data, options(url, config)),
-  put: <T = any>(url: string, data?: unknown, config?: AxiosRequestConfig) => axios.put<T>(url, data, options(url, config)),
-  delete: <T = any>(url: string, config?: AxiosRequestConfig) => axios.delete<T>(url, options(url, config)),
+  get: <T = unknown>(url: string, config?: AxiosRequestConfig) => axios.get<T>(url, options(url, config)),
+  post: <T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig) => axios.post<T>(url, data, options(url, config)),
+  put: <T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig) => axios.put<T>(url, data, options(url, config)),
+  delete: <T = unknown>(url: string, config?: AxiosRequestConfig) => axios.delete<T>(url, options(url, config)),
 };

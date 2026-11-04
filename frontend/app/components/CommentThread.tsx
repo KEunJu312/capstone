@@ -30,10 +30,11 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
     finally { if (!controller.signal.aborted) setLoading(false); }
   }, [id, kind]);
   useEffect(() => {
-    const reset = () => { scope.current++; setReply(null); setContent(""); setReplyContent(""); setData(null); setPage(1); setBusy(false); void load(1); };
+    const currentScope = scope;
+    const reset = () => { currentScope.current++; setReply(null); setContent(""); setReplyContent(""); setData(null); setPage(1); setBusy(false); void load(1); };
     reset();
     window.addEventListener("auth-changed", reset);
-    return () => { scope.current++; active.current?.abort(); window.removeEventListener("auth-changed", reset); };
+    return () => { currentScope.current++; active.current?.abort(); window.removeEventListener("auth-changed", reset); };
   }, [load]);
   async function submit(e: React.FormEvent, target: Comment | null) {
     const draft = target ? replyContent : content;

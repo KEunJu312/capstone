@@ -25,8 +25,9 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
   const [emailMessage, setEmailMessage] = useState("");
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
-  const [adminDistrict, setAdminDistrict] = useState("기흥구");
-  useEffect(() => { setAdminDistrict(info.region_name?.match(/기흥구|수지구|처인구/)?.[0] || "기흥구"); }, [info.region_name]);
+  const [districtChoice, setDistrictChoice] = useState<{ region: string | undefined; district: string } | null>(null);
+  const adminDistrict = districtChoice && districtChoice.region === info.region_name ? districtChoice.district : info.region_name?.match(/기흥구|수지구|처인구/)?.[0] || "기흥구";
+  const setAdminDistrict = (district: string) => setDistrictChoice({ region: info.region_name, district });
   useEffect(() => { accountRequest<Options>("/account/verification-options").then(setOptions).catch(error => setError(error.message)); }, []);
   const perform = async (action: () => Promise<void>, email = false) => {
     setBusy(true); setError(""); setMessage(""); setEmailMessage(""); setEmailError("");

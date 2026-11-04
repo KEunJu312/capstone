@@ -23,7 +23,7 @@ export default function CommunityDragon() {
         } else {
           setFailed(true);
         }
-      } catch (error) {
+      } catch {
         setFailed(true);
       } finally {
         setIsLoading(false);

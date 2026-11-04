@@ -9,6 +9,13 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-*/**",
+    ".playwright-test-results/**",
+    "playwright-report/**",
+    "test-results/**",
+    "coverage/**",
+    "android/**",
+    "tmp/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

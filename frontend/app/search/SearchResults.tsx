@@ -19,12 +19,12 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export default function SearchResults({ query, page }: { query: string; page: number }) {
-  const [results, setResults] = useState<PromiseSettledResult<Group>[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<{ query: string; page: number; results: PromiseSettledResult<Group>[] } | null>(null);
+  const loading = response?.query !== query || response?.page !== page;
+  const results = loading ? [] : response.results;
   const categories = ["동네 소식", "지역 참여", "포인트 상점"];
   useEffect(() => {
     let active = true;
-    setLoading(true);
     const load = async () => {
       const search = new URLSearchParams({ search: query, page: String(page), city: "용인시" });
       const regions = query ? await get<{ id: number; name: string }[]>("/regions").catch(() => []) : [];
@@ -49,7 +49,7 @@ export default function SearchResults({ query, page }: { query: string; page: nu
           };
         }),
       ]) : [];
-      if (active) { setResults(loaded); setLoading(false); }
+      if (active) { setResponse({ query, page, results: loaded }); }
     };
     void load();
     return () => { active = false; };

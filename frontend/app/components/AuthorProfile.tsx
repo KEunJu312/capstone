@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import SeedIcon from "./SeedIcon";
 
@@ -12,7 +13,7 @@ export default function AuthorProfile({ nickname, photo, label = "작성자", de
   return <div className="detail-author-profile" role="group" aria-label={label}>
     <span className="mypage-avatar detail-author-avatar">
       {src && src !== failedSrc
-        ? <img src={src} alt="프로필 사진" width={40} height={40} onError={() => setFailedSrc(src)} />
+        ? <Image unoptimized src={src} alt="프로필 사진" width={40} height={40} onError={() => setFailedSrc(src)} />
         : <SeedIcon name="profile" />}
     </span>
     <span className="detail-author-copy">{label === "주최자" && <span className="detail-author-label">주최자</span>}

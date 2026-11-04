@@ -14,23 +14,23 @@ export default function NewsBoard({ region }: { region: RegionFilter }) {
   const [edition, setEdition] = useState<Edition | null>(null), [open, setOpen] = useState<number | null>(null);
   const [signedIn, setSignedIn] = useState(false), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const active = useRef<AbortController | null>(null);
-  const load = useCallback(async (clear = false) => {
+  const [previousDistrict, setPreviousDistrict] = useState(district);
+  if (previousDistrict !== district) { setPreviousDistrict(district); setEdition(null); setOpen(null); setBusy(false); setLoading(true); setError(""); }
+  const load = useCallback((initialArticle?: number | null) => {
     active.current?.abort(); const controller = new AbortController(); active.current = controller;
-    if (clear) setEdition(null); setLoading(true); setError(""); setSignedIn(Boolean(localStorage.getItem("token")));
-    if (clear) setBusy(false);
-    try {
-      const data = await accountRequest<Edition>(`/news/board${district ? `?district=${encodeURIComponent(district)}` : ""}`, { signal: controller.signal });
+    const token = localStorage.getItem("token");
+    return accountRequest<Edition>(`/news/board${district ? `?district=${encodeURIComponent(district)}` : ""}`, { signal: controller.signal }).then(data => {
       if (!Array.isArray(data.items)) throw new Error("뉴스 응답을 확인하지 못했습니다.");
       if (!controller.signal.aborted) {
-        setEdition(data);
-        setOpen(current => current && data.items.some(a => a.id === current) ? current : null);
+        setEdition(data); setError(""); setSignedIn(Boolean(token));
+        setOpen(current => { const candidate = initialArticle === undefined ? current : initialArticle; return candidate && data.items.some(a => a.id === candidate) ? candidate : null; });
       }
-    } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); }
-    finally { if (!controller.signal.aborted) setLoading(false); }
+    }).catch((e: Error) => { if (!controller.signal.aborted) setError(e.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
   }, [district]);
   useEffect(() => {
-    setOpen(Number(new URLSearchParams(window.location.search).get("article")) || null); void load(true);
-    const reset = () => { setOpen(null); void load(true); };
+    void load(Number(new URLSearchParams(window.location.search).get("article")) || null);
+    const reset = () => { setEdition(null); setOpen(null); setBusy(false); setLoading(true); setError(""); setSignedIn(false); void load(); };
     window.addEventListener("auth-changed", reset);
     return () => { active.current?.abort(); window.removeEventListener("auth-changed", reset); };
   }, [load]);
@@ -59,7 +59,7 @@ export default function NewsBoard({ region }: { region: RegionFilter }) {
       <h2>오늘의 뉴스</h2><p className="seed-description">매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.</p>
       {edition?.delayed && <p role="status">수집이 지연되어 이전 뉴스를 표시합니다.</p>}
     </div>
-    {error && <p role="alert">{error} <button className="account-text-link" onClick={() => load()}>목록 새로고침</button></p>}
+    {error && <p role="alert">{error} <button className="account-text-link" onClick={() => { setLoading(true); setError(""); void load(); }}>목록 새로고침</button></p>}
     {loading && <p role="status">뉴스를 불러오는 중입니다.</p>}
     {edition?.items.map(article => <article key={article.id} className="news-card block p-6 rounded-2xl shadow-sm border border-gray-100 bg-white transition-all hover:border-blue-300">
       <button type="button" className="news-open" aria-expanded={open === article.id} aria-controls={`news-${article.id}`} onClick={() => setOpen(open === article.id ? null : article.id)}><NewsPreview article={article} expanded={open === article.id} /></button>

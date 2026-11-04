@@ -31,8 +31,8 @@ test("security CSP blocks injected HTML scripts and event handlers while login h
     return route.continue();
   });
   await page.goto("/login", { waitUntil: "networkidle" });
-  expect(await page.evaluate(() => (window as any).__xssScript)).toBeUndefined();
-  expect(await page.evaluate(() => (window as any).__xssHandler)).toBeUndefined();
+  expect(await page.evaluate(() => (window as Window & { __xssScript?: boolean }).__xssScript)).toBeUndefined();
+  expect(await page.evaluate(() => (window as Window & { __xssHandler?: boolean }).__xssHandler)).toBeUndefined();
   const input = page.locator('input[type="email"]');
   await input.fill("local-test@example.invalid");
   await expect(input).toHaveValue("local-test@example.invalid");

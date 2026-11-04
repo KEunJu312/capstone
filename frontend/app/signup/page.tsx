@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ export default function SignupPage() {
         const draft = JSON.parse(sessionStorage.getItem("signup-draft") || "null");
         const identity = JSON.parse(sessionStorage.getItem("signup-identity-result") || "null");
         if (draft && draft.expiresAt > Date.now()) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the expiring browser draft after an external identity redirect.
           setEmail(draft.email || ""); setEmailTicket(draft.emailTicket || ""); setNickname(draft.nickname || "");
           setRegion(draft.region || ""); setTerms(draft.terms === true); setPrivacy(draft.privacy === true);
           ticket = draft.social?.ticket || null;
@@ -78,7 +80,7 @@ export default function SignupPage() {
     sessionStorage.removeItem("signup-draft"); sessionStorage.removeItem("signup-identity-result");
   }
   return <main className="auth-page"><section className="seed-panel auth-card account-form">
-    <Link href="/" className="auth-brand"><img src="/MoyeoYong.png" alt="모여용 홈" /></Link>
+    <Link href="/" className="auth-brand"><Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 홈" /></Link>
     <header><p className="auth-eyebrow">우리 동네를 더 가깝게</p><h1>{done ? "가입을 완료했습니다" : "회원가입"}</h1><p className="seed-description">{done ? "게시물 작성과 지역 활동을 시작하기 전에 계정 정보에서 거주 지역 인증을 완료해 주세요." : social ? `${social.provider === "KAKAO" ? "카카오" : "네이버"} 계정으로 모여용을 시작하세요.` : "사용할 이메일을 확인하고 내 동네를 선택해 주세요."}</p></header>
     {loading ? <p role="status">가입 정보를 확인하고 있습니다.</p> : done ? <Link href={social ? "/mypage?tab=ACCOUNT" : "/login"} className="seed-button seed-button-primary">{social ? "계정 인증하러 가기" : "로그인하기"}</Link> : <>
       <SignupConsent terms={terms} privacy={privacy} onTerms={setTerms} onPrivacy={setPrivacy} />

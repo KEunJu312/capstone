@@ -3,6 +3,7 @@ import NewsBoard from "../components/NewsBoard";
 import CommentThread from "../components/CommentThread";
 import { accountRequest } from "../lib/api";
 import { renderWithToast } from "../testUtils";
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
 const article = { id:1, title:"용인시 문화 안내", description:"요약", link:"https://example.test/1", source:"example.test", published_at:"2026-11-03T00:00:00Z", region:"용인시", like_count:0,  comment_count:0, reaction:null };

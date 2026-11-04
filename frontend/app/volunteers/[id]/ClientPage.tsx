@@ -1,4 +1,5 @@
 "use client";
+import type {} from "../../lib/kakao-map";
 import CommentThread from "../../components/CommentThread";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -50,7 +51,8 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const [isApplied, setIsApplied] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | 0>(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [detailError, setDetailError] = useState("");
+  const [requestError, setDetailError] = useState("");
+  const detailError = !volunteerId || !/^\d+$/.test(volunteerId) ? "유효하지 않은 상세 주소입니다." : requestError;
 
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", content: "", location: "", capacity: 0, start_date: "", end_date: "" });
@@ -86,10 +88,10 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           setIsApplied(statusData.is_applied);
         } catch { showToast("신청 현황을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.", "info"); }
       }
-    } catch (err: any) {
+    } catch (err) {
       setDetailError(err instanceof Error ? err.message : "활동을 불러오지 못했습니다.");
     }
-  }, [volunteerId, router, showToast]);
+  }, [volunteerId, showToast]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -100,7 +102,6 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
     }
 
     if (!volunteerId || !/^\d+$/.test(volunteerId)) {
-      setDetailError("유효하지 않은 상세 주소입니다.");
       return;
     }
 
@@ -118,9 +119,8 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const initMap = useCallback(() => {
     if (!volunteer || isEditing) return;
 
-    const { kakao } = window as any;
+    const { kakao } = window;
     if (!kakao || !kakao.maps) {
-      setMapError(" 카카오 지도를 불러오지 못했습니다. 카카오 플랫폼 주소 등록을 확인해주세요.");
       return;
     }
 
@@ -138,9 +138,9 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       }
       const ps = new kakao.maps.services.Places();
 
-      ps.keywordSearch(volunteer.location_address || volunteer.location, (data: any, status: any) => {
+      ps.keywordSearch(volunteer.location_address || volunteer.location, (data, status) => {
         if (status === kakao.maps.services.Status.OK) {
-          const coords = new kakao.maps.LatLng(data[0].y, data[0].x);
+          const coords = new kakao.maps.LatLng(Number(data[0].y), Number(data[0].x));
           new kakao.maps.Marker({ map: map, position: coords });
           map.setCenter(coords);
           setMapError(null);
@@ -153,7 +153,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
   //  volunteer 데이터가 변경될 때마다 지도 렌더링 시도
   useEffect(() => {
-    if ((window as any).kakao && (window as any).kakao.maps) {
+    if (window.kakao?.maps) {
       initMap();
     }
   }, [volunteer, initMap]);

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SupportFrame from "../../components/SupportFrame";
 import { accountRequest } from "../../lib/api";
@@ -12,21 +12,20 @@ export default function ContactPage() {
   const [category, setCategory] = useState(""), [title, setTitle] = useState(""), [content, setContent] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [loading, setLoading] = useState(true), [listError, setListError] = useState("");
-  const load = () => accountRequest<Ticket[]>("/support/tickets")
+  const load = useCallback(() => accountRequest<Ticket[]>("/support/tickets")
     .then(rows => { setRows(rows); setListError(""); })
     .catch(error => setListError(error.message))
-    .finally(() => setLoading(false));
-  const open = async (id: number) => {
-    setError(""); setBusy(true);
-    try { setSelected(await accountRequest<Ticket>(`/support/tickets/${id}`)); setTab("HISTORY"); await load(); }
-    catch (error) { setError((error as Error).message); } finally { setBusy(false); }
-  };
+    .finally(() => setLoading(false)), []);
+  const open = useCallback(async (id: number) => {
+    return accountRequest<Ticket>(`/support/tickets/${id}`).then(async ticket => { setSelected(ticket); setTab("HISTORY"); setError(""); await load(); })
+      .catch((error: Error) => setError(error.message)).finally(() => setBusy(false));
+  }, [load]);
   useEffect(() => {
     if (!localStorage.getItem("token")) { router.replace("/login"); return; }
     void load();
     const id = new URLSearchParams(window.location.search).get("ticket");
     if (id && /^\d+$/.test(id)) void open(Number(id));
-  }, [router]);
+  }, [router, load, open]);
   return <SupportFrame title="고객센터" onBack={() => selected ? setSelected(null) : router.push("/support")}>
     <div className="seed-tabs mb-6" role="group" aria-label="고객센터 메뉴"><button type="button" aria-pressed={tab === "FORM"} onClick={() => { setTab("FORM"); setSelected(null); }}>문의하기</button><button type="button" aria-pressed={tab === "HISTORY"} onClick={() => { setTab("HISTORY"); setSelected(null); }}>문의 내역 {rows.some(row => row.unread) && <span className="seed-chip">새 답변</span>}</button></div>
     {error && <p role="alert" className="seed-callout seed-callout-danger mb-6">{error}</p>}
@@ -45,6 +44,6 @@ export default function ContactPage() {
     </form> : selected ? <section className="seed-panel account-form support-article"><span className="seed-chip">{ticketStatus(selected.status)}</span><h2>{selected.title}</h2><time>{new Date(selected.created_at).toLocaleString("ko-KR")}</time><p>{selected.content}</p>
       {selected.replies?.map(reply => <article className="support-reply" key={reply.id}><strong>관리자 답변</strong><time>{new Date(reply.created_at).toLocaleString("ko-KR")}</time><p>{reply.content}</p></article>)}
       {!selected.replies?.length && <p className="seed-description">문의가 접수되었습니다. 관리자가 확인한 뒤 이곳에서 답변을 확인할 수 있습니다.</p>}
-    </section> : <section className="seed-panel account-form">{loading ? <p role="status">문의 내역을 불러오는 중입니다...</p> : !listError && !rows.length && <p className="seed-description">아직 등록한 문의가 없습니다.</p>}{rows.map(row => <button type="button" key={row.id} disabled={busy} className="support-menu-row" onClick={() => void open(row.id)}><div><span className="seed-chip mb-2">{row.unread ? "새 답변" : ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{new Date(row.updated_at).toLocaleDateString("ko-KR")}</p></div><span aria-hidden="true">›</span></button>)}</section>}
+    </section> : <section className="seed-panel account-form">{loading ? <p role="status">문의 내역을 불러오는 중입니다...</p> : !listError && !rows.length && <p className="seed-description">아직 등록한 문의가 없습니다.</p>}{rows.map(row => <button type="button" key={row.id} disabled={busy} className="support-menu-row" onClick={() => { setBusy(true); setError(""); void open(row.id); }}><div><span className="seed-chip mb-2">{row.unread ? "새 답변" : ticketStatus(row.status)}</span><strong>{row.title}</strong><p>{new Date(row.updated_at).toLocaleDateString("ko-KR")}</p></div><span aria-hidden="true">›</span></button>)}</section>}
   </SupportFrame>;
 }

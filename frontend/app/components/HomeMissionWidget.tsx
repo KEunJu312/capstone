@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { browserAxios as axios } from "@/app/lib/browser-request";
 
@@ -14,33 +14,34 @@ interface Verification {
   status: string;
 }
 
+function subscribeSession(update: () => void) {
+  window.addEventListener("auth-changed", update); window.addEventListener("storage", update);
+  return () => { window.removeEventListener("auth-changed", update); window.removeEventListener("storage", update); };
+}
+const sessionSnapshot = () => localStorage.getItem("token");
+const serverSession = () => null;
+
 export default function HomeMissionWidget() {
+  const token = useSyncExternalStore(subscribeSession, sessionSnapshot, serverSession);
+  const isLoggedIn = Boolean(token);
+  const [loadedToken, setLoadedToken] = useState<string | null>(null);
   const [mission, setMission] = useState<Mission | null>(null);
   const [verification, setVerification] = useState<Verification | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setIsLoggedIn(false);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoggedIn(true);
-    setIsLoading(true);
-    setLoadError(false);
+    if (!token) return;
     let active = true;
 
     const fetchDailyMission = async () => {
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, {
+        const res = await axios.get<{ mission: Mission | null; verification: Verification | null }>(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, {
           headers: { Authorization: `Bearer ${token}` }, timeout: 8000
         });
         if (!active) return;
-        setMission(res.data.mission);
+        setLoadError(false); setMission(res.data.mission);
         setVerification(res.data.verification);
       } catch (error) {
         if (!active) return;
@@ -49,22 +50,21 @@ export default function HomeMissionWidget() {
             localStorage.removeItem('token');
             window.dispatchEvent(new Event('auth-changed'));
           }
-          setIsLoggedIn(false);
           setMission(null);
           setVerification(null);
           return;
         }
         setLoadError(true);
       } finally {
-        if (active) setIsLoading(false);
+        if (active) { setIsLoading(false); setLoadedToken(token); }
       }
     };
 
     fetchDailyMission();
     return () => { active = false; };
-  }, [retry]);
+  }, [retry, token]);
 
-  if (isLoading) {
+  if (isLoggedIn && (isLoading || loadedToken !== token)) {
     return <div className="animate-pulse bg-gray-100 rounded-2xl h-28 w-full mb-6"></div>;
   }
 
@@ -90,7 +90,7 @@ export default function HomeMissionWidget() {
           <h2 className="text-lg font-bold text-blue-900 mb-1">데일리 미션</h2>
           <p className="text-sm text-blue-700">미션을 불러오지 못했습니다.</p>
         </div>
-        <button type="button" className="home-button" onClick={() => setRetry(value => value + 1)}>
+        <button type="button" className="home-button" onClick={() => { setIsLoading(true); setLoadError(false); setRetry(value => value + 1); }}>
           다시 시도
         </button>
       </div>

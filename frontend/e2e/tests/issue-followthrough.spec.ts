@@ -5,8 +5,8 @@ for (const width of [390, 1280]) {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("token", "synthetic-session-marker"));
-    let saved: any = null, revision = 0, outcome: any = null, reminder = false;
-    const submissions: any[] = [];
+    let saved: Record<string, unknown> | null = null, revision = 0, outcome: Record<string, unknown> | null = null, reminder = false;
+    const submissions: Record<string, unknown>[] = [];
     const post = { id: 1, title: "공원 입구 쓰레기", content: "산책길 통행이 불편합니다.", user_id: 7, is_owner: true, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW", is_notice: false, created_at: "2026-01-01T00:00:00", author_nickname: "시연 참여자" };
     const brief = { location: "기흥구 공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 주기 검토", revision: 1 };
     await page.route("**/*", async route => {
@@ -14,7 +14,7 @@ for (const width of [390, 1280]) {
       if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
       const path = url.pathname.replace("/api-fixture", "");
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": baseURL!, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type,x-browser-session,authorization", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS" } });
-      let json: any = [];
+      let json: unknown = [];
       if (path === "/users/me") json = { id: 7, is_admin: true, nickname: "시연 참여자", region_id: 1, is_phone_verified: true, is_residence_verified: true };
       else if (path === "/regions") json = [{ id: 1, name: "기흥구" }];
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };

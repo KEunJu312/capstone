@@ -13,6 +13,7 @@ export default function FindIdPage() {
   useEffect(() => {
     accountRequest<typeof options>("/account/verification-options").then(setOptions).catch(error => setError(error.message));
     if (new URLSearchParams(window.location.search).get("verified")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore and consume the external redirect result only after browser mount.
       try { setResult(JSON.parse(sessionStorage.getItem("found-account") || "null")); } catch {}
       sessionStorage.removeItem("found-account"); window.history.replaceState(null, "", "/account/find-id");
     }

@@ -182,14 +182,25 @@ describe("HomeMissionWidget", () => {
 
   it("이전 요청의 401이 새 로그인 토큰을 삭제하지 않는다", async () => {
     localStorage.setItem("token", "expired-token");
-    axiosGet.mockImplementation(async () => {
+    axiosGet.mockImplementationOnce(async () => {
       localStorage.setItem("token", "new-token");
       throw { isAxiosError: true, response: { status: 401 } };
-    });
+    }).mockResolvedValue(response({ mission: { id: 21, title: "새 세션 미션", reward_points: 20 }, verification: null }));
 
     render(<HomeMissionWidget />);
 
-    await screen.findByRole("link", { name: "로그인하기" });
+    await screen.findByText("새 세션 미션");
     expect(localStorage.getItem("token")).toBe("new-token");
+  });
+
+  it("새 로그인과 로그아웃 이벤트에 미션 안내가 즉시 동기화된다", async () => {
+    axiosGet.mockResolvedValue(response({ mission: { id: 22, title: "로그인 후 미션", reward_points: 20 }, verification: null }));
+    render(<HomeMissionWidget />);
+    expect(screen.getByRole("link", { name: "로그인하기" })).toBeInTheDocument();
+    act(() => { localStorage.setItem("token", "new-token"); window.dispatchEvent(new Event("auth-changed")); });
+    await screen.findByText("로그인 후 미션");
+    act(() => { localStorage.removeItem("token"); window.dispatchEvent(new Event("auth-changed")); });
+    expect(screen.queryByText("로그인 후 미션")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "로그인하기" })).toBeInTheDocument();
   });
 });

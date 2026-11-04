@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import LocalNews from "../components/LocalNews";
 import AdminLayout from "../admin/layout";
 import { accountRequest } from "../lib/api";

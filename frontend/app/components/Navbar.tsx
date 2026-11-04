@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { internalLink } from "../lib/safe-links";
 
@@ -53,7 +54,7 @@ export default function Navbar() {
       } else {
         setNotificationError("알림을 불러오지 못했습니다.");
       }
-    } catch (e) {
+    } catch {
       if (localStorage.getItem("token") === token && sequence === notificationRequest.current) setNotificationError("알림을 불러오지 못했습니다.");
     }
   }, [clearAuthState]);
@@ -86,7 +87,7 @@ export default function Navbar() {
           setAdminHref(data?.is_admin ? "/admin" : "/admin/tools");
           await fetchNotifications(token);
         }
-      } catch (e) {
+      } catch {
         // 백엔드 서버가 꺼져 있을 때 콘솔 빨간줄 에러 방지
         if (localStorage.getItem("token") === token) {
           setIsLoggedIn(false);
@@ -129,7 +130,7 @@ export default function Navbar() {
           return;
         }
         fetchNotifications(token);
-      } catch (e) {}
+      } catch {}
     }
     
     if (localStorage.getItem("token") !== token) return;
@@ -180,7 +181,7 @@ export default function Navbar() {
     <header className={`site-header ${isHome ? "site-header-home" : "site-header-page"}`}>
       <div className="nav-shell">
         <Link href="/" className="nav-brand" aria-label="모여용 홈">
-          <img src="/MoyeoYong.png" alt="모여용" width={144} height={144} />
+          <Image  src="/MoyeoYong.png" alt="모여용" width={144} height={144} />
         </Link>
         {isHome ? (
           <form action="/search" method="get" role="search" className="nav-search">

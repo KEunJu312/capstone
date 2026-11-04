@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { apiErrorMessage } from '@/app/lib/api';
 import VerificationNotice from '../components/VerificationNotice';
 
@@ -37,6 +38,14 @@ export default function DailyMissionPage() {
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    if (!photo) return;
+    const url = URL.createObjectURL(photo);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Pair the browser resource with its cleanup on replacement/unmount.
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  useEffect(() => {
     const token = localStorage.getItem('token');
     
     if (!token) {
@@ -46,9 +55,7 @@ export default function DailyMissionPage() {
     }
 
     let active = true;
-    setIsFetched(false);
-    setLoadError(false);
-    axios.get(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, { 
+    axios.get<{ mission: Mission | null; verification: Verification | null }>(`${process.env.NEXT_PUBLIC_API_URL}/missions/daily`, { 
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => {
@@ -65,7 +72,6 @@ export default function DailyMissionPage() {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setPhoto(file);
-      setPreviewUrl(URL.createObjectURL(file));
     }
   };
 
@@ -108,7 +114,7 @@ export default function DailyMissionPage() {
       <section className="seed-panel text-center" role="alert">
         <h2 className="text-xl font-black text-gray-900 mb-2">미션을 불러오지 못했습니다.</h2>
         <p className="text-sm font-medium text-gray-500">잠시 후 다시 시도해 주세요.</p>
-        <button type="button" onClick={() => setRetry(value => value + 1)} className="seed-button seed-button-primary mt-6">다시 시도</button>
+        <button type="button" onClick={() => { setIsFetched(false); setLoadError(false); setRetry(value => value + 1); }} className="seed-button seed-button-primary mt-6">다시 시도</button>
       </section>
     </main>
   );
@@ -178,7 +184,7 @@ export default function DailyMissionPage() {
           <div><h2>인증 사진</h2><p className="seed-description">오늘 날짜를 적은 메모와 함께 찍은 사진을 올려 주세요.</p></div>
           {previewUrl ? (
             <div className="relative">
-              <img src={previewUrl} alt="인증 사진 미리보기" className="w-full aspect-video object-cover rounded-2xl" />
+              <Image unoptimized width={800} height={450} src={previewUrl} alt="인증 사진 미리보기" className="w-full aspect-video object-cover rounded-2xl" />
               <button aria-label="선택한 사진 삭제" onClick={() => { setPhoto(null); setPreviewUrl(null); }} className="mission-photo-remove">×</button>
             </div>
           ) : (

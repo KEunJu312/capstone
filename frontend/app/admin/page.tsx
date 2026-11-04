@@ -53,12 +53,10 @@ export default function AdminDashboardPage() {
   const { showToast, confirmAction, requestText } = useToast();
 
   const fetchAdminData = useCallback(async (token: string) => {
-    setLoading(true);
-    try {
-      const [reportRes, statsRes] = await Promise.all([
+    return Promise.all([
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }),
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/stats`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) })
-      ]);
+      ]).then(async ([reportRes, statsRes]) => {
       if ([reportRes, statsRes].some(res => res.status === 401 || res.status === 403)) {
         setAccessDenied(true);
         router.replace([reportRes, statsRes].some(res => res.status === 401) ? "/login" : "/");
@@ -75,11 +73,8 @@ export default function AdminDashboardPage() {
       } else {
         throw new Error("대시보드 조회 오류");
       }
-    } catch {
-      setLoadError("관리자 현황을 불러오지 못했습니다.");
-    } finally {
-      setLoading(false);
-    }
+    }).catch(() => { setLoadError("관리자 현황을 불러오지 못했습니다."); })
+      .finally(() => { setLoading(false); });
   }, [router]);
 
   useEffect(() => {

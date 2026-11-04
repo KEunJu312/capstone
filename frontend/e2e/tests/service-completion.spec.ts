@@ -10,7 +10,7 @@ for (const width of [390, 1280]) {
     const articles = ['용인시','기흥구','수지구','처인구'].flatMap((region,i) => Array.from({length:3},(_,j) => ({id:i*3+j+1,title:`${region} 문화 소식 ${j+1}`,description:'주민을 위한 문화 프로그램이 열립니다. 자세한 안내는 기사 원문에서 확인하세요.',link:`https://example.test/${i}/${j}`,source:'example.test',published_at:'2026-11-03T00:00:00Z',region,like_count:0,comment_count:0,reaction:null})));
     await page.route("**/api-fixture/**", async route => {
       const request=route.request(), url=new URL(request.url()), path=url.pathname.replace('/api-fixture','');
-      let json: any = [];
+      let json: unknown = [];
       if (path.startsWith('/uploads/profile_')) return route.fulfill({path:'public/icons/seed/profile.svg',contentType:'image/svg+xml'});
       if (path === '/users/me') json={id:7,is_admin:isAdmin,role:isAdmin ? 'ADMIN' : 'RESIDENT',permissions:[],region_id:2,is_phone_verified:true,is_residence_verified:true};
       else if (path === '/admin/roles') json={items:[{id:7,nickname:'시연 운영자',role:'ADMIN'}],total:1,roles:{RESIDENT:[]}};

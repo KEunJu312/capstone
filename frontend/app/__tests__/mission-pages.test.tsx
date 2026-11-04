@@ -29,10 +29,28 @@ describe("데일리 미션", () => {
       configurable: true,
       value: jest.fn(() => "blob:test-photo"),
     });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: jest.fn() });
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it.each(["replace", "remove", "unmount"])("사진 미리보기 %s 시 이전 Blob URL을 해제한다", async action => {
+    setUserToken();
+    jest.spyOn(axios, "get").mockResolvedValue(axiosResponse({
+      mission: { id: 14, title: "사진 메모리 검사", description: "테스트", reward_points: 25, mission_date: "2026-11-04" }, verification: null,
+    }));
+    const view = renderWithToast(<DailyMissionPage />);
+    await screen.findByRole("heading", { name: "사진 메모리 검사" });
+    fireEvent.change(screen.getByLabelText("인증 사진 선택"), { target: { files: [new File(["first"], "first.png", { type: "image/png" })] } });
+    await screen.findByAltText("인증 사진 미리보기");
+    if (action === "unmount") view.unmount();
+    else {
+      fireEvent.click(screen.getByRole("button", { name: "선택한 사진 삭제" }));
+      if (action === "replace") fireEvent.change(screen.getByLabelText("인증 사진 선택"), { target: { files: [new File(["second"], "second.png", { type: "image/png" })] } });
+    }
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test-photo");
   });
 
   it.each([401, 403])("관리 미션 API가 %i이면 화면을 숨기고 안전한 경로로 이동한다", async status => {

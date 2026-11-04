@@ -10,7 +10,9 @@ export default function IssueSubmissions({ postId }: { postId: number }) {
   const [data, setData] = useState<Data | null>(null), [page, setPage] = useState(1);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [pending, setPending] = useState(false);
   const [form, setForm] = useState({stage: "SUBMITTED" as Stage, agency: "", recorded_on: "", summary: ""});
-  const load = useCallback(async () => { try { setData(await accountRequest<Data>(`/posts/${postId}/workspace/submissions?page=${page}`)); } catch (e) { setError((e as Error).message); } }, [postId, page]);
+  const load = useCallback(() => accountRequest<Data>(`/posts/${postId}/workspace/submissions?page=${page}`)
+    .then(result => { setData(result); setError(""); })
+    .catch((e: Error) => setError(e.message)), [postId, page]);
   useEffect(() => { void load(); }, [load]);
   return <details className="account-separator"><summary>기관 제출·답변 기록</summary><p>직접 제출하거나 받은 답변을 남겨 주세요. 자동 접수나 기관의 공식 확인을 뜻하지 않아요. 접수번호·연락처 등 개인정보는 제외해 주세요.</p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}

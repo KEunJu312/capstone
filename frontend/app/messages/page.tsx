@@ -24,7 +24,16 @@ function MailboxPage() {
   const [detailRevision, setDetailRevision] = useState(0);
   const [readError, setReadError] = useState("");
   const active = useRef<AbortController | null>(null);
-  const refresh = useCallback(() => setRevision(value => value + 1), []);
+  const [previousMailbox, setPreviousMailbox] = useState({ box, page, revision });
+  const [previousDetail, setPreviousDetail] = useState({ selected, detailRevision });
+  const validSelected = !!selected && /^[1-9]\d*$/.test(selected) && Number.isSafeInteger(Number(selected));
+  if (previousMailbox.box !== box || previousMailbox.page !== page || previousMailbox.revision !== revision) {
+    setPreviousMailbox({ box, page, revision }); setData(null); setError(""); setLoading(true);
+  }
+  if (previousDetail.selected !== selected || previousDetail.detailRevision !== detailRevision) {
+    setPreviousDetail({ selected, detailRevision }); setMessage(null); setReplying(false); setOpening(validSelected); setReadError("");
+  }
+  const refresh = useCallback(() => setRevision(value => value + 1), [setRevision]);
   useEffect(() => {
     const reset = () => { active.current?.abort(); setData(null); setMessage(null); setReplying(false); refresh(); setDetailRevision(value => value + 1); };
     window.addEventListener("auth-changed", reset);
@@ -33,7 +42,6 @@ function MailboxPage() {
   useEffect(() => {
     const controller = new AbortController();
     const token = localStorage.getItem("token");
-    setData(null); setError(""); setLoading(true);
     if (!token) { router.replace("/login"); return; }
     void accountRequest<Mailbox>(`/messages?box=${box}&page=${page}`, { signal: controller.signal }).then(next => {
       if (!controller.signal.aborted && localStorage.getItem("token") === token) setData(next);
@@ -45,10 +53,8 @@ function MailboxPage() {
     active.current?.abort();
     const controller = new AbortController(); active.current = controller;
     const token = localStorage.getItem("token");
-    setMessage(null); setReplying(false); setOpening(false); setReadError("");
     if (!selected || !token) return;
-    if (!/^[1-9]\d*$/.test(selected) || !Number.isSafeInteger(Number(selected))) { setError("쪽지를 찾을 수 없습니다."); return; }
-    setOpening(true);
+    if (!validSelected) return;
     void (async () => {
       try {
         let row = await accountRequest<Message>(`/messages/${selected}`, { signal: controller.signal });
@@ -71,7 +77,7 @@ function MailboxPage() {
       finally { if (!controller.signal.aborted) setOpening(false); }
     })();
     return () => controller.abort();
-  }, [selected, detailRevision]);
+  }, [selected, detailRevision, validSelected]);
   const mailboxUrl = (nextBox = box, nextPage = page) => `/messages?box=${nextBox}&page=${nextPage}`;
   const close = () => { active.current?.abort(); setMessage(null); setReplying(false); setOpening(false); setReadError(""); router.replace(mailboxUrl()); };
   return <main className="seed-page messages-page">
@@ -80,6 +86,7 @@ function MailboxPage() {
       <button className="seed-button seed-button-secondary" aria-pressed={box === "received"} onClick={() => router.push(mailboxUrl("received", 1))}>받은 쪽지</button>
       <button className="seed-button seed-button-secondary" aria-pressed={box === "sent"} onClick={() => router.push(mailboxUrl("sent", 1))}>보낸 쪽지</button>
     </nav>
+    {selected && !validSelected && <p role="alert">쪽지를 찾을 수 없습니다.</p>}
     {error && <p role="alert">{error} <button className="account-text-link" onClick={() => { refresh(); setDetailRevision(value => value + 1); }}>다시 불러오기</button></p>}
     {opening && <p role="status">쪽지를 여는 중입니다.</p>}
     <section className="notification-list" aria-label={box === "received" ? "받은 쪽지 목록" : "보낸 쪽지 목록"}>

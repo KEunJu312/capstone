@@ -30,7 +30,11 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  useEffect(() => { setReviewed(false); if (sourceVersion) setNotice("의견이 바뀌었습니다. 현재 입력은 유지되며, 초안을 다시 불러와 검토해야 저장할 수 있습니다."); }, [sourceVersion]);
+  const [previousVersion, setPreviousVersion] = useState(sourceVersion);
+  if (previousVersion !== sourceVersion) {
+    setPreviousVersion(sourceVersion); setReviewed(false);
+    setNotice("의견이 바뀌었습니다. 현재 입력은 유지되며, 초안을 다시 불러와 검토해야 저장할 수 있습니다.");
+  }
   const path = `/posts/${postId}/workspace/proposal`;
   async function generate() {
     setPending(true); setError(""); setReviewed(false);

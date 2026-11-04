@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
@@ -40,7 +41,7 @@ export default function PostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
-  const previousRegion = useRef({ district: "기흥구" });
+  const [previousRegion, setPreviousRegion] = useState({ district: "기흥구" });
   
   const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE" | "NEWS">("ALL");
 
@@ -50,8 +51,10 @@ export default function PostsPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   useEffect(() => {
-    if (!photo) { setPhotoPreview(""); return; }
-    const url = URL.createObjectURL(photo); setPhotoPreview(url);
+    if (!photo) return;
+    const url = URL.createObjectURL(photo);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Publish the allocated browser resource; cleanup revokes exactly this URL.
+    setPhotoPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [photo]);
   const [postType, setPostType] = useState("GENERAL"); 
@@ -61,7 +64,7 @@ export default function PostsPage() {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isNotice, setIsNotice] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<number>(0);
+  const [, setCurrentUserId] = useState<number>(0);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -107,7 +110,7 @@ export default function PostsPage() {
       } else {
         setError("데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
-    } catch (err) {
+    } catch {
       if (controller.signal.aborted) return;
       setError("서버 응답이 지연되거나 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
@@ -153,7 +156,7 @@ export default function PostsPage() {
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {
               defaultRegion = { district };
-              previousRegion.current = { district };
+              setPreviousRegion({ district });
             }
           }
         } catch { setIsLoggedIn(false); }
@@ -165,7 +168,7 @@ export default function PostsPage() {
   }, [fetchPosts]);
 
   const handleRegionChange = (area: RegionFilter) => {
-    if (area !== "all") previousRegion.current = area;
+    if (area !== "all") setPreviousRegion(area);
     setSelectedRegion(area);
     fetchPosts(area, activeTab, searchQuery, 1);
   };
@@ -232,10 +235,10 @@ export default function PostsPage() {
         
         <header className="board-heading">
           <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
-          <RegionPicker currentName={previousRegion.current.district} onSelect={handleRegionChange} />
+          <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
-            onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion.current : "all")}>
-            {selectedRegion === "all" ? `${previousRegion.current.district}만 보기` : "용인시 전체 보기"}
+            onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
+            {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
         </header>
 
@@ -366,7 +369,7 @@ export default function PostsPage() {
                   setPhoto(file); setSubmitError("");
                 }} /></label>
                 <p>JPG·PNG 1장, 최대 5MB</p>
-                {photoPreview && <div><img src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
+                {photo && photoPreview && <div><Image unoptimized width={800} height={450} src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
               </div>
 
               {/*3. UI 체크박스 추가 (공지사항 체크박스 바로 아래나, 버튼 근처에 배치 */}

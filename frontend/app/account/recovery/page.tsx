@@ -16,6 +16,7 @@ export default function RecoveryPage() {
   useEffect(() => {
     accountRequest<{ email_enabled: boolean; phone_enabled: boolean }>("/account/verification-options").then(data => { setPhoneEnabled(data.phone_enabled); }).catch(error => setError(error.message));
     if (new URLSearchParams(window.location.search).get("method") === "phone") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Consume the external identity redirect once; this state cannot be read during SSR.
       setMethod("phone"); setResetTicket(sessionStorage.getItem("phone-reset-ticket") || "");
       try { setPhoneResult(JSON.parse(sessionStorage.getItem("phone-recovery-result") || "null")); } catch {}
       sessionStorage.removeItem("phone-recovery-result"); window.history.replaceState(null, "", "/account/recovery");
