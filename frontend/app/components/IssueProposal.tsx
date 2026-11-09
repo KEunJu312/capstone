@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { accountRequest } from "../lib/api";
 import { formatApiDateTime } from "../lib/date-time";
 import IssueSubmissionDraft, { type SubmissionDraft } from "./IssueSubmissionDraft";
+import IssueDraftAssistant from "./IssueDraftAssistant";
 type Source = { ref: string; label: string; kind: string; text: string; observed_on: string | null; updated_at: string };
 type Candidate = { ref: string; label: string; text: string };
 type Review = { candidate_ref: string; support_refs: string[]; concern_refs: string[]; question: string; resident_action: string; administration_request: string; volunteer_id: number | null };
@@ -15,7 +16,7 @@ type Draft = { fingerprint: string; can_save?: boolean; saved_review?: { revisio
 const emptyDecision: Decision = { selected_candidate_ref: null, selection_reason: "", assignee: "", due_on: null };
 const labels: Record<string, string> = { EXPERIENCE: "관찰·경험", EVIDENCE: "확인할 자료", ALTERNATIVE: "해결안", CONCERN: "우려·다른 의견" };
 
-export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { postId: number; enabled: boolean; sourceVersion?: number }) {
+export default function IssueProposal({ postId, enabled, sourceVersion = 0, canAssist = false, assistantAvailable = false }: { postId: number; enabled: boolean; sourceVersion?: number; canAssist?: boolean; assistantAvailable?: boolean }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
   const [active, setActive] = useState("");
@@ -85,16 +86,21 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
     } catch (e) { setError((e as Error).message); setReviewed(false); }
     finally { setPending(false); }
   }
+  const ManualContainer = canAssist ? "details" : "div";
+  const ReviewContainer = canAssist ? "div" : "details";
   return <section className="account-separator" aria-label="제안 검토">
     <h3>용인시에 전달할 내용 준비</h3>
-    <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>
-    <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
+    {canAssist && <IssueDraftAssistant key={postId} postId={postId} sourceVersion={sourceVersion} available={assistantAvailable} />}
+    <ManualContainer className="proposal-review">
+    {canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
+    {!canAssist && <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>}
+    <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : canAssist ? "공동 검토 불러오기" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
     {!enabled && <p className="seed-description">위의 문제 정보에 장소와 확인 날짜를 저장하면 시작할 수 있습니다.</p>}
     {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setReloadWarning(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={generate}>저장본 다시 불러오기</button></div></div>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
-    {draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} />}
-    {draft && <details className="proposal-review"><summary>공동 검토·실행 계획 (선택)</summary>
+    {!canAssist && draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} />}
+    {draft && <ReviewContainer className="proposal-review">{!canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
       <div className="issue-callout"><strong>먼저 확인할 사항</strong>
         {draft.document.checks.length ? <ul>{draft.document.checks.map(item => <li key={item}>{item}</li>)}</ul> : <p>모든 종류의 의견이 등록되어 있지만, 정확성이나 합의가 확인된 것은 아닙니다.</p>}
       </div>
@@ -144,6 +150,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
       <div className="issue-actions">{draft.can_save && <button className="seed-button seed-button-primary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={save}>공동 검토본 저장</button>}<button className="seed-button seed-button-secondary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={download}>검토 초안 내려받기 (.txt)</button></div>
       <div className="issue-callout"><strong>공식 제출은 직접 진행해 주세요</strong><p>여기서 저장하거나 내려받아도 용인시에 접수되지 않습니다. 개인정보를 확인하고, 요청 성격에 맞는 접수 경로를 선택해 주세요.</p><a href="https://yongin.go.kr/citizen/index.do" target="_blank" rel="noopener noreferrer">용인시 시민참여 안내 (새 창)</a></div>
       {Boolean(draft.history?.length) && <details><summary>저장 이력 (최근 20개)</summary><ul>{draft.history!.map(item => <li key={item.revision}>v{item.revision} · {item.mine ? "내가 저장" : item.editor_role} · {formatApiDateTime(item.created_at)}</li>)}</ul></details>}
-    </details>}
+    </ReviewContainer>}
+    </ManualContainer>
   </section>;
 }

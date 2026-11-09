@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import Post, User, Volunteer, IssueBrief, IssueContribution, IssueReviewVersion, IssueOutcome, IssueOutcomeCheck
 from app.schemas import PlainTextInput, IssueBriefFields
 from app.security import get_current_user, require_community_access, ensure_not_blocked, visible_authors
+from app.services import proposal_assistant
 
 router = APIRouter(prefix="/posts", tags=["Issue workspace"])
 KINDS = {"EXPERIENCE": "직접 겪은 경험", "EVIDENCE": "확인할 근거", "ALTERNATIVE": "해결 대안", "CONCERN": "우려·다른 의견"}
@@ -63,6 +64,7 @@ def workspace(post_id: int, page: int = Query(1, ge=1), db: Session = Depends(ge
     query = contributions(db, post_id, user)
     counts = dict(query.with_entities(IssueContribution.kind, func.count(IssueContribution.id)).group_by(IssueContribution.kind).all())
     return {"brief": brief_data(db.get(IssueBrief, post_id)), "can_edit": has_permission(user, "issues.manage") or post.user_id == user.id,
+        "assistant_available": proposal_assistant.configuration() is not None,
         "can_contribute": has_permission(user, "issues.manage") or post.region_id == user.region_id,
         "counts": {kind: counts.get(kind, 0) for kind in KINDS},
         "participant_count": query.with_entities(IssueContribution.user_id).distinct().count(),
@@ -203,8 +205,55 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
     return {"text": render_document(document, now, data.reviews, data), "generated_at": now, "fingerprint": fingerprint}
 
 
+class AssistantInput(BaseModel):
+    fingerprint: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=3)
+    draft_now: bool = False
+    use_ai: bool = False
+
+    @model_validator(mode="after")
+    def unique_answers(self):
+        if len({answer.field for answer in self.answers}) != len(self.answers):
+            raise ValueError("같은 항목에 대한 답변이 중복되었습니다.")
+        if self.answers and not self.fingerprint:
+            raise ValueError("초안을 다시 시작해 주세요.")
+        return self
+
+
+def assistant_source(db, post_id, user):
+    post = issue(db, post_id, user)
+    require_community_access(user)
+    if post.user_id != user.id and not has_permission(user, "issues.manage"):
+        raise HTTPException(403, "작성자와 관리자만 제출 초안을 만들 수 있습니다.")
+    return proposal_assistant.source_document(post, db.get(IssueBrief, post_id))
+
+
+@router.post("/{post_id}/workspace/proposal/assistant")
+def assist_proposal(post_id: int, data: AssistantInput, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.security_windows import consume_budget
+    document, fingerprint = assistant_source(db, post_id, user)
+    user_id, session_version = user.id, user.session_version
+    if data.fingerprint and data.fingerprint != fingerprint:
+        raise HTTPException(409, "원문이 바뀌었습니다. 입력을 보관하고 초안을 다시 시작해 주세요.")
+    config = proposal_assistant.configuration() if data.use_ai else None
+    if config:
+        consume_budget(db, "proposal-ai-user", str(user.id), 12, 3600)
+        consume_budget(db, "proposal-ai-global", "generation", 100, 86400)
+    # Never keep a DB connection or row lock while waiting for an external model.
+    db.commit()
+    result = proposal_assistant.generate(document, data.answers, data.draft_now, config)
+    db.expire_all()
+    current_user = db.query(User).filter(User.id == user_id).first()
+    if current_user is None or current_user.session_version != session_version:
+        raise HTTPException(401, "다시 로그인해 주세요.")
+    if assistant_source(db, post_id, current_user)[1] != fingerprint:
+        raise HTTPException(409, "작성 중 원문이 바뀌었습니다. 초안을 다시 시작해 주세요.")
+    return {"fingerprint": fingerprint, **result}
+
+
 class SubmissionText(PlainTextInput):
     fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_mode: Literal["review", "assistant"] = "review"
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=20000)
 
@@ -216,7 +265,7 @@ class SubmissionText(PlainTextInput):
 
 @router.post("/{post_id}/workspace/proposal/submission-text")
 def prepare_submission_text(post_id: int, data: SubmissionText, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    _, fingerprint = current_proposal(db, post_id, user)
+    _, fingerprint = assistant_source(db, post_id, user) if data.source_mode == "assistant" else current_proposal(db, post_id, user)
     if data.fingerprint != fingerprint:
         raise HTTPException(409, "원문이나 공개 범위가 바뀌었습니다. 초안을 다시 만들어 검토해 주세요.")
     # These are our editor limits, not unverified limits of the receiving agency.
