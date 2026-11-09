@@ -468,6 +468,27 @@
       "count": 4,
       "observed_at": "2026-11-09T02:33:02.368110+00:00",
       "note": "실제 운영 설정으로 4지역 HTTP200/정규화 확인. DB 쓰기·원문/자격증명 저장 없음."
+    },
+    {
+      "runner": "GitHub Actions PR + main",
+      "report": "42551939967 / 42552292269",
+      "count": 802,
+      "observed_at": "2026-11-09 11:54:50",
+      "note": "각각 PG450+SQLite10+모의CLI23+Jest319 통과. lint/types/build/migrations 통과. 기존 고유사례 중복 집계 없음."
+    },
+    {
+      "runner": "Production read-only browser",
+      "report": "news-layout-2026-11-09/evidence.json",
+      "count": 70,
+      "observed_at": "2026-11-09 11:54:50",
+      "note": "29URL×2=58, 게시판/지역참여/뉴스검색×4크기=12. 실제 운영 읽기; 예외·5xx·넘침·깨진 이미지0."
+    },
+    {
+      "runner": "Production HTTP + worker",
+      "report": "news-layout-2026-11-09/evidence.json",
+      "count": 17,
+      "observed_at": "2026-11-09 11:54:50",
+      "note": "공개/health9·뉴스검색/지역/시간창API7·Worker정리성공1. 본 검증은 읽기 전용, Worker 만료 정리는 요청된 운영 동작."
     }
   ],
   "cases": [
