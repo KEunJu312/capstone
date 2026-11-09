@@ -20,6 +20,8 @@ for (const width of [390, 1280]) {
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };
       else if (path === "/posts/1") json = post;
       else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 1, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 1 }, participant_count: 2, total: 0, items: [], mine: [] };
+      else if (path.endsWith("/proposal/assistant")) json = { fingerprint: "b".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null, draft: { title: post.title, body: "발생 장소: 기흥구 공원 입구\n수거 주기 검토를 요청합니다.", request_is_default: false }, destination: { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" } };
+      else if (path.endsWith("/proposal/submission-text")) json = { ...req.postDataJSON(), text: "제출 초안" };
       else if (path.endsWith("/proposal/review")) { saved = req.postDataJSON(); revision++; json = { revision }; }
       else if (path.endsWith("/proposal/export")) json = { text: "시연용 검토 초안\n주민 계획\n행정 요청 (미제출)" };
       else if (path.endsWith("/proposal")) json = { fingerprint: "a".repeat(64), can_save: true, saved_review: saved ? { revision, stale: false, payload: saved } : null, history: [], document: { ...post, problem: post.content, ...brief, checks: ["등록된 근거 자료가 없습니다."], candidates: [{ ref: "brief:1", label: "작성자의 요청", text: "수거 주기 검토" }], sources: [], activities: [] } };
@@ -56,7 +58,16 @@ for (const width of [390, 1280]) {
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
     await page.getByRole("button", { name: "제출 초안 만들기" }).click();
+    await expect(page.getByLabel("제출 본문")).toContainText("수거 주기");
+    await page.getByLabel("제출 본문").fill("공원 입구 청소 주기를 검토해 주세요.");
+    await page.getByLabel("내용을 확인하고 연락처·주민번호 등 개인정보를 제외했습니다.").check();
+    await expect(page.getByRole("button", { name: "본문 복사" })).toBeEnabled();
+    await expect(page.getByRole("link", { name: "용인시 민원신청 안내 ↗" })).toHaveAttribute("href", /yongin.go.kr/);
+    await page.getByRole("heading", { name: "용인시에 전달할 내용 준비" }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath(`assistant-${width}.png`) });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
+    await page.getByRole("button", { name: "공동 검토 불러오기" }).click();
     await page.getByLabel("주민이 할 일 (선택)").fill("주변 정리와 반복 관찰");
     await page.getByLabel("행정기관에 요청할 일 (선택)").fill("수거 일정 검토");
     await page.getByLabel("추진할 해결안", { exact: true }).selectOption("brief:1");
@@ -66,8 +77,8 @@ for (const width of [390, 1280]) {
     await page.getByRole("button", { name: "공동 검토본 저장" }).click();
     await expect(page.getByText(/공동 검토본 v1을 저장했습니다/)).toBeVisible();
     await page.reload();
-    await page.getByRole("button", { name: "제출 초안 만들기" }).click();
     await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
+    await page.getByRole("button", { name: "공동 검토 불러오기" }).click();
     await expect(page.getByRole("textbox", { name: "선택 이유", exact: true })).toHaveValue("반복 발생을 줄이기 위해");
     await page.getByRole("button", { name: "활동 결과 남기기" }).click();
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);

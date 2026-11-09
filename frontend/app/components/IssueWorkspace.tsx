@@ -12,7 +12,7 @@ const labels = { EXPERIENCE: "직접 겪은 경험", EVIDENCE: "확인할 근거
 type Kind = keyof typeof labels;
 type Brief = { success_criterion?: string; location: string; observed_on: string; affected: string; desired_change: string; revision: number };
 type Contribution = { id: number; kind: Kind; content: string; observed_on: string | null; mine: boolean; can_delete: boolean };
-type Workspace = { brief: Brief | null; can_edit: boolean; can_contribute: boolean; counts: Record<Kind, number>; participant_count: number; total: number; items: Contribution[]; mine: Contribution[] };
+type Workspace = { brief: Brief | null; can_edit: boolean; assistant_available?: boolean; can_contribute: boolean; counts: Record<Kind, number>; participant_count: number; total: number; items: Contribution[]; mine: Contribution[] };
 const emptyBrief: Brief = { location: "", observed_on: "", affected: "", desired_change: "", revision: 0 };
 
 export default function IssueWorkspace({ postId, onProgressChange }: { postId: number; onProgressChange?: () => void }) {
@@ -62,7 +62,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
         {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
       </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
     </section>
-    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
+    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} canAssist={data.can_edit} assistantAvailable={data.assistant_available ?? false} />
     <section className="account-separator">
       <h3>경험과 의견</h3>
       <p>참여 계정 {data.participant_count}개 · 의견 {data.total}건</p>

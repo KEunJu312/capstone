@@ -571,6 +571,9 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .board-post .post-preview-footer { min-height: 20px; }
 .post-compose .issue-callout { margin: 0; }
 .submission-draft, .submission-destination { display: grid; gap: 12px; margin-top: 16px; }
+.proposal-assistant { display: grid; gap: 12px; margin-top: 12px; }
+.proposal-assistant > button { justify-self: start; }
+.proposal-assistant dd { overflow-wrap: anywhere; white-space: pre-wrap; }
 .submission-draft textarea { resize: vertical; line-height: 1.7; }
 .submission-destination { padding-top: 16px; border-top: 1px solid #e9edf2; }
 .submission-destination ol { list-style: decimal; padding-left: 22px; line-height: 1.8; }

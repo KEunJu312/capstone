@@ -1,0 +1,69 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import IssueDraftAssistant from "../components/IssueDraftAssistant";
+import IssueProposal from "../components/IssueProposal";
+import { accountRequest } from "../lib/api";
+jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
+const request = jest.mocked(accountRequest);
+const destination = { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" };
+const result = { fingerprint: "a".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null, draft: { title: "공원", body: "현장 확인 요청", request_is_default: false }, destination };
+const question = { ...result, draft: null, question: { field: "request", text: "어떤 조치를 원하나요?" } };
+beforeEach(() => { jest.clearAllMocks(); request.mockResolvedValue(result); });
+
+it("기존 문제 정보 없이도 시작하고 기본 도우미를 AI로 표시하지 않는다", async () => {
+  render(<IssueProposal postId={7} enabled={false} canAssist />);
+  expect(screen.getByText(/기본 작성 도우미입니다/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  expect(await screen.findByLabelText("제출 본문")).toHaveValue("현장 확인 요청");
+  expect(JSON.parse(request.mock.calls[0][1]!.body as string).use_ai).toBe(false);
+  expect(screen.getByText(/기본 작성 도우미로 정리/)).toBeInTheDocument();
+});
+
+it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸다", async () => {
+  request.mockResolvedValueOnce(question);
+  const copied = jest.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copied } });
+  render(<IssueDraftAssistant postId={7} sourceVersion={0} available />);
+  expect(screen.getByText(/Google Gemini/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "수거 요청" } });
+  fireEvent.click(screen.getByRole("button", { name: "답변 반영" }));
+  await screen.findByLabelText("제출 본문");
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: result.fingerprint, answers: [{ field: "request", answer: "수거 요청" }], use_ai: true });
+  request.mockResolvedValueOnce({ title: "공원", body: "현장 확인 요청", text: "제목: 공원" });
+  fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button", { name: "본문 복사" }));
+  await waitFor(() => expect(copied).toHaveBeenCalledWith("현장 확인 요청"));
+  expect(JSON.parse(request.mock.calls[2][1]!.body as string).source_mode).toBe("assistant");
+});
+
+it("답변 생략 버튼도 이미 입력한 답을 함께 전달한다", async () => {
+  request.mockResolvedValueOnce(question);
+  render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "아직 모르겠습니다" } });
+  fireEvent.click(screen.getByRole("button", { name: "지금 내용으로 초안 만들기" }));
+  await screen.findByLabelText("제출 본문");
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ draft_now: true, answers: [{ field: "request", answer: "아직 모르겠습니다" }] });
+});
+
+it("서버 오류가 나도 답변을 보존하고 원문이 바뀌면 재작성을 요구한다", async () => {
+  request.mockResolvedValueOnce(question).mockRejectedValueOnce(new Error("원문이 바뀌었습니다."));
+  const view = render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "수거 요청" } });
+  fireEvent.click(screen.getByRole("button", { name: "답변 반영" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("원문이 바뀌었습니다");
+  expect(screen.getByLabelText("어떤 조치를 원하나요?")).toHaveValue("수거 요청");
+  view.rerender(<IssueDraftAssistant postId={7} sourceVersion={1} available={false} />);
+  expect(screen.getByRole("button", { name: "답변 반영" })).toBeDisabled();
+});
+
+it("동일한 원문으로 다시 시작해도 이전 편집본이 남지 않는다", async () => {
+  render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("제출 본문"), { target: { value: "수정한 내용" } });
+  fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
+  expect(screen.getByLabelText("제출 본문")).toHaveValue("수정한 내용");
+  fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
+  await waitFor(() => expect(screen.getByLabelText("제출 본문")).toHaveValue("현장 확인 요청"));
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: null, answers: [] });
+});
