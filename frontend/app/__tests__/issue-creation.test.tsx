@@ -16,7 +16,7 @@ it.each([false, true])("생활 의견은 사진 유무와 관계없이 문제 �
     return jsonResponse({ items: [], total_pages: 1, current_page: 1 });
   });
   renderWithToast(<PostsPage />);
-  fireEvent.click(await screen.findByRole("button", { name: "게시물 작성" }));
+  fireEvent.click(await screen.findByRole("button", { name: "글쓰기" }));
   expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("게시판 분류"), { target: { value: "ISSUE" } });
   fireEvent.change(screen.getByPlaceholderText("게시물의 제목을 입력해 주세요."), { target: { value: "공원 입구" } });

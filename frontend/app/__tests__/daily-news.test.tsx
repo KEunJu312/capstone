@@ -16,7 +16,7 @@ it("선택 지역을 조회하고 뉴스에는 스크랩이나 글쓰기를 표�
   renderWithToast(<NewsBoard region={{district:"수지구"}} />);
   expect(await screen.findByRole("button",{name:/용인시 문화 안내/})).toBeInTheDocument();
   expect(request).toHaveBeenCalledWith(`/news/board?district=${encodeURIComponent("수지구")}`, expect.anything());
-  expect(screen.queryByText("게시물 작성")).not.toBeInTheDocument();
+  expect(screen.queryByText("글쓰기")).not.toBeInTheDocument();
   expect(screen.queryByText("스크랩")).not.toBeInTheDocument();
   expect(screen.getByText("매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.")).toBeInTheDocument();
 });

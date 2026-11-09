@@ -98,3 +98,19 @@ def render_document(document, generated_at, reviews=(), decision=None):
     if not document["activities"]:
         lines.append("아직 연결된 활동 없음")
     return "\n\n".join(lines)
+
+
+def submission_draft(document):
+    """Use the author's own observations; other residents' statements stay in review."""
+    request = next((c["text"] for c in document["candidates"]
+                    if c["ref"] == f"brief:{document['post_id']}"), "")
+    sections = [f"발생 장소: {document['location']}",
+                f"발생·확인 날짜: {document['observed_on']}",
+                f"문제 상황\n{document['problem']}"]
+    if document["affected"]:
+        sections.append(f"영향받는 대상\n{document['affected']}")
+    sections.append("요청 사항\n" + (request or "현장 확인과 개선 가능 여부 검토를 요청합니다."))
+    if document.get("success_criterion"):
+        sections.append(f"개선 후 확인할 내용\n{document['success_criterion']}")
+    return {"title": document["title"], "body": "\n\n".join(sections),
+            "request_is_default": not bool(request)}

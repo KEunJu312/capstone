@@ -12,6 +12,7 @@ import NewsBoard from "../components/NewsBoard";
 import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
 import ServiceTitle from "../components/ServiceTitle";
+import Modal from "../components/Modal";
 import { shortRegion, type RegionFilter } from "../lib/region";
 
 interface Post {
@@ -190,6 +191,7 @@ export default function PostsPage() {
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const token = localStorage.getItem("token");
     if (!token) return;
 
@@ -230,7 +232,7 @@ export default function PostsPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans">
-      <main className="service-page-main max-w-[900px] mx-auto p-4 space-y-8 mt-6">
+      <main className="service-page-main posts-page">
         <VerificationNotice />
         
         <header className="board-heading">
@@ -240,6 +242,7 @@ export default function PostsPage() {
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
+          {activeTab !== "NEWS" && (isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>)}
         </header>
 
         {activeTab !== "NEWS" && <>
@@ -248,34 +251,31 @@ export default function PostsPage() {
             e.preventDefault();
             fetchPosts(selectedRegion, activeTab, searchQuery, 1); 
           }} 
-          className="flex gap-2"
+          className="board-search"
         >
           <div className="relative flex-1">
 
             <input
               type="text"
-              placeholder="궁금한 소식이나 내용을 검색해 보세요!"
+              aria-label="게시물 검색"
+              placeholder="동네 소식 검색"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full border border-gray-200 rounded-2xl pl-4 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm bg-white"
+              className="board-input"
             />
           </div>
-          <button type="submit" className="bg-gray-900 text-white px-8 py-3.5 rounded-2xl text-sm font-bold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap">
+          <button type="submit" className="seed-button seed-button-secondary">
             검색
           </button>
         </form>
         </>}
 
-        <div className="flex gap-2 border-b border-gray-200 pb-0 overflow-x-auto">
+        <div className="board-tabs" role="group" aria-label="게시판 선택">
           {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }, { id: "NEWS", label: "오늘의 뉴스" }].map(tab => (
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id as "ALL" | "GENERAL" | "ISSUE" | "NEWS")}
-              className={`px-2 sm:px-6 py-3 min-h-11 whitespace-nowrap text-sm font-bold rounded-t-2xl transition-all ${
-                activeTab === tab.id 
-                  ? "bg-blue-600 text-white shadow-[0_-4px_10px_rgba(37,99,235,0.2)]" 
-                  : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 border border-b-0 border-gray-200"
-              }`}
+              aria-pressed={activeTab === tab.id}
             >
               {tab.label}
             </button>
@@ -283,27 +283,10 @@ export default function PostsPage() {
         </div>
 
         {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} /> : <>
-        {isLoggedIn && (
-          !isFormOpen ? (
-            <button
-              onClick={() => setIsFormOpen(true)}
-              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl py-7 text-gray-500 font-bold hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
-            >
-
-              <span>게시물 작성</span>
-            </button>
-          ) : (
-        <form onSubmit={handleCreatePost} className="bg-white p-8 rounded-2xl shadow-lg border border-blue-100 space-y-6">
-              <div className="flex justify-between items-start border-b border-gray-100 pb-4">
-                <div>
-                  <h3 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
-                     게시물 작성
-                  </h3>
-                </div>
-                <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-                  ×
-                </button>
-              </div>
+        {isLoggedIn && isFormOpen && (
+          <Modal title="글쓰기" wide busy={loading} dismissOnBackdrop={false} onClose={() => setIsFormOpen(false)}>
+        <form onSubmit={handleCreatePost} className="post-compose space-y-5">
+          <fieldset disabled={loading} className="space-y-5">
 
               {isAdmin && (
                 <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-[#DFF0FF] rounded-xl border border-blue-100 transition-colors hover:bg-blue-100">
@@ -330,6 +313,8 @@ export default function PostsPage() {
                 <div className="md:w-2/3 flex flex-col gap-2">
                   <label className="text-sm font-extrabold text-gray-700 ml-1">제목</label>
                   <input
+                    data-dialog-focus
+                    aria-label="제목"
                     type="text"
                     required
                     placeholder="게시물의 제목을 입력해 주세요."
@@ -372,8 +357,6 @@ export default function PostsPage() {
                 {photo && photoPreview && <div><Image unoptimized width={800} height={450} src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
               </div>
 
-              {/*3. UI 체크박스 추가 (공지사항 체크박스 바로 아래나, 버튼 근처에 배치 */}
-              {/* 아래 코드를 공지사항 체크박스 밑이나 제목(title) 입력란 근처에 붙여넣으세요 */}
               <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-gray-50 rounded-xl border border-gray-200 transition-colors hover:bg-gray-100 mt-2">
                 <input 
                   type="checkbox" 
@@ -387,17 +370,18 @@ export default function PostsPage() {
               {submitError && <p role="alert" className="seed-callout seed-callout-danger">{submitError}</p>}
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
-                  취소
+                  닫기
                 </button>
                 <button type="submit" disabled={loading} className="bg-blue-600 text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:bg-blue-700 hover:shadow-lg transition-all">
                   {loading ? "등록 중..." : "게시물 등록하기"}
                 </button>
               </div>
+              </fieldset>
             </form>
-          )
+          </Modal>
         )}
 
-        <section className="space-y-4">
+        <section className="board-posts" aria-label="게시물 목록">
           {isFetching ? (
             <div className="py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
@@ -425,14 +409,10 @@ export default function PostsPage() {
               <Link 
                 href={`/posts/${post.id}`}
                 key={post.id} 
-                className={`block p-6 rounded-2xl shadow-sm border transition-all hover:shadow-md hover:-translate-y-1 ${
-                  post.is_notice 
-                    ? 'bg-[#DFF0FF] border-transparent hover:border-[#68B4FA]'
-                    : 'bg-white border-gray-100 hover:border-blue-300'
-                }`}
+                className={`board-post${post.is_notice ? " board-post-notice" : ""}`}
               >
                 <PostPreview post={post} region={shortRegion(post.region_name || regions.find(region => region.id === post.region_id)?.name)} showAuthor>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="post-preview-labels">
                   {post.is_notice && (
                     <span className="notice-label">
                        공지
@@ -451,11 +431,6 @@ export default function PostsPage() {
                     </span>
                   )}
 
-                  {post.is_notice && (
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-900 text-white shadow-sm">
-                       관리자
-                    </span>
-                  )}
                 </div>
                 
                 </PostPreview>

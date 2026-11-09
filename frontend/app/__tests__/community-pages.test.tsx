@@ -80,7 +80,7 @@ describe("동네 소식 및 게시글", () => {
       ),
     );
 
-    fireEvent.change(screen.getByPlaceholderText("궁금한 소식이나 내용을 검색해 보세요!"), {
+    fireEvent.change(screen.getByLabelText("게시물 검색"), {
       target: { value: "공원" },
     });
     fireEvent.click(screen.getByRole("button", { name: "검색" }));
@@ -112,7 +112,7 @@ describe("동네 소식 및 게시글", () => {
     renderWithToast(<PostsPage />);
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "게시물 작성" }),
+      await screen.findByRole("button", { name: "글쓰기" }),
     );
     fireEvent.change(screen.getByPlaceholderText("게시물의 제목을 입력해 주세요."), {
       target: { value: "주말 플리마켓" },

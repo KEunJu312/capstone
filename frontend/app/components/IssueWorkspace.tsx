@@ -62,6 +62,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
         {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
       </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
     </section>
+    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
     <section className="account-separator">
       <h3>경험과 의견</h3>
       <p>참여 계정 {data.participant_count}개 · 의견 {data.total}건</p>
@@ -80,7 +81,6 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
       </article>) : <p>아직 등록된 의견이 없어요. 첫 경험을 남겨 주세요.</p>}</div>
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)}>다음</button></nav>}
     </section>
-    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />
     <IssueSubmissions postId={postId} />
     <IssueOutcomes postId={postId} onChange={onProgressChange} />
   </section>;

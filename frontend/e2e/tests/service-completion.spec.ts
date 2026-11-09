@@ -8,8 +8,11 @@ for (const width of [390, 1280]) {
     let reaction: string | null = null, isAdmin = false, postReads = 0, newsReads = 0, commentReads = 0;
     const comments = Array.from({length:7},(_,i) => ({id:i+1,content:`이웃의 의견 ${i+1}`,author_nickname:`이웃${i+1}`,created_at:'2026-11-03T00:00:00',parent_id:null as number|null,reply_to:null as string|null,deleted:false,is_owner:false,can_delete:false}));
     const articles = ['용인시','기흥구','수지구','처인구'].flatMap((region,i) => Array.from({length:3},(_,j) => ({id:i*3+j+1,title:`${region} 문화 소식 ${j+1}`,description:'주민을 위한 문화 프로그램이 열립니다. 자세한 안내는 기사 원문에서 확인하세요.',link:`https://example.test/${i}/${j}`,source:'example.test',published_at:'2026-11-03T00:00:00Z',region,like_count:0,comment_count:0,reaction:null})));
-    await page.route("**/api-fixture/**", async route => {
+    await page.route("**/*", async route => {
       const request=route.request(), url=new URL(request.url()), path=url.pathname.replace('/api-fixture','');
+      if (url.origin === new URL(baseURL).origin && !url.pathname.startsWith('/api-fixture')) return route.continue();
+      const headers = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'content-type,x-browser-session,authorization', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS' };
+      if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers});
       let json: unknown = [];
       if (path.startsWith('/uploads/profile_')) return route.fulfill({path:'public/icons/seed/profile.svg',contentType:'image/svg+xml'});
       if (path === '/users/me') json={id:7,is_admin:isAdmin,role:isAdmin ? 'ADMIN' : 'RESIDENT',permissions:[],region_id:2,is_phone_verified:true,is_residence_verified:true};
@@ -27,7 +30,7 @@ for (const width of [390, 1280]) {
       else if (path === '/community/dragon-status') json={current_dragon_point:150};
       else if (path === '/missions/daily') json={mission:null,verification:null};
       else if (path === '/posts' || path === '/volunteers') {postReads++;json={items:[],total_pages:1,current_page:1};}
-      return route.fulfill({json});
+      return route.fulfill({json,headers});
     });
     const errors: string[]=[]; page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
@@ -43,7 +46,7 @@ for (const width of [390, 1280]) {
     const board = page.getByRole('region',{name:'오늘의 뉴스',exact:true});
     await expect(board.locator('.news-card')).toHaveCount(6);
     await expect(board.getByText('매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.',{exact:true})).toBeVisible();
-    await expect(page.getByRole('button',{name:'게시물 작성',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'글쓰기',exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'검색',exact:true})).toHaveCount(0);
     await expect(board.getByText('기흥구',{exact:true})).toHaveCount(0);
     await page.getByRole('button',{name:'용인시 전체 보기',exact:true}).click();

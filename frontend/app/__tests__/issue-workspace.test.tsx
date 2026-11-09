@@ -10,7 +10,7 @@ beforeEach(() => { jest.clearAllMocks(); configureNavigation(); request.mockReso
 
 it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님을 안내한다", async () => {
   renderWithToast(<IssueWorkspace postId={1} />);
-  expect(await screen.findByRole("button", { name: "제안 초안 만들기" })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeDisabled();
   expect(screen.getByText(/용인시 공식 민원이 아니며 자동 제출되지 않습니다/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "문제 정보 보완" })).not.toBeInTheDocument();
 });

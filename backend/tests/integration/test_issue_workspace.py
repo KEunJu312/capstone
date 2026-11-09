@@ -105,6 +105,49 @@ def test_workspace_rejects_general_posts_and_requires_login(client, scenario, db
     assert client.get(path, headers=headers(owner)).status_code == 404
 
 
+def test_submission_uses_author_information_without_selecting_other_opinions(client, scenario):
+    owner, other, _, path = scenario
+    client.put(path + "/brief", json=brief(), headers=headers(owner))
+    client.put(path + "/contributions/ALTERNATIVE", json={"content": "다른 주민의 미검증 해결안"}, headers=headers(other))
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    assert "분리수거함 설치 검토" in draft["submission"]["body"]
+    assert "다른 주민의 미검증 해결안" not in draft["submission"]["body"]
+    assert not draft["submission"]["request_is_default"]
+    payload = {"fingerprint": draft["fingerprint"], "title": draft["submission"]["title"],
+               "body": draft["submission"]["body"] + "\n확인 부탁드립니다."}
+    response = client.post(path + "/proposal/submission-text", json=payload, headers=headers(owner))
+    assert response.status_code == 200
+    assert response.json()["body"].endswith("확인 부탁드립니다.")
+    assert response.json()["text"].encode("utf-8").decode("utf-8").startswith("제목: 공원")
+    assert client.post(path + "/proposal/submission-text", json=payload).status_code == 401
+    client.put(path + "/contributions/CONCERN", json={"content": "새 우려"}, headers=headers(other))
+    assert client.post(path + "/proposal/submission-text", json=payload, headers=headers(owner)).status_code == 409
+
+
+@pytest.mark.parametrize("field,value", [("title", " "), ("body", " "), ("title", "가"*201),
+    ("body", "가"*20001), ("body", "<script>alert(1)</script>"), ("body", "안녕\x00"),
+    ("fingerprint", "not-a-fingerprint")], ids=["blank-title", "blank-body", "long-title", "long-body", "html", "control", "fingerprint"])
+def test_submission_validates_editor_input(client, scenario, field, value):
+    owner, _, _, path = scenario
+    client.put(path + "/brief", json=brief(), headers=headers(owner))
+    draft = client.get(path + "/proposal", headers=headers(owner)).json()
+    payload = {"title": "제목", "body": "내용", "fingerprint": draft["fingerprint"], field: value}
+    assert client.post(path + "/proposal/submission-text", json=payload, headers=headers(owner)).status_code == 422
+
+
+def test_submission_default_request_and_visibility_boundary(client, scenario, db_session):
+    owner, other, post, path = scenario
+    client.put(path + "/brief", json={**brief(), "desired_change": ""}, headers=headers(owner))
+    draft = client.get(path + "/proposal", headers=headers(other)).json()
+    assert draft["submission"]["request_is_default"]
+    assert "현장 확인과 개선 가능 여부 검토" in draft["submission"]["body"]
+    payload = {"fingerprint": draft["fingerprint"], "title": "제목", "body": "내용"}
+    db_session.add(models.UserPreference(owner_id=other.id, target_id=owner.id, blocked=True)); db_session.flush()
+    response = client.post(path + "/proposal/submission-text", json=payload, headers=headers(other))
+    assert response.status_code == 403
+    assert db_session.query(models.IssueReviewVersion).filter_by(post_id=post.id).count() == 0
+
+
 def test_post_delete_cascades_new_records(client, scenario, db_session):
     owner, _, post, path = scenario
     client.put(path + "/brief", json=brief(), headers=headers(owner))

@@ -39,7 +39,7 @@ for (const width of [390, 1280]) {
       return route.fulfill({ json, headers: { "Access-Control-Allow-Origin": baseURL!, "Access-Control-Allow-Credentials": "true" } });
     });
     await page.goto("/posts?tab=ISSUE");
-    await page.getByRole("button", { name: "게시물 작성" }).click();
+    await page.getByRole("button", { name: "글쓰기" }).click();
     const category = page.getByLabel("게시판 분류");
     if (await category.count()) await category.selectOption("ISSUE");
     await page.getByPlaceholder("게시물의 제목을 입력해 주세요.").fill("공원 입구 쓰레기");
@@ -55,7 +55,8 @@ for (const width of [390, 1280]) {
     await page.getByText("건의 초안 미리보기", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
-    await page.getByRole("button", { name: "제안 초안 만들기" }).click();
+    await page.getByRole("button", { name: "제출 초안 만들기" }).click();
+    await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
     await page.getByLabel("주민이 할 일 (선택)").fill("주변 정리와 반복 관찰");
     await page.getByLabel("행정기관에 요청할 일 (선택)").fill("수거 일정 검토");
     await page.getByLabel("추진할 해결안", { exact: true }).selectOption("brief:1");
@@ -65,7 +66,8 @@ for (const width of [390, 1280]) {
     await page.getByRole("button", { name: "공동 검토본 저장" }).click();
     await expect(page.getByText(/공동 검토본 v1을 저장했습니다/)).toBeVisible();
     await page.reload();
-    await page.getByRole("button", { name: "제안 초안 만들기" }).click();
+    await page.getByRole("button", { name: "제출 초안 만들기" }).click();
+    await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
     await expect(page.getByRole("textbox", { name: "선택 이유", exact: true })).toHaveValue("반복 발생을 줄이기 위해");
     await page.getByRole("button", { name: "활동 결과 남기기" }).click();
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);
