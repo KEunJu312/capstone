@@ -391,6 +391,20 @@
       "count": 8,
       "observed_at": "2026-11-09T01:12:14.894Z",
       "note": "격리 계정·DB로 실제 로그인/PNG 업로드/초안 복사/UTF-8 파일/충돌 보존 확인."
+    },
+    {
+      "runner": "GitHub Actions PR + main",
+      "report": "42544562860 / 42544867448",
+      "count": 795,
+      "observed_at": "2026-11-09 10:30:32",
+      "note": "각 실행 모두 PG445+SQLite10+모의CLI23+Jest317 통과. lint/타입/빌드/마이그레이션 통과. 고유사례 중복 집계 없음."
+    },
+    {
+      "runner": "Production read-only Chromium + HTTP",
+      "report": "usability-2026-11-09/evidence.json",
+      "count": 69,
+      "observed_at": "2026-11-09 10:30:32",
+      "note": "29URL×2화면58 + 공개/health9 + 개선화면2. 실제 운영 읽기, 쓰기/기관 인증/실기기 검증 아님. 오류·5xx·넘침·깨진이미지0."
     }
   ],
   "cases": [

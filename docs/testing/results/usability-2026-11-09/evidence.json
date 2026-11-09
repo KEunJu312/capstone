@@ -73,9 +73,143 @@
     "Initial test-only old notice assertion corrected in a41b6b7; final 317 passed."
   ],
   "deployment": {
-    "status": "pending",
+    "status": "success",
     "disk_free_bytes_before": 1798533120,
     "disk_free_bytes_after_cleanup": 4361564160,
-    "cleanup": "Eight old stopped frontend containers without mounts and their exclusive images removed; running container IDs unchanged; data/backups/recent rollbacks preserved."
-  }
+    "cleanup": "Eight old stopped frontend containers without mounts and their exclusive images removed; running container IDs unchanged; data/backups/recent rollbacks preserved.",
+    "commit": "4271c8400df718adf6609d2dc067ca0b40b78617",
+    "run": 42544867448,
+    "production": {
+      "commit": "4271c8400df718adf6609d2dc067ca0b40b78617",
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "4271c8400df718adf6609d2dc067ca0b40b78617"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "4271c8400df718adf6609d2dc067ca0b40b78617"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "4271c8400df718adf6609d2dc067ca0b40b78617"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "pages": [
+        {
+          "path": "/",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=GENERAL",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=ISSUE",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=NEWS",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/volunteers",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/missions",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/health/live",
+          "status": 200
+        },
+        {
+          "path": "/health/ready",
+          "status": 200
+        }
+      ],
+      "read_only": true,
+      "free_bytes": 1923354624
+    }
+  },
+  "ci": {
+    "pr": 42544562860,
+    "main": 42544867448,
+    "passed": 795,
+    "details": {
+      "postgresql": 445,
+      "sqlite": 10,
+      "mocked_operations": 23,
+      "jest": 317
+    },
+    "static_checks": "lint, types, build, migration success"
+  },
+  "public_browser": {
+    "pages": 58,
+    "widths": [
+      1280,
+      390
+    ],
+    "errors": 0,
+    "http5xx": 0,
+    "overflow": 0,
+    "broken_images": 0,
+    "read_only": true,
+    "finished": "2026-11-09T01:30:22.142Z"
+  },
+  "deployed_usability": {
+    "started": "2026-11-09T01:27:33.447Z",
+    "environment": "production HTTPS, read only, anonymous, no mocks",
+    "checks": [
+      {
+        "width": 1366,
+        "passed": true,
+        "overflow": false,
+        "posts": 10,
+        "visible": 5,
+        "header": 65,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "passed": true,
+        "overflow": false,
+        "posts": 10,
+        "visible": 3,
+        "header": 112.5,
+        "errors": []
+      }
+    ],
+    "passed": true,
+    "finished": "2026-11-09T01:27:48.528Z"
+  },
+  "cleanup": "Owned local servers stopped; isolated schema absence checked; temporary credentials file removed."
 }
