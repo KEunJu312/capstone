@@ -181,8 +181,8 @@ export default function Navbar() {
     <header className={`site-header ${isHome ? "site-header-home" : "site-header-page"}`}>
       <div className="nav-shell">
         <Link href="/" className="nav-brand" aria-label="모여용 홈">
-          <Image className="nav-brand-mascot" src="/brand/moyeoyong-mascot.png" alt="" width={48} height={36} sizes="48px" loading="eager" />
-          <Image className="nav-brand-wordmark" src="/brand/moyeoyong-wordmark.png" alt="" width={72} height={36} sizes="72px" loading="eager" />
+          <Image className="nav-brand-mascot" src="/brand/moyeoyong-mascot.png" alt="" width={60} height={44} sizes="(max-width: 360px) 48px, 60px" loading="eager" />
+          <Image className="nav-brand-wordmark" src="/brand/moyeoyong-wordmark.png" alt="" width={88} height={44} sizes="(max-width: 360px) 72px, 88px" loading="eager" />
         </Link>
         {isHome ? (
           <form action="/search" method="get" role="search" className="nav-search">
