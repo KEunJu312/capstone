@@ -1416,10 +1416,73 @@
   },
   "account_data_changed": false,
   "admin_login": "User confirmed successful login and cancelled credential reissue; not independently verified by agent.",
-  "deployment": "pending",
+  "deployment": {
+    "status": "success",
+    "commit": "564ec6bf832d79cf2d1c6deaac35d54c314c7727",
+    "pull_request": 155,
+    "actions_run": 42568465573,
+    "ci": {
+      "postgresql": 474,
+      "sqlite": 10,
+      "operations": 23,
+      "jest": 324,
+      "total": 831,
+      "operations_subtests": 23
+    },
+    "runtime": {
+      "commit": "564ec6bf832d79cf2d1c6deaac35d54c314c7727",
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "564ec6bf832d79cf2d1c6deaac35d54c314c7727"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "564ec6bf832d79cf2d1c6deaac35d54c314c7727"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "564ec6bf832d79cf2d1c6deaac35d54c314c7727"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "assets": [
+        {
+          "name": "mascot",
+          "status": 200,
+          "matches_user_attachment": true
+        },
+        {
+          "name": "wordmark",
+          "status": 200,
+          "matches_user_attachment": true
+        }
+      ],
+      "health_endpoints": "200",
+      "free_bytes": 2922635264
+    }
+  },
   "limits": [
-    "No physical device test",
-    "District login failure not reproduced in fresh browsers"
+    "Physical devices were not tested.",
+    "District account login succeeded; the original user-browser failure was not reproduced.",
+    "Admin login success was confirmed by user, not independently by agent.",
+    "Existing development dependency/deprecation warnings remain; production npm audit returned 0."
   ],
   "initial_deployment": {
     "commit": "b1ad9c54b5e4c93677c915b12c5582aeac085bb2",
@@ -1703,5 +1766,174 @@
     "scope": "npm audit --omit=dev",
     "packages_changed": false,
     "existing_full_install_warnings": 36
+  },
+  "production_layout": {
+    "mocked": false,
+    "read_only": true,
+    "viewports": [
+      {
+        "width": 320,
+        "tab_positions": [
+          343.5,
+          343.5,
+          343.5
+        ],
+        "header_height": 108.5,
+        "no_overflow": true
+      },
+      {
+        "width": 360,
+        "tab_positions": [
+          335.5,
+          335.5,
+          335.5
+        ],
+        "header_height": 108.5,
+        "no_overflow": true
+      },
+      {
+        "width": 361,
+        "tab_positions": [
+          335.5,
+          335.5,
+          335.5
+        ],
+        "header_height": 108.5,
+        "no_overflow": true
+      },
+      {
+        "width": 390,
+        "tab_positions": [
+          287.5,
+          287.5,
+          287.5
+        ],
+        "header_height": 108.5,
+        "no_overflow": true
+      },
+      {
+        "width": 768,
+        "tab_positions": [
+          297,
+          297,
+          297
+        ],
+        "header_height": 110,
+        "no_overflow": true
+      },
+      {
+        "width": 1050,
+        "tab_positions": [
+          297,
+          297,
+          297
+        ],
+        "header_height": 110,
+        "no_overflow": true
+      },
+      {
+        "width": 1360,
+        "tab_positions": [
+          200,
+          200,
+          200
+        ],
+        "header_height": 65,
+        "no_overflow": true
+      },
+      {
+        "width": 1366,
+        "tab_positions": [
+          200,
+          200,
+          200
+        ],
+        "header_height": 65,
+        "no_overflow": true
+      }
+    ]
+  },
+  "production_navbar": {
+    "base": "https://moyeoyong.me",
+    "mocked": false,
+    "readOnly": true,
+    "checks": [
+      {
+        "width": 320,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 320,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 390,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 390,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 768,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 768,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 1366,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 1366,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      }
+    ]
+  },
+  "cleanup": {
+    "credential_copy_deleted": true,
+    "original_private_credentials_preserved": true,
+    "local_preview_stopped": true,
+    "old_stopped_frontends_removed": [
+      "frontend-rollback-6dec0503ef35-42548243875-1",
+      "frontend-rollback-501b936b08b1-42552292269-1",
+      "frontend-rollback-message-edge-20261103",
+      "frontend-rollback-05dfa5dc2215-42556719833-1"
+    ],
+    "database_uploads_backups_preserved": true
   }
 }
