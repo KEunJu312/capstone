@@ -16,7 +16,7 @@ type Draft = { fingerprint: string; can_save?: boolean; saved_review?: { revisio
 const emptyDecision: Decision = { selected_candidate_ref: null, selection_reason: "", assignee: "", due_on: null };
 const labels: Record<string, string> = { EXPERIENCE: "관찰·경험", EVIDENCE: "확인할 자료", ALTERNATIVE: "해결안", CONCERN: "우려·다른 의견" };
 
-export default function IssueProposal({ postId, enabled, sourceVersion = 0, canAssist = false, assistantAvailable = false }: { postId: number; enabled: boolean; sourceVersion?: number; canAssist?: boolean; assistantAvailable?: boolean }) {
+export default function IssueProposal({ postId, enabled, sourceVersion = 0, canAssist = false, assistantAvailable = false, onRecordSubmission }: { postId: number; enabled: boolean; sourceVersion?: number; canAssist?: boolean; assistantAvailable?: boolean; onRecordSubmission?: () => void }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
   const [active, setActive] = useState("");
@@ -90,7 +90,8 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
   const ReviewContainer = canAssist ? "div" : "details";
   return <section className="account-separator" aria-label="제안 검토">
     <h3>용인시에 전달할 내용 준비</h3>
-    {canAssist && <IssueDraftAssistant key={postId} postId={postId} sourceVersion={sourceVersion} available={assistantAvailable} />}
+    <p>모여용에서 문안을 준비한 뒤, 공식 접수처에서 본인인증하고 제출합니다.</p>
+    {canAssist && <IssueDraftAssistant key={postId} postId={postId} sourceVersion={sourceVersion} available={assistantAvailable} onRecordSubmission={onRecordSubmission} />}
     <ManualContainer className="proposal-review">
     {canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
     {!canAssist && <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>}
@@ -99,7 +100,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
     {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setReloadWarning(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={generate}>저장본 다시 불러오기</button></div></div>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
-    {!canAssist && draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} />}
+    {!canAssist && draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} onRecordSubmission={onRecordSubmission} />}
     {draft && <ReviewContainer className="proposal-review">{!canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
       <div className="issue-callout"><strong>먼저 확인할 사항</strong>
         {draft.document.checks.length ? <ul>{draft.document.checks.map(item => <li key={item}>{item}</li>)}</ul> : <p>모든 종류의 의견이 등록되어 있지만, 정확성이나 합의가 확인된 것은 아닙니다.</p>}

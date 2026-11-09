@@ -279,7 +279,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-bold text-gray-300 w-16">진행 상태</span>
                 <select
-                  className="text-sm font-bold border border-gray-600 rounded-xl px-4 py-2.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="min-w-0 max-w-full text-sm font-bold border border-gray-600 rounded-xl px-4 py-2.5 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   value={adminStatusInput}
                   onChange={(e) => setAdminStatusInput(e.target.value)}
                 >

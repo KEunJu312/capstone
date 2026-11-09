@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-for (const width of [390, 1280]) {
+for (const width of [320, 390, 1280]) {
   test(`issue collaboration save and outcome workflow ${width}px (synthetic API)`, async ({ page, baseURL }, info) => {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("token", "synthetic-session-marker"));
-    let saved: Record<string, unknown> | null = null, revision = 0, outcome: Record<string, unknown> | null = null, reminder = false;
+    let saved: Record<string, unknown> | null = null, revision = 0, outcome: Record<string, unknown> | null = null, reminder = false, assistantCalls = 0;
     const submissions: Record<string, unknown>[] = [];
     const post = { id: 1, title: "공원 입구 쓰레기", content: "산책길 통행이 불편합니다.", user_id: 7, is_owner: true, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW", is_notice: false, created_at: "2026-01-01T00:00:00", author_nickname: "시연 참여자" };
     const brief = { location: "기흥구 공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 주기 검토", revision: 1 };
@@ -19,8 +19,9 @@ for (const width of [390, 1280]) {
       else if (path === "/regions") json = [{ id: 1, name: "기흥구" }];
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };
       else if (path === "/posts/1") json = post;
-      else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 1, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 1 }, participant_count: 2, total: 0, items: [], mine: [] };
+      else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] };
       else if (path.endsWith("/proposal/assistant")) {
+        assistantCalls++;
         const proposal = req.postDataJSON().kind === "proposal";
         json = { fingerprint: "b".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null,
           draft: { title: post.title, body: proposal ? "제안제목\n수거 주기 개선\n\n개요\n반복 발생 개선\n\n현황 및 문제점\n통행 불편\n\n개선방안\n수거 주기 검토\n\n기대효과\n예상: 통행 개선\n\n조치사항\n담당기관 검토 필요" : "발생 장소: 기흥구 공원 입구\n수거 주기 검토를 요청합니다.", request_is_default: false },
@@ -62,10 +63,28 @@ for (const width of [390, 1280]) {
     await page.getByText("건의 초안 미리보기", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
+    const journey = page.getByRole("navigation", {name:"문제 해결 순서"});
+    await expect(journey.getByRole("button", {name:"의견 모으기"})).toHaveAttribute("aria-current", "step");
+    await expect(page.getByLabel("의견 내용", {exact:true})).toBeHidden();
+    await page.getByRole("region", {name:"함께 만드는 지역 제안",exact:true}).screenshot({path:info.outputPath(`overview-${width}.png`)});
+    await page.getByRole("button", {name:"의견 보태기"}).click();
+    await page.getByLabel("의견 내용", {exact:true}).fill("보행할 때 같은 불편을 겪었습니다.");
+    await page.getByRole("heading", {name:"함께 만드는 지역 제안"}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath(`journey-${width}.png`)});
+    const bounds = await journey.getByRole("button").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height};}));
+    expect(bounds.every(r=>r.height>=48)).toBeTruthy();
+    expect(Math.max(...bounds.map(r=>r.width))-Math.min(...bounds.map(r=>r.width))).toBeLessThanOrEqual(1);
+    expect(bounds[0].y).toBe(bounds[1].y); expect(bounds[2].y).toBe(bounds[3].y);
+    await page.getByRole("button", {name:"제출 준비하기",exact:true}).click();
     await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();
     await page.getByRole("button", { name: "제출 초안 만들기" }).click();
     await expect(page.getByLabel("제출 본문")).toContainText("수거 주기");
     await page.getByLabel("제출 본문").fill("공원 입구 청소 주기를 검토해 주세요.");
+    await journey.getByRole("button", {name:"의견 모으기"}).click();
+    await expect(page.getByRole("textbox", {name:"의견 내용",exact:true})).toHaveValue("보행할 때 같은 불편을 겪었습니다.");
+    await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
+    await expect(page.getByLabel("제출 본문")).toHaveValue("공원 입구 청소 주기를 검토해 주세요.");
+    expect(assistantCalls).toBe(1);
     await page.getByLabel("내용을 확인하고 연락처·주민번호 등 개인정보를 제외했습니다.").check();
     await expect(page.getByRole("button", { name: "본문 복사" })).toBeEnabled();
     await expect(page.getByRole("button", { name: "제출용 파일 (.txt)" })).toBeHidden();
@@ -73,6 +92,10 @@ for (const width of [390, 1280]) {
     await page.getByRole("heading", { name: "용인시에 전달할 내용 준비" }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`assistant-${width}.png`) });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.getByRole("button", {name:"접수를 마쳤다면 기록 남기기"}).click();
+    await expect(page.getByText("아직 접수·답변 기록이 없습니다.", {exact:true})).toBeVisible();
+    expect(submissions).toHaveLength(0);
+    await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
     await page.getByRole("button", {name:"처음부터 다시 작성"}).click();
     await page.getByText("접수 유형 직접 선택 (선택)", {exact:true}).click();
     await page.getByLabel("접수 유형", {exact:true}).selectOption("proposal");
@@ -80,7 +103,9 @@ for (const width of [390, 1280]) {
     await expect(page.getByLabel("제출 본문")).toContainText("개선방안");
     await expect(page.getByRole("button", {name:"본문 복사"})).toBeDisabled();
     await page.getByText("공식 제안서 서식 내려받기", {exact:true}).click();
-    expect((await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).boundingBox())!.height).toBeLessThanOrEqual(48);
+    const downloadHeight = (await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).boundingBox())!.height;
+    expect(downloadHeight).toBeGreaterThanOrEqual(48);
+    expect(downloadHeight).toBeLessThanOrEqual(80);
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).click();
     const download = await downloadPromise;
@@ -100,26 +125,41 @@ for (const width of [390, 1280]) {
     await page.getByRole("button", { name: "공동 검토본 저장" }).click();
     await expect(page.getByText(/공동 검토본 v1을 저장했습니다/)).toBeVisible();
     await page.reload();
+    await page.getByRole("button", {name:"제출 준비",exact:true}).click();
     await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
     await page.getByRole("button", { name: "공동 검토 불러오기" }).click();
     await expect(page.getByRole("textbox", { name: "선택 이유", exact: true })).toHaveValue("반복 발생을 줄이기 위해");
-    await page.getByRole("button", { name: "활동 결과 남기기" }).click();
+    await page.evaluate(() => { window.location.hash = "issue-outcomes"; });
+    await expect(journey.getByRole("button", {name:"변화 확인"})).toHaveAttribute("aria-current", "step");
+    await page.getByRole("button", { name: "변화 기록하기" }).click();
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole("button", { name: "결과 기록 저장" }).click();
     await expect(page.getByText("통행 가능", { exact: true })).toBeVisible();
     await page.getByLabel("예정일에 재확인 알림 받기 (선택)").click();
     await expect(page.getByLabel("예정일에 재확인 알림 받기 (선택)")).toBeChecked();
     expect(reminder).toBe(true);
-    await page.getByText("기관 제출·답변 기록", {exact:true}).click();
+    await journey.getByRole("button", {name:"접수·답변"}).click();
     await page.getByLabel("기관·부서", {exact:true}).fill("시연 기관");
     await page.getByLabel("확인 날짜", {exact:true}).fill("2026-01-02");
     await page.getByLabel("요약", {exact:true}).fill("담당 부서에 수거 일정 검토를 요청했습니다.");
     await page.getByRole("button", {name:"진행 기록 저장"}).click();
-    await expect(page.getByText("기관 관련 기록을 저장했어요.")).toBeVisible();
+    await expect(page.getByText("모여용에 진행 기록을 저장했습니다.")).toBeVisible();
     await expect(page.getByText("담당 부서에 수거 일정 검토를 요청했습니다.", {exact:true})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.screenshot({ path: info.outputPath(`workflow-${width}.png`), fullPage: true });
-    await page.getByRole("heading", { name: "활동 후, 무엇이 달라졌나요?" }).scrollIntoViewIfNeeded();
+    await page.getByRole("button", {name:"변화 확인하기",exact:true}).click();
+    await page.getByRole("heading", { name: "문제가 실제로 나아졌나요?" }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`outcome-viewport-${width}.png`) });
+    await journey.getByRole("button", {name:"제출 준비",exact:true}).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("region", {name:"제출 준비",exact:true})).toBeFocused();
+    await page.getByRole("link", {name:"활동 후 변화 확인하기"}).click();
+    await expect(journey.getByRole("button", {name:"변화 확인"})).toHaveAttribute("aria-current", "step");
+    await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const overflow = await page.evaluate(() => [...document.querySelectorAll("main *")].filter(element => { const r=element.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).map(element=>({tag:element.tagName,classes:element.className,width:element.getBoundingClientRect().width})).slice(0,12));
+    expect(overflow).toEqual([]);
+    await page.getByRole("region", {name:"제출 준비",exact:true}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath(`large-text-${width}.png`)});
   });
 }

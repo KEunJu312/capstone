@@ -9,7 +9,7 @@ type Result = { fingerprint: string; mode: "ai" | "basic"; notice: string;
   question: { field: Answer["field"]; text: string } | null; draft: SubmissionDraft | null; destination: SubmissionDestination };
 const labels = { location: "장소", observed_on: "확인 시기", request: "요청 사항" };
 
-export default function IssueDraftAssistant({ postId, sourceVersion, available }: { postId: number; sourceVersion: number; available: boolean }) {
+export default function IssueDraftAssistant({ postId, sourceVersion, available, onRecordSubmission }: { postId: number; sourceVersion: number; available: boolean; onRecordSubmission?: () => void }) {
   const [result, setResult] = useState<Result | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]), [answer, setAnswer] = useState("");
   const [pending, setPending] = useState(false), [error, setError] = useState("");
@@ -46,7 +46,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
   }
 
   return <div className="proposal-assistant" aria-label="제출 초안 작성 도우미" aria-busy={pending}>
-    {!result && <><p>글과 문제 정보를 바탕으로 정리하고, 빠진 내용만 확인합니다.</p>
+    {!result && <><p>이미 작성한 글을 사용합니다. 필요한 정보가 빠졌을 때만 물어봅니다.</p>
       {available ? <p className="seed-description">작성한 글과 답변을 Google Gemini로 보냅니다. 개인정보는 제외해 주세요.</p>
         : <p className="seed-description">기본 작성 도우미입니다. AI 연결 전에는 입력한 내용을 정해진 형식으로 정리합니다.</p>}</>}
     {(!result || restart) && <details><summary>접수 유형 직접 선택 (선택)</summary>
@@ -66,7 +66,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
     {pending && result && <p role="status">내용을 정리하고 있습니다…</p>}
     {error && <p role="alert">{error}</p>}
     {result && <p className="seed-description" role="status">{result.notice}</p>}
-    {result?.draft && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={result.fingerprint} initial={result.draft} stale={stale} onEdit={() => setDirty(true)} sourceMode="assistant" destination={result.destination} />}
+    {result?.draft && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={result.fingerprint} initial={result.draft} stale={stale} onEdit={() => setDirty(true)} sourceMode="assistant" destination={result.destination} onRecordSubmission={onRecordSubmission} />}
     {result && !restart && <button className="account-text-link" disabled={pending} onClick={() => setRestart(true)}>처음부터 다시 작성</button>}
     {restart && <div className="issue-callout"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => { setKind(submittedKind.current); setRestart(false); }}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => void generate(false, true)}>다시 시작</button></div></div>}
   </div>;

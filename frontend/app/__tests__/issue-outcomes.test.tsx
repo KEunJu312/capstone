@@ -9,7 +9,7 @@ it("결과 전후 관찰을 저장하고 상위 상태를 새로 고친다", asy
   request.mockImplementation(async (_, options) => options?.method ? { id: 1 } : { can_edit: true, total: 0, items: [] });
   const changed = jest.fn();
   render(<IssueOutcomes postId={4} onChange={changed} />);
-  fireEvent.click(await screen.findByRole("button", { name: "활동 결과 남기기" }));
+  fireEvent.click(await screen.findByRole("button", { name: "변화 기록하기" }));
   for (const [label, value] of [["수행한 조치", "정리 활동"], ["조치 전 관찰", "쓰레기 존재"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }

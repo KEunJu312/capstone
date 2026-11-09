@@ -7,9 +7,9 @@ export type SubmissionDraft = { title: string; body: string; request_is_default:
 export type SubmissionDestination = { kind: "complaint" | "proposal"; title: string; url: string; reason: string;
   form?: { name: string; version: string; source_url: string; download_url: string } };
 
-export default function IssueSubmissionDraft({ postId, fingerprint, initial, stale, onEdit, sourceMode = "review", destination }: {
+export default function IssueSubmissionDraft({ postId, fingerprint, initial, stale, onEdit, sourceMode = "review", destination, onRecordSubmission }: {
   postId: number; fingerprint: string; initial: SubmissionDraft; stale: boolean; onEdit: () => void;
-  sourceMode?: "review" | "assistant"; destination?: SubmissionDestination;
+  sourceMode?: "review" | "assistant"; destination?: SubmissionDestination; onRecordSubmission?: () => void;
 }) {
   const [title, setTitle] = useState(initial.title), [body, setBody] = useState(initial.body);
   const [reviewed, setReviewed] = useState(false), [pending, setPending] = useState(false);
@@ -58,8 +58,10 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <div className="submission-destination">
       <h4>{destination?.kind === "proposal" ? "접수처 · 용인시 시민제안" : "접수처 · 국민신문고 (용인시 민원)"}</h4>
-      <p className="seed-description">아래 공식 안내에서 접수 화면으로 이동해 제목과 본문을 붙여넣습니다. 본인인증·사진 첨부·최종 제출은 접수처에서 진행합니다.</p>
+      <p>내용을 복사한 뒤 공식 안내의 신청 화면에 붙여넣습니다. 본인인증·사진 첨부·최종 제출은 접수처에서 진행합니다.</p>
+      <p className="issue-submission-note">초안 작성과 복사만으로는 용인시에 접수되지 않습니다.</p>
       <a className="seed-button seed-button-primary" href={destination?.url || "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do"} target="_blank" rel="noopener noreferrer">{destination?.title || "용인시 민원신청 안내"} ↗</a>
+      {onRecordSubmission && <button type="button" className="seed-button seed-button-secondary" onClick={onRecordSubmission}>접수를 마쳤다면 기록 남기기</button>}
       {destination?.form && <details><summary>공식 제안서 서식 내려받기</summary>
         <p>{destination.form.name} · {destination.form.version}</p>
         <div className="account-form"><a className="seed-button seed-button-secondary" href={destination.form.download_url} download>용인시 제안서 원본 (.hwp)</a>
