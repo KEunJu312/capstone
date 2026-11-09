@@ -50,9 +50,9 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
       {available ? <p className="seed-description">시작하면 작성한 글·문제 정보·추가 답변을 Google Gemini로 보냅니다. 다른 주민의 댓글·사진은 보내지 않습니다. 연락처 등 개인정보는 입력하지 마세요.</p>
         : <p className="seed-description">기본 작성 도우미입니다. AI 연결 전에는 입력한 내용을 정해진 형식으로 정리합니다.</p>}</>}
     {(!result || restart) && <details><summary>접수 유형 직접 선택 (선택)</summary>
-      <label>접수 유형 <select value={kind} disabled={pending} onChange={event => setKind(event.target.value as typeof kind)}>
+      <label htmlFor={`proposal-kind-${postId}`}>접수 유형</label> <select id={`proposal-kind-${postId}`} value={kind} disabled={pending} onChange={event => setKind(event.target.value as typeof kind)}>
         <option value="auto">글 내용으로 추천</option><option value="complaint">일반 민원 · 현장 확인과 보수</option><option value="proposal">시민제안 · 정책과 제도 개선</option>
-      </select></label>
+      </select>
       <p className="seed-description">정책·제도 개선은 용인시 제안서 항목에 맞춰 정리합니다. 추천 유형은 접수기관의 최종 판단과 다를 수 있습니다.</p>
     </details>}
     {!result && <button className="seed-button seed-button-primary" disabled={pending} onClick={() => void generate()}>{pending ? "내용 확인 중…" : "제출 초안 만들기"}</button>}
