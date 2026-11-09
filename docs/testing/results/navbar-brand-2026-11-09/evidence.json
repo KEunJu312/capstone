@@ -15,9 +15,130 @@
   },
   "tests_added_or_changed": false,
   "deployment": {
-    "status": "pending",
+    "status": "success",
     "free_bytes_after_cleanup": 4432977920,
-    "cleanup": "One old stopped unmounted exclusive frontend rollback removed; running services/data/backups/recent rollback preserved."
+    "cleanup": "One old stopped unmounted exclusive frontend rollback removed; running services/data/backups/recent rollback preserved.",
+    "pr": 153,
+    "actions_run": 42558893730,
+    "runtime": {
+      "commit": "e804d255a4129da106b359fc8f01d4f66d06efce",
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "e804d255a4129da106b359fc8f01d4f66d06efce"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "e804d255a4129da106b359fc8f01d4f66d06efce"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "e804d255a4129da106b359fc8f01d4f66d06efce"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "assets": [
+        {
+          "name": "mascot",
+          "status": 200,
+          "matches_user_attachment": true
+        },
+        {
+          "name": "wordmark",
+          "status": 200,
+          "matches_user_attachment": true
+        }
+      ],
+      "health_endpoints": "200",
+      "free_bytes": 2593296384
+    },
+    "browser": {
+      "base": "https://moyeoyong.me",
+      "mocked": false,
+      "readOnly": true,
+      "checks": [
+        {
+          "width": 320,
+          "route": "/",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 320,
+          "route": "/posts?tab=GENERAL",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 390,
+          "route": "/",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 390,
+          "route": "/posts?tab=GENERAL",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 768,
+          "route": "/",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 768,
+          "route": "/posts?tab=GENERAL",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 1366,
+          "route": "/",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        },
+        {
+          "width": 1366,
+          "route": "/posts?tab=GENERAL",
+          "imagesLoaded": true,
+          "aligned": true,
+          "noOverflow": true,
+          "homeLink": true
+        }
+      ]
+    }
   },
   "mascot_sha256": "044983cca1bb46089bd5a913a9abda688fdce6332db1cf334da900a3fd98b28b",
   "wordmark_sha256": "a7fa71bd208daf5e61d9d7c8e901d3ced94e1211883fb0e3fe4aaac2de3a10a9",
