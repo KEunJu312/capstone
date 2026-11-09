@@ -15,6 +15,7 @@ for (const width of [320, 390, 1280, 1366]) {
       if (url.pathname === "/regions") json = [{ id: 1, name: "경기도 용인시 기흥구" }, { id: 2, name: "경기도 용인시 수지구" }];
       if (url.pathname === "/users/me") json = { id: 7, nickname: "우리 이웃", region_id: 1, phone_verified_at: "2026-11-01T00:00:00Z", residence_valid: true };
       if (url.pathname === "/posts") json = { items: posts, total_pages: 2, current_page: 1 };
+      if (url.pathname === "/news/board") json = {items: posts.filter(p=>p.title.includes(url.searchParams.get('search') || '')).map(p=>({...p,region:'용인시',description:p.content,published_at:p.created_at,link:'https://example.test/news',source:'example.test'})),edition_date:'2026-11-09',delayed:false};
       if (url.pathname === "/volunteers") json = { items: activities, total_pages: 2, current_page: 1 };
       return route.fulfill({ json, headers });
     });
@@ -25,7 +26,8 @@ for (const width of [320, 390, 1280, 1366]) {
     const metadata = await page.locator('.board-post .post-preview-meta').first().locator(':scope > *').evaluateAll(nodes => nodes.map(node => ({top:node.getBoundingClientRect().top, size:getComputedStyle(node).fontSize, height:node.getBoundingClientRect().height})));
     expect(new Set(metadata.map(item => item.size)).size).toBe(1);
     expect(Math.max(...metadata.map(item => item.top)) - Math.min(...metadata.map(item => item.top))).toBeLessThanOrEqual(1);
-    expect(await page.locator('.nav-links').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 255, 255)');
+    expect(await page.locator('.nav-links').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await page.locator('.nav-account').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     expect(await page.getByRole('heading',{level:1}).evaluate(node=>getComputedStyle(node).fontSize)).toBe(width <= 600 ? '20px' : '22px');
     const region = page.getByRole('complementary', {name:'조회 지역 설정'});
     const regionBox = await region.boundingBox(), mainBox = await page.locator('.posts-page').boundingBox();
@@ -56,13 +58,26 @@ for (const width of [320, 390, 1280, 1366]) {
     await dialog.getByRole("button", { name: "닫기", exact: true }).first().click();
     await page.getByRole("button", { name: "오늘의 뉴스", exact: true }).click();
     await expect(page.getByRole("button", { name: "글쓰기", exact: true })).toHaveCount(0);
+    await expect(page.locator('.news-card')).toHaveCount(10);
+    await page.getByRole('textbox',{name:'뉴스 검색',exact:true}).fill('이야기 2');
+    await page.getByRole('button',{name:'검색',exact:true}).click();
+    await expect(page.locator('.news-card')).toHaveCount(1);
+    await expect(page.locator('.news-card')).toContainText('이야기 2');
+    await page.getByRole('textbox',{name:'뉴스 검색',exact:true}).fill('없는 검색어');
+    await page.getByRole('button',{name:'검색',exact:true}).click();
+    await expect(page.getByText('검색 결과가 없습니다. 다른 검색어로 찾아보세요.')).toBeVisible();
+    await page.getByRole('textbox',{name:'뉴스 검색',exact:true}).fill('');
+    await page.getByRole('button',{name:'검색',exact:true}).click();
+    await expect(page.locator('.news-card')).toHaveCount(10);
     await page.goto('/volunteers');
-    await expect(page.locator('.activity-list .activity-card')).toHaveCount(10);
-    await expect(page.getByRole('link',{name:'이웃과 함께하는 공원 정리 1 상세 보기',exact:true})).toHaveAttribute('href','/volunteers/1');
+    await expect(page.locator('.activity-card')).toHaveCount(10);
+    await expect(page.locator('.activity-card').first().getByRole('link',{name:/상세 보기/})).toHaveAttribute('href','/volunteers/1');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if(width === 1366) {
-      const visible = await page.locator('.activity-list .activity-card').evaluateAll(rows=>rows.filter(row=>row.getBoundingClientRect().bottom<=innerHeight).length);
-      expect(visible).toBeGreaterThanOrEqual(5);
+      const cards = await page.locator('.activity-card').evaluateAll(rows=>rows.slice(0,2).map(row=>({top:row.getBoundingClientRect().top,left:row.getBoundingClientRect().left,background:getComputedStyle(row).backgroundColor})));
+      expect(cards[0].top).toBe(cards[1].top);
+      expect(cards[1].left).toBeGreaterThan(cards[0].left);
+      expect(cards[0].background).not.toBe(cards[1].background);
       expect(await page.locator('.site-header').evaluate(node=>node.getBoundingClientRect().height)).toBeLessThanOrEqual(66);
     }
     await page.screenshot({path:info.outputPath(`activities-${width}.png`)});

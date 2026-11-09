@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from types import SimpleNamespace
+from email.utils import format_datetime
 import pytest
 from sqlalchemy.orm import Session
 from app import models
@@ -51,7 +52,7 @@ def test_only_superadmin_assigns_roles_and_revokes_old_session(client, db_sessio
 def article(db, query, suffix='1'):
     from app.services.news import normalize
     row = models.NewsArticle(**normalize({'title':'동네 소식', 'link':'https://example.test/'+suffix,
-        'pubDate':'Mon, 02 Nov 2026 08:00:00 +0900'}, query, datetime.now(timezone.utc)))
+        'pubDate':format_datetime(datetime.now(timezone.utc)-timedelta(hours=1))}, query, datetime.now(timezone.utc)))
     db.add(row); db.flush(); return row
 
 

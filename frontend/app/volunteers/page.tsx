@@ -286,6 +286,7 @@ const executePromote = async () => {
           <ServiceTitle icon="user_group">{regionLabel} 지역 참여</ServiceTitle>
           <aside className="board-region" aria-label="조회 지역 설정">
           <p className="board-region-label">조회 지역</p>
+          <p className="board-region-current">{regionLabel}</p>
           <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
@@ -404,7 +405,7 @@ const executePromote = async () => {
             </form>
         )}
 
-        <section className="activity-list" aria-label="지역 활동 목록">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="지역 활동 목록">
           {isFetching ? (
             <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1D52C9] mb-4"></div>
@@ -432,33 +433,50 @@ const executePromote = async () => {
               const badge = getStatusBadge(vol);
               return (
                 <article key={vol.id} className={`activity-card ${badge.closed ? "activity-card-closed" : vol.activity_type === "OFFICIAL" ? "activity-card-official" : "activity-card-community"}`}>
-                  <Link href={`/volunteers/${vol.id}`} className="activity-open" aria-label={`${vol.title} 상세 보기`}>
+                  <div>
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex gap-1.5 flex-wrap">
+                        {vol.activity_type === "OFFICIAL" ? (
+                          <span className="activity-label"> 공식 활동</span>
+                        ) : (
+                          <span className="activity-label"> 주민 활동</span>
+                        )}
+                        <span className="activity-label activity-status">{badge.text}</span>
+                      </div>
+                    </div>
+                    <div className="activity-body">
                       <div className="min-w-0">
-                        <div className="activity-headline">
-                        <span className="activity-label">{vol.activity_type === "OFFICIAL" ? "공식 활동" : "주민 활동"}</span>
-                        <span className="activity-status">{badge.text}</span>
+                        <p className="activity-category-name">{activityCategory(vol.service_category).label}</p>
                         <h3 className="activity-title">{vol.title}</h3>
-                        </div>
                         <p className="activity-excerpt">{vol.content}</p>
-                        <div className="activity-meta">
-                          <span>{vol.location}</span><span>{vol.app_count || 0}/{vol.capacity}명</span>
-                          <span>{activityDate(vol.start_date).toLocaleDateString("ko-KR")} ~ {activityDate(vol.end_date).toLocaleDateString("ko-KR")}</span>
-                          <span>{activityCategory(vol.service_category).label}</span>
-                          <span className="activity-reward">{vol.activity_type === "OFFICIAL" ? `${vol.reward_point}P 지급` : "자율 참여"}</span>
-                        </div>
+                    <div className="space-y-1.5 text-xs text-gray-600 font-medium mt-3">
+                      <p> {vol.location} <span className="mx-1 text-gray-300">|</span>  {vol.app_count || 0}/{vol.capacity}명</p>
+                      <p className="text-xs text-gray-500"> {activityDate(vol.start_date).toLocaleDateString("ko-KR")} ~ {activityDate(vol.end_date).toLocaleDateString("ko-KR")}</p>
+                    </div>
                       </div>
                       <ActivityTypeIcon value={vol.service_category} />
-                  </Link>
-                        {vol.activity_type !== "OFFICIAL" && isAdmin && !badge.closed && (
-                          <div className="activity-admin-action">
+                    </div>
+                  </div>
+                  <div className="activity-footer">
+                    {vol.activity_type === "OFFICIAL" ? (
+                      <span className="activity-reward"> {vol.reward_point}P 지급</span>
+                    ) : (
+                      <div className="flex gap-2 items-center">
+                        <span className="activity-reward">자율 참여</span>
+                        {isAdmin && !badge.closed && (
                           <button 
                             onClick={() => openPromoteModal(vol.id, vol.title)} 
-                            className="seed-button seed-button-secondary"
+                            className="text-[11px] bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition shadow-sm"
                           >
                             공식 전환
                           </button>
-                          </div>
                         )}
+                      </div>
+                    )}
+                    <Link href={`/volunteers/${vol.id}`} className="activity-detail">
+                      상세 보기 →
+                    </Link>
+                  </div>
                 </article>
               )
             })

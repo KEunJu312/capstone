@@ -47,6 +47,7 @@ export default function PostsPage() {
   const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE" | "NEWS">("ALL");
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [newsSearch, setNewsSearch] = useState("");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
@@ -178,6 +179,7 @@ export default function PostsPage() {
 
   const handleTabChange = (tabId: "ALL" | "GENERAL" | "ISSUE" | "NEWS") => {
     setActiveTab(tabId);
+    if (tabId === "NEWS") setNewsSearch(searchQuery.trim());
     setIsFormOpen(false);
     const url = new URL(window.location.href); url.searchParams.set("tab", tabId); window.history.replaceState(null, "", url);
     if (tabId === "GENERAL") setPostType("GENERAL");
@@ -239,6 +241,7 @@ export default function PostsPage() {
           <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
           <aside className="board-region" aria-label="조회 지역 설정">
           <p className="board-region-label">조회 지역</p>
+          <p className="board-region-current">{regionLabel}</p>
           <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
@@ -248,11 +251,11 @@ export default function PostsPage() {
           {activeTab !== "NEWS" && (isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>)}
         </header>
 
-        {activeTab !== "NEWS" && <>
         <form 
           onSubmit={(e) => {
             e.preventDefault();
-            fetchPosts(selectedRegion, activeTab, searchQuery, 1); 
+            if (activeTab === "NEWS") setNewsSearch(searchQuery.trim());
+            else fetchPosts(selectedRegion, activeTab, searchQuery, 1);
           }} 
           className="board-search"
         >
@@ -260,8 +263,9 @@ export default function PostsPage() {
 
             <input
               type="text"
-              aria-label="게시물 검색"
-              placeholder="동네 소식 검색"
+              aria-label={activeTab === "NEWS" ? "뉴스 검색" : "게시물 검색"}
+              placeholder={activeTab === "NEWS" ? "뉴스 제목·내용 검색" : "동네 소식 검색"}
+              maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="board-input"
@@ -271,7 +275,6 @@ export default function PostsPage() {
             검색
           </button>
         </form>
-        </>}
 
         <div className="board-tabs" role="group" aria-label="게시판 선택">
           {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }, { id: "NEWS", label: "오늘의 뉴스" }].map(tab => (
@@ -285,7 +288,7 @@ export default function PostsPage() {
           ))}
         </div>
 
-        {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} /> : <>
+        {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} search={newsSearch} /> : <>
         {isLoggedIn && isFormOpen && (
           <Modal title="글쓰기" wide busy={loading} dismissOnBackdrop={false} onClose={() => setIsFormOpen(false)}>
         <form onSubmit={handleCreatePost} className="post-compose space-y-5">

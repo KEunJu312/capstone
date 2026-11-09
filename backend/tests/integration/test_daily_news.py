@@ -1,6 +1,7 @@
 """Synthetic provider data; real isolated PostgreSQL and API authorization."""
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+from email.utils import format_datetime
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import pytest
@@ -16,7 +17,7 @@ def auth(user):
 
 def article(db, query='용인시', suffix='city'):
     row = models.NewsArticle(**news.normalize({'title': '시민 문화 소식', 'description': '<b>짧은</b> &amp; 요약',
-        'link': 'https://example.test/' + suffix, 'pubDate': 'Mon, 02 Nov 2026 08:00:00 +0900'}, query, datetime.now(timezone.utc)))
+        'link': 'https://example.test/' + suffix, 'pubDate': format_datetime(datetime.now(timezone.utc)-timedelta(hours=1))}, query, datetime.now(timezone.utc)))
     db.add(row); db.flush(); return row
 
 
@@ -106,7 +107,7 @@ def test_anonymous_reply_does_not_disclose_parent_account(client, db_session, us
 
 def test_rotation_archives_totals_erases_individuals_and_preserves_failed_edition(db_session, user_factory, monkeypatch):
     user = user_factory()
-    old = article(db_session); old.edition_date -= timedelta(days=1); old_id = old.id
+    old = article(db_session); old.edition_date -= timedelta(days=1); old.published_at -= timedelta(days=1); old_id = old.id
     db_session.add(models.NewsFeedback(article_id=old.id, user_id=user.id, region_id=user.region_id, reaction='LIKE'))
     db_session.add(models.NewsComment(article_id=old.id, user_id=user.id, region_id=user.region_id, content='집계에 저장하지 않을 원문'))
     db_session.flush()
@@ -120,7 +121,7 @@ def test_rotation_archives_totals_erases_individuals_and_preserves_failed_editio
         def __init__(self, query): self.query = query
         def raise_for_status(self): pass
         def json(self):
-            return {'items': [{'title':f'{self.query} 기사 {i}', 'description':'<b>요약</b>', 'link':f'https://example.test/{news.source_region(self.query)}/{i}', 'pubDate':'Mon, 02 Nov 2026 08:00:00 +0900'} for i in range(5)]}
+            return {'items': [{'title':f'{self.query} 기사 {i}', 'description':'<b>요약</b>', 'link':f'https://example.test/{news.source_region(self.query)}/{i}', 'pubDate':format_datetime(datetime.now(timezone.utc)-timedelta(hours=1))} for i in range(5)]}
     monkeypatch.setattr(news.requests, 'get', lambda *a, **k: Provider(k['params']['query']))
     assert news.collect_news()['upserted'] == 12
     assert db_session.query(models.NewsArticle).filter_by(id=old_id).count() == 0
@@ -161,7 +162,7 @@ def test_maintenance_caps_failed_provider_retention_without_external_calls(db_se
     from app.services import pipeline, withdrawals, issue_reminders
     from app import scheduler
     user = user_factory(); old = article(db_session)
-    old.fetched_at -= timedelta(days=31); old.edition_date -= timedelta(days=31)
+    old.published_at -= timedelta(days=31); old.fetched_at -= timedelta(days=31); old.edition_date -= timedelta(days=31)
     db_session.add(models.NewsComment(article_id=old.id, user_id=user.id, region_id=user.region_id, content='보관기간 종료'))
     db_session.flush()
     connection = db_session.connection()
@@ -172,3 +173,87 @@ def test_maintenance_caps_failed_provider_retention_without_external_calls(db_se
     assert pipeline.perform('MAINTENANCE') == 0
     assert db_session.query(models.NewsArticle).count() == db_session.query(models.NewsComment).count() == 0
     assert db_session.query(models.NewsDailyStat).filter_by(participant_region='전체').one().comments == 1
+
+
+def test_news_search_combines_region_literal_text_and_expiry(client, db_session, user_factory, monkeypatch):
+    monkeypatch.setattr(news.requests, 'get', lambda *a, **k: pytest.fail('Search must only read the database'))
+    city = article(db_session); city.title = '공원 100% 개선'; city.description = '안전한 산책'
+    district = article(db_session, news.configured_queries()[2], 'suji'); district.title = '수지구 산책'
+    other = article(db_session, news.configured_queries()[1], 'giheung'); other.title = '기흥구 산책'
+    expired = article(db_session, suffix='expired'); expired.published_at -= timedelta(days=1)
+    future = article(db_session, suffix='future'); future.published_at += timedelta(days=1)
+    db_session.flush()
+    result = client.get('/news/board', params={'district':'수지구','search':'  산책  '}).json()
+    assert {r['id'] for r in result['items']} == {city.id, district.id}
+    assert [r['id'] for r in client.get('/news/board', params={'search':'%'}).json()['items']] == [city.id]
+    assert client.get('/news/board', params={'search':'_'}).json()['items'] == []
+    empty = client.get('/news/board', params={'search':'없는 검색어'}).json()
+    assert empty['items'] == [] and empty['edition_date'] == city.edition_date.isoformat() and not empty['delayed']
+    assert client.get('/news/board', params={'search':'x'*101}).status_code == 422
+    assert [r['id'] for r in client.get('/news').json()] == [city.id]
+    user = user_factory()
+    assert client.get(f'/news/{expired.id}/comment-page').status_code == 404
+    assert client.put(f'/news/{expired.id}/reaction', headers=auth(user), json={'reaction':'LIKE'}).status_code == 404
+
+
+@pytest.mark.parametrize('empty', [False, True])
+def test_incremental_window_dedup_and_empty_day_idempotence(db_session, monkeypatch, empty):
+    now = datetime(2026, 11, 9, 0, 0, tzinfo=timezone.utc)
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None): return now
+    monkeypatch.setattr(news, 'datetime', Clock)
+    connection = db_session.connection()
+    monkeypatch.setattr(news, 'SessionLocal', lambda: Session(bind=connection, join_transaction_mode='create_savepoint'))
+    monkeypatch.setenv('NAVER_NEWS_CLIENT_ID','test-only'); monkeypatch.setenv('NAVER_NEWS_CLIENT_SECRET','test-only')
+    previous = now-timedelta(hours=23)
+    db_session.add(models.NewsSyncRun(run_date='2026-11-08',completed_at=previous)); db_session.flush()
+    calls = []
+    class Provider:
+        def raise_for_status(self): pass
+        def json(self):
+            offsets = [25, 23, 22, 1, -1] if not empty else []
+            return {'items':[{'title':f'시민 소식 {hours}', 'link':f'https://example.test/{hours}',
+                'pubDate':format_datetime(now-timedelta(hours=hours))} for hours in offsets]}
+    def fetch(*args, **kwargs):
+        calls.append(kwargs['params']); return Provider()
+    monkeypatch.setattr(news.requests,'get',fetch)
+    assert news.collect_news()['upserted'] == (0 if empty else 2)
+    rows = db_session.query(models.NewsArticle).all()
+    assert len({r.link_hash for r in rows}) == len(rows)
+    assert all(previous < r.published_at <= now for r in rows)
+    assert news.collect_news(force=True)['status'] == 'already_completed'
+    assert len(calls) == 4 and all(p['sort'] == 'date' for p in calls)
+    assert db_session.get(models.NewsSyncRun,'2026-11-09') is not None
+
+
+def test_hourly_expiry_archives_once_and_preserves_current_conversations(db_session, user_factory, monkeypatch):
+    from app.services import pipeline
+    now = datetime.now(timezone.utc)
+    user = user_factory()
+    old = article(db_session, suffix='old'); old.published_at = now-timedelta(hours=25)
+    current = article(db_session, suffix='current')
+    for row in (old,current):
+        db_session.add(models.NewsComment(article_id=row.id,user_id=user.id,region_id=user.region_id,content='집계 전용 댓글'))
+    db_session.flush()
+    connection = db_session.connection()
+    monkeypatch.setattr(pipeline,'SessionLocal',lambda:Session(bind=connection,join_transaction_mode='create_savepoint'))
+    monkeypatch.setattr(news.requests,'get',lambda *a,**k:pytest.fail('Cleanup cannot call provider'))
+    assert pipeline.perform('NEWS_CLEANUP') == 1
+    assert pipeline.perform('NEWS_CLEANUP') == 0
+    assert db_session.query(models.NewsComment).filter_by(article_id=current.id).count() == 1
+    assert db_session.query(models.NewsComment).filter_by(article_id=old.id).count() == 0
+    assert db_session.query(models.NewsDailyStat).filter_by(link_hash=old.link_hash,participant_region='전체').one().comments == 1
+    assert db_session.query(models.NewsDailyStat).filter_by(link_hash=current.link_hash).count() == 0
+
+
+def test_collection_starts_at_eight_kst_and_cleanup_runs_hourly(db_session):
+    from app.services.pipeline import schedule
+    from zoneinfo import ZoneInfo
+    before = datetime(2026,11,9,7,59,tzinfo=ZoneInfo('Asia/Seoul'))
+    schedule(db_session,before)
+    assert db_session.query(models.PipelineJob).filter_by(kind='NEWS').count() == 0
+    after = before.replace(hour=8,minute=0)
+    schedule(db_session,after); schedule(db_session,after.replace(minute=1))
+    assert db_session.query(models.PipelineJob).filter_by(kind='NEWS').count() == 1
+    assert db_session.query(models.PipelineJob).filter_by(kind='NEWS_CLEANUP').count() == 2

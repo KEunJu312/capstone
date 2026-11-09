@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import logging
 import json
+from email.utils import format_datetime
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -63,7 +64,7 @@ def test_news_reads_db_only_and_normalizes_provider(client, db_session, monkeypa
     monkeypatch.setattr(news.requests,'get', forbidden)
     now = datetime.now(timezone.utc)
     row = news.normalize({'title':'<b>동네</b> &amp; 소식','originallink':'https://example.test/news/1',
-        'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'},'용인시', now)
+        'pubDate':format_datetime(news.datetime.now(timezone.utc)-timedelta(hours=1))},'용인시', now)
     db_session.add(models.NewsArticle(**row));db_session.flush()
     result = client.get('/news',params={'query':'테스트 뉴스'})
     assert result.status_code == 200
@@ -96,7 +97,7 @@ def test_news_upsert_and_provider_failure_preserve_cache(db_session, monkeypatch
         def raise_for_status(self): pass
         def json(self):
             return {'items':[{'title':'<b>새 뉴스</b>', 'link':'https://example.test/batch',
-                              'pubDate':'Mon, 26 Oct 2026 08:00:00 +0900'}]}
+                              'pubDate':format_datetime(news.datetime.now(timezone.utc)-timedelta(hours=1))}]}
     monkeypatch.setattr(news.requests,'get',lambda *a,**k: Response())
     assert news.collect_news()['upserted'] == 1
     assert news.collect_news()['status'] == 'already_completed'
@@ -105,7 +106,7 @@ def test_news_upsert_and_provider_failure_preserve_cache(db_session, monkeypatch
     def unavailable(*a,**k):
         raise news.requests.Timeout('provider unavailable')
     monkeypatch.setattr(news.requests,'get',unavailable)
-    db_session.query(models.NewsArticle).update({'edition_date': None}); db_session.flush()
+    db_session.query(models.NewsSyncRun).delete(); db_session.query(models.NewsArticle).update({'edition_date': None}); db_session.flush()
     with pytest.raises(news.requests.Timeout):
         news.collect_news(force=True)
     assert db_session.query(models.NewsArticle).count() == 1

@@ -88,6 +88,22 @@ def article_data(db, articles, user=None):
         like_count=counts.get((a.id, 'LIKE'), 0), comment_count=comments.get(a.id, 0), reaction=reactions.get(a.id)) for a in articles]
 
 
+def active_news(db):
+    now = datetime.now(timezone.utc)
+    return db.query(NewsArticle).filter(NewsArticle.published_at >= now-timedelta(hours=24),
+                                      NewsArticle.published_at <= now)
+
+
+def expire_news(db, now=None):
+    now = now or datetime.now(timezone.utc)
+    expired = db.query(NewsArticle).filter(NewsArticle.published_at < now-timedelta(hours=24)).order_by(
+        NewsArticle.id).with_for_update().all()
+    archive_edition(db, expired)
+    db.query(NewsArticle).filter(NewsArticle.id.in_([a.id for a in expired])).delete(synchronize_session=False)
+    db.query(NewsSyncRun).filter(NewsSyncRun.completed_at < now-timedelta(days=365)).delete()
+    return len(expired)
+
+
 def collect_news(force=False):
     key, secret = os.getenv('NAVER_NEWS_CLIENT_ID'), os.getenv('NAVER_NEWS_CLIENT_SECRET')
     if not key or not secret:
@@ -99,15 +115,18 @@ def collect_news(force=False):
             return {'status': 'already_running', 'upserted': 0}
         run_date = now.astimezone(ZoneInfo('Asia/Seoul')).date().isoformat()
         # Repeated jobs must not erase today's resident conversations, even when forced.
-        if db.query(NewsArticle.id).filter(NewsArticle.edition_date == now.astimezone(ZoneInfo('Asia/Seoul')).date()).first():
+        if db.get(NewsSyncRun, run_date) or db.query(NewsArticle.id).filter(
+                NewsArticle.edition_date == now.astimezone(ZoneInfo('Asia/Seoul')).date()).first():
             return {'status': 'already_completed', 'upserted': 0}
+        previous = db.query(func.max(NewsSyncRun.completed_at)).scalar()
+        cutoff = max(now-timedelta(hours=24), previous) if previous else now-timedelta(hours=24)
         def fetch(query):
             response = requests.get('https://openapi.naver.com/v1/search/news.json',
                 headers={'X-Naver-Client-Id': key, 'X-Naver-Client-Secret': secret},
                 params={'query': query, 'display': 20, 'sort': 'date'}, timeout=(3, 10))
             response.raise_for_status()
             items = response.json()['items']
-            if not isinstance(items, list) or not items:
+            if not isinstance(items, list):
                 raise ValueError('Invalid provider payload')
             return [normalize(item, query, now) for item in items[:20]]
         from concurrent.futures import ThreadPoolExecutor
@@ -117,6 +136,8 @@ def collect_news(force=False):
         for batch in batches:
             selected = 0
             for row in sorted(batch, key=lambda r: r['published_at'], reverse=True):
+                if not cutoff <= row['published_at'] <= now or (previous and row['published_at'] <= previous):
+                    continue
                 if row['link_hash'] in seen:
                     continue
                 if row['query'] == '용인시' and any(d in row['title'] for d in ('기흥구', '수지구', '처인구')):
@@ -124,13 +145,12 @@ def collect_news(force=False):
                 seen.add(row['link_hash']); rows.append(row); selected += 1
                 if selected == 3:
                     break
-        if not rows:
-            raise ValueError('No usable daily articles')
         old = db.query(NewsArticle).order_by(NewsArticle.id).with_for_update().all()
         archive_edition(db, old)
         db.query(NewsArticle).delete(synchronize_session=False)
         db.add_all([NewsArticle(**row) for row in rows])
         db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < now.astimezone(ZoneInfo('Asia/Seoul')).date()-timedelta(days=365)).delete()
+        db.query(NewsSyncRun).filter(NewsSyncRun.completed_at < now-timedelta(days=365)).delete()
         db.merge(NewsSyncRun(run_date=run_date, completed_at=now))
         db.commit()
     logger.info('news_sync_completed upserted=%d', len(rows))
@@ -152,7 +172,7 @@ def scheduled_collect_news():
 
 
 def read_news(db, query='용인시', user=None):
-    rows = db.query(NewsArticle).filter(NewsArticle.query == query).order_by(
+    rows = active_news(db).filter(NewsArticle.query == query).order_by(
         NewsArticle.published_at.desc(), NewsArticle.id.desc()).limit(3).all()
     return article_data(db, rows, user)
 
