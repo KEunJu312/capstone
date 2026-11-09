@@ -47,7 +47,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
 
   return <div className="proposal-assistant" aria-label="제출 초안 작성 도우미" aria-busy={pending}>
     {!result && <><p>글과 문제 정보를 바탕으로 정리하고, 빠진 내용만 확인합니다.</p>
-      {available ? <p className="seed-description">시작하면 작성한 글·문제 정보·추가 답변을 Google Gemini로 보냅니다. 다른 주민의 댓글·사진은 보내지 않습니다. 연락처 등 개인정보는 입력하지 마세요.</p>
+      {available ? <p className="seed-description">작성한 글과 답변을 Google Gemini로 보냅니다. 개인정보는 제외해 주세요.</p>
         : <p className="seed-description">기본 작성 도우미입니다. AI 연결 전에는 입력한 내용을 정해진 형식으로 정리합니다.</p>}</>}
     {(!result || restart) && <details><summary>접수 유형 직접 선택 (선택)</summary>
       <label htmlFor={`proposal-kind-${postId}`}>접수 유형</label> <select id={`proposal-kind-${postId}`} value={kind} disabled={pending} onChange={event => setKind(event.target.value as typeof kind)}>
@@ -56,7 +56,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
       <p className="seed-description">정책·제도 개선은 용인시 제안서 항목에 맞춰 정리합니다. 추천 유형은 접수기관의 최종 판단과 다를 수 있습니다.</p>
     </details>}
     {!result && <button className="seed-button seed-button-primary" disabled={pending} onClick={() => void generate()}>{pending ? "내용 확인 중…" : "제출 초안 만들기"}</button>}
-    {answers.length > 0 && <dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl>}
+    {answers.length > 0 && <details><summary>추가한 답변 확인</summary><dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl></details>}
     {stale && <p role="status">원문이 바뀌었습니다. 아래 입력을 보관하고 다시 시작해 주세요.</p>}
     {result?.question && <form className="account-form" onSubmit={event => { event.preventDefault(); if (answer.trim()) void generate(); }}>
       <label>{result.question.text}<textarea ref={answerInput} rows={3} maxLength={2000} value={answer} disabled={pending || stale} onChange={event => setAnswer(event.target.value)} /></label>

@@ -62,11 +62,13 @@ for (const width of [390, 1280]) {
     await page.getByText("건의 초안 미리보기", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
+    await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();
     await page.getByRole("button", { name: "제출 초안 만들기" }).click();
     await expect(page.getByLabel("제출 본문")).toContainText("수거 주기");
     await page.getByLabel("제출 본문").fill("공원 입구 청소 주기를 검토해 주세요.");
     await page.getByLabel("내용을 확인하고 연락처·주민번호 등 개인정보를 제외했습니다.").check();
     await expect(page.getByRole("button", { name: "본문 복사" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "제출용 파일 (.txt)" })).toBeHidden();
     await expect(page.getByRole("link", { name: "용인시 민원신청 안내 ↗" })).toHaveAttribute("href", /yongin.go.kr/);
     await page.getByRole("heading", { name: "용인시에 전달할 내용 준비" }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`assistant-${width}.png`) });

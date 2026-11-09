@@ -49,9 +49,12 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
   }
   if (error) return <section className="seed-panel"><p role="alert">{error}</p><button className="seed-button seed-button-secondary" onClick={load}>다시 불러오기</button></section>;
   if (!data) return <section className="seed-panel" aria-busy="true">문제 해결 공간을 불러오는 중입니다.</section>;
+  const BriefContainer = data.can_edit ? "details" : "section";
   return <section className="seed-panel account-form issue-workspace" aria-label="함께 만드는 지역 제안">
     <header><h2>함께 만드는 지역 제안</h2></header>
-    <section className="account-separator">
+    {data.can_edit && <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} canAssist assistantAvailable={data.assistant_available ?? false} />}
+    <BriefContainer className="account-separator">
+      {data.can_edit && <summary>원문에 보탠 문제 정보</summary>}
       <div className="seed-section-heading"><h3>문제 정보</h3>{data.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => { setBrief(data.brief || emptyBrief); setEditing(!editing); }}>{editing ? "취소" : data.brief ? "문제 정보 수정" : "문제 정보 보완"}</button>}</div>
       {editing ? <form onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/brief`, { method: "PUT", body: JSON.stringify(brief) }), "문제 정리를 저장했습니다."); }}>
         <IssueBriefFields value={brief} onChange={value => setBrief({ ...value, revision: brief.revision })} disabled={pending} />
@@ -61,8 +64,8 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
         {data.brief.affected && <div><dt>영향받는 대상</dt><dd>{data.brief.affected}</dd></div>}{data.brief.desired_change && <div><dt>원하는 변화</dt><dd>{data.brief.desired_change}</dd></div>}
         {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
       </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
-    </section>
-    <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} canAssist={data.can_edit} assistantAvailable={data.assistant_available ?? false} />
+    </BriefContainer>
+    {!data.can_edit && <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} />}
     <section className="account-separator">
       <h3>경험과 의견</h3>
       <p>참여 계정 {data.participant_count}개 · 의견 {data.total}건</p>

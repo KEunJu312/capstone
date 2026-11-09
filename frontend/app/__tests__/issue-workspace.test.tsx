@@ -18,6 +18,9 @@ it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님�
 it("작성자는 구체적인 문제 정리를 저장한다", async () => {
   request.mockResolvedValue({ ...base, can_edit: true });
   renderWithToast(<IssueWorkspace postId={1} />);
+  expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "문제 정보 보완" })).not.toBeVisible();
+  fireEvent.click(await screen.findByText("원문에 보탠 문제 정보"));
   fireEvent.click(await screen.findByRole("button", { name: "문제 정보 보완" }));
   fireEvent.change(screen.getByLabelText("발생 장소"), { target: { value: "공원 입구" } });
   fireEvent.change(screen.getByLabelText("발생·확인 날짜"), { target: { value: "2026-01-01" } });
