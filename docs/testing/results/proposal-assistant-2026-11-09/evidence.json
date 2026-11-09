@@ -42,10 +42,96 @@
     "Physical devices."
   ],
   "deployment": {
-    "status": "pending",
+    "status": "success",
     "free_bytes_before": 3382489088,
     "free_bytes_after_cleanup": 4820467712,
-    "cleanup": "Two old stopped unmounted exclusive frontend rollbacks removed; running services/data/backups/recent rollbacks preserved."
+    "cleanup": "Two old stopped unmounted exclusive frontend rollbacks removed; running services/data/backups/recent rollbacks preserved.",
+    "pull_request": 152,
+    "actions_run": 42556719833,
+    "revision": "05dfa5dc2215499ee5223de518d3c72198f2767f",
+    "ci_tests": {
+      "postgresql": 474,
+      "sqlite": 10,
+      "operations_mocked_cli": 23,
+      "jest": 324
+    },
+    "production_read_only_checks": {
+      "commit": "05dfa5dc2215499ee5223de518d3c72198f2767f",
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "05dfa5dc2215499ee5223de518d3c72198f2767f"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "05dfa5dc2215499ee5223de518d3c72198f2767f"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "05dfa5dc2215499ee5223de518d3c72198f2767f"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "pages": [
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/posts?tab=ISSUE",
+          "status": 200
+        },
+        {
+          "path": "/posts?tab=GENERAL",
+          "status": 200
+        },
+        {
+          "path": "/posts?tab=NEWS",
+          "status": 200
+        },
+        {
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "path": "/health/live",
+          "status": 200
+        },
+        {
+          "path": "/health/ready",
+          "status": 200
+        },
+        {
+          "path": "/posts/1/workspace/proposal/assistant",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/posts/1/workspace/proposal/submission-text",
+          "status": 401,
+          "expected": 401
+        }
+      ],
+      "ai_configured": false,
+      "free_bytes": 2986242048
+    },
+    "checked_at": "2026-11-09T03:40:27.897205+00:00"
   },
   "images": {
     "method": "Built-in image generation editing of existing MoyeoYong.png: separate mascot and Korean wordmark, transparent background, edge cleanup.",
