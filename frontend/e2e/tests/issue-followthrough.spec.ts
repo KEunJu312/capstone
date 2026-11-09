@@ -66,6 +66,7 @@ for (const width of [320, 390, 1280]) {
     const journey = page.getByRole("navigation", {name:"문제 해결 순서"});
     await expect(journey.getByRole("button", {name:"의견 모으기"})).toHaveAttribute("aria-current", "step");
     await expect(page.getByLabel("의견 내용", {exact:true})).toBeHidden();
+    await page.getByRole("region", {name:"함께 만드는 지역 제안",exact:true}).evaluate(node=>node.scrollIntoView({block:"start"}));
     await page.getByRole("region", {name:"함께 만드는 지역 제안",exact:true}).screenshot({path:info.outputPath(`overview-${width}.png`)});
     await page.getByRole("button", {name:"의견 보태기"}).click();
     await page.getByLabel("의견 내용", {exact:true}).fill("보행할 때 같은 불편을 겪었습니다.");
@@ -76,6 +77,8 @@ for (const width of [320, 390, 1280]) {
     expect(Math.max(...bounds.map(r=>r.width))-Math.min(...bounds.map(r=>r.width))).toBeLessThanOrEqual(1);
     expect(bounds[0].y).toBe(bounds[1].y); expect(bounds[2].y).toBe(bounds[3].y);
     await page.getByRole("button", {name:"제출 준비하기",exact:true}).click();
+    const banner = (await page.getByRole("banner").boundingBox())!;
+    expect((await journey.boundingBox())!.y).toBeGreaterThanOrEqual(banner.y + banner.height);
     await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();
     await page.getByRole("button", { name: "제출 초안 만들기" }).click();
     await expect(page.getByLabel("제출 본문")).toContainText("수거 주기");

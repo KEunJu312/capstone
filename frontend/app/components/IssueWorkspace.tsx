@@ -47,7 +47,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
     if (moveFocus.current && activePanel.current) {
       moveFocus.current = false;
       activePanel.current.focus({ preventScroll: true });
-      activePanel.current.scrollIntoView({ block: "start" });
+      activePanel.current.parentElement?.scrollIntoView({ block: "start" });
     }
   }, [step, data]);
   const path = `/posts/${postId}/workspace`;

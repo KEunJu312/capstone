@@ -589,7 +589,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .submission-destination .seed-button { justify-self: start; }
 .submission-destination summary, .proposal-review > summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 600; }
 .issue-workspace [hidden] { display: none !important; }
-.issue-workspace { gap: 24px; }
+.issue-workspace { gap: 24px; scroll-margin-top: 128px; }
 .issue-workspace :is(h2, h3, h4, p, dl) { margin: 0; }
 .issue-workspace header h2 { margin: 0; font-size: 1.25rem; }
 .issue-workspace h3 { font-size: 1.125rem; }
