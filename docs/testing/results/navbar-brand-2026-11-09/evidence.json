@@ -1,0 +1,95 @@
+{
+  "code_commit": "e31707d053e012464c5e8a14e91768152419db5e",
+  "jest": {
+    "passed": 12,
+    "suite": "navigation-and-home.test.tsx",
+    "mocked": true
+  },
+  "typescript": "passed",
+  "lint": "0 errors, 0 warnings",
+  "build": "passed after sandbox mkdir EPERM retry with permission",
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "method": "Manual review of Navbar caller, mobile grid, shared image CSS and existing navigation tests. No external analyzer.",
+    "blocking_findings": 0
+  },
+  "tests_added_or_changed": false,
+  "deployment": {
+    "status": "pending",
+    "free_bytes_after_cleanup": 4432977920,
+    "cleanup": "One old stopped unmounted exclusive frontend rollback removed; running services/data/backups/recent rollback preserved."
+  },
+  "mascot_sha256": "044983cca1bb46089bd5a913a9abda688fdce6332db1cf334da900a3fd98b28b",
+  "wordmark_sha256": "a7fa71bd208daf5e61d9d7c8e901d3ced94e1211883fb0e3fe4aaac2de3a10a9",
+  "browser": {
+    "base": "http://127.0.0.1:3110",
+    "mocked": true,
+    "readOnly": true,
+    "checks": [
+      {
+        "width": 320,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 320,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 390,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 390,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 768,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 768,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 1366,
+        "route": "/",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      },
+      {
+        "width": 1366,
+        "route": "/posts?tab=GENERAL",
+        "imagesLoaded": true,
+        "aligned": true,
+        "noOverflow": true,
+        "homeLink": true
+      }
+    ]
+  }
+}
