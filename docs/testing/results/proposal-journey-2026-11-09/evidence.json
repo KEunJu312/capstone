@@ -1,6 +1,6 @@
 {
-  "code_commit": "38e579369390be32cba39834c4bdc971a0011ca8",
-  "application_fingerprint": "5d4f52ecdb8aa7259729225ff70e5db86423b8e5e699ee5b1d56009d4a7de84a",
+  "code_commit": "332b1028958d4e7f0aec46662f37d6ab6ceb94cd",
+  "application_fingerprint": "72bd4f75a9ef6144e095c780b7048114f6936885209473d63e99e95ed27f5b90",
   "tests": {
     "jest": {
       "passed": 332,
@@ -29,7 +29,8 @@
         "Keyboard Enter and focused panel",
         "320px/390px/1280px with root font size 200%, no main content overflow",
         "Admin outcome anchor works after leaving the linked step",
-        "Existing board writing button and news layout preserved"
+        "Existing board writing button and news layout preserved",
+        "Step navigation stays below the site header after moving to preparation."
       ]
     }
   },
@@ -41,15 +42,20 @@
   "review": {
     "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
     "base": "35f6e0a",
-    "commit": "38e579369390be32cba39834c4bdc971a0011ca8",
+    "commit": "332b1028958d4e7f0aec46662f37d6ab6ceb94cd",
     "method": "Manual review of diff, all component callers, API helper, export checks, admin anchor, focused tests and browser fixtures. Not an external analyzer.",
     "resolved": [
       "Clear old outcome hash when leaving so repeated admin link opens its hidden panel.",
       "Bound admin status select width at 320px with 200% text.",
-      "Retain workspace during refresh error; submission save returns to first page and clears previous success notice."
+      "Retain workspace during refresh error; submission save returns to first page and clears previous success notice.",
+      "Panel navigation now scrolls the entire journey into view below the fixed header, retaining the step navigation."
     ],
     "blocking_findings": 0,
-    "assumed_load": "Same existing API requests/page sizes; no new endpoints or automatic Gemini calls on step changes."
+    "assumed_load": "Same existing API requests/page sizes; no new endpoints or automatic Gemini calls on step changes.",
+    "commits": [
+      "38e579369390be32cba39834c4bdc971a0011ca8",
+      "332b1028958d4e7f0aec46662f37d6ab6ceb94cd"
+    ]
   },
   "earlier_attempts": [
     "3 browser failures: label selector after hidden-panel transition; textbox accessible name and unchanged stored value confirmed, selector corrected.",
