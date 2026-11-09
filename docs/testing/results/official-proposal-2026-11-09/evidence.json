@@ -1,0 +1,73 @@
+{
+  "code_commit": "a54a753c2746be0eab932c46a175031d1a1448f6",
+  "application_fingerprint": "f8effb226ae4ab89eab1e8ef33f529a7ea6f45e98c27f08bb21446acd9c9290e",
+  "tests": {
+    "postgresql": {
+      "passed": 479,
+      "isolated_schema": true
+    },
+    "jest": {
+      "passed": 325,
+      "suites": 36
+    },
+    "browser": {
+      "passed": 6,
+      "widths": [
+        320,
+        390,
+        1280,
+        1366
+      ],
+      "api_mocked": true,
+      "hwp_download_real": true
+    }
+  },
+  "checks": {
+    "lint": "0 errors, 0 warnings",
+    "typescript": "passed (app, build, Cypress)",
+    "next_build": "passed"
+  },
+  "official_form": {
+    "name": "용인시 제안제도 운영 조례 시행규칙 별지 제1호서식",
+    "version": "2023.7.31. 개정",
+    "checked_on": "2026-11-09",
+    "source_url": "https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1842225",
+    "download_url": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=152878463",
+    "bytes": 37888,
+    "sha256": "7b44060443a0fd08d8569bc9889f7a738f036cf3a5e98936189101509fa5e7ed",
+    "inspection": "HWP binary, full text and preview image inspected. Original bytes unchanged. 2023 form used; older 2021 form not used."
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commits": [
+      "16981dff6cd1c06e4649949ee0ed4f24dc59db58",
+      "88c7d665919abfe6be8d4be4fc3781feec123779",
+      "a54a753c2746be0eab932c46a175031d1a1448f6"
+    ],
+    "method": "Manual review: API callers, schemas, UI state, CSS, fixtures, tests, download asset. No external analyzer.",
+    "resolved": [
+      "Empty labelled values cannot consume the next line.",
+      "Explicit complaint choice overrides incompatible AI format.",
+      "Cancelling restart restores the submitted type and preserves edits.",
+      "Explicit accessible label for the type selector.",
+      "Mobile HWP download uses existing stacked form layout."
+    ],
+    "blocking_findings": 0
+  },
+  "earlier_attempts": [
+    "One browser case timed out locating the exact selector label; fixed explicit label association, final 6 passed.",
+    "Mobile screenshot showed the download button wrapping; reused the existing stacked layout, verified <=48px height."
+  ],
+  "limitations": [
+    "Gemini key/model absent at previous production verification; real model response, quality and billing not tested.",
+    "Authenticated official submission field limits and actual institution submission not tested.",
+    "Physical devices not tested.",
+    "Basic automatic channel recommendation uses conservative keywords; optional manual choice and final agency decision remain."
+  ],
+  "deployment": {
+    "status": "pending",
+    "cleanup": "One old stopped unmounted exclusive frontend rollback removed, two recent rollbacks and all running services/data/backups preserved.",
+    "free_bytes_before": 2922536960,
+    "free_bytes_after_cleanup": 4208066560
+  }
+}
