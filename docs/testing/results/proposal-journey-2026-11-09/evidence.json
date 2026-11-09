@@ -73,7 +73,71 @@
     "Real Gemini integration unchanged; not called this turn. Prior real-provider evidence remains separate."
   ],
   "deployment": {
-    "status": "pending"
+    "status": "success",
+    "revision": "d594fc1742f9f76f42f9bb0c5bcc43979c3f9811",
+    "run_id": 42585035756,
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/42585035756",
+    "runtime": {
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "d594fc1742f9f76f42f9bb0c5bcc43979c3f9811"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "d594fc1742f9f76f42f9bb0c5bcc43979c3f9811"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "d594fc1742f9f76f42f9bb0c5bcc43979c3f9811"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "http": {
+        "https://moyeoyong.me/": 200,
+        "https://moyeoyong.me/posts?tab=ISSUE": 200,
+        "https://api.moyeoyong.me/health/live": 200,
+        "https://api.moyeoyong.me/health/ready": 200
+      },
+      "free_bytes": 3693170688
+    },
+    "browser": {
+      "source": "Production frontend at moyeoyong.me, all API calls fulfilled with synthetic fixtures; frontend non-GET/HEAD requests blocked. No real account or data writes.",
+      "passed": 3,
+      "widths": [
+        320,
+        390,
+        1280
+      ],
+      "real_service_end_to_end": false
+    },
+    "actual_institution_submission": false
   },
-  "production_data_modified": false
+  "production_data_modified": false,
+  "ci": {
+    "pr": 158,
+    "verified_head": "5aae7f0b53a1bd788db2e3ca8a5cf01bcb0e55d4",
+    "pr_run": 42584474951,
+    "postgresql_passed": 480,
+    "sqlite_passed": 10,
+    "deployment_backup_passed": 23,
+    "subtests_passed": 23,
+    "existing_python_deprecation_warnings": true
+  }
 }
