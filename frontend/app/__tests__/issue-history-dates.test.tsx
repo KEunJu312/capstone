@@ -52,7 +52,8 @@ it.each(["2026-11-04T00:30:00Z", "2026-11-04T09:30:00+09:00"])("관리자 최근
 
 it.each(["2026-11-04T00:30:00Z", "2026-11-04T09:30:00+09:00"])("제안서 저장 이력 날짜 %s를 읽는다", async value => {
   responses(value); renderWithToast(<IssueProposal postId={12} enabled />);
-  fireEvent.click(screen.getByRole("button", { name: "제안 초안 만들기" }));
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.click(await screen.findByText("공동 검토·실행 계획 (선택)"));
   expect(await screen.findByText("저장 이력 (최근 20개)")).toBeInTheDocument();
   expect(screen.getByText(new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))).toBeInTheDocument();
 });

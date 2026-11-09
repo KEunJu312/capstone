@@ -174,7 +174,7 @@ def current_proposal(db, post_id, user):
 
 @router.get("/{post_id}/workspace/proposal")
 def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    from app.services.issue_proposal import render_document
+    from app.services.issue_proposal import render_document, submission_draft
     document, fingerprint = current_proposal(db, post_id, user)
     now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
     version_query = db.query(IssueReviewVersion).filter_by(post_id=post_id).order_by(IssueReviewVersion.revision.desc())
@@ -184,6 +184,7 @@ def proposal(post_id: int, db: Session = Depends(get_db), user: User = Depends(g
     visible_review = latest is not None and latest.user_id is not None and visible_authors(db.query(IssueReviewVersion).filter_by(id=latest.id), IssueReviewVersion, user, db).first() is not None
     post = db.get(Post, post_id)
     return {"text": render_document(document, now), "document": document, "fingerprint": fingerprint,
+            "submission": submission_draft(document),
             "generated_at": now, "source_count": len(document["sources"]),
             "can_save": has_permission(user, "issues.manage") or post.user_id == user.id,
             "saved_review": None if latest is None else {"revision": latest.revision,
@@ -200,6 +201,27 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
     validate_review(document, fingerprint, data)
     now = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
     return {"text": render_document(document, now, data.reviews, data), "generated_at": now, "fingerprint": fingerprint}
+
+
+class SubmissionText(PlainTextInput):
+    fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=20000)
+
+    @field_validator("title", "body")
+    @classmethod
+    def clean_text(cls, value):
+        return PlainTextInput.plain_text(value)
+
+
+@router.post("/{post_id}/workspace/proposal/submission-text")
+def prepare_submission_text(post_id: int, data: SubmissionText, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    _, fingerprint = current_proposal(db, post_id, user)
+    if data.fingerprint != fingerprint:
+        raise HTTPException(409, "원문이나 공개 범위가 바뀌었습니다. 초안을 다시 만들어 검토해 주세요.")
+    # These are our editor limits, not unverified limits of the receiving agency.
+    return {"title": data.title, "body": data.body,
+            "text": f"제목: {data.title}\n\n{data.body}", "fingerprint": fingerprint}
 
 
 def validate_review(document, fingerprint, data):

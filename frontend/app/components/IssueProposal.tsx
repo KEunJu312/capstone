@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { accountRequest } from "../lib/api";
 import { formatApiDateTime } from "../lib/date-time";
+import IssueSubmissionDraft, { type SubmissionDraft } from "./IssueSubmissionDraft";
 type Source = { ref: string; label: string; kind: string; text: string; observed_on: string | null; updated_at: string };
 type Candidate = { ref: string; label: string; text: string };
 type Review = { candidate_ref: string; support_refs: string[]; concern_refs: string[]; question: string; resident_action: string; administration_request: string; volunteer_id: number | null };
 type Decision = { selected_candidate_ref: string | null; selection_reason: string; assignee: string; due_on: string | null };
 type Draft = { fingerprint: string; can_save?: boolean; saved_review?: { revision: number; stale: boolean; payload: (Decision & { reviews: Review[] }) | null } | null;
+  submission?: SubmissionDraft;
   history?: { revision: number; editor_role: string; created_at: string; mine: boolean }[];
   document: { title: string; problem: string; location: string; observed_on: string; checks: string[]; sources: Source[]; candidates: Candidate[]; activities: { id: number; title: string; reward_points?: number }[] } };
 const emptyDecision: Decision = { selected_candidate_ref: null, selection_reason: "", assignee: "", due_on: null };
@@ -23,13 +25,16 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
   const [decision, setDecision] = useState<Decision>(emptyDecision);
   const [revision, setRevision] = useState(0);
   const [dirty, setDirty] = useState(false);
+  const [submissionDirty, setSubmissionDirty] = useState(false);
+  const [generation, setGeneration] = useState(0);
+  const [draftVersion, setDraftVersion] = useState(sourceVersion);
   const [reloadWarning, setReloadWarning] = useState(false);
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ""; } };
+    const warn = (event: BeforeUnloadEvent) => { if (dirty || submissionDirty) { event.preventDefault(); event.returnValue = ""; } };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, submissionDirty]);
   const [previousVersion, setPreviousVersion] = useState(sourceVersion);
   if (previousVersion !== sourceVersion) {
     setPreviousVersion(sourceVersion); setReviewed(false);
@@ -42,6 +47,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
       const result = await accountRequest<Draft>(path);
       const saved = result.saved_review?.payload;
       setDraft(result); setReviews(Object.fromEntries((saved?.reviews || []).map(item => [item.candidate_ref, item])));
+      setGeneration(value => value + 1); setSubmissionDirty(false); setDraftVersion(sourceVersion);
       setDecision(saved ? { selected_candidate_ref: saved.selected_candidate_ref, selection_reason: saved.selection_reason, assignee: saved.assignee, due_on: saved.due_on } : emptyDecision);
       setRevision(result.saved_review?.revision || 0); setDirty(false); setReloadWarning(false);
       setNotice(result.saved_review?.stale ? "원문 또는 공개 범위가 바뀌어 이전 검토본을 표시할 수 없습니다. 현재 자료로 다시 검토해 주세요. 저장 이력은 보존됩니다." : saved ? "저장된 공동 검토본을 불러왔습니다." : "");
@@ -80,15 +86,15 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
     finally { setPending(false); }
   }
   return <section className="account-separator" aria-label="제안 검토">
-    <h3>함께 다듬는 건의 초안</h3>
-    <p>모인 의견을 살펴보고, 실행할 일과 용인시에 요청할 내용을 정리해요.</p>
-    <p>용인시 공식 민원이 아니며 자동 제출되지 않습니다.</p>
-    <ol className="issue-steps"><li>1. 근거 살펴보기</li><li>2. 실행 계획 정하기</li><li>3. 저장·내려받기</li></ol>
-    <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty ? setReloadWarning(true) : void generate()}>{draft ? "초안 다시 만들기" : "제안 초안 만들기"}</button>
+    <h3>용인시에 전달할 내용 준비</h3>
+    <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>
+    <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
+    {!enabled && <p className="seed-description">위의 문제 정보에 장소와 확인 날짜를 저장하면 시작할 수 있습니다.</p>}
     {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setReloadWarning(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={generate}>저장본 다시 불러오기</button></div></div>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
-    {draft && <div className="proposal-review">
+    {draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} />}
+    {draft && <details className="proposal-review"><summary>공동 검토·실행 계획 (선택)</summary>
       <div className="issue-callout"><strong>먼저 확인할 사항</strong>
         {draft.document.checks.length ? <ul>{draft.document.checks.map(item => <li key={item}>{item}</li>)}</ul> : <p>모든 종류의 의견이 등록되어 있지만, 정확성이나 합의가 확인된 것은 아닙니다.</p>}
       </div>
@@ -138,6 +144,6 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0 }: { 
       <div className="issue-actions">{draft.can_save && <button className="seed-button seed-button-primary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={save}>공동 검토본 저장</button>}<button className="seed-button seed-button-secondary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={download}>검토 초안 내려받기 (.txt)</button></div>
       <div className="issue-callout"><strong>공식 제출은 직접 진행해 주세요</strong><p>여기서 저장하거나 내려받아도 용인시에 접수되지 않습니다. 개인정보를 확인하고, 요청 성격에 맞는 접수 경로를 선택해 주세요.</p><a href="https://yongin.go.kr/citizen/index.do" target="_blank" rel="noopener noreferrer">용인시 시민참여 안내 (새 창)</a></div>
       {Boolean(draft.history?.length) && <details><summary>저장 이력 (최근 20개)</summary><ul>{draft.history!.map(item => <li key={item.revision}>v{item.revision} · {item.mine ? "내가 저장" : item.editor_role} · {formatApiDateTime(item.created_at)}</li>)}</ul></details>}
-    </div>}
+    </details>}
   </section>;
 }

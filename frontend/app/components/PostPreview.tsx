@@ -9,14 +9,13 @@ export default function PostPreview({ post, region, showAuthor = false, children
   const date = new Date(/Z$|[+-]\d{2}:\d{2}$/.test(post.created_at) ? post.created_at : post.created_at + "Z");
   return <div className="post-preview">
     <div className="post-preview-content">
-      {children}
-      <h3>{post.title}</h3><p className="post-preview-excerpt">{post.content}</p>
-      <div className="post-preview-meta"><span>{region}</span>{showAuthor && <span>{post.author_nickname || "동네 이웃"}</span>}</div>
-      <PostReactions comments={post.comment_count} likes={post.like_count} />
+      <div className="post-preview-headline">{children}<h3>{post.title}</h3></div>
+      <p className="post-preview-excerpt">{post.content}</p>
+      <div className="post-preview-footer">
+        <div className="post-preview-meta"><span>{region}</span>{showAuthor && <span>{post.author_nickname || "동네 이웃"}</span>}<time dateTime={post.created_at}>{date.toLocaleDateString("ko-KR")}</time></div>
+        <PostReactions comments={post.comment_count} likes={post.like_count} />
+      </div>
     </div>
-    <aside className="post-preview-aside">
-      {post.image_url && <Image unoptimized width={112} height={112} className="post-preview-image" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} loading="lazy" />}
-      <time dateTime={post.created_at}>{date.toLocaleDateString("ko-KR")}</time>
-    </aside>
+    {post.image_url && <Image unoptimized width={112} height={112} className="post-preview-image" src={postImageUrl(post.image_url)} alt={`${post.title} 첨부 사진`} loading="lazy" />}
   </div>;
 }
