@@ -1,0 +1,115 @@
+{
+  "code_commit": "3bf562a2f2f8b512029aa6ac8a4f7949f9c54ccc",
+  "application_fingerprint": "b1b8ca81ad7b4cebbe02b3d87f945a5e421311ffd2320894e0ba2157108fd54b",
+  "tests": {
+    "postgresql": {
+      "passed": 480,
+      "isolated_schema": true
+    },
+    "jest": {
+      "passed": 325,
+      "suites": 36
+    },
+    "browser": {
+      "passed": 6,
+      "widths": [
+        320,
+        390,
+        1280,
+        1366
+      ],
+      "api_mocked": true,
+      "hwp_download_real": true
+    }
+  },
+  "checks": {
+    "lint": "0 errors, 0 warnings",
+    "typescript": "passed (app, build, Cypress)",
+    "next_build": "passed"
+  },
+  "live_gemini": {
+    "model": "gemini-3.5-flash-lite",
+    "environment": "Authenticated local FastAPI TestClient with isolated PostgreSQL, synthetic posts; real Google API without provider mocks. Test-only temporary probe removed before final source capture.",
+    "scenarios": [
+      {
+        "case": "complete",
+        "provider_http_status": [
+          200
+        ],
+        "seconds": [
+          1.7
+        ],
+        "questions": [],
+        "export_status": 200
+      },
+      {
+        "case": "missing",
+        "provider_http_status": [
+          200,
+          200,
+          200
+        ],
+        "seconds": [
+          1.75,
+          1.53,
+          1.55
+        ],
+        "questions": [
+          "location",
+          "observed_on"
+        ],
+        "export_status": 200
+      },
+      {
+        "case": "policy",
+        "provider_http_status": [
+          200
+        ],
+        "seconds": [
+          1.95
+        ],
+        "questions": [],
+        "export_status": 200
+      }
+    ],
+    "checks": [
+      "Complete prose reuses location/date/request without questions.",
+      "Missing facts prompt only location and date, each once; answers preserved.",
+      "Policy idea uses five official content sections and two identifying headings.",
+      "All three drafts export through authenticated submission-text API (200)."
+    ],
+    "production": "Configuration applied and backend healthy; final deployed-code probe pending.",
+    "secrets_recorded": false
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commits": [
+      "0e9275be00f586a4bdb9d8d32b2b8f001109594f",
+      "3bf562a2f2f8b512029aa6ac8a4f7949f9c54ccc"
+    ],
+    "method": "Manual review of shared service, route permissions/fingerprint/budgets, UI callers, export state, tests and fixtures. Not an external analyzer.",
+    "resolved": [
+      "Real provider initially asked for a place already in prose; instructions now explicitly reuse prose before deciding missing fields.",
+      "Reject proposal responses with missing official sections, retain honest basic fallback.",
+      "Collapsed DOM controls are tested for visibility instead of DOM absence."
+    ],
+    "blocking_findings": 0
+  },
+  "earlier_attempts": [
+    "Baseline real API 200 returned an unnecessary location question; improved prompt passed subsequent real scenarios.",
+    "First full Jest run: 323 passed, 2 failed due to hidden DOM assertions. Corrected tests; final 325 passed."
+  ],
+  "limitations": [
+    "No real institution submission or authenticated portal field-limit validation.",
+    "No physical-device test.",
+    "AI wording varies; author checks facts before copying. Provider quota/billing dashboard not inspected.",
+    "Existing Python deprecation warnings remain; no dependency changes."
+  ],
+  "deployment": {
+    "status": "pending",
+    "runtime_configuration": "Key/model applied via SSH stdin to protected backend runtime config (0600), backed up, backend healthy. No keys in repository/logs. CI preserves runtime environment.",
+    "storage": "Four old stopped unmounted frontend rollback containers and their unused images removed; two latest rollback containers and all live services, DB, uploads, backups preserved. Multiple image tags removed normally after verifying no container references.",
+    "free_bytes_before": 2367815680,
+    "free_bytes_after_cleanup": 7371128832
+  }
+}
