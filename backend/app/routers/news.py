@@ -4,15 +4,15 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
-from sqlalchemy import case, func
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session
 from sqlalchemy.dialects.postgresql import insert
 from app.database import get_db
-from app.models import User, NewsArticle, NewsFeedback, NewsComment, NewsDailyStat
+from app.models import User, NewsArticle, NewsFeedback, NewsComment, NewsDailyStat, NewsSyncRun
 from app.schemas import CommentCreate
 from app.security import get_current_user, get_optional_user, require_community_access
 from app.permissions import permission_dependency, has_permission
-from app.services.news import region_query, read_news, article_data
+from app.services.news import region_query, read_news, article_data, active_news
 from app.services.comments import comment_page, comment_data, reply_parent, remove_comment
 from app.services.withdrawals import workbook_bytes
 
@@ -26,13 +26,18 @@ def local_news(db: Session = Depends(get_db), user: User | None = Depends(get_op
 
 @router.get('/news/board')
 def board(district: Literal['기흥구', '수지구', '처인구'] | None = None,
+          search: str = Query('', max_length=100),
           db: Session = Depends(get_db), user: User | None = Depends(get_optional_user)):
-    query = db.query(NewsArticle)
+    query = active_news(db)
     if district:
         query = query.filter(NewsArticle.query.in_(['용인시', region_query('경기도 용인시 ' + district)]))
+    if search.strip():
+        query = query.filter(or_(NewsArticle.title.icontains(search.strip(), autoescape=True),
+                                 NewsArticle.description.icontains(search.strip(), autoescape=True)))
     articles = query.order_by(case((NewsArticle.query == '용인시', 0), else_=1), NewsArticle.query,
         NewsArticle.published_at.desc(), NewsArticle.id.desc()).limit(12).all()
-    edition = max((a.edition_date for a in articles if a.edition_date), default=None)
+    latest_run = db.query(func.max(NewsSyncRun.run_date)).scalar()
+    edition = date.fromisoformat(latest_run) if latest_run else db.query(func.max(NewsArticle.edition_date)).scalar()
     now = datetime.now(ZoneInfo('Asia/Seoul'))
     refresh = now.replace(hour=8, minute=0, second=0, microsecond=0)
     return dict(items=article_data(db, articles, user), edition_date=edition,
@@ -40,7 +45,7 @@ def board(district: Literal['기흥구', '수지구', '처인구'] | None = None
 
 
 def locked_article(db, article_id):
-    article = db.query(NewsArticle).filter_by(id=article_id).with_for_update(read=True, key_share=True).first()
+    article = active_news(db).filter_by(id=article_id).with_for_update(read=True, key_share=True).first()
     if not article:
         raise HTTPException(404, '새 뉴스로 갱신되어 이 기사는 더 이상 제공되지 않습니다. 목록을 새로 불러와 주세요.')
     return article

@@ -47,7 +47,8 @@ for (const width of [390, 1280]) {
     await expect(board.locator('.news-card')).toHaveCount(6);
     await expect(board.getByText('매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.',{exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'글쓰기',exact:true})).toHaveCount(0);
-    await expect(page.getByRole('button',{name:'검색',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'검색',exact:true})).toBeVisible();
+    await expect(page.getByRole('textbox',{name:'뉴스 검색',exact:true})).toBeVisible();
     await expect(board.getByText('기흥구',{exact:true})).toHaveCount(0);
     await page.getByRole('button',{name:'용인시 전체 보기',exact:true}).click();
     await expect(board.locator('.news-card')).toHaveCount(12);

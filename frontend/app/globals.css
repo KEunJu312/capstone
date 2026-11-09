@@ -36,10 +36,10 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .nav-search input::placeholder { color: #687b90; }
 .nav-search button { display: grid; place-items: center; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 8px; border-radius: 12px; cursor: pointer; color: #1d52c9; }
 .nav-search svg, .nav-icon svg { width: 24px; height: 24px; }
-.nav-links { display: flex; align-items: center; justify-content: space-evenly; gap: 16px; min-width: 0; padding: 0 8px; border-radius: 14px; background: white; box-shadow: 0 2px 10px rgb(28 45 66 / 4%); }
+.nav-links { display: flex; align-items: center; justify-content: space-evenly; gap: 16px; min-width: 0; padding: 0 8px; }
 .nav-links a { padding: 12px 14px; border-radius: 12px; white-space: nowrap; color: #52657a; font-size: 14px; font-weight: 650; }
 .nav-links a[aria-current="page"] { color: #1d52c9; background: #e8f3ff; }
-.nav-account { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-radius: 14px; background: white; box-shadow: 0 2px 10px rgb(28 45 66 / 4%); }
+.nav-account { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .nav-auth { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid #d8e3ef; border-radius: 12px; background: white; color: #1c2d42; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .nav-auth-primary { background: #1d52c9; border-color: #1d52c9; color: white; }
 .nav-icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: transparent; color: #52657a; cursor: pointer; }
@@ -107,29 +107,6 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .activity-type-icon .seed-icon { width: 32px; height: 32px; }
 .activity-card-closed .activity-type-icon { filter: grayscale(1); opacity: .6; }
 .activity-card-closed :is(.activity-title, .activity-category-name, .activity-excerpt) { color: #6b7785; }
-.activity-list { display: grid; border: 1px solid #e9edf2; border-radius: 12px; background: white; }
-.activity-list .activity-card { display: block; min-width: 0; padding: 0; border-radius: 0; border-bottom: 1px solid #edf0f3; background: transparent; box-shadow: none; }
-.activity-list .activity-card:last-child { border-bottom: 0; }
-.activity-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; }
-.activity-open:hover { background: #f8fafc; }
-.activity-card .activity-open:focus-visible { outline-offset: -2px; }
-.activity-headline { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.activity-headline :is(.activity-label, .activity-status) { flex-shrink: 0; padding: 2px 6px; border: 0; border-radius: 6px; font-size: 11px; line-height: 18px; }
-.activity-card-official .activity-headline .activity-label { background: #fff3d0; color: #805200; }
-.activity-card-community .activity-headline .activity-label { background: #e8f3ff; color: #1d52c9; }
-.activity-list .activity-title { min-width: 0; margin: 0; font-size: 16px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.activity-list .activity-excerpt { margin-top: 4px; -webkit-line-clamp: 1; font-size: 14px; line-height: 20px; }
-.activity-meta { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 4px; color: #687b90; font-size: 12px; line-height: 20px; overflow-wrap: anywhere; }
-.activity-meta > span + span:not(.activity-reward)::before { content: "·"; margin-inline: 6px; color: #9ca9b6; }
-.activity-meta .activity-reward { margin-left: 8px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 20px; }
-.activity-list .activity-type-icon { width: 40px; height: 40px; border-radius: 10px; }
-.activity-list .activity-type-icon .seed-icon { width: 22px; height: 22px; }
-.activity-admin-action { padding: 0 16px 12px; text-align: right; }
-@media (max-width: 600px) {
-  .activity-open { padding: 12px; }
-  .activity-headline { flex-wrap: wrap; gap: 4px; }
-  .activity-list .activity-title { flex-basis: 100%; }
-}
 .activity-category-select { display: grid; gap: 8px; color: #1c2d42; font-size: 14px; font-weight: 650; }
 .activity-category-select select, .activity-place-picker input { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #dce2e8; border-radius: 12px; background: white; color: #1c2d42; font-size: 14px; font-weight: 400; }
 .activity-place-picker { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid rgb(28 45 66 / 12%); border-radius: 16px; background: rgb(255 255 255 / 65%); }
@@ -560,12 +537,17 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .board-write { margin-left: auto; }
 .board-region { order: 2; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .board-region-label { display: none; }
+.board-region-current { display: none; }
 .board-region .region-picker { flex: 0 1 auto; }
 @media (min-width: 1360px) {
-  .board-region { position: absolute; right: calc(100% + 16px); top: 0; width: 168px; padding: 12px; border: 1px solid #e9edf2; border-radius: 14px; background: white; }
-  .board-region-label { display: block; font-size: 13px; font-weight: 650; color: #52657a; }
+  .board-region { position: absolute; right: calc(100% + 16px); top: 0; width: 168px; padding: 12px 0; gap: 10px; }
+  .board-region-label { display: block; width: 100%; color: #687b90; font-size: 12px; line-height: 18px; }
+  .board-region-current { display: block; width: 100%; margin-top: -6px; color: #1c2d42; font-size: 17px; font-weight: 700; line-height: 24px; }
   .board-region .region-picker, .board-region .nav-auth { width: 100%; }
-  .board-region .nav-auth { padding-inline: 8px; font-size: 13px; }
+  .board-region .nav-auth { justify-content: flex-start; padding: 8px 12px; font-size: 13px; border: 0; background: transparent; box-shadow: none; text-align: left; }
+  .board-region .region-picker { gap: 2px; }
+  .board-region .region-picker > button:first-child { background: #e8f0fb; color: #1d52c9; }
+  .board-region > .nav-auth { border-top: 1px solid #e1e6ec; border-radius: 0; color: #52657a; }
   .board-region [role="alert"] { min-width: 0; overflow-wrap: anywhere; }
 }
 .board-search { display: flex; gap: 8px; }

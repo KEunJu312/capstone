@@ -11,6 +11,31 @@ const comment = { id:1, content:"산책길이 좋아요", author_nickname:"이�
 const page = { items:[comment], current_page:1, total_pages:1, total:1, page_size:6 };
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); window.history.replaceState(null,"","/"); });
 
+it("뉴스 검색어와 지역을 함께 전달하고 빈 검색 결과와 수집 지연을 구분한다", async () => {
+  request.mockResolvedValue({items:[],edition_date:"2026-11-09",delayed:false});
+  const {rerender} = renderWithToast(<NewsBoard region={{district:"수지구"}} search="공원 & 산책" />);
+  expect(await screen.findByText("검색 결과가 없습니다. 다른 검색어로 찾아보세요.")).toBeInTheDocument();
+  const path = request.mock.calls[0][0];
+  const params = new URL(path, 'https://example.test').searchParams;
+  expect(params.get('district')).toBe('수지구');
+  expect(params.get('search')).toBe('공원 & 산책');
+  expect(screen.queryByText('뉴스 수집이 지연되고 있습니다.')).not.toBeInTheDocument();
+  rerender(<NewsBoard region="all" />);
+  expect(await screen.findByText('최근 24시간 내 수집된 뉴스가 없습니다.')).toBeInTheDocument();
+  expect(request).toHaveBeenLastCalledWith('/news/board',expect.anything());
+});
+
+it("검색 전 응답이 늦게 도착해도 최신 검색 결과를 덮지 않는다", async () => {
+  let finish!: (data: unknown) => void;
+  request.mockImplementation(async path => path.includes('search=') ? {items:[],edition_date:'2026-11-09',delayed:false} : new Promise(resolve=>{finish=resolve;}));
+  const {rerender} = renderWithToast(<NewsBoard region="all" />);
+  await waitFor(()=>expect(finish).toBeDefined());
+  rerender(<NewsBoard region="all" search="없는 뉴스" />);
+  expect(await screen.findByText('검색 결과가 없습니다. 다른 검색어로 찾아보세요.')).toBeInTheDocument();
+  await act(async()=>{finish({items:[article],edition_date:'2026-11-09',delayed:false});});
+  expect(screen.queryByRole('button',{name:/용인시 문화 안내/})).not.toBeInTheDocument();
+});
+
 it("선택 지역을 조회하고 뉴스에는 스크랩이나 글쓰기를 표시하지 않는다", async () => {
   request.mockResolvedValue({items:[article],edition_date:"2026-11-03",delayed:false});
   renderWithToast(<NewsBoard region={{district:"수지구"}} />);

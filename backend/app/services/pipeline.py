@@ -4,9 +4,9 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, and_, update
 from sqlalchemy.dialects.postgresql import insert
 from app.database import SessionLocal
-from app.models import PipelineJob, ApiMetric, RoleAudit, NewsFeedback, NewsDailyStat, NewsArticle
+from app.models import PipelineJob, ApiMetric, RoleAudit, NewsFeedback, NewsDailyStat
 
-KINDS = frozenset({"NEWS", "COUPONS", "LOCALS", "MISSIONS", "MAINTENANCE"})
+KINDS = frozenset({"NEWS", "NEWS_CLEANUP", "COUPONS", "LOCALS", "MISSIONS", "MAINTENANCE"})
 
 
 def enqueue(db, kind, job_key, user_id=None):
@@ -26,6 +26,7 @@ def schedule(db, now=None):
     enqueue(db, "MISSIONS", "missions:" + now.strftime("%Y-%m-%dT%H:%M"))
     if now.hour >= 8:
         enqueue(db, "NEWS", "news:" + now.date().isoformat())
+    enqueue(db, "NEWS_CLEANUP", "news-cleanup:" + now.strftime("%Y-%m-%dT%H"))
     enqueue(db, "MAINTENANCE", "maintenance:" + now.date().isoformat())
     if os.getenv("CATALOG_SYNC_ENABLED") == "1":
         for kind in ("COUPONS", "LOCALS"):
@@ -51,6 +52,12 @@ def claim(db, now=None):
 
 
 def perform(kind):
+    if kind == "NEWS_CLEANUP":
+        from app.services.news import expire_news
+        with SessionLocal() as db:
+            count = expire_news(db)
+            db.commit()
+            return count
     if kind == "NEWS":
         from app.services.news import collect_news
         result = collect_news()
@@ -76,10 +83,8 @@ def perform(kind):
             now = datetime.utcnow()
             db.query(ApiMetric).filter(ApiMetric.hour < now-timedelta(days=30)).delete()
             db.query(RoleAudit).filter(RoleAudit.created_at < now-timedelta(days=90)).delete()
-            from app.services.news import archive_edition
-            expired_news = db.query(NewsArticle).filter(NewsArticle.fetched_at < now-timedelta(days=30)).order_by(NewsArticle.id).with_for_update().all()
-            archive_edition(db, expired_news)
-            db.query(NewsArticle).filter(NewsArticle.id.in_([a.id for a in expired_news])).delete(synchronize_session=False)
+            from app.services.news import expire_news
+            expire_news(db)
             db.query(NewsFeedback).filter(NewsFeedback.updated_at < now-timedelta(days=30)).delete()
             db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < datetime.now(ZoneInfo("Asia/Seoul")).date()-timedelta(days=365)).delete()
             db.query(PipelineJob).filter(PipelineJob.completed_at < now-timedelta(days=30)).delete()
