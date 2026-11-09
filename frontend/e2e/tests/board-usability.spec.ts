@@ -21,6 +21,19 @@ for (const width of [320, 390, 1280, 1366]) {
     });
     await page.goto("/posts");
     await expect(page.locator(".board-post")).toHaveCount(10);
+    // Compare all tabs with the original content-sized button, including a wrapping city title.
+    const write = page.getByRole("link", {name:"글쓰기", exact:true});
+    const writingBox = await write.boundingBox();
+    expect(writingBox!.height).toBeLessThanOrEqual(48);
+    expect(await write.evaluate(node => getComputedStyle(node.parentElement!).display)).toBe("flex");
+    const tabsTop = (await page.getByRole("button", {name:"동네 이야기", exact:true}).boundingBox())!.y;
+    await page.getByRole("button", {name:"오늘의 뉴스", exact:true}).click();
+    await expect(page.getByRole("link", {name:"글쓰기", exact:true})).toHaveCount(0);
+    await expect(page.getByRole("button", {name:"글쓰기", exact:true})).toHaveCount(0);
+    expect((await page.getByRole("button", {name:"동네 이야기", exact:true}).boundingBox())!.y).toBe(tabsTop);
+    await page.getByRole("button", {name:"생활 의견", exact:true}).click();
+    expect((await page.getByRole("button", {name:"동네 이야기", exact:true}).boundingBox())!.y).toBe(tabsTop);
+    await page.getByRole("button", {name:"동네 이야기", exact:true}).click();
     expect(await page.locator(".board-post").first().evaluate(node => getComputedStyle(node).fontFamily)).toContain("sans-serif");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const metadata = await page.locator('.board-post .post-preview-meta').first().locator(':scope > *').evaluateAll(nodes => nodes.map(node => ({top:node.getBoundingClientRect().top, size:getComputedStyle(node).fontSize, height:node.getBoundingClientRect().height})));
@@ -56,7 +69,9 @@ for (const width of [320, 390, 1280, 1366]) {
     expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`write-${width}.png`) });
     await dialog.getByRole("button", { name: "닫기", exact: true }).first().click();
+    const loggedTabsTop = (await page.getByRole("button", {name:"동네 이야기", exact:true}).boundingBox())!.y;
     await page.getByRole("button", { name: "오늘의 뉴스", exact: true }).click();
+    expect((await page.getByRole("button", {name:"동네 이야기", exact:true}).boundingBox())!.y).toBe(loggedTabsTop);
     await expect(page.getByRole("button", { name: "글쓰기", exact: true })).toHaveCount(0);
     await expect(page.locator('.news-card')).toHaveCount(10);
     await page.getByRole('textbox',{name:'뉴스 검색',exact:true}).fill('이야기 2');

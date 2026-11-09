@@ -542,10 +542,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 /* News and replies keep the existing board spacing and SEED button styles. */
 .news-board { display: grid; gap: 8px; }
 .posts-page { max-width: 960px; margin: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.posts-page .board-heading { display: grid; grid-template-columns: minmax(0, 1fr) 84px; }
-.posts-page .board-heading .service-title { min-height: 48px; }
-.posts-page .board-write { grid-column: 2; grid-row: 1; }
-.posts-page .board-region { grid-column: 1 / -1; }
+.board-write-placeholder { visibility: hidden; pointer-events: none; }
 .board-write { margin-left: auto; }
 .board-region { order: 2; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .board-region-label { display: none; }

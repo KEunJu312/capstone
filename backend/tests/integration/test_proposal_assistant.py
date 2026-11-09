@@ -120,6 +120,61 @@ def facts():
     return {"title": "제목", "problem": "공원 통행 불편", "location": "공원", "observed_on": "2026-01-01", "request": "", "affected": "", "success_criterion": ""}
 
 
+def test_reuses_labelled_facts_and_defaults_complaint_request():
+    source = facts() | {"location": "", "observed_on": "", "problem": "보행 불편\n장소: 공원 입구\n확인 날짜: 2026-11-09"}
+    data = assistant.generate(source, [], False)
+    assert data["question"] is None and data["draft"]["request_is_default"]
+    assert "공원 입구" in data["draft"]["body"] and "2026-11-09" in data["draft"]["body"]
+    source["problem"] += "\n요청 사항: 파손 보도 보수"
+    data = assistant.generate(source, [], False)
+    assert not data["draft"]["request_is_default"] and "파손 보도 보수" in data["draft"]["body"]
+    source["problem"] = "장소:\n확인 날짜: 2026-11-09"
+    assert assistant.generate(source, [], False)["question"]["field"] == "location"
+
+
+def test_policy_uses_official_sections_without_incident_questions():
+    source = facts() | {"title": "행정 절차 개선", "location": "", "observed_on": "", "request": "한 번의 신청으로 처리", "success_criterion": "중복 신청 감소"}
+    data = assistant.generate(source, [], False)
+    assert data["question"] is None and data["destination"]["kind"] == "proposal"
+    body = data["draft"]["body"]
+    labels = ["제안제목", "제안종류", "개요", "현황 및 문제점", "개선방안", "기대효과", "조치사항"]
+    positions = [body.index(label + "\n") for label in labels]
+    assert positions == sorted(positions)
+    assert "담당기관 검토 필요" in body and "예상 효과·확인 기준: 중복 신청 감소" in body
+    assert "2023.7.31" in data["destination"]["form"]["version"]
+    assert "실시" not in body and not data["draft"]["request_is_default"]
+    source["request"] = ""
+    assert assistant.generate(source, [], False)["question"]["field"] == "request"
+    assert "구체적인 개선방안 확인 필요" in assistant.generate(source, [], True)["draft"]["body"]
+
+
+def test_explicit_kind_and_input_validation(client, case):
+    owner, _, _, path, auth = case
+    data = client.post(path + "/assistant", headers=auth(owner), json={"kind": "proposal", "draft_now": True}).json()
+    assert data["destination"]["kind"] == "proposal" and "개요\n" in data["draft"]["body"]
+    assert client.post(path + "/assistant", headers=auth(owner), json={"kind": "https://untrusted.example"}).status_code == 422
+
+
+def test_ai_structured_proposal_and_explicit_kind(monkeypatch):
+    draft = assistant.ModelDraft(missing="location", title="행정 절차 개선", body="모델 본문", destination="proposal",
+        proposal_sections=assistant.ProposalSections(overview="접수 절차 간소화", problem="중복 접수", improvement="접수 일원화", expected_effect="중복 감소", actions="담당기관 협의 필요"))
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=draft))
+    data = assistant.generate(facts() | {"request": "접수 일원화", "location": ""}, [], False, ("key", "gemini-test"))
+    assert data["question"] is None and "개요\n접수 절차 간소화" in data["draft"]["body"]
+    assert "예상 효과 (검증 전): 중복 감소" in data["draft"]["body"]
+    complaint = assistant.generate(facts(), [], True, ("key", "gemini-test"), "complaint")
+    assert complaint["destination"]["kind"] == "complaint" and "발생 장소:" in complaint["draft"]["body"]
+    with pytest.raises(ValueError):
+        assistant.ProposalSections(overview="<script>alert(1)</script>", problem="문제", improvement="개선", expected_effect="효과", actions="협의")
+
+
+def test_official_form_is_unchanged_source_file():
+    import hashlib
+    from pathlib import Path
+    form = Path(__file__).resolve().parents[3] / "frontend/public/forms/yongin-citizen-proposal-20230731.hwp"
+    assert hashlib.sha256(form.read_bytes()).hexdigest() == "7b44060443a0fd08d8569bc9889f7a738f036cf3a5e98936189101509fa5e7ed"
+
+
 def test_redacts_common_identifiers_and_never_reasks_known_answer(monkeypatch):
     call = MagicMock(return_value=assistant.ModelDraft(missing="request", title="정비", body="현장 확인 요청", destination="complaint"))
     monkeypatch.setattr(assistant, "ask_gemini", call)

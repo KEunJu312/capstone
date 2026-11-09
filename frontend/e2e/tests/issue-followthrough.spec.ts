@@ -20,7 +20,12 @@ for (const width of [390, 1280]) {
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };
       else if (path === "/posts/1") json = post;
       else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 1, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 1 }, participant_count: 2, total: 0, items: [], mine: [] };
-      else if (path.endsWith("/proposal/assistant")) json = { fingerprint: "b".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null, draft: { title: post.title, body: "발생 장소: 기흥구 공원 입구\n수거 주기 검토를 요청합니다.", request_is_default: false }, destination: { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" } };
+      else if (path.endsWith("/proposal/assistant")) {
+        const proposal = req.postDataJSON().kind === "proposal";
+        json = { fingerprint: "b".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null,
+          draft: { title: post.title, body: proposal ? "제안제목\n수거 주기 개선\n\n개요\n반복 발생 개선\n\n현황 및 문제점\n통행 불편\n\n개선방안\n수거 주기 검토\n\n기대효과\n예상: 통행 개선\n\n조치사항\n담당기관 검토 필요" : "발생 장소: 기흥구 공원 입구\n수거 주기 검토를 요청합니다.", request_is_default: false },
+          destination: proposal ? { kind: "proposal", title: "용인시 시민제안 안내", url: "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001", reason: "정책 개선", form: {name:"용인시 제안제도 운영 조례 시행규칙 별지 제1호서식", version:"2023.7.31. 개정", source_url:"https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1842225", download_url:"/forms/yongin-citizen-proposal-20230731.hwp"} } : { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" } };
+      }
       else if (path.endsWith("/proposal/submission-text")) json = { ...req.postDataJSON(), text: "제출 초안" };
       else if (path.endsWith("/proposal/review")) { saved = req.postDataJSON(); revision++; json = { revision }; }
       else if (path.endsWith("/proposal/export")) json = { text: "시연용 검토 초안\n주민 계획\n행정 요청 (미제출)" };
@@ -65,6 +70,21 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole("link", { name: "용인시 민원신청 안내 ↗" })).toHaveAttribute("href", /yongin.go.kr/);
     await page.getByRole("heading", { name: "용인시에 전달할 내용 준비" }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`assistant-${width}.png`) });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.getByRole("button", {name:"처음부터 다시 작성"}).click();
+    await page.getByText("접수 유형 직접 선택 (선택)", {exact:true}).click();
+    await page.getByLabel("접수 유형", {exact:true}).selectOption("proposal");
+    await page.getByRole("button", {name:"다시 시작", exact:true}).click();
+    await expect(page.getByLabel("제출 본문")).toContainText("개선방안");
+    await expect(page.getByRole("button", {name:"본문 복사"})).toBeDisabled();
+    await page.getByText("공식 제안서 서식 내려받기", {exact:true}).click();
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("yongin-citizen-proposal-20230731.hwp");
+    expect(await download.failure()).toBeNull();
+    await page.getByText("공식 제안서 서식 내려받기", {exact:true}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath(`official-form-${width}.png`)});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
     await page.getByRole("button", { name: "공동 검토 불러오기" }).click();

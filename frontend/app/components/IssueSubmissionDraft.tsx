@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { accountRequest } from "../lib/api";
 
 export type SubmissionDraft = { title: string; body: string; request_is_default: boolean };
-export type SubmissionDestination = { kind: "complaint" | "proposal"; title: string; url: string; reason: string };
+export type SubmissionDestination = { kind: "complaint" | "proposal"; title: string; url: string; reason: string;
+  form?: { name: string; version: string; source_url: string; download_url: string } };
 
 export default function IssueSubmissionDraft({ postId, fingerprint, initial, stale, onEdit, sourceMode = "review", destination }: {
   postId: number; fingerprint: string; initial: SubmissionDraft; stale: boolean; onEdit: () => void;
@@ -42,6 +43,7 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
   }
   return <section className="submission-draft" aria-label="제출용 문안">
     {sourceMode === "review" && <p>작성한 글과 문제 정보를 정리했습니다. 내용은 여기서 바로 고칠 수 있습니다.</p>}
+    {destination?.form && <p className="seed-description">용인시 제안서의 내용 항목에 맞춰 정리했습니다. 신청인 정보와 서명은 공식 접수 화면이나 서식에 직접 작성합니다.</p>}
     {initial.request_is_default && <p className="seed-description">요청 사항은 ‘현장 확인과 개선 검토’로 넣었습니다. 원하는 조치가 있다면 구체적으로 바꾸세요.</p>}
     <fieldset disabled={pending} className="account-form">
       <label>제출 제목<input value={title} onChange={e => { setTitle(e.target.value); edited(); }} /></label>
@@ -61,6 +63,12 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
       {destination && <p>{destination.reason}</p>}
       <ol><li>접수 사이트에서 본인인증을 진행합니다.</li><li>제목·본문을 붙여넣고 발생 지역과 처리기관을 확인합니다. 용인시 소관이면 용인시를 선택합니다.</li><li>연락처·답변 수신 방법과 사진 등 증빙은 접수 사이트에서 직접 입력·첨부합니다.</li></ol>
       <a className="seed-button seed-button-primary" href={destination?.url || "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do"} target="_blank" rel="noopener noreferrer">{destination?.title || "용인시 민원신청 안내"} ↗</a>
+      {destination?.form && <details><summary>공식 제안서 서식 내려받기</summary>
+        <p>{destination.form.name} · {destination.form.version}</p>
+        <div className="issue-actions"><a className="seed-button seed-button-secondary" href={destination.form.download_url} download>용인시 제안서 원본 (.hwp)</a>
+          <a className="account-text-link" href={destination.form.source_url} target="_blank" rel="noopener noreferrer">국가법령정보센터 서식 출처 ↗</a></div>
+        <p className="seed-description">개요·현황 및 문제점·개선방안·기대효과·조치사항을 해당 칸에 옮깁니다. 인적사항·수상 여부·서명은 본인이 확인합니다. 댓글 참여자가 자동으로 공동제안자가 되지는 않습니다.</p>
+      </details>}
       <p className="seed-description">이곳에서는 접수되지 않습니다. 제출한 뒤 아래 ‘기관 제출·답변 기록’에 진행 내용을 남기세요.</p>
       {destination?.kind === "proposal" ? <details><summary>생활 불편 해결을 요청하고 싶다면</summary>
         <p>현장 확인·보수 등 특정 조치를 요청하는 내용은 일반 민원으로 접수합니다.</p>
@@ -71,7 +79,7 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
       </details>}
       <details><summary>제출 전 확인할 것</summary>
         <p>사진 속 얼굴·차량번호 등 불필요한 개인정보를 가리고, 날짜·장소가 맞는지 확인하세요. 제목·본문의 글자 수와 파일 형식·용량은 접수 사이트 기준을 따릅니다. 내려받는 파일은 한글을 보존하는 UTF-8 텍스트입니다.</p>
-        <p>용인시 공식 서식이 아닌 제출 준비용 문안입니다. 긴급한 위험은 112·119로 신고하세요.</p>
+        <p>텍스트 초안은 제출 준비용이며, 별도로 제공하는 HWP는 공식 서식 원본입니다. 실제 접수 화면의 필수 항목을 최종 확인하세요. 긴급한 위험은 112·119로 신고하세요.</p>
       </details>
     </div>
   </section>;

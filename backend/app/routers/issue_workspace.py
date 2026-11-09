@@ -210,6 +210,7 @@ class AssistantInput(BaseModel):
     answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=3)
     draft_now: bool = False
     use_ai: bool = False
+    kind: proposal_assistant.DraftKind = "auto"
 
     @model_validator(mode="after")
     def unique_answers(self):
@@ -241,7 +242,7 @@ def assist_proposal(post_id: int, data: AssistantInput, db: Session = Depends(ge
         consume_budget(db, "proposal-ai-global", "generation", 100, 86400)
     # Never keep a DB connection or row lock while waiting for an external model.
     db.commit()
-    result = proposal_assistant.generate(document, data.answers, data.draft_now, config)
+    result = proposal_assistant.generate(document, data.answers, data.draft_now, config, data.kind)
     db.expire_all()
     current_user = db.query(User).filter(User.id == user_id).first()
     if current_user is None or current_user.session_version != session_version:

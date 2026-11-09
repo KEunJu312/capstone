@@ -9,6 +9,29 @@ const result = { fingerprint: "a".repeat(64), mode: "basic", notice: "기본 작
 const question = { ...result, draft: null, question: { field: "request", text: "어떤 조치를 원하나요?" } };
 beforeEach(() => { jest.clearAllMocks(); request.mockResolvedValue(result); });
 
+it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식으로 바꾼다", async () => {
+  request.mockResolvedValue({ ...result, destination: { kind: "proposal", title: "용인시 시민제안 안내", url: "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001", reason: "정책 개선", form: {
+    name: "용인시 별지 제1호서식", version: "2023.7.31. 개정", source_url: "https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1842225", download_url: "/forms/yongin-citizen-proposal-20230731.hwp",
+  } } });
+  render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
+  expect(screen.getByLabelText("접수 유형")).toHaveValue("auto");
+  fireEvent.click(screen.getByText("접수 유형 직접 선택 (선택)"));
+  fireEvent.change(screen.getByLabelText("접수 유형"), { target: { value: "proposal" } });
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  await screen.findByLabelText("제출 본문");
+  expect(JSON.parse(request.mock.calls[0][1]!.body as string)).toMatchObject({kind: "proposal"});
+  fireEvent.click(screen.getByText("공식 제안서 서식 내려받기"));
+  expect(screen.getByRole("link", { name: "용인시 제안서 원본 (.hwp)" })).toHaveAttribute("href", "/forms/yongin-citizen-proposal-20230731.hwp");
+  expect(screen.getByText(/2023.7.31. 개정/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "본문 복사" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
+  fireEvent.change(screen.getByLabelText("접수 유형"), { target: { value: "complaint" } });
+  fireEvent.click(screen.getByRole("button", { name: "계속 작성" }));
+  expect(screen.getByLabelText("제출 본문")).toHaveValue(result.draft.body);
+  fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
+  expect(screen.getByLabelText("접수 유형")).toHaveValue("proposal");
+});
+
 it("기존 문제 정보 없이도 시작하고 기본 도우미를 AI로 표시하지 않는다", async () => {
   render(<IssueProposal postId={7} enabled={false} canAssist />);
   expect(screen.getByText(/기본 작성 도우미입니다/)).toBeInTheDocument();
