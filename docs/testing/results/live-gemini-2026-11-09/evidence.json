@@ -78,7 +78,67 @@
       "Policy idea uses five official content sections and two identifying headings.",
       "All three drafts export through authenticated submission-text API (200)."
     ],
-    "production": "Configuration applied and backend healthy; final deployed-code probe pending.",
+    "production": {
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "204a71acab11183e53b94102219ef265381e696b"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "204a71acab11183e53b94102219ef265381e696b"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "204a71acab11183e53b94102219ef265381e696b"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "gemini": {
+        "model": "gemini-3.5-flash-lite",
+        "http_status": [
+          200,
+          200
+        ],
+        "cases": [
+          {
+            "kind": "complaint",
+            "mode": "ai",
+            "question": null,
+            "seconds": 1.53,
+            "title_length": 28,
+            "body_length": 101
+          },
+          {
+            "kind": "proposal",
+            "mode": "ai",
+            "question": null,
+            "seconds": 1.63,
+            "title_length": 16,
+            "body_length": 311
+          }
+        ],
+        "database_writes": false
+      },
+      "health_endpoints": "200",
+      "free_bytes": 5531086848
+    },
     "secrets_recorded": false
   },
   "review": {
@@ -106,10 +166,39 @@
     "Existing Python deprecation warnings remain; no dependency changes."
   ],
   "deployment": {
-    "status": "pending",
+    "status": "complete",
     "runtime_configuration": "Key/model applied via SSH stdin to protected backend runtime config (0600), backed up, backend healthy. No keys in repository/logs. CI preserves runtime environment.",
     "storage": "Four old stopped unmounted frontend rollback containers and their unused images removed; two latest rollback containers and all live services, DB, uploads, backups preserved. Multiple image tags removed normally after verifying no container references.",
     "free_bytes_before": 2367815680,
-    "free_bytes_after_cleanup": 7371128832
+    "free_bytes_after_cleanup": 7371128832,
+    "commit": "204a71acab11183e53b94102219ef265381e696b",
+    "pr": 157,
+    "actions": 42579035672,
+    "ci": {
+      "status": "completed",
+      "conclusion": "success",
+      "commit": "204a71acab11183e53b94102219ef265381e696b",
+      "run_id": 42579035672,
+      "jobs": {
+        "backend": "success",
+        "frontend": "success",
+        "package": "success",
+        "deploy": "success"
+      },
+      "counts": {
+        "postgresql": 480,
+        "sqlite": 10,
+        "operations": 23,
+        "operation_subtests": 23,
+        "jest": 325,
+        "jest_suites": 36,
+        "job_ids": [
+          129033164544,
+          129033164877
+        ],
+        "source": "Completed main GitHub Actions job logs"
+      }
+    },
+    "read_only_browser_checks": 24
   }
 }
