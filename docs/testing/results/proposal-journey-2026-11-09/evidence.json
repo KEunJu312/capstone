@@ -1,0 +1,73 @@
+{
+  "code_commit": "38e579369390be32cba39834c4bdc971a0011ca8",
+  "application_fingerprint": "5d4f52ecdb8aa7259729225ff70e5db86423b8e5e699ee5b1d56009d4a7de84a",
+  "tests": {
+    "jest": {
+      "passed": 332,
+      "suites": 37
+    },
+    "browser": {
+      "passed": 7,
+      "widths": [
+        320,
+        390,
+        1280,
+        1366
+      ],
+      "api_mocked": true,
+      "journey_widths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": [
+        "Equal step-button columns, >=48px targets",
+        "Opinion and draft survive step navigation without another AI request",
+        "Recording link performs no automatic submission write",
+        "Manual review save/reload and HWP file download",
+        "Outcome, reminder and submission records",
+        "Keyboard Enter and focused panel",
+        "320px/390px/1280px with root font size 200%, no main content overflow",
+        "Admin outcome anchor works after leaving the linked step",
+        "Existing board writing button and news layout preserved"
+      ]
+    }
+  },
+  "checks": {
+    "typescript": "passed: app, Cypress, production build",
+    "lint": "0 errors, 0 warnings",
+    "build": "Next production build passed"
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "base": "35f6e0a",
+    "commit": "38e579369390be32cba39834c4bdc971a0011ca8",
+    "method": "Manual review of diff, all component callers, API helper, export checks, admin anchor, focused tests and browser fixtures. Not an external analyzer.",
+    "resolved": [
+      "Clear old outcome hash when leaving so repeated admin link opens its hidden panel.",
+      "Bound admin status select width at 320px with 200% text.",
+      "Retain workspace during refresh error; submission save returns to first page and clears previous success notice."
+    ],
+    "blocking_findings": 0,
+    "assumed_load": "Same existing API requests/page sizes; no new endpoints or automatic Gemini calls on step changes."
+  },
+  "earlier_attempts": [
+    "3 browser failures: label selector after hidden-panel transition; textbox accessible name and unchanged stored value confirmed, selector corrected.",
+    "HWP button 50px conflicted with former <=48px assertion; updated to accessible 48–80px range.",
+    "320px/200% root font exposed admin status select overflow; max-width fixed and regression passed.",
+    "Type check found testing-library does not support exact in role options; corrected."
+  ],
+  "research_limits": [
+    "FixMyStreet and Oxfordshire live pages returned maintenance; official citizen training and dispatch documentation used.",
+    "ePeople main application did not finish loading in test Chrome; official indexed page and Yongin official gateway used. No authenticated submission attempted."
+  ],
+  "limitations": [
+    "No actual institutional submission or authenticated mandatory-field/encoding-limit validation.",
+    "No physical-device, screen-reader device, or actual age-group usability study.",
+    "Real Gemini integration unchanged; not called this turn. Prior real-provider evidence remains separate."
+  ],
+  "deployment": {
+    "status": "pending"
+  },
+  "production_data_modified": false
+}
