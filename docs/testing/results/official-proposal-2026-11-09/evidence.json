@@ -56,18 +56,68 @@
   },
   "earlier_attempts": [
     "One browser case timed out locating the exact selector label; fixed explicit label association, final 6 passed.",
-    "Mobile screenshot showed the download button wrapping; reused the existing stacked layout, verified <=48px height."
+    "Mobile screenshot showed the download button wrapping; reused the existing stacked layout, verified <=48px height.",
+    "Local development server logged a React destination stream cancellation once during rapid navigation. The connection cause was not established; final browser assertions and production build passed."
   ],
   "limitations": [
-    "Gemini key/model absent at previous production verification; real model response, quality and billing not tested.",
+    "Production Gemini key/model absent after deployment; basic helper is active. Real model response, quality and billing not tested.",
     "Authenticated official submission field limits and actual institution submission not tested.",
     "Physical devices not tested.",
     "Basic automatic channel recommendation uses conservative keywords; optional manual choice and final agency decision remain."
   ],
   "deployment": {
-    "status": "pending",
+    "status": "success",
     "cleanup": "One old stopped unmounted exclusive frontend rollback removed, two recent rollbacks and all running services/data/backups preserved.",
     "free_bytes_before": 2922536960,
-    "free_bytes_after_cleanup": 4208066560
+    "free_bytes_after_cleanup": 4208066560,
+    "pr": 156,
+    "main_commit": "2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57",
+    "actions_run": 42573000581,
+    "pr_checks": "backend and frontend passed",
+    "actions_url": "https://github.com/KEunJu312/capstone/actions/runs/42573000581",
+    "ci_tests": 837,
+    "operations_subtests": 23,
+    "runtime": {
+      "commit": "2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57",
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "assistant": {
+        "configured": false,
+        "basic_official_draft": true
+      },
+      "health_endpoints": "200",
+      "free_bytes": 2367967232
+    },
+    "live_browser_checks": 24,
+    "live_api_mocked": false
   }
 }
