@@ -141,9 +141,300 @@
     "result": "Shared metadata alignment and title specificity fixed; caller/test review complete. No remaining blocking finding. No external analyzer run."
   },
   "deployment": {
-    "status": "pending",
+    "status": "success",
     "free_bytes_before": 1921818624,
     "free_bytes_after_cleanup": 4485173248,
-    "cleanup": "Two old stopped frontend containers without mounts and their exclusive images removed. Running container IDs unchanged; data/backups/recent rollbacks preserved."
-  }
+    "cleanup": "Two old stopped frontend containers without mounts and their exclusive images removed. Running container IDs unchanged; data/backups/recent rollbacks preserved.",
+    "commit": "6dec0503ef35eee7b417fbcd5da38e8adbe6f575",
+    "run": 42548243875,
+    "production": {
+      "commit": "6dec0503ef35eee7b417fbcd5da38e8adbe6f575",
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "6dec0503ef35eee7b417fbcd5da38e8adbe6f575"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "6dec0503ef35eee7b417fbcd5da38e8adbe6f575"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "6dec0503ef35eee7b417fbcd5da38e8adbe6f575"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "pages": [
+        {
+          "path": "/",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=GENERAL",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=ISSUE",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/posts?tab=NEWS",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/volunteers",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/missions",
+          "status": 200,
+          "security_headers_present": true
+        },
+        {
+          "path": "/health/live",
+          "status": 200
+        },
+        {
+          "path": "/health/ready",
+          "status": 200
+        }
+      ],
+      "read_only": true,
+      "free_bytes": 2651774976
+    }
+  },
+  "ci": {
+    "pr": 42547946313,
+    "main": 42548243875,
+    "tests_passed": 795,
+    "details": {
+      "postgresql": 445,
+      "sqlite": 10,
+      "mocked_operations": 23,
+      "jest": 317
+    },
+    "static_checks": "lint/types/build/migrations passed"
+  },
+  "public_browser": {
+    "url_count": 29,
+    "viewport_checks": 58,
+    "errors": 0,
+    "http5xx": 0,
+    "overflow": 0,
+    "broken_images": 0,
+    "read_only": true
+  },
+  "production_layout": {
+    "environment": "production HTTPS, anonymous read only, no mocks",
+    "checks": [
+      {
+        "width": 320,
+        "path": "/posts?tab=GENERAL",
+        "overflow": false,
+        "regionX": 16,
+        "regionRight": 304,
+        "mainX": 0,
+        "headerHeight": 112.5,
+        "headingSize": "20px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 10,
+        "visibleRows": 2,
+        "metadata": [
+          {
+            "top": 525,
+            "size": "12px"
+          },
+          {
+            "top": 525,
+            "size": "12px"
+          },
+          {
+            "top": 525,
+            "size": "12px"
+          }
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 320,
+        "path": "/volunteers",
+        "overflow": false,
+        "regionX": 16,
+        "regionRight": 304,
+        "mainX": 0,
+        "headerHeight": 112.5,
+        "headingSize": "20px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 5,
+        "visibleRows": 2,
+        "metadata": [],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 390,
+        "path": "/posts?tab=GENERAL",
+        "overflow": false,
+        "regionX": 16,
+        "regionRight": 374,
+        "mainX": 0,
+        "headerHeight": 112.5,
+        "headingSize": "20px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 10,
+        "visibleRows": 3,
+        "metadata": [
+          {
+            "top": 437,
+            "size": "12px"
+          },
+          {
+            "top": 437,
+            "size": "12px"
+          },
+          {
+            "top": 437,
+            "size": "12px"
+          }
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 390,
+        "path": "/volunteers",
+        "overflow": false,
+        "regionX": 16,
+        "regionRight": 374,
+        "mainX": 0,
+        "headerHeight": 112.5,
+        "headingSize": "20px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 5,
+        "visibleRows": 2,
+        "metadata": [],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 1280,
+        "path": "/posts?tab=GENERAL",
+        "overflow": false,
+        "regionX": 176,
+        "regionRight": 1104,
+        "mainX": 160,
+        "headerHeight": 65,
+        "headingSize": "22px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 10,
+        "visibleRows": 4,
+        "metadata": [
+          {
+            "top": 373,
+            "size": "12px"
+          },
+          {
+            "top": 373,
+            "size": "12px"
+          },
+          {
+            "top": 373,
+            "size": "12px"
+          }
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 1280,
+        "path": "/volunteers",
+        "overflow": false,
+        "regionX": 176,
+        "regionRight": 1104,
+        "mainX": 160,
+        "headerHeight": 65,
+        "headingSize": "22px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 5,
+        "visibleRows": 4,
+        "metadata": [],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 1366,
+        "path": "/posts?tab=GENERAL",
+        "overflow": false,
+        "regionX": 35,
+        "regionRight": 203,
+        "mainX": 203,
+        "headerHeight": 65,
+        "headingSize": "22px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 10,
+        "visibleRows": 5,
+        "metadata": [
+          {
+            "top": 321,
+            "size": "12px"
+          },
+          {
+            "top": 321,
+            "size": "12px"
+          },
+          {
+            "top": 321,
+            "size": "12px"
+          }
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "width": 1366,
+        "path": "/volunteers",
+        "overflow": false,
+        "regionX": 35,
+        "regionRight": 203,
+        "mainX": 203,
+        "headerHeight": 65,
+        "headingSize": "22px",
+        "whiteMenu": "rgb(255, 255, 255)",
+        "rows": 5,
+        "visibleRows": 5,
+        "metadata": [],
+        "errors": [],
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "finished": "2026-11-09T02:08:12.550Z"
+  },
+  "cleanup": "Owned local preview process stopped; no database fixtures created."
 }

@@ -426,6 +426,20 @@
       "count": 12,
       "observed_at": "2026-11-09T01:51:32.400Z",
       "note": "미션/상점/쪽지/알림/고객센터/마이페이지 PC·모바일. 모의 계정/API/이미지, 외부 서비스 검증 아님."
+    },
+    {
+      "runner": "GitHub Actions PR + main",
+      "report": "42547946313 / 42548243875",
+      "count": 795,
+      "observed_at": "2026-11-09 11:10:45",
+      "note": "각각 PG445+SQLite10+모의CLI23+Jest317 통과. lint/types/build/migrations 통과. 기존 고유사례 중복 집계 없음."
+    },
+    {
+      "runner": "Production read-only browser + HTTP",
+      "report": "layout-2026-11-09/evidence.json",
+      "count": 75,
+      "observed_at": "2026-11-09 11:10:45",
+      "note": "29URL×2=58, 네 해상도×게시판2=8, 공개/health9. API 모의·데이터 쓰기 없음; 화면 오류·5xx·넘침·깨진 이미지0."
     }
   ],
   "cases": [
