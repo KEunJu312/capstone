@@ -193,11 +193,12 @@ def test_ai_failure_returns_honest_fallback_and_preserves_answers(monkeypatch, c
     assert "청소 요청" in result["draft"]["body"] and "private provider text" not in caplog.text
 
 
-@pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts"])
+@pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts", "missing_sections"])
 def test_provider_payload_validation_and_bounded_transport(monkeypatch, invalid):
     draft = {"missing": None, "title": "제목", "body": "본문", "destination": "complaint"}
     if invalid == "html": draft["body"] = "<script>alert(1)</script>"
     if invalid == "url": draft["destination"] = "https://untrusted.example"
+    if invalid == "missing_sections": draft["destination"] = "proposal"
     response = MagicMock(); response.__enter__.return_value = response
     response.status_code = 302 if invalid == "redirect" else 200
     raw = json.dumps({"candidates": [{"finishReason": "MAX_TOKENS" if invalid == "truncated" else "STOP", "content": {"parts": [{"text": json.dumps(draft)}]}}]}).encode()
@@ -215,6 +216,8 @@ def test_provider_success_validates_json_and_configuration(monkeypatch):
     monkeypatch.setenv("PROPOSAL_AI_MODEL", "../../untrusted")
     assert assistant.configuration() is None
     response = MagicMock(); response.__enter__.return_value = response; response.status_code = 200
-    response.iter_content.return_value = [json.dumps({"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps({"missing": None, "title": "제목", "body": "본문", "destination": "proposal"})}]}}]}).encode()]
+    draft = {"missing": None, "title": "제목", "body": "본문", "destination": "proposal", "proposal_sections": {
+        "overview": "접수 일원화", "problem": "중복 접수", "improvement": "단일 창구", "expected_effect": "중복 감소 예상", "actions": "담당기관 검토 필요"}}
+    response.iter_content.return_value = [json.dumps({"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(draft)}]}}]}).encode()]
     monkeypatch.setattr(assistant.requests, "post", MagicMock(return_value=response))
     assert assistant.ask_gemini(facts(), True, ("synthetic", "gemini-test")).destination == "proposal"

@@ -95,7 +95,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
     {canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
     {!canAssist && <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>}
     <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : canAssist ? "공동 검토 불러오기" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
-    {!enabled && <p className="seed-description">위의 문제 정보에 장소와 확인 날짜를 저장하면 시작할 수 있습니다.</p>}
+    {!enabled && <p className="seed-description">문제 정보에 장소와 확인 날짜를 저장하면 공동 검토를 시작할 수 있습니다.</p>}
     {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setReloadWarning(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={generate}>저장본 다시 불러오기</button></div></div>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
