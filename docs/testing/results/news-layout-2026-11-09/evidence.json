@@ -1,0 +1,74 @@
+{
+  "code_commit": "01bed318012f6c7bbba369e85aacda593d2689ac",
+  "application_fingerprint": "7d6c77406f12cdb303466bbc029ee46191bc9f7ac3d8c08575bae5fff58000e3",
+  "postgresql": {
+    "passed": 450,
+    "database": "isolated local schema; removed after run",
+    "provider_mocked": true
+  },
+  "jest": {
+    "passed": 319,
+    "suites": 35,
+    "mocked": true
+  },
+  "browser": {
+    "passed": 8,
+    "mocked": true,
+    "layout_widths": [
+      320,
+      390,
+      1280,
+      1366
+    ]
+  },
+  "provider_live_read": {
+    "checked_at": "2026-11-09T02:33:02.368110+00:00",
+    "mode": "provider_read_only_no_database_write",
+    "regions": [
+      {
+        "region": "용인시",
+        "status": 200,
+        "received": 20,
+        "recent_24h": 20
+      },
+      {
+        "region": "경기도 용인시 기흥구 뉴스",
+        "status": 200,
+        "received": 20,
+        "recent_24h": 2
+      },
+      {
+        "region": "경기도 용인시 수지구 뉴스",
+        "status": 200,
+        "received": 20,
+        "recent_24h": 0
+      },
+      {
+        "region": "경기도 용인시 처인구 뉴스",
+        "status": 200,
+        "received": 20,
+        "recent_24h": 0
+      }
+    ]
+  },
+  "static_checks": {
+    "lint": "0 errors, 0 warnings",
+    "typescript": "3 configurations passed",
+    "next_build": "passed"
+  },
+  "initial_run_notes": [
+    "Local network sandbox prevented database/browser access; rerun with local networking permitted.",
+    "Old browser assertion required absent news search; updated to the new requirement and reran."
+  ],
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "01bed318012f6c7bbba369e85aacda593d2689ac",
+    "result": "Reviewed callers, bounded ingestion, expiry locks/aggregate-before-delete, API literal search, async responses and UI. Empty editions record completion; search misses do not imply collection delay. Updated clock-sensitive fixtures and old search assertions. No remaining blocking finding. Manual review, no external analyzer."
+  },
+  "deployment": {
+    "status": "pending",
+    "free_bytes_before": 2651721728,
+    "free_bytes_after_cleanup": 5216239616,
+    "cleanup": "Two old stopped unmounted frontend containers and exclusive images removed. Running containers unchanged; DB, uploads, backups and recent rollbacks preserved."
+  }
+}
