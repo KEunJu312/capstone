@@ -16,6 +16,8 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
   const [startedVersion, setStartedVersion] = useState(sourceVersion), [dirty, setDirty] = useState(false);
   const [restart, setRestart] = useState(false);
   const [generation, setGeneration] = useState(0);
+  const [kind, setKind] = useState<"auto" | "complaint" | "proposal">("auto");
+  const submittedKind = useRef(kind);
   const request = useRef<AbortController | null>(null);
   const answerInput = useRef<HTMLTextAreaElement>(null);
   const stale = result !== null && startedVersion !== sourceVersion;
@@ -35,8 +37,9 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
     setPending(true); setError("");
     try {
       const data = await accountRequest<Result>(`/posts/${postId}/workspace/proposal/assistant`, { method: "POST", signal: controller.signal,
-        body: JSON.stringify({ fingerprint: reset ? null : result?.fingerprint, answers: next, draft_now: draftNow, use_ai: available }) });
+        body: JSON.stringify({ fingerprint: reset ? null : result?.fingerprint, answers: next, draft_now: draftNow, use_ai: available, kind }) });
       if (controller.signal.aborted) return;
+      submittedKind.current = kind;
       setResult(data); setGeneration(value => value + 1); setAnswers(next); setAnswer(""); setStartedVersion(sourceVersion); setDirty(true); setRestart(false);
     } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); else setError("응답이 지연되고 있습니다. 입력은 유지되며 다시 시도할 수 있습니다."); }
     finally { window.clearTimeout(timeout); request.current = null; setPending(false); }
@@ -46,6 +49,12 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
     {!result && <><p>글과 문제 정보를 바탕으로 정리하고, 빠진 내용만 확인합니다.</p>
       {available ? <p className="seed-description">시작하면 작성한 글·문제 정보·추가 답변을 Google Gemini로 보냅니다. 다른 주민의 댓글·사진은 보내지 않습니다. 연락처 등 개인정보는 입력하지 마세요.</p>
         : <p className="seed-description">기본 작성 도우미입니다. AI 연결 전에는 입력한 내용을 정해진 형식으로 정리합니다.</p>}</>}
+    {(!result || restart) && <details><summary>접수 유형 직접 선택 (선택)</summary>
+      <label htmlFor={`proposal-kind-${postId}`}>접수 유형</label> <select id={`proposal-kind-${postId}`} value={kind} disabled={pending} onChange={event => setKind(event.target.value as typeof kind)}>
+        <option value="auto">글 내용으로 추천</option><option value="complaint">일반 민원 · 현장 확인과 보수</option><option value="proposal">시민제안 · 정책과 제도 개선</option>
+      </select>
+      <p className="seed-description">정책·제도 개선은 용인시 제안서 항목에 맞춰 정리합니다. 추천 유형은 접수기관의 최종 판단과 다를 수 있습니다.</p>
+    </details>}
     {!result && <button className="seed-button seed-button-primary" disabled={pending} onClick={() => void generate()}>{pending ? "내용 확인 중…" : "제출 초안 만들기"}</button>}
     {answers.length > 0 && <dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl>}
     {stale && <p role="status">원문이 바뀌었습니다. 아래 입력을 보관하고 다시 시작해 주세요.</p>}
@@ -59,6 +68,6 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available }
     {result && <p className="seed-description" role="status">{result.notice}</p>}
     {result?.draft && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={result.fingerprint} initial={result.draft} stale={stale} onEdit={() => setDirty(true)} sourceMode="assistant" destination={result.destination} />}
     {result && !restart && <button className="account-text-link" disabled={pending} onClick={() => setRestart(true)}>처음부터 다시 작성</button>}
-    {restart && <div className="issue-callout"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setRestart(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => void generate(false, true)}>다시 시작</button></div></div>}
+    {restart && <div className="issue-callout"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => { setKind(submittedKind.current); setRestart(false); }}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => void generate(false, true)}>다시 시작</button></div></div>}
   </div>;
 }

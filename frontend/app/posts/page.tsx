@@ -248,7 +248,8 @@ export default function PostsPage() {
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
           </aside>
-          {activeTab !== "NEWS" && (isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>)}
+          {activeTab === "NEWS" ? <span className="seed-button seed-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
+            : isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>}
         </header>
 
         <form 
