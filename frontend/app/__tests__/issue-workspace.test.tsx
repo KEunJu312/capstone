@@ -19,7 +19,7 @@ it("작성자는 구체적인 문제 정리를 저장한다", async () => {
   request.mockResolvedValue({ ...base, can_edit: true });
   renderWithToast(<IssueWorkspace postId={1} />);
   expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeEnabled();
-  expect(screen.queryByRole("button", { name: "문제 정보 보완" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "문제 정보 보완" })).not.toBeVisible();
   fireEvent.click(await screen.findByText("원문에 보탠 문제 정보"));
   fireEvent.click(await screen.findByRole("button", { name: "문제 정보 보완" }));
   fireEvent.change(screen.getByLabelText("발생 장소"), { target: { value: "공원 입구" } });

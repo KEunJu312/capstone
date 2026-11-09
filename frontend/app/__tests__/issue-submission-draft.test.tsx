@@ -19,7 +19,7 @@ function setup() {
 function review() { fireEvent.click(screen.getByRole("checkbox")); }
 it("기존 내용으로 시작해 확인 후 본문만 복사하고 접수처를 안내한다", async () => {
   setup(); expect(screen.getByLabelText("제출 본문")).toHaveValue(initial.body);
-  expect(screen.queryByRole("button", { name: "제출용 파일 (.txt)" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "제출용 파일 (.txt)" })).not.toBeVisible();
   fireEvent.click(screen.getByText("파일 저장·다른 접수 방법"));
   expect(screen.getByRole("button", { name: "제출용 파일 (.txt)" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "본문 복사" })).toBeDisabled();
