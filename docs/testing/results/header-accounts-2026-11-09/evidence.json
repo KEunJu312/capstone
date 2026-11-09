@@ -1410,7 +1410,9 @@
     "source": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
     "method": "manual review of committed diff, callers, breakpoints and tests",
     "commit": "24b1bb5f87320b7c4b80e9eaf666dd30b62edeeb",
-    "must_fix": 0
+    "must_fix": 0,
+    "followup_commit": "5f69e6b3d95067277569ee61461163e2f5d100e7",
+    "followup": "Manual review of scoped grid, narrow long headings, sidebar positioning and 72 tab measurements; no remaining must-fix findings."
   },
   "account_data_changed": false,
   "admin_login": "User confirmed successful login and cancelled credential reissue; not independently verified by agent.",
@@ -1418,5 +1420,288 @@
   "limits": [
     "No physical device test",
     "District login failure not reproduced in fresh browsers"
-  ]
+  ],
+  "initial_deployment": {
+    "commit": "b1ad9c54b5e4c93677c915b12c5582aeac085bb2",
+    "run": 42566937931,
+    "status": "success",
+    "post_deploy_finding": "Anonymous 320px long title made the write button wrap, leaving news 55px higher. Fixed in follow-up."
+  },
+  "final_layout": {
+    "commit": "5f69e6b3d95067277569ee61461163e2f5d100e7",
+    "api": "synthetic",
+    "checks": [
+      {
+        "mode": "member",
+        "width": 320,
+        "tab_positions": [
+          570.28125,
+          570.28125,
+          570.28125
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 360,
+        "tab_positions": [
+          546.484375,
+          546.484375,
+          546.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 361,
+        "tab_positions": [
+          546.484375,
+          546.484375,
+          546.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 390,
+        "tab_positions": [
+          498.484375,
+          498.484375,
+          498.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 768,
+        "tab_positions": [
+          422.390625,
+          422.390625,
+          422.390625
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 1050,
+        "tab_positions": [
+          398.59375,
+          398.59375,
+          398.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 1360,
+        "tab_positions": [
+          301.59375,
+          301.59375,
+          301.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "member",
+        "width": 1366,
+        "tab_positions": [
+          301.59375,
+          301.59375,
+          301.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 320,
+        "tab_positions": [
+          343.5,
+          343.5,
+          343.5
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 360,
+        "tab_positions": [
+          335.5,
+          335.5,
+          335.5
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 361,
+        "tab_positions": [
+          335.5,
+          335.5,
+          335.5
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 390,
+        "tab_positions": [
+          287.5,
+          287.5,
+          287.5
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 768,
+        "tab_positions": [
+          297,
+          297,
+          297
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 1050,
+        "tab_positions": [
+          297,
+          297,
+          297
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 1360,
+        "tab_positions": [
+          200,
+          200,
+          200
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "anon",
+        "width": 1366,
+        "tab_positions": [
+          200,
+          200,
+          200
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 320,
+        "tab_positions": [
+          578.28125,
+          578.28125,
+          578.28125
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 360,
+        "tab_positions": [
+          546.484375,
+          546.484375,
+          546.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 361,
+        "tab_positions": [
+          546.484375,
+          546.484375,
+          546.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 390,
+        "tab_positions": [
+          498.484375,
+          498.484375,
+          498.484375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 768,
+        "tab_positions": [
+          422.390625,
+          422.390625,
+          422.390625
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 1050,
+        "tab_positions": [
+          398.59375,
+          398.59375,
+          398.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 1360,
+        "tab_positions": [
+          301.59375,
+          301.59375,
+          301.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      },
+      {
+        "mode": "all",
+        "width": 1366,
+        "tab_positions": [
+          301.59375,
+          301.59375,
+          301.59375
+        ],
+        "no_overflow": true,
+        "no_page_errors": true
+      }
+    ]
+  },
+  "final_build": "passed",
+  "runtime_dependency_audit": {
+    "vulnerabilities": 0,
+    "scope": "npm audit --omit=dev",
+    "packages_changed": false,
+    "existing_full_install_warnings": 36
+  }
 }
