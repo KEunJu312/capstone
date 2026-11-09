@@ -78,6 +78,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByLabel("제출 본문")).toContainText("개선방안");
     await expect(page.getByRole("button", {name:"본문 복사"})).toBeDisabled();
     await page.getByText("공식 제안서 서식 내려받기", {exact:true}).click();
+    expect((await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).boundingBox())!.height).toBeLessThanOrEqual(48);
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).click();
     const download = await downloadPromise;

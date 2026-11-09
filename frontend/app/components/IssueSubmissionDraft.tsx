@@ -65,7 +65,7 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
       <a className="seed-button seed-button-primary" href={destination?.url || "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do"} target="_blank" rel="noopener noreferrer">{destination?.title || "용인시 민원신청 안내"} ↗</a>
       {destination?.form && <details><summary>공식 제안서 서식 내려받기</summary>
         <p>{destination.form.name} · {destination.form.version}</p>
-        <div className="issue-actions"><a className="seed-button seed-button-secondary" href={destination.form.download_url} download>용인시 제안서 원본 (.hwp)</a>
+        <div className="account-form"><a className="seed-button seed-button-secondary" href={destination.form.download_url} download>용인시 제안서 원본 (.hwp)</a>
           <a className="account-text-link" href={destination.form.source_url} target="_blank" rel="noopener noreferrer">국가법령정보센터 서식 출처 ↗</a></div>
         <p className="seed-description">개요·현황 및 문제점·개선방안·기대효과·조치사항을 해당 칸에 옮깁니다. 인적사항·수상 여부·서명은 본인이 확인합니다. 댓글 참여자가 자동으로 공동제안자가 되지는 않습니다.</p>
       </details>}
