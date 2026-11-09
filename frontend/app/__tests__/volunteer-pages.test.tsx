@@ -37,7 +37,7 @@ describe("지역 참여", () => {
       return Promise.resolve(jsonResponse({ items: [], total_pages: 1 }));
     });
     const { container } = renderWithToast(<VolunteerPage />);
-    fireEvent.click(await screen.findByText("공식 활동을 등록해 주세요."));
+    fireEvent.click(await screen.findByRole("button", { name: "활동 등록" }));
     await screen.findByRole("option", { name: /공원 정리 문제/ });
     fireEvent.change(screen.getByLabelText(/관련 생활 의견 연결/), { target: { value: "42" } });
     fireEvent.change(screen.getByPlaceholderText("공식 활동 제목을 입력해 주세요."), { target: { value: "공원 정리 활동" } });
@@ -68,7 +68,7 @@ describe("지역 참여", () => {
       return jsonResponse({ items: [], total_pages: 1 });
     });
     renderWithToast(<VolunteerPage />);
-    fireEvent.click(await screen.findByText("공식 활동을 등록해 주세요."));
+    fireEvent.click(await screen.findByRole("button", { name: "활동 등록" }));
     await screen.findByRole("option", { name: /최근 문제/ });
     fireEvent.click(screen.getByRole("button", { name: "다음 의견" }));
     await screen.findByRole("option", { name: /오래된 문제/ });
@@ -125,7 +125,7 @@ describe("지역 참여", () => {
     const { container } = renderWithToast(<VolunteerPage />);
 
     fireEvent.click(
-      await screen.findByText("함께할 주민 활동을 등록해 주세요."),
+      await screen.findByRole("button", { name: "활동 등록" }),
     );
     fireEvent.change(screen.getByPlaceholderText("같이 할 활동의 제목을 적어주세요."), {
       target: { value: "공원 정화 모임" },

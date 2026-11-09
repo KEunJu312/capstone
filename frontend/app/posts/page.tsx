@@ -237,11 +237,14 @@ export default function PostsPage() {
         
         <header className="board-heading">
           <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
+          <aside className="board-region" aria-label="조회 지역 설정">
+          <p className="board-region-label">조회 지역</p>
           <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
+          </aside>
           {activeTab !== "NEWS" && (isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>)}
         </header>
 

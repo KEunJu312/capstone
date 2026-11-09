@@ -350,7 +350,7 @@ test.describe.serial("presentation scenario flows", () => {
       "지역참여 메뉴에서 모집 기간·장소·정원과 적립 포인트를 지정합니다.",
     );
     await page
-      .getByRole("button", { name: "새로운 공식 활동을 등록해 보세요!" })
+      .getByRole("button", { name: "활동 등록", exact: true })
       .click();
     await typeAtNaturalSpeed(
       page.getByPlaceholder("공식 활동 제목을 입력해 주세요."),

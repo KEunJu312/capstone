@@ -246,7 +246,7 @@ export default function ShopPage() {
 
   return (
     <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
-      <main className="service-page-main max-w-[1000px] mx-auto p-4 sm:p-6 space-y-8 mt-6">
+      <main className="service-page-main service-list-page shop-page">
         <VerificationNotice />
         <header className="board-heading"><ServiceTitle icon="market_check">포인트 상점</ServiceTitle></header>
         <div className="issue-callout"><strong>시제품 이용 안내</strong><p>현재 상점은 포인트 교환 흐름을 체험하는 공간입니다. 표시된 상품·쿠폰의 실제 구매나 제휴 매장 사용을 보장하지 않습니다.</p></div>

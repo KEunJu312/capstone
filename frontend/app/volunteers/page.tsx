@@ -279,27 +279,31 @@ const executePromote = async () => {
         </Modal>
       )}
 
-      <main className="service-page-main max-w-[900px] mx-auto p-4 space-y-8 mt-6">
+      <main className="service-page-main service-list-page activities-page">
         <VerificationNotice />
         
         <header className="board-heading">
           <ServiceTitle icon="user_group">{regionLabel} 지역 참여</ServiceTitle>
+          <aside className="board-region" aria-label="조회 지역 설정">
+          <p className="board-region-label">조회 지역</p>
           <RegionPicker currentName={previousRegion.district} onSelect={handleRegionChange} />
           <button type="button" className="nav-auth" aria-pressed={selectedRegion === "all"}
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
+          </aside>
+          {isLoggedIn && <button type="button" className="seed-button seed-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)}>활동 등록</button>}
         </header>
 
-        <form onSubmit={handleSearch} className="flex gap-2">
+        <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 
-            <input type="text" placeholder="참여하고 싶은 활동 제목을 검색해 보세요!" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full border border-gray-200 rounded-2xl pl-4 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5299EB] shadow-sm bg-white" />
+            <input type="text" aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input" />
           </div>
-          <button type="submit" className="bg-gray-900 text-white px-8 py-3.5 rounded-2xl text-sm font-bold hover:bg-[#1D52C9] transition-colors shadow-sm whitespace-nowrap">검색</button>
+          <button type="submit" className="seed-button seed-button-secondary">검색</button>
         </form>
 
-        <div className="activity-filters">
+        <div className="board-tabs" role="group" aria-label="활동 종류">
           {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 활동" }, { id: "OFFICIAL", label: " 공식 활동" }].map(tab => (
             <button key={tab.id} onClick={() => { setFilterType(tab.id as typeof filterType); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
             aria-pressed={filterType === tab.id}>
@@ -308,16 +312,7 @@ const executePromote = async () => {
           ))}
         </div>
 
-        {isLoggedIn && (
-          !isFormOpen ? (
-            <button
-              onClick={() => setIsFormOpen(true)}
-              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl py-7 text-gray-500 font-bold hover:border-blue-400 hover:text-[#1D52C9] hover:bg-[#E8F3FF]/30 transition-all flex flex-col sm:flex-row justify-center items-center gap-2 shadow-sm group"
-            >
-
-              <span>{isAdmin ? "공식 활동을 등록해 주세요." : "함께할 주민 활동을 등록해 주세요."}</span>
-            </button>
-          ) : (
+        {isLoggedIn && isFormOpen && (
             <form onSubmit={handleCreate} className="activity-registration p-6 sm:p-8 rounded-2xl border space-y-6">
               <div className="flex justify-between items-start border-b border-gray-100 pb-4">
                 <div>
@@ -326,7 +321,7 @@ const executePromote = async () => {
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">이웃들과 함께할 의미 있는 활동을 제안해 주세요.</p>
                 </div>
-                <button type="button" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
+                <button type="button" aria-label="활동 등록 닫기" onClick={() => setIsFormOpen(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
                   ×
                 </button>
               </div>
@@ -407,10 +402,9 @@ const executePromote = async () => {
                 </div>
               </div>
             </form>
-          )
         )}
 
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section className="activity-list" aria-label="지역 활동 목록">
           {isFetching ? (
             <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1D52C9] mb-4"></div>
@@ -438,50 +432,33 @@ const executePromote = async () => {
               const badge = getStatusBadge(vol);
               return (
                 <article key={vol.id} className={`activity-card ${badge.closed ? "activity-card-closed" : vol.activity_type === "OFFICIAL" ? "activity-card-official" : "activity-card-community"}`}>
-                  <div>
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="flex gap-1.5 flex-wrap">
-                        {vol.activity_type === "OFFICIAL" ? (
-                          <span className="activity-label"> 공식 활동</span>
-                        ) : (
-                          <span className="activity-label"> 주민 활동</span>
-                        )}
-                        <span className="activity-label activity-status">{badge.text}</span>
-                      </div>
-                    </div>
-                    <div className="activity-body">
+                  <Link href={`/volunteers/${vol.id}`} className="activity-open" aria-label={`${vol.title} 상세 보기`}>
                       <div className="min-w-0">
-                        <p className="activity-category-name">{activityCategory(vol.service_category).label}</p>
+                        <div className="activity-headline">
+                        <span className="activity-label">{vol.activity_type === "OFFICIAL" ? "공식 활동" : "주민 활동"}</span>
+                        <span className="activity-status">{badge.text}</span>
                         <h3 className="activity-title">{vol.title}</h3>
+                        </div>
                         <p className="activity-excerpt">{vol.content}</p>
-                    <div className="space-y-1.5 text-xs text-gray-600 font-medium mt-3">
-                      <p> {vol.location} <span className="mx-1 text-gray-300">|</span>  {vol.app_count || 0}/{vol.capacity}명</p>
-                      <p className="text-xs text-gray-500"> {activityDate(vol.start_date).toLocaleDateString("ko-KR")} ~ {activityDate(vol.end_date).toLocaleDateString("ko-KR")}</p>
-                    </div>
+                        <div className="activity-meta">
+                          <span>{vol.location}</span><span>{vol.app_count || 0}/{vol.capacity}명</span>
+                          <span>{activityDate(vol.start_date).toLocaleDateString("ko-KR")} ~ {activityDate(vol.end_date).toLocaleDateString("ko-KR")}</span>
+                          <span>{activityCategory(vol.service_category).label}</span>
+                          <span className="activity-reward">{vol.activity_type === "OFFICIAL" ? `${vol.reward_point}P 지급` : "자율 참여"}</span>
+                        </div>
                       </div>
                       <ActivityTypeIcon value={vol.service_category} />
-                    </div>
-                  </div>
-                  <div className="activity-footer">
-                    {vol.activity_type === "OFFICIAL" ? (
-                      <span className="activity-reward"> {vol.reward_point}P 지급</span>
-                    ) : (
-                      <div className="flex gap-2 items-center">
-                        <span className="activity-reward">자율 참여</span>
-                        {isAdmin && !badge.closed && (
+                  </Link>
+                        {vol.activity_type !== "OFFICIAL" && isAdmin && !badge.closed && (
+                          <div className="activity-admin-action">
                           <button 
                             onClick={() => openPromoteModal(vol.id, vol.title)} 
-                            className="text-[11px] bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition shadow-sm"
+                            className="seed-button seed-button-secondary"
                           >
                             공식 전환
                           </button>
+                          </div>
                         )}
-                      </div>
-                    )}
-                    <Link href={`/volunteers/${vol.id}`} className="activity-detail">
-                      상세 보기 →
-                    </Link>
-                  </div>
                 </article>
               )
             })
