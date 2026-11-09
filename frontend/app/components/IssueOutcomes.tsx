@@ -40,8 +40,8 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
     finally { setPending(false); }
   }
   return <section id="issue-outcomes" className="account-separator issue-outcomes" aria-label="활동 후 변화 확인">
-    <div className="seed-section-heading"><div><h3>활동 후, 무엇이 달라졌나요?</h3><p>활동을 마친 뒤에도 문제의 변화와 재발 여부를 함께 확인해요.</p></div>
-      {data?.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setEditing(!editing)}>{editing ? "결과 작성 닫기" : "활동 결과 남기기"}</button>}</div>
+    <div className="issue-panel-heading"><div><h3>문제가 실제로 나아졌나요?</h3><p>주민 활동이나 기관 조치 뒤, 같은 장소의 변화를 확인합니다.</p></div>
+      {data?.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setEditing(!editing)}>{editing ? "결과 작성 닫기" : "변화 기록하기"}</button>}</div>
     <p>전후 관찰과 다른 참여자의 재확인 후 관리자가 해결 상태를 변경합니다. 기록은 참여자의 관찰이며 기관의 공식 검증이 아닙니다.</p>
     {error && <div role="alert"><p>{error}</p><button className="seed-button seed-button-secondary" disabled={pending} onClick={load}>결과 다시 불러오기</button></div>}
     {notice && <p role="status">{notice}</p>}
@@ -51,7 +51,7 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
       catch (e) { setError((e as Error).message); } finally { setPending(false); }
     }} /> 예정일에 재확인 알림 받기 (선택)</label>}
     {editing && <form className="issue-result-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
-      <fieldset disabled={pending}><legend>활동 결과 등록</legend>
+      <fieldset disabled={pending}><legend>변화 기록</legend>
         <label>수행한 조치<textarea required maxLength={2000} rows={2} value={form.action} onChange={e => setForm({ ...form, action: e.target.value })} placeholder="예: 공원 입구를 정리하고 수거 주기를 확인했어요." /></label>
         <label>조치 전 관찰<textarea required maxLength={2000} rows={2} value={form.before} onChange={e => setForm({ ...form, before: e.target.value })} placeholder="같은 장소·관찰 기준으로 적어 주세요. 개인정보는 제외해 주세요." /></label>
         <label>조치 후 관찰<textarea required maxLength={2000} rows={2} value={form.after} onChange={e => setForm({ ...form, after: e.target.value })} placeholder="무엇이 달라졌고, 어떤 문제가 남았나요?" /></label>

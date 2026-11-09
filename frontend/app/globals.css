@@ -588,6 +588,47 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .submission-destination ol { list-style: decimal; padding-left: 22px; line-height: 1.8; }
 .submission-destination .seed-button { justify-self: start; }
 .submission-destination summary, .proposal-review > summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 600; }
+.issue-workspace [hidden] { display: none !important; }
+.issue-workspace { gap: 24px; scroll-margin-top: 128px; }
+.issue-workspace :is(h2, h3, h4, p, dl) { margin: 0; }
+.issue-workspace header h2 { margin: 0; font-size: 1.25rem; }
+.issue-workspace h3 { font-size: 1.125rem; }
+.issue-workspace h4, .issue-workspace label, .issue-workspace p { font-size: 1rem; line-height: 1.65; }
+.issue-workspace .seed-description { font-size: .875rem; }
+.issue-workspace label { color: #354960; }
+.issue-workspace :is(input:not([type="checkbox"]), textarea, select) { min-height: 48px; font: inherit; background: white; }
+.issue-workspace fieldset { display: grid; gap: 16px; min-width: 0; padding: 0; margin: 0; }
+.issue-workspace legend { padding: 0; margin-bottom: 12px; font-weight: 650; }
+.issue-workspace .seed-button { min-height: 48px; max-width: 100%; font-size: 1rem; line-height: 1.5; }
+.issue-workspace :is(button, a, summary):focus-visible { outline: 3px solid #1d52c9; outline-offset: 3px; }
+.issue-workspace .account-checkbox { min-height: 48px; align-items: flex-start; font-weight: 400; }
+.issue-workspace .account-checkbox input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 3px; accent-color: #1d52c9; }
+.issue-workspace summary { min-height: 48px; padding-block: 12px; cursor: pointer; font-size: 1rem; }
+.issue-journey-heading { display: grid; gap: 8px; }
+.issue-journey-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.issue-journey-steps button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; min-height: 52px; padding: 12px 8px; border: 2px solid #e3e8ed; border-radius: 10px; background: white; color: #354960; font-size: .9375rem; line-height: 1.5; }
+.issue-journey-steps button[aria-current="step"] { border-color: #1d52c9; background: #eef5ff; color: #163f99; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.issue-step-number { display: grid; place-items: center; flex: 0 0 auto; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #edf0f3; font-size: .875rem; text-decoration: none; }
+.issue-journey-steps [aria-current="step"] .issue-step-number { background: #1d52c9; color: white; }
+.issue-flow-panel { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 128px; }
+.issue-flow-panel:focus { outline: none; }
+.issue-flow-panel > .account-separator:first-child { padding-top: 0; border-top: 0; }
+.issue-panel-heading, .issue-next-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.issue-panel-heading > div, .issue-next-action > div { display: grid; gap: 4px; flex: 1 1 220px; }
+.issue-next-action { border-top: 1px solid #e3e8ed; padding-top: 20px; margin-top: 4px; }
+.issue-opinion-form, .issue-empty { padding: 16px; border: 1px solid #e3e8ed; border-radius: 12px; background: #f8fafc; }
+.issue-empty { display: grid; gap: 12px; }
+.issue-workspace .issue-submission-note { padding-left: 12px; border-left: 3px solid #8b9bb0; font-size: .875rem; }
+.issue-workspace .submission-destination > .seed-button { justify-self: start; }
+@media (max-width: 600px) {
+  .issue-workspace { padding: 16px; gap: 20px; }
+  .issue-journey-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .issue-journey-steps button { gap: 4px; }
+  .issue-step-number { width: 1.25rem; height: 1.25rem; }
+  .issue-workspace :is(.issue-next-action, .issue-panel-heading) > .seed-button { width: 100%; }
+  .issue-workspace .issue-actions .seed-button { flex: 1 1 100px; }
+  .issue-workspace .submission-destination > .seed-button { width: 100%; }
+}
 .posts-page .news-card { padding: 16px; border-radius: 12px; }
 @media (max-width: 600px) {
   .posts-page { padding: 12px 16px; }

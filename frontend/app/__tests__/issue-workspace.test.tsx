@@ -6,10 +6,11 @@ jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
 const base = { brief: null, can_edit: false, can_contribute: false, counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] };
-beforeEach(() => { jest.clearAllMocks(); configureNavigation(); request.mockResolvedValue(base); });
+beforeEach(() => { jest.clearAllMocks(); window.location.hash = ""; Element.prototype.scrollIntoView = jest.fn(); configureNavigation(); request.mockResolvedValue(base); });
 
 it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님을 안내한다", async () => {
   renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", { name: "제출 준비" }));
   expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeDisabled();
   expect(screen.getByText(/접수는 공식 사이트에서 진행합니다/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "문제 정보 보완" })).not.toBeInTheDocument();
@@ -18,6 +19,7 @@ it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님�
 it("작성자는 구체적인 문제 정리를 저장한다", async () => {
   request.mockResolvedValue({ ...base, can_edit: true });
   renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", { name: "제출 준비" }));
   expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "문제 정보 보완" })).not.toBeVisible();
   fireEvent.click(await screen.findByText("원문에 보탠 문제 정보"));
@@ -33,6 +35,7 @@ it("작성자는 구체적인 문제 정리를 저장한다", async () => {
 it("기존 내 의견을 종류별로 불러와 수정하며 중복 참여를 유도하지 않는다", async () => {
   request.mockResolvedValue({ ...base, can_contribute: true, mine: [{ id: 3, kind: "CONCERN", content: "악취 우려", observed_on: null }] });
   renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", { name: "의견 보태기" }));
   fireEvent.change(await screen.findByLabelText("의견 종류"), { target: { value: "CONCERN" } });
   expect(screen.getByLabelText("의견 내용")).toHaveValue("악취 우려");
   fireEvent.click(screen.getByRole("button", { name: "내 의견 저장" }));
@@ -45,4 +48,38 @@ it("불러오기 실패 후 다시 시도할 수 있다", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("연결 실패");
   fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
   expect(await screen.findByRole("heading", { name: "함께 만드는 지역 제안" })).toBeInTheDocument();
+});
+
+it("단계를 옮겨도 작성 중 의견을 유지하고 현재 영역으로 초점을 옮긴다", async () => {
+  request.mockResolvedValue({ ...base, can_contribute: true });
+  renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", { name: "의견 보태기" }));
+  fireEvent.change(screen.getByLabelText("의견 내용"), { target: { value: "아직 저장하지 않은 경험" } });
+  fireEvent.click(screen.getByRole("button", { name: "제출 준비하기" }));
+  expect(screen.getByRole("region", { name: "제출 준비" })).toHaveFocus();
+  expect(screen.getByLabelText("의견 내용")).not.toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "의견 모으기" }));
+  expect(screen.getByLabelText("의견 내용")).toHaveValue("아직 저장하지 않은 경험");
+  expect(screen.getByRole("button", { name: "의견 모으기" })).toHaveAttribute("aria-current", "step");
+  expect(request.mock.calls.filter(([,options]) => options?.method)).toHaveLength(0);
+});
+
+it("관리자의 결과 확인 앵커로 들어오면 변화 확인을 연다", async () => {
+  window.location.hash = "issue-outcomes";
+  renderWithToast(<IssueWorkspace postId={1} />);
+  expect(await screen.findByRole("button", { name: "변화 확인" })).toHaveAttribute("aria-current", "step");
+  expect(screen.getByRole("region", { name: "변화 확인" })).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "의견 모으기" }));
+  expect(window.location.hash).toBe("");
+});
+
+it("의견 목록 갱신에 실패해도 작성 중인 화면을 없애지 않는다", async () => {
+  request.mockResolvedValue({...base, can_contribute:true, total:21});
+  renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", {name:"의견 보태기"}));
+  fireEvent.change(screen.getByLabelText("의견 내용"), {target:{value:"보관할 의견"}});
+  request.mockRejectedValueOnce(new Error("목록 갱신 실패"));
+  fireEvent.click(screen.getByRole("button", {name:"다음"}));
+  expect(await screen.findByRole("alert")).toHaveTextContent("목록 갱신 실패");
+  expect(screen.getByLabelText("의견 내용")).toHaveValue("보관할 의견");
 });
