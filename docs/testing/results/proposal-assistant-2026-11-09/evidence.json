@@ -1,0 +1,63 @@
+{
+  "code_commit": "7bad511ea0b103ec489ad449ea581aed30223bdc",
+  "application_fingerprint": "fd0b653852976fa98997f2cc81902061113f5251fb8675aa0615b3ef8d7408f0",
+  "postgresql": {
+    "passed": 474,
+    "database": "isolated local schema, removed after run",
+    "provider_mocked": true
+  },
+  "jest": {
+    "passed": 324,
+    "suites": 36,
+    "mocked": true
+  },
+  "browser": {
+    "passed": 2,
+    "mocked": true,
+    "widths": [
+      390,
+      1280
+    ]
+  },
+  "static_checks": {
+    "lint": "0 errors, 0 warnings",
+    "typescript": "3 configurations passed",
+    "next_build": "passed"
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "7bad511ea0b103ec489ad449ea581aed30223bdc",
+    "method": "Manual review of changes, callers, tests and deployment config; no external analyzer.",
+    "resolved": [
+      "Regenerated editor uses a new key even for the same source fingerprint.",
+      "Session/ownership/source rechecked after provider wait.",
+      "Provider malformed parts and incomplete/oversized responses rejected.",
+      "Repeated helper text removed after drafting."
+    ],
+    "blocking_findings": 0
+  },
+  "not_verified": [
+    "Real Gemini response/model eligibility/billing: server key and model absent.",
+    "Official authenticated submission form limits and live institution submission.",
+    "Physical devices."
+  ],
+  "deployment": {
+    "status": "pending",
+    "free_bytes_before": 3382489088,
+    "free_bytes_after_cleanup": 4820467712,
+    "cleanup": "Two old stopped unmounted exclusive frontend rollbacks removed; running services/data/backups/recent rollbacks preserved."
+  },
+  "images": {
+    "method": "Built-in image generation editing of existing MoyeoYong.png: separate mascot and Korean wordmark, transparent background, edge cleanup.",
+    "files": [
+      "output/brand/moyeoyong-mascot.png",
+      "output/brand/moyeoyong-wordmark.png"
+    ],
+    "inspection": "RGBA PNG; white/dark browser preview reviewed. Original preserved. Generative edit, not pixel-identical slicing."
+  },
+  "sources": [
+    "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do",
+    "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001",
+    "https://aistudio.google.com/docs/structured-output?generate-content=true&hl=en"
+  ]
+}
