@@ -1,0 +1,1422 @@
+{
+  "date": "2026-11-09",
+  "source_commit": "24b1bb5f87320b7c4b80e9eaf666dd30b62edeeb",
+  "layout": {
+    "api": "synthetic",
+    "images": "real user assets",
+    "before": [
+      {
+        "width": 320,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 143,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 510.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 569.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 143,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 510.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 569.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 128,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 495.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 554.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 95,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 438.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 497.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 95,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 438.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 497.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 80,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 423.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 482.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 768,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 99,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 362.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 421.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 8,
+              "w": 48,
+              "h": 36,
+              "right": 68
+            },
+            "wordmark": {
+              "x": 72,
+              "y": 8,
+              "w": 72,
+              "h": 36,
+              "right": 144
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 99,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 362.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 421.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 8,
+              "w": 48,
+              "h": 36,
+              "right": 68
+            },
+            "wordmark": {
+              "x": 72,
+              "y": 8,
+              "w": 72,
+              "h": 36,
+              "right": 144
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 84,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 347.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 406.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 8,
+              "w": 48,
+              "h": 36,
+              "right": 68
+            },
+            "wordmark": {
+              "x": 72,
+              "y": 8,
+              "w": 72,
+              "h": 36,
+              "right": 144
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 1366,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 241.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 300.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 14,
+              "w": 48,
+              "h": 36,
+              "right": 171
+            },
+            "wordmark": {
+              "x": 175,
+              "y": 14,
+              "w": 72,
+              "h": 36,
+              "right": 247
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 241.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 300.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 14,
+              "w": 48,
+              "h": 36,
+              "right": 171
+            },
+            "wordmark": {
+              "x": 175,
+              "y": 14,
+              "w": 72,
+              "h": 36,
+              "right": 247
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 32,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 226.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 285.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 14,
+              "w": 48,
+              "h": 36,
+              "right": 171
+            },
+            "wordmark": {
+              "x": 175,
+              "y": 14,
+              "w": 72,
+              "h": 36,
+              "right": 247
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      }
+    ],
+    "after": [
+      {
+        "width": 320,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 144,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 511.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 570.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 144,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 511.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 570.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 108.5,
+              "right": 320
+            },
+            "heading": {
+              "x": 16,
+              "y": 355.28125,
+              "w": 288,
+              "h": 144,
+              "right": 304
+            },
+            "search": {
+              "x": 16,
+              "y": 511.28125,
+              "w": 288,
+              "h": 47,
+              "right": 304
+            },
+            "tabs": {
+              "x": 16,
+              "y": 570.28125,
+              "w": 288,
+              "h": 45,
+              "right": 304
+            },
+            "mascot": {
+              "x": 16,
+              "y": 12,
+              "w": 48,
+              "h": 36,
+              "right": 64
+            },
+            "wordmark": {
+              "x": 68,
+              "y": 12,
+              "w": 72,
+              "h": 36,
+              "right": 140
+            },
+            "account": {
+              "x": 156,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 304
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 96,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 439.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 498.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 8,
+              "w": 60,
+              "h": 44,
+              "right": 76
+            },
+            "wordmark": {
+              "x": 80,
+              "y": 8,
+              "w": 88,
+              "h": 44,
+              "right": 168
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 96,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 439.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 498.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 8,
+              "w": 60,
+              "h": 44,
+              "right": 76
+            },
+            "wordmark": {
+              "x": 80,
+              "y": 8,
+              "w": 88,
+              "h": 44,
+              "right": 168
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 108.5,
+              "right": 390
+            },
+            "heading": {
+              "x": 16,
+              "y": 331.484375,
+              "w": 358,
+              "h": 96,
+              "right": 374
+            },
+            "search": {
+              "x": 16,
+              "y": 439.484375,
+              "w": 358,
+              "h": 47,
+              "right": 374
+            },
+            "tabs": {
+              "x": 16,
+              "y": 498.484375,
+              "w": 358,
+              "h": 45,
+              "right": 374
+            },
+            "mascot": {
+              "x": 16,
+              "y": 8,
+              "w": 60,
+              "h": 44,
+              "right": 76
+            },
+            "wordmark": {
+              "x": 80,
+              "y": 8,
+              "w": 88,
+              "h": 44,
+              "right": 168
+            },
+            "account": {
+              "x": 226,
+              "y": 8,
+              "w": 148,
+              "h": 44,
+              "right": 374
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 768,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 100,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 363.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 422.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 4,
+              "w": 60,
+              "h": 44,
+              "right": 80
+            },
+            "wordmark": {
+              "x": 84,
+              "y": 4,
+              "w": 88,
+              "h": 44,
+              "right": 172
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 100,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 363.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 422.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 4,
+              "w": 60,
+              "h": 44,
+              "right": 80
+            },
+            "wordmark": {
+              "x": 84,
+              "y": 4,
+              "w": 88,
+              "h": 44,
+              "right": 172
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 110,
+              "right": 768
+            },
+            "heading": {
+              "x": 16,
+              "y": 251.390625,
+              "w": 736,
+              "h": 100,
+              "right": 752
+            },
+            "search": {
+              "x": 16,
+              "y": 363.390625,
+              "w": 736,
+              "h": 47,
+              "right": 752
+            },
+            "tabs": {
+              "x": 16,
+              "y": 422.390625,
+              "w": 736,
+              "h": 45,
+              "right": 752
+            },
+            "mascot": {
+              "x": 20,
+              "y": 4,
+              "w": 60,
+              "h": 44,
+              "right": 80
+            },
+            "wordmark": {
+              "x": 84,
+              "y": 4,
+              "w": 88,
+              "h": 44,
+              "right": 172
+            },
+            "account": {
+              "x": 600,
+              "y": 4,
+              "w": 148,
+              "h": 44,
+              "right": 748
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "width": 1366,
+        "rows": [
+          {
+            "tab": "동네 이야기",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 48,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 242.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 301.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 10,
+              "w": 60,
+              "h": 44,
+              "right": 183
+            },
+            "wordmark": {
+              "x": 187,
+              "y": 10,
+              "w": 88,
+              "h": 44,
+              "right": 275
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "생활 의견",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 48,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 242.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 301.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 10,
+              "w": 60,
+              "h": 44,
+              "right": 183
+            },
+            "wordmark": {
+              "x": 187,
+              "y": 10,
+              "w": 88,
+              "h": 44,
+              "right": 275
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": true
+          },
+          {
+            "tab": "오늘의 뉴스",
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 65,
+              "right": 1366
+            },
+            "heading": {
+              "x": 219,
+              "y": 182.59375,
+              "w": 928,
+              "h": 48,
+              "right": 1147
+            },
+            "search": {
+              "x": 219,
+              "y": 242.59375,
+              "w": 928,
+              "h": 47,
+              "right": 1147
+            },
+            "tabs": {
+              "x": 219,
+              "y": 301.59375,
+              "w": 928,
+              "h": 45,
+              "right": 1147
+            },
+            "mascot": {
+              "x": 123,
+              "y": 10,
+              "w": 60,
+              "h": 44,
+              "right": 183
+            },
+            "wordmark": {
+              "x": 187,
+              "y": 10,
+              "w": 88,
+              "h": 44,
+              "right": 275
+            },
+            "account": {
+              "x": 1063,
+              "y": 10,
+              "w": 180,
+              "h": 44,
+              "right": 1243
+            },
+            "overflow": false,
+            "writeButton": false
+          }
+        ],
+        "pageErrors": []
+      }
+    ]
+  },
+  "production_login": [
+    {
+      "account": "giheung",
+      "loginStatus": 200,
+      "profile": {
+        "status": 200,
+        "region": "경기도 용인시 기흥구",
+        "admin": false
+      },
+      "sessionSurvivesReload": true,
+      "postsAccessible": true,
+      "pageErrors": []
+    },
+    {
+      "account": "suji",
+      "loginStatus": 200,
+      "profile": {
+        "status": 200,
+        "region": "경기도 용인시 수지구",
+        "admin": false
+      },
+      "sessionSurvivesReload": true,
+      "postsAccessible": true,
+      "pageErrors": []
+    },
+    {
+      "account": "cheoin",
+      "loginStatus": 200,
+      "profile": {
+        "status": 200,
+        "region": "경기도 용인시 처인구",
+        "admin": false
+      },
+      "sessionSurvivesReload": true,
+      "postsAccessible": true,
+      "pageErrors": []
+    }
+  ],
+  "checks": {
+    "typescript": "passed",
+    "eslint": "0 errors, 0 warnings",
+    "next_build": "passed",
+    "navigation_jest": {
+      "passed": 12,
+      "failed": 0
+    },
+    "git_diff_check": "passed"
+  },
+  "check_setup_errors": [
+    "Jest initially used nonexistent navbar.test.tsx; corrected to navigation-and-home.test.tsx: 12 passed.",
+    "Browser probe initially clicked before hydration; rerun after readiness passed.",
+    "Evidence export initially failed on Windows cp949; rerun with explicit UTF-8."
+  ],
+  "ponytail": {
+    "source": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "method": "manual review of committed diff, callers, breakpoints and tests",
+    "commit": "24b1bb5f87320b7c4b80e9eaf666dd30b62edeeb",
+    "must_fix": 0
+  },
+  "account_data_changed": false,
+  "admin_login": "User confirmed successful login and cancelled credential reissue; not independently verified by agent.",
+  "deployment": "pending",
+  "limits": [
+    "No physical device test",
+    "District login failure not reproduced in fresh browsers"
+  ]
+}
