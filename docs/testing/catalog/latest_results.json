@@ -640,6 +640,13 @@
       "report": "results.json",
       "count": 14,
       "observed_at": "2026-11-10 11:38:08"
+    },
+    {
+      "runner": "Production Chrome actual notification flow",
+      "report": "docs/testing/results/pet-notices-2026-11-10/evidence.json",
+      "count": 5,
+      "observed_at": "2026-11-10T02:49:44.305Z",
+      "note": "74beb24 실제 API·QA2계정 댓글/공감·읽음·모션. 별도 PC/모바일 이동2화면. 단위 사례 통과 수에 합산하지 않음."
     }
   ],
   "cases": [
