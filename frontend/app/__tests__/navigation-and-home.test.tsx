@@ -1,3 +1,4 @@
+import { DragonProvider } from "../components/DragonProvider";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import HomePage from "../page";
 import Navbar from "../components/Navbar";
@@ -106,7 +107,7 @@ describe("홈, 알림, 내비게이션", () => {
           : emptyHomeResponses(input),
       ),
     );
-    renderWithToast(<HomePage />);
+    renderWithToast(<DragonProvider><HomePage /></DragonProvider>);
 
     expect(await screen.findByText("지금 관심받는 이야기")).toBeInTheDocument();
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -144,7 +145,7 @@ describe("홈, 알림, 내비게이션", () => {
       return Promise.resolve(emptyHomeResponses(input));
     });
 
-    renderWithToast(<HomePage />);
+    renderWithToast(<DragonProvider><HomePage /></DragonProvider>);
 
     expect(await screen.findByText("기흥구")).toBeInTheDocument();
     await waitFor(() => {

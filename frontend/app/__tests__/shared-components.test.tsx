@@ -1,3 +1,4 @@
+import { DragonProvider } from "../components/DragonProvider";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import CommunityDragon from "../components/CommunityDragon";
 import { useToast } from "../components/ToastContext";
@@ -37,7 +38,7 @@ describe("공통 컴포넌트", () => {
     jest.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse({ current_dragon_point: 150 }),
     );
-    render(<CommunityDragon />);
+    render(<DragonProvider><CommunityDragon /></DragonProvider>);
 
     expect(await screen.findByText(/Lv\.2/)).toBeInTheDocument();
     expect(screen.getByText("현재 에너지 150 P")).toBeInTheDocument();
@@ -48,7 +49,7 @@ describe("공통 컴포넌트", () => {
   it("용 상태 API 오류에 임의 숫자를 표시하지 않고 재시도한다", async () => {
     jest.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ detail: "unavailable" }, 503))
       .mockResolvedValueOnce(jsonResponse({ current_dragon_point: 500 }));
-    render(<CommunityDragon />);
+    render(<DragonProvider><CommunityDragon /></DragonProvider>);
 
     expect(await screen.findByRole("status")).toHaveTextContent("불러오지 못했어요");
     expect(screen.queryByText(/1,200 P/)).not.toBeInTheDocument();

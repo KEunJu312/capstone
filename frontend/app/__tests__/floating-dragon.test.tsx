@@ -1,0 +1,68 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { DragonProvider, dragonStageIndex } from "../components/DragonProvider";
+import FloatingDragon, { boundedDragonPosition } from "../components/FloatingDragon";
+import CommunityDragon from "../components/CommunityDragon";
+import { jsonResponse } from "../testUtils";
+
+beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); });
+afterEach(() => jest.restoreAllMocks());
+function app() { return <DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>; }
+
+it.each([[0,0],[99,0],[100,1],[499,1],[500,2],[1999,2],[2000,3],[999999,3]])("공동 에너지 %s에서 성장 단계 %s", (points, stage) => {
+  expect(dragonStageIndex(points)).toBe(stage);
+});
+
+it("홈과 떠 있는 마스코트가 한 번 조회한 실제 에너지를 공유한다", async () => {
+  const request = jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ current_dragon_point: 100 }));
+  render(app());
+  expect(await screen.findByRole("button", { name: "깨어나는 아기 용 이동" })).toBeVisible();
+  expect(screen.getByText("현재 에너지 100 P")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "마스코트 숨기기" }));
+  expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
+  expect(localStorage.getItem("moyeoyong:dragon:hidden")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "화면 마스코트 다시 표시" }));
+  expect(await screen.findByRole("region", { name: "화면 마스코트" })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("다시 방문해도 숨김·정지 설정을 유지하고 키보드로 이동·복원·숨긴다", async () => {
+  localStorage.setItem("moyeoyong:dragon:hidden", "true");
+  localStorage.setItem("moyeoyong:dragon:paused", "true");
+  localStorage.setItem("moyeoyong:dragon:position", '{"x":100,"y":100}');
+  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ current_dragon_point: 0 }));
+  render(app());
+  fireEvent.click(await screen.findByRole("button", { name: "화면 마스코트 다시 표시" }));
+  const handle = await screen.findByRole("button", { name: "신비한 용의 알 이동" });
+  expect(screen.getByRole("button", { name: "마스코트 움직임 재개" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
+  expect(JSON.parse(localStorage.getItem("moyeoyong:dragon:position")!)).toEqual({ x: 140, y: 100 });
+  fireEvent.keyDown(handle, { key: "Home" });
+  expect(JSON.parse(localStorage.getItem("moyeoyong:dragon:position")!).x).toBe(innerWidth - 128);
+  fireEvent.keyDown(handle, { key: "Escape" });
+  expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "화면 마스코트 다시 표시" })).toHaveFocus();
+});
+
+it("손상된 위치·작은 화면에서도 화면 밖으로 벗어나지 않는다", () => {
+  expect(boundedDragonPosition({ x: Infinity, y: NaN }, 320, 600)).toEqual({ x: 192, y: 428 });
+  expect(boundedDragonPosition({ x: -999, y: -999 }, 320, 600, 70)).toEqual({ x: 8, y: 70 });
+  expect(boundedDragonPosition({ x: 9999, y: 9999 }, 320, 600, 70)).toEqual({ x: 208, y: 444 });
+});
+
+it("저장소 차단과 잘못된 서버 숫자에도 임의 단계로 표시하지 않는다", async () => {
+  jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("storage blocked"); });
+  jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("storage blocked"); });
+  const request = jest.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ current_dragon_point: -1 })).mockResolvedValue(jsonResponse({ current_dragon_point: 500 }));
+  render(app());
+  expect(await screen.findByRole("status")).toHaveTextContent("불러오지 못했어요");
+  expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "에너지 다시 불러오기" }));
+  await screen.findByRole("button", { name: "활기찬 꼬마 용 이동" });
+  fireEvent.click(screen.getByRole("button", { name: "마스코트 숨기기" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  jest.spyOn(Date, "now").mockReturnValue(Date.now() + 61000);
+  fireEvent(document, new Event("visibilitychange"));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
+});

@@ -120,10 +120,8 @@ class PostCreate(PlainTextInput):
     issue_brief: IssueBriefFields | None = None
 
     @model_validator(mode="after")
-    def require_issue_brief(self):
+    def validate_issue_brief_category(self):
         is_issue = self.post_type == "ISSUE" and not self.is_notice
-        if is_issue and self.issue_brief is None:
-            raise PydanticCustomError("issue_brief_required", "생활 의견의 장소와 발생·확인 날짜를 입력해 주세요.")
         if not is_issue and self.issue_brief is not None:
             raise PydanticCustomError("issue_brief_not_allowed", "문제 정보는 생활 의견에만 입력할 수 있습니다.")
         return self

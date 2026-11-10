@@ -52,15 +52,15 @@ for (const width of [320, 390, 1280]) {
     if (await category.count()) await category.selectOption("ISSUE");
     await page.getByPlaceholder("게시물의 제목을 입력해 주세요.").fill("공원 입구 쓰레기");
     await page.getByPlaceholder("어떤 일이 있었고, 어떤 점이 불편했나요?").fill("산책길 통행이 불편합니다.");
+    await page.getByLabel("장소·날짜 미리 입력 (선택)").check();
     await page.getByLabel("발생 장소", { exact: true }).fill("기흥구 공원 입구");
     await page.getByLabel("발생·확인 날짜", { exact: true }).fill("2026-01-01");
     await page.getByText("건의할 내용을 더 적고 싶어요", { exact: false }).click();
     await page.getByLabel("원하는 변화 (선택)").fill("수거 주기 검토");
-    await page.getByText("건의 초안 미리보기", { exact: true }).click();
-    await expect(page.getByText("생활 의견으로 공개돼요")).toBeVisible();
+    await expect(page.getByText("생활 의견으로 공개됩니다")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.screenshot({ path: info.outputPath(`compose-${width}.png`), fullPage: true });
-    await page.getByText("건의 초안 미리보기", { exact: true }).scrollIntoViewIfNeeded();
+    await page.getByText("생활 의견으로 공개됩니다", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
     const journey = page.getByRole("navigation", {name:"문제 해결 순서"});
