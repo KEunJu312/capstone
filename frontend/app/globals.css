@@ -734,11 +734,15 @@ button.comment-body { cursor: pointer; }
 .message-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
 .messages-page .comment-pagination { margin-top: 20px; align-items: center; }
 
-.submission-steps { display: flex; gap: 20px; margin: 0 0 16px; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
-.submission-steps [aria-current="step"] { color: var(--active); font-weight: 700; }
+.submission-preview-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.submission-preview-heading .account-text-link { min-height: 44px; }
+.submission-preview { padding: 16px; border: 1px solid #e3e8ed; border-radius: 12px; background: #fafbfd; overflow-wrap: anywhere; }
+.submission-preview h5 { margin: 0 0 12px; font-size: 1rem; line-height: 1.65; font-weight: 700; }
+.submission-preview p { white-space: pre-wrap; }
 .submission-copy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.submission-copy-actions .seed-button { width: 100%; justify-self: stretch; }
 .submission-destination { display: grid; gap: 12px; }
-.submission-destination h4 { margin: 0; font-size: 18px; line-height: 1.6; }
+.submission-destination h3 { margin: 0; font-size: 18px; line-height: 1.6; }
 .submission-destination p { margin: 0; }
 .submission-destination > .account-text-link { justify-self: start; }
 

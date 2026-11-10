@@ -81,18 +81,6 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
     {error && <div role="alert"><p>{error}</p><button className="seed-button seed-button-secondary" onClick={load}>다시 불러오기</button></div>}
     <div id={`issue-${postId}-prepare`} className="issue-flow-panel" hidden={step !== "prepare"} ref={step === "prepare" ? activePanel : null} tabIndex={-1} role="region" aria-label="제출 준비">
     <IssueProposal sourceVersion={proposalVersion} postId={postId} enabled={Boolean(data.brief)} canAssist={data.can_edit} assistantAvailable={data.assistant_available ?? false} onRecordSubmission={() => selectStep("submissions")} />
-    <BriefContainer className="account-separator">
-      {data.can_edit && <summary>원문에 보탠 문제 정보</summary>}
-      <div className="seed-section-heading"><h3>문제 정보</h3>{data.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => { setBrief(data.brief || emptyBrief); setEditing(!editing); }}>{editing ? "취소" : data.brief ? "문제 정보 수정" : "문제 정보 보완"}</button>}</div>
-      {editing ? <form onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/brief`, { method: "PUT", body: JSON.stringify(brief) }), "문제 정리를 저장했습니다."); }}>
-        <IssueBriefFields value={brief} onChange={value => setBrief({ ...value, revision: brief.revision })} disabled={pending} />
-        <button className="seed-button seed-button-primary" disabled={pending}>문제 정보 저장</button>
-      </form> : data.brief ? <dl className="issue-brief">
-        <div><dt>장소</dt><dd>{data.brief.location}</dd></div><div><dt>발생·확인 날짜</dt><dd>{data.brief.observed_on}</dd></div>
-        {data.brief.affected && <div><dt>영향받는 대상</dt><dd>{data.brief.affected}</dd></div>}{data.brief.desired_change && <div><dt>원하는 변화</dt><dd>{data.brief.desired_change}</dd></div>}
-        {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
-      </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
-    </BriefContainer>
     </div>
     <div id={`issue-${postId}-opinions`} className="issue-flow-panel" hidden={step !== "opinions"} ref={step === "opinions" ? activePanel : null} tabIndex={-1} role="region" aria-label="의견 모으기">
       <div className="issue-panel-heading"><div><h3>이 문제에 대해 함께 이야기해요</h3><p>의견 {data.total}건 · 참여 계정 {data.participant_count}개</p></div>
@@ -111,6 +99,18 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
         {item.can_delete && <button className="account-text-link" disabled={pending} onClick={async () => { if (await confirmAction("이 의견을 삭제하시겠습니까? 이미 내려받은 초안에서는 삭제되지 않습니다.", { danger: true })) void mutate(() => accountRequest(`${path}/contributions/${item.id}`, { method: "DELETE" }), "의견을 삭제했습니다."); }}>의견 삭제</button>}
       </article>) : <p className="issue-empty">아직 모인 의견이 없습니다. 같은 문제를 겪었거나 해결 방법을 알고 있다면 보태 주세요.</p>}</div>
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)}>다음</button></nav>}
+    <BriefContainer className="account-separator">
+      {data.can_edit && <summary>원문에 보탠 문제 정보</summary>}
+      <div className="seed-section-heading"><h3>문제 정보</h3>{data.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => { setBrief(data.brief || emptyBrief); setEditing(!editing); }}>{editing ? "취소" : data.brief ? "문제 정보 수정" : "문제 정보 보완"}</button>}</div>
+      {editing ? <form onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/brief`, { method: "PUT", body: JSON.stringify(brief) }), "문제 정리를 저장했습니다."); }}>
+        <IssueBriefFields value={brief} onChange={value => setBrief({ ...value, revision: brief.revision })} disabled={pending} />
+        <button className="seed-button seed-button-primary" disabled={pending}>문제 정보 저장</button>
+      </form> : data.brief ? <dl className="issue-brief">
+        <div><dt>장소</dt><dd>{data.brief.location}</dd></div><div><dt>발생·확인 날짜</dt><dd>{data.brief.observed_on}</dd></div>
+        {data.brief.affected && <div><dt>영향받는 대상</dt><dd>{data.brief.affected}</dd></div>}{data.brief.desired_change && <div><dt>원하는 변화</dt><dd>{data.brief.desired_change}</dd></div>}
+        {data.brief.success_criterion && <div><dt>해결 판단 기준</dt><dd>{data.brief.success_criterion}</dd></div>}
+      </dl> : <p>아직 장소와 확인 날짜가 등록되지 않았어요.</p>}
+    </BriefContainer>
       <div className="issue-next-action"><div><h4>용인시에 전달하고 싶다면</h4><p>작성한 글로 제출할 문안을 준비할 수 있습니다.</p></div><button className="seed-button seed-button-primary" onClick={() => selectStep("prepare")}>제출 준비하기</button></div>
     </div>
     <div id={`issue-${postId}-submissions`} className="issue-flow-panel" hidden={step !== "submissions"} ref={step === "submissions" ? activePanel : null} tabIndex={-1} role="region" aria-label="접수·답변">

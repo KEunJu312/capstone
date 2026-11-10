@@ -16,20 +16,27 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
   const [reviewed, setReviewed] = useState(false), [pending, setPending] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [copied, setCopied] = useState({ title: false, body: false });
   const bodyInput = useRef<HTMLTextAreaElement>(null);
   const destinationHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (ready) destinationHeading.current?.focus(); else if (error) bodyInput.current?.focus(); }, [ready, error]);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (ready) destinationHeading.current?.focus();
+    else if (editing) bodyInput.current?.focus();
+    else previewHeading.current?.focus();
+  }, [ready, editing]);
   const valid = Boolean(title.trim() && body.trim() && title.length <= 200 && body.length <= 20000);
-  function edited() { setReviewed(false); setNotice(""); onEdit(); }
+  function edited() { setReviewed(false); setCopied({ title: false, body: false }); setNotice(""); onEdit(); }
   async function exportText(kind: "prepare" | "title" | "body" | "file") {
-    if (pending || stale || !reviewed || !valid) return;
+    if (pending || stale || (kind !== "prepare" && !reviewed) || !valid) return;
     setPending(true); setError(""); setNotice("");
     try {
       const result = await accountRequest<{ title: string; body: string; text: string }>(`/posts/${postId}/workspace/proposal/submission-text`, {
         method: "POST", body: JSON.stringify({ fingerprint, title, body, ...(sourceMode === "assistant" ? { source_mode: sourceMode } : {}) }),
       });
       if (kind === "prepare") {
-        setReady(true);
+        setReviewed(true); setReady(true); setEditing(false);
       } else if (kind === "file") {
         const url = URL.createObjectURL(new Blob(["\uFEFF", result.text], { type: "text/plain;charset=utf-8" }));
         const link = document.createElement("a"); link.href = url; link.download = `생활의견_${postId}_제출초안.txt`; link.click();
@@ -38,52 +45,55 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
       } else {
         try {
           await navigator.clipboard.writeText(result[kind]);
+          setCopied(previous => ({ ...previous, [kind]: true }));
           setNotice(`${kind === "title" ? "제목" : "본문"}을 복사했습니다. 접수 사이트의 해당 칸에 붙여넣으세요.`);
         } catch {
-          setReady(false);
+          setReady(false); setEditing(true); setReviewed(false);
           setError("자동 복사가 차단되었습니다. 제목이나 본문을 직접 선택해 복사하거나 파일을 내려받으세요.");
         }
       }
-    } catch (e) { setError((e as Error).message); setReviewed(false); setReady(false); }
+    } catch (e) { setError((e as Error).message); setReviewed(false); setReady(false); setEditing(true); }
     finally { setPending(false); }
   }
   return <section className="submission-draft" aria-label="제출용 문안">
-    <ol className="submission-steps" aria-label="초안 진행 순서"><li aria-current={!ready ? "step" : undefined}>1 내용 확인</li><li aria-current={ready ? "step" : undefined}>2 접수 준비</li></ol>
     {!ready && <>
-    <p className="seed-description">내용이 맞는지 확인하세요. 필요한 부분은 바로 고칠 수 있습니다.</p>
-    {initial.request_is_default && <p className="seed-description">별도 요청이 없어 ‘현장 확인과 개선 검토’로 정리했습니다.</p>}
+    <div className="submission-preview-heading"><h3 ref={previewHeading} tabIndex={-1}>전달할 내용을 확인하세요</h3>
+      <button type="button" className="account-text-link" disabled={pending || (editing && !valid)} aria-expanded={editing} aria-controls={`${fieldId}-editor`} onClick={() => setEditing(value => !value)}>{editing ? "수정 마치기" : "내용 수정"}</button>
+    </div>
+    {!editing && <article className="submission-preview" aria-label="초안 미리보기"><h5>{title}</h5><p>{body}</p></article>}
+    <div id={`${fieldId}-editor`} hidden={!editing}>
     <fieldset disabled={pending} className="account-form">
       <div className="submission-field"><label htmlFor={`${fieldId}-title`}>제출 제목</label><input id={`${fieldId}-title`} value={title} onChange={e => { setTitle(e.target.value); edited(); }} /></div>
       <div className="submission-field"><label htmlFor={`${fieldId}-body`}>제출 본문</label><textarea id={`${fieldId}-body`} ref={bodyInput} rows={8} value={body} onChange={e => { setBody(e.target.value); edited(); }} /></div>
       {!valid && <p role="alert">제목은 1~200자, 본문은 1~20,000자로 입력해 주세요.</p>}
-      {stale && <p role="status">원문이 바뀌었습니다. 입력을 파일 외부에 보관한 뒤 초안을 다시 불러오세요.</p>}
-      <label className="account-checkbox"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />내용이 맞고, 불필요한 개인정보가 없습니다.</label>
-      <div className="issue-actions">
-        <button type="button" className="seed-button seed-button-primary" disabled={!reviewed || !valid || stale} onClick={() => void exportText("prepare")}>{pending ? "확인 중…" : "확인하고 접수 준비"}</button>
-      </div>
     </fieldset>
+    </div>
+    {initial.request_is_default && <p className="seed-description">요청 사항은 ‘현장 확인과 개선 검토’로 정리했습니다.</p>}
+    {stale && <p role="status">원문이 바뀌었습니다. 입력을 별도로 보관한 뒤 초안을 다시 작성하세요.</p>}
+    <p className="seed-description">사실관계와 요청 내용을 확인하고, 불필요한 개인정보는 지워 주세요.</p>
+    <div className="issue-actions"><button type="button" className="seed-button seed-button-primary" disabled={pending || !valid || stale} onClick={() => void exportText("prepare")}>{pending ? "확인 중…" : "확인하고 접수처 보기"}</button></div>
     </>}
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {ready && <div className="submission-destination">
-      <h4 ref={destinationHeading} tabIndex={-1}>{destination?.kind === "proposal" ? "용인시 시민제안으로 접수합니다" : "국민신문고에서 용인시 민원으로 접수합니다"}</h4>
+      <h3 ref={destinationHeading} tabIndex={-1}>{destination?.kind === "proposal" ? "접수처는 용인시 시민제안입니다" : "접수처는 국민신문고입니다"}</h3>
       {stale && <p role="alert">원문이 바뀌었습니다. 초안을 다시 작성해 주세요.</p>}
-      <p>제목과 본문을 복사해 접수 화면에 붙여넣으세요.</p>
+      <p>접수 화면을 열고, 제목과 본문을 하나씩 복사해 각 칸에 붙여넣습니다.</p>
       <div className="submission-copy-actions">
-        <button type="button" className="seed-button seed-button-secondary" disabled={pending || stale} onClick={() => void exportText("title")}>제목 복사</button>
-        <button type="button" className="seed-button seed-button-secondary" disabled={pending || stale} onClick={() => void exportText("body")}>본문 복사</button>
+        <button type="button" className="seed-button seed-button-secondary" aria-label="제목 복사" disabled={pending || stale} onClick={() => void exportText("title")}>{copied.title ? "제목 복사됨 ✓" : "제목 복사"}</button>
+        <button type="button" className="seed-button seed-button-secondary" aria-label="본문 복사" disabled={pending || stale} onClick={() => void exportText("body")}>{copied.body ? "본문 복사됨 ✓" : "본문 복사"}</button>
       </div>
       <a className="seed-button seed-button-primary" aria-disabled={stale || undefined} href={stale ? undefined : destination?.url || "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do"} target="_blank" rel="noopener noreferrer">{destination?.title || "용인시 민원신청 안내"} ↗</a>
-      <p className="seed-description">본인인증·사진 첨부·최종 제출은 공식 사이트에서 진행합니다. 아직 접수된 상태는 아닙니다.</p>
+      <p className="seed-description">아직 접수 전입니다. 본인인증·사진 첨부·최종 제출은 공식 사이트에서 진행합니다.</p>
       <button type="button" className="account-text-link" disabled={pending} onClick={() => { setReady(false); setNotice(""); }}>초안 다시 확인</button>
       {onRecordSubmission && <button type="button" className="account-text-link" onClick={onRecordSubmission}>접수를 마쳤다면 기록 남기기</button>}
-      {destination?.form && <details><summary>공식 제안서 서식 내려받기</summary>
+      <details><summary>서식·파일·다른 접수 방법</summary>
+      <button className="seed-button seed-button-secondary" disabled={pending || !reviewed || !valid || stale} onClick={() => void exportText("file")}>제출용 파일 (.txt)</button>
+      {destination?.form && <div className="account-form">
         <p>{destination.form.name} · {destination.form.version}</p>
         <div className="account-form"><a className="seed-button seed-button-secondary" href={destination.form.download_url} download>용인시 제안서 원본 (.hwp)</a>
           <a className="account-text-link" href={destination.form.source_url} target="_blank" rel="noopener noreferrer">국가법령정보센터 서식 출처 ↗</a></div>
         <p className="seed-description">개요·현황 및 문제점·개선방안·기대효과·조치사항을 해당 칸에 옮깁니다. 인적사항·수상 여부·서명은 본인이 확인합니다. 댓글 참여자가 자동으로 공동제안자가 되지는 않습니다.</p>
-      </details>}
-      <details><summary>파일 저장·다른 접수 방법</summary>
-      <button className="seed-button seed-button-secondary" disabled={pending || !reviewed || !valid || stale} onClick={() => void exportText("file")}>제출용 파일 (.txt)</button>
+      </div>}
       {destination?.kind === "proposal" ? <div>
         <p>현장 확인·보수 등 특정 조치를 요청하는 내용은 일반 민원으로 접수합니다.</p>
         <a className="account-text-link" href="https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do" target="_blank" rel="noopener noreferrer">용인시 민원신청 안내 ↗</a>

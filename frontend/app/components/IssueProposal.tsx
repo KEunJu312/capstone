@@ -89,7 +89,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
   const ManualContainer = canAssist ? "details" : "div";
   const ReviewContainer = canAssist ? "div" : "details";
   return <section className="account-separator" aria-label="제안 검토">
-    <h3>용인시에 전달할 내용 준비</h3>
+    {!canAssist && <h3>용인시에 전달할 내용 준비</h3>}
     {canAssist && <IssueDraftAssistant key={postId} postId={postId} sourceVersion={sourceVersion} available={assistantAvailable} onRecordSubmission={onRecordSubmission} />}
     <ManualContainer className="proposal-review">
     {canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
