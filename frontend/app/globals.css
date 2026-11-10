@@ -381,7 +381,8 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .issue-brief-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
 .issue-brief-toggle input { width: 18px; height: 18px; flex: none; }
 .submission-field { display: grid; gap: 8px; }
-.floating-dragon { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 144px; height: 192px; user-select: none; }
+.floating-dragon { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 144px; height: 192px; user-select: none; pointer-events: none; }
+.dragon-handle, .dragon-controls, .dragon-notice { pointer-events: auto; }
 .dragon-notice-slot { height: 44px; display: flex; justify-content: center; align-items: start; }
 .dragon-notice { position: relative; display: flex; align-items: center; justify-content: center; min-width: 52px; min-height: 40px; padding: 8px 10px; border: 1px solid #dce6f2; border-radius: 16px; background: white; color: #2857a3; font-size: 13px; font-weight: 600; line-height: 20px; text-decoration: none; box-shadow: 0 3px 10px #18345410; }
 .dragon-notice::after { content: ""; position: absolute; bottom: -5px; left: calc(50% - 4px); width: 8px; height: 8px; transform: rotate(45deg); background: white; border-right: 1px solid #dce6f2; border-bottom: 1px solid #dce6f2; }
@@ -399,7 +400,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .dragon-hatch { --dragon-animation: dragon-rock; --dragon-duration: 2.4s; }
 .dragon-adult { --dragon-duration: 3.6s; }
 .dragon-paused .dragon-motion { animation-play-state: paused; }
-body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:focus, .issue-flow-panel[aria-label="제출 준비"]:not([hidden])) .floating-dragon { visibility: hidden; pointer-events: none; }
+body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:focus, form:focus-within, .issue-flow-panel[aria-label="제출 준비"]:not([hidden])) .floating-dragon { visibility: hidden; pointer-events: none; }
 @keyframes dragon-hop { 0%, 65%, 100% { transform: translateY(0) scale(1); } 12% { transform: translateY(1px) scale(1.06, .94); } 28% { transform: translateY(-13px) scale(.97, 1.03); } 43% { transform: translateY(0) scale(1.05, .95); } 53% { transform: translateY(-5px) scale(1); } }
 @keyframes dragon-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
 @keyframes dragon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

@@ -83,6 +83,8 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await page.goto("/login");
     await page.getByPlaceholder("이메일 주소").focus();
     await expect(widget).toBeHidden();
+    await page.getByRole("button", { name: "로그인", exact: true }).focus();
+    await expect(widget).toBeHidden();
     await page.getByRole("heading").first().click();
     await expect(widget).toBeVisible();
   });
