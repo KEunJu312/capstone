@@ -136,7 +136,7 @@ it("댓글 페이지 응답을 기다리는 동안 기존 목록과 프로필을
   await act(async () => {finish({...page,current_page:2,total:7,total_pages:2,items:[{...comment,id:7,content:'다음 페이지'}]});});
   expect(screen.getByText('다음 페이지')).toBeInTheDocument();
   expect(screen.queryByRole('img',{name:'프로필 사진'})).not.toBeInTheDocument();
-  expect(screen.getByRole('group',{name:'댓글 작성자'}).querySelector('.seed-icon')).toHaveStyle({maskImage:'url(/icons/seed/profile.svg)'});
+  expect(screen.getByRole('group',{name:'댓글 작성자'}).querySelector('.seed-icon img')).toHaveAttribute('src', expect.stringContaining('profile.png'));
 });
 
 it("답글을 작성 중이어도 기본 댓글은 독립적으로 등록된다", async () => {

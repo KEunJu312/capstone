@@ -688,6 +688,11 @@
       "runner": "Playwright Chromium",
       "report": "results.json",
       "count": 11
+    },
+    {
+      "runner": "Jest",
+      "report": "additional-icons-jest.json",
+      "count": 365
     }
   ],
   "cases": [
@@ -24341,6 +24346,20 @@
       "checks": "실행 케이스: all eighteen mascot frames keep transparent margins (local assets)",
       "note": "실제 Chromium·로컬 production build. API 모의 응답 포함. 외부 제공자/운영 사이트는 검증하지 않음.",
       "evidence_commit": "592be268064de60232e4fe4be9e0e0adbecf6423"
+    },
+    {
+      "id": "FE-52887B6D8D",
+      "path": "frontend/app/__tests__/author-profile.test.tsx",
+      "name": "사진과 닉네임을 표시하고 이미지 실패 시 모여용 기본 아이콘으로 바꾼다",
+      "category": "프론트엔드",
+      "level": "컴포넌트·Jest",
+      "command": "cd frontend && npm test -- --config jest.config.mjs --runTestsByPath app/__tests__/author-profile.test.tsx",
+      "status": "통과",
+      "at": "2026-11-10 14:28:02",
+      "seconds": 0.021,
+      "line": 4,
+      "checks": "Jest expect/assertion: 테스트명에 명시된 화면·요청·상태 변화를 검증",
+      "note": "DOM·API 모의 응답. 실제 OAuth 제공자나 운영 서버 검증이 아님."
     }
   ],
   "local_source_overrides": [
