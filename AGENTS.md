@@ -14,3 +14,8 @@
 5. 최종 보고에 변경 요약·검증 결과·남은 작업과 위 누적 문서·Excel 링크를 포함한다. 실제 배포·게시하지 않았으면 배포됐다고 표현하지 않는다.
 
 기존 Git 브랜치·사용자 변경을 보존한다. 현재 작업은 이미 격리돼 있으므로 사용자가 요청하지 않으면 Git worktree를 만들지 않는다.
+
+## 구조·기능 현황 동기화
+- 기능·설계·테스트·배포 상태가 바뀌는 작업은 `docs/project-status/status.json`의 해당 항목(또는 새 고유 ID)을 근거와 함께 갱신한다. 구현·검증·운영 완료는 구분한다.
+- 변경이력과 실제 코드·테스트·배포 근거를 검토한 뒤 확인일을 갱신하고 `python3 scripts/build_project_status.py --accept-review`로 HTML을 재생성한다. `--accept-review`로 미확인 작업을 완료 처리하지 않는다.
+- 마지막에 `python3 scripts/build_project_status.py --check`를 실행한다. 현재/제안 구조가 바뀌면 template.html과 README도 함께 갱신한다. 문서 생성은 서버 실시간 감시가 아니다.
