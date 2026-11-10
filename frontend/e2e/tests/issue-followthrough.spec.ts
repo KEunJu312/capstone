@@ -16,6 +16,7 @@ for (const width of [320, 390, 1280]) {
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": baseURL!, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type,x-browser-session,authorization", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS" } });
       let json: unknown = [];
       if (path === "/users/me") json = { id: 7, is_admin: true, nickname: "시연 참여자", region_id: 1, is_phone_verified: true, is_residence_verified: true };
+      else if (path === "/community/dragon-status") json = { current_dragon_point: 20 };
       else if (path === "/regions") json = [{ id: 1, name: "기흥구" }];
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };
       else if (path === "/posts/1") json = post;
@@ -77,6 +78,7 @@ for (const width of [320, 390, 1280]) {
     expect(Math.max(...bounds.map(r=>r.width))-Math.min(...bounds.map(r=>r.width))).toBeLessThanOrEqual(1);
     expect(bounds[0].y).toBe(bounds[1].y); expect(bounds[2].y).toBe(bounds[3].y);
     await page.getByRole("button", {name:"제출 준비하기",exact:true}).click();
+    await expect(page.getByRole("region", {name:"화면 마스코트",exact:true})).toBeHidden();
     const banner = (await page.getByRole("banner").boundingBox())!;
     expect((await journey.boundingBox())!.y).toBeGreaterThanOrEqual(banner.y + banner.height);
     await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();

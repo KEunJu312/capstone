@@ -393,7 +393,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .dragon-hatch { animation-name: dragon-rock; }
 .dragon-adult { animation-duration: 4.5s; }
 .dragon-paused .dragon-motion { animation-play-state: paused; }
-body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:focus) .floating-dragon { visibility: hidden; pointer-events: none; }
+body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:focus, .issue-flow-panel[aria-label="제출 준비"]:not([hidden])) .floating-dragon { visibility: hidden; pointer-events: none; }
 @keyframes dragon-hop { 0%, 55%, 100% { transform: translateY(0); } 70% { transform: translateY(-9px); } 82% { transform: translateY(0); } 90% { transform: translateY(-3px); } }
 @keyframes dragon-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
 @keyframes dragon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
