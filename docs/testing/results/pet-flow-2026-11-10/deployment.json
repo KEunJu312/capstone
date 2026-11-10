@@ -1,0 +1,14 @@
+{
+  "run_id": 42759180721,
+  "url": "https://github.com/KEunJu312/capstone/actions/runs/42759180721",
+  "head_sha": "dc07fef21413aabeba23b28a375d47a75d66ffab",
+  "status": "completed",
+  "conclusion": "success",
+  "completed_at": "2026-11-10T05:07:45Z",
+  "verified_jobs": [
+    "backend",
+    "frontend",
+    "package",
+    "deploy"
+  ]
+}

@@ -671,6 +671,13 @@
       "count": 4,
       "observed_at": "2026-11-10 13:55:28",
       "note": "기존 게시판4화면 회귀 · 모의 API"
+    },
+    {
+      "runner": "실제 운영 Chrome + Gemini",
+      "report": "docs/testing/results/pet-flow-2026-11-10/production.json",
+      "count": 5,
+      "observed_at": "2026-11-10 14:09:40",
+      "note": "dc07fef 배포 후 실제 로그인·QA글·Gemini·복사/접수처·재편집5단계. 모의 응답 없음. 기존 사례 누적 합계와 별도 실서비스 점검. 주민11테이블 변경0, QA잔여0."
     }
   ],
   "cases": [
@@ -24316,5 +24323,11 @@
       "path": "backend/app/main.py",
       "note": "사용자가 성장 확인을 위해 현재 에너지를 2000으로 임시 변경. 보존하며 커밋/배포에서 제외. 이번 로컬 테스트는 프런트 및 모의 API 범위다."
     }
-  ]
+  ],
+  "deployment_verification": {
+    "commit": "dc07fef21413aabeba23b28a375d47a75d66ffab",
+    "run_id": 42759180721,
+    "actual_gemini": "passed",
+    "production_steps_passed": 5
+  }
 }
