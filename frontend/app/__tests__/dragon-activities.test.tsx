@@ -9,12 +9,17 @@ function app(value:typeof state=state) { return <DragonContext.Provider value={v
 beforeEach(()=>{jest.useFakeTimers();localStorage.clear();});
 afterEach(()=>{jest.useRealTimers();jest.restoreAllMocks();});
 
-it("부화 후 서로 다른 여섯 동작과 두 걷기 프레임을 순서대로 보여준다",()=>{
-  render(app());const pet=screen.getByRole("region",{name:"화면 마스코트"});
+it.each([100,500,2000])("%sP 성장 단계는 같은 크기의 모션 이미지만 사용한다",points=>{
+  render(app({...state,points}));const pet=screen.getByRole("region",{name:"화면 마스코트"});
   const seen=new Set<string>();
   for(const activity of dragonActivities) {
     expect(pet).toHaveAttribute("data-activity",activity.name);seen.add(activity.name);
     if(activity.name==='walk')expect(pet.querySelectorAll('img')).toHaveLength(2);
+    for(const image of pet.querySelectorAll('img')) {
+      const src=image.getAttribute('src')!;
+      expect(new URL(src,'http://localhost').searchParams.get('url') ?? src).toMatch(/^\/mascot\/motions\/.+-framed\.webp$/);
+      expect(image).toHaveAttribute('width','120');expect(image).toHaveAttribute('height','120');
+    }
     act(()=>jest.advanceTimersByTime(activity.duration));
   }
   expect(seen.size).toBe(6);

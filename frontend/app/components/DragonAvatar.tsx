@@ -13,8 +13,8 @@ export type DragonActivity = typeof dragonActivities[number]["name"];
 
 export default function DragonAvatar({ stageIndex, activity }: { stageIndex: number; activity: DragonActivity }) {
   const stage = dragonStages[stageIndex];
-  const pose = activity === "walk" ? "walk-a" : activity;
-  const src = stageIndex === 0 || activity === "rest" ? stage.image : `/mascot/motions/${stage.motion}-${pose}-framed.webp`;
+  const pose = activity === "walk" ? "walk-a" : activity === "rest" ? "look" : activity;
+  const src = stageIndex === 0 ? stage.image : `/mascot/motions/${stage.motion}-${pose}-framed.webp`;
   return <span className={`dragon-avatar dragon-do-${stageIndex === 0 ? "egg" : activity}`} aria-hidden="true">
     <Image className={`dragon-motion dragon-${stage.motion}`} src={src} alt="" width={120} height={120} sizes="120px" draggable={false} />
     {stageIndex > 0 && activity === "walk" && <Image className="dragon-motion dragon-walk-frame" src={`/mascot/motions/${stage.motion}-walk-b-framed.webp`} alt="" width={120} height={120} sizes="120px" draggable={false} />}

@@ -3,15 +3,20 @@ import path from "node:path";
 import sharp from "sharp";
 
 test("all eighteen mascot frames keep transparent margins (local assets)", async () => {
+  const visibleSizes: number[] = [];
   for (const stage of ["hatch", "young", "adult"]) for (const pose of ["walk-a", "walk-b", "look", "wave", "sleep", "joy"]) {
     const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-    let edgeAlpha = 0;
+    let edgeAlpha = 0, minX=info.width, minY=info.height, maxX=-1, maxY=-1;
     for (let y=0; y<info.height; y++) for (let x=0; x<info.width; x++) {
+      if (data[(y*info.width+x)*info.channels+3]>=128) { minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y); }
       if (x<8 || y<8 || x>=info.width-8 || y>=info.height-8) edgeAlpha = Math.max(edgeAlpha, data[(y*info.width+x)*info.channels+3]);
     }
     expect(edgeAlpha, `${stage}-${pose} must not touch the frame edge`).toBe(0);
     expect(info.width).toBe(240); expect(info.height).toBe(240);
+    visibleSizes.push(Math.max(maxX-minX+1,maxY-minY+1));
   }
+  expect(Math.min(...visibleSizes)).toBeGreaterThanOrEqual(186);
+  expect(Math.max(...visibleSizes)-Math.min(...visibleSizes)).toBeLessThanOrEqual(4);
 });
 
 for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2000,width:320}]) {
@@ -43,6 +48,7 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await loaded();
     await page.clock.runFor(2600);await expect(pet).toHaveAttribute('data-activity','rest');
     await loaded();
+    await expect(pet.locator('img')).toHaveAttribute('src',/motions.*framed/);
     await page.clock.runFor(2400);await expect(pet).toHaveAttribute('data-activity','sleep');
     await expect(pet.locator('img')).toHaveAttribute('src',/sleep/);
     await loaded();
