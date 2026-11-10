@@ -8,7 +8,8 @@ for (const width of [320, 390, 1280, 1366]) {
     const activities = posts.map(p => ({...p, title: `이웃과 함께하는 공원 정리 ${p.id}`, location:"기흥 호수공원", capacity:10, app_count:3, activity_type:p.id % 2 ? "COMMUNITY" : "OFFICIAL", service_category:"ENVIRONMENT", reward_point:30, status:"RECRUITING", start_date:"2026-11-10T00:00:00", end_date:"2099-11-12T00:00:00"}));
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
-      if (url.origin === new URL(baseURL).origin) return route.continue();
+      if (url.origin === new URL(baseURL).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
+      url.pathname = url.pathname.replace(/^\/api-fixture/, "");
       const headers = { "Access-Control-Allow-Origin": baseURL, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type,x-browser-session,authorization", "Access-Control-Allow-Methods": "GET,POST,OPTIONS" };
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       let json: unknown = [];
