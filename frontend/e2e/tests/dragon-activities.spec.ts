@@ -1,4 +1,18 @@
 import { test, expect } from "@playwright/test";
+import path from "node:path";
+import sharp from "sharp";
+
+test("all eighteen mascot frames keep transparent margins (local assets)", async () => {
+  for (const stage of ["hatch", "young", "adult"]) for (const pose of ["walk-a", "walk-b", "look", "wave", "sleep", "joy"]) {
+    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    let edgeAlpha = 0;
+    for (let y=0; y<info.height; y++) for (let x=0; x<info.width; x++) {
+      if (x<8 || y<8 || x>=info.width-8 || y>=info.height-8) edgeAlpha = Math.max(edgeAlpha, data[(y*info.width+x)*info.channels+3]);
+    }
+    expect(edgeAlpha, `${stage}-${pose} must not touch the frame edge`).toBe(0);
+    expect(info.width).toBe(240); expect(info.height).toBe(240);
+  }
+});
 
 for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2000,width:320}]) {
   test(`grown pet ${sample.points}P varied poses and bounded walking ${sample.width}px (synthetic API)`, async ({page,baseURL}, info)=>{
@@ -13,6 +27,7 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     const pet=page.getByRole('region',{name:'화면 마스코트',exact:true});
     await expect(pet).toHaveAttribute('data-activity','look');
     const start=(await pet.boundingBox())!;
+    expect((await pet.locator('.dragon-avatar').boundingBox())!.width).toBe(120);
     await page.clock.runFor(3300);
     await expect(pet).toHaveAttribute('data-activity','walk');
     await expect(pet.locator('img')).toHaveCount(2);

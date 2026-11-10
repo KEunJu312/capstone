@@ -45,9 +45,9 @@ it("다시 방문해도 숨김·정지 설정을 유지하고 키보드로 이�
 });
 
 it("손상된 위치·작은 화면에서도 화면 밖으로 벗어나지 않는다", () => {
-  expect(boundedDragonPosition({ x: Infinity, y: NaN }, 320, 600)).toEqual({ x: 152, y: 384 });
+  expect(boundedDragonPosition({ x: Infinity, y: NaN }, 320, 600)).toEqual({ x: 152, y: 368 });
   expect(boundedDragonPosition({ x: -999, y: -999 }, 320, 600, 70)).toEqual({ x: 8, y: 70 });
-  expect(boundedDragonPosition({ x: 9999, y: 9999 }, 320, 600, 70)).toEqual({ x: 168, y: 400 });
+  expect(boundedDragonPosition({ x: 9999, y: 9999 }, 320, 600, 70)).toEqual({ x: 168, y: 384 });
 });
 
 it("저장소 차단과 잘못된 서버 숫자에도 임의 단계로 표시하지 않는다", async () => {

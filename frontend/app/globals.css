@@ -381,7 +381,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .issue-brief-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
 .issue-brief-toggle input { width: 18px; height: 18px; flex: none; }
 .submission-field { display: grid; gap: 8px; }
-.floating-dragon { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 144px; height: 192px; user-select: none; pointer-events: none; }
+.floating-dragon { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 144px; height: 208px; user-select: none; pointer-events: none; }
 .dragon-handle, .dragon-controls, .dragon-notice { pointer-events: auto; }
 .dragon-notice-slot { height: 44px; display: flex; justify-content: center; align-items: start; }
 .dragon-notice { position: relative; display: flex; align-items: center; justify-content: center; min-width: 52px; min-height: 40px; padding: 8px 10px; border: 1px solid #dce6f2; border-radius: 16px; background: white; color: #2857a3; font-size: 13px; font-weight: 600; line-height: 20px; text-decoration: none; box-shadow: 0 3px 10px #18345410; }
@@ -389,7 +389,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .dragon-notice:hover { color: #1649a8; border-color: #8bb6ee; }
 .dragon-notice:focus-visible { outline: 3px solid #2164d6; outline-offset: 3px; }
 .dragon-notice svg[data-notice-kind="like"] { color: #e16c83; }
-.dragon-handle { display: block; width: 104px; height: 104px; margin: 0 auto; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; border-radius: 24px; }
+.dragon-handle { display: block; width: 120px; height: 120px; margin: 0 auto; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; border-radius: 24px; }
 .dragon-handle:active { cursor: grabbing; }
 .dragon-handle img { pointer-events: none; object-fit: contain; }
 .dragon-controls { display: flex; justify-content: center; width: 88px; margin: 0 auto; background: #ffffffeb; border: 1px solid #e4eaf0; border-radius: 24px; box-shadow: 0 2px 8px #18345412; }
@@ -400,7 +400,7 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .dragon-hatch { --dragon-animation: dragon-rock; --dragon-duration: 2.4s; }
 .dragon-adult { --dragon-duration: 3.6s; }
 .dragon-paused .dragon-motion { animation-play-state: paused; }
-.dragon-avatar { position: relative; display: block; width: 104px; height: 104px; pointer-events: none; }
+.dragon-avatar { position: relative; display: block; width: 120px; height: 120px; pointer-events: none; }
 .dragon-avatar img { position: absolute; inset: 0; }
 .floating-dragon[data-facing="left"] .dragon-do-walk { transform: scaleX(-1); }
 .dragon-do-look .dragon-motion { --dragon-animation: dragon-peek; --dragon-duration: 3.2s; }

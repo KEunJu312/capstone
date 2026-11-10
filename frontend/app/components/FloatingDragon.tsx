@@ -8,7 +8,7 @@ import DragonAvatar, { dragonActivities, type DragonActivity } from "./DragonAva
 type Position = { x: number; y: number };
 export function boundedDragonPosition(position: Position, width: number, height: number, top = 8): Position {
   return { x: Math.max(8, Math.min(width - 152, Number.isFinite(position.x) ? position.x : width - 168)),
-    y: Math.max(Math.min(top, Math.max(8, height - 200)), Math.min(height - 200, Number.isFinite(position.y) ? position.y : height - 216)) };
+    y: Math.max(Math.min(top, Math.max(8, height - 216)), Math.min(height - 216, Number.isFinite(position.y) ? position.y : height - 232)) };
 }
 
 export default function FloatingDragon() {
