@@ -93,5 +93,29 @@
     "conclusion": "success",
     "html_url": "https://github.com/KEunJu312/capstone/actions/runs/42776225503",
     "updated_at": "2026-11-10T07:44:50Z"
+  },
+  "diagnostic_followup": {
+    "implementation_commit": "e52a9563ef405b9419d49375f60e5603959fbcee",
+    "backend_api": 106,
+    "pre_run_source": {
+      "application_fingerprint": "5ec8dcbcc8500cec1e90e859567ce1d665fec90c539b505f850e7809df90a9aa",
+      "commit": "ae55e18994ca409f6aa53682499893b051035ce0",
+      "captured_at": "2026-11-10T08:25:41.246557+00:00"
+    },
+    "deployment": "pending",
+    "reason": "ae55e18 production again returned safe basic fallback; separate direct 4-call sequence returned HTTP200 STOP. Cause unresolved. Log only fixed internal reason and numeric provider status, never raw errors/response/key.",
+    "ponytail": {
+      "base": "ae55e18",
+      "reviewed_commit": "e52a9563ef405b9419d49375f60e5603959fbcee",
+      "required_unresolved": 0,
+      "external_analyzer": false,
+      "checked": [
+        "fixed allowlist excludes provider exception text",
+        "numeric status only",
+        "unchanged fail-closed fallback and API",
+        "existing author/source checks remain",
+        "new non-disclosure and reason regression passed"
+      ]
+    }
   }
 }

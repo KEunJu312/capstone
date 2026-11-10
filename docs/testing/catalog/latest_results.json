@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "tested_commit": "db32ac873894a565481647d30422a19a0493664a",
-  "application_fingerprint": "2c1f090fffb411e9424822b28b24577358b566aaa6e686cfb360a5c7f5a3d3f1",
-  "run_started_at": "2026-11-10T07:57:37.126138+00:00",
-  "observed_at": "2026-11-10 17:00:39",
+  "tested_commit": "e52a9563ef405b9419d49375f60e5603959fbcee",
+  "application_fingerprint": "5ec8dcbcc8500cec1e90e859567ce1d665fec90c539b505f850e7809df90a9aa",
+  "run_started_at": "2026-11-10T08:25:41.246557+00:00",
+  "observed_at": "2026-11-10 17:26:39",
   "runs": [
     {
       "runner": "pytest",
@@ -759,6 +759,11 @@
       "report": "grounded-draft-2026-11-10/gemini-predeploy-followup.json",
       "count": 8,
       "note": "부분 인용 거부 보완 후 동일8사례 재검증. 모두 공급자200·mode=ai."
+    },
+    {
+      "runner": "pytest",
+      "report": "backend.xml",
+      "count": 106
     }
   ],
   "cases": [
@@ -2872,12 +2877,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.391,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.393,
       "line": 27,
       "checks": "client.put(path + '/brief', json=brief(), headers=headers(other)).status_code == 403\nclient.put(path + '/brief', json=brief(), headers=headers(owner)).json()['revision'] == 1\nclient.put(path + '/brief', json=brief(), headers=headers(owner)).status_code == 409\nclient.put(path + '/brief', json=updated, headers=headers(owner)).json()['revision'] == 2",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-AD3D2CCF06",
@@ -2887,12 +2892,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.364,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.362,
       "line": 37,
       "checks": "client.put(path + '/brief', json=brief() | {field: value}, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-4F51DFE70F",
@@ -2902,12 +2907,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.366,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.362,
       "line": 37,
       "checks": "client.put(path + '/brief', json=brief() | {field: value}, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FA70C903A7",
@@ -2917,12 +2922,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.403,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.363,
       "line": 37,
       "checks": "client.put(path + '/brief', json=brief() | {field: value}, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-2B3167C408",
@@ -2932,12 +2937,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.378,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.361,
       "line": 37,
       "checks": "client.put(path + '/brief', json=brief() | {field: value}, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-C278C572F3",
@@ -2947,12 +2952,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.407,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.405,
       "line": 42,
       "checks": "(result['participant_count'], result['total'], result['counts']['EXPERIENCE']) == (1, 2, 1)\nall(('user_id' not in row for row in result['items']))\nother.total_point == 0\nclient.put(path + '/contributions/EXPERIENCE', json={'content': text, 'observed_on': '2026-01-01'}, headers=headers(other)).status_code == 200",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FFA5BF1C21",
@@ -2962,12 +2967,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.368,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.364,
       "line": 54,
       "checks": "response.status_code == 403",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-7A142BB33B",
@@ -2977,12 +2982,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.367,
       "line": 54,
       "checks": "response.status_code == 403",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-7C5433C6E6",
@@ -2992,12 +2997,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.373,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.363,
       "line": 54,
       "checks": "response.status_code == 403",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0CE4029515",
@@ -3007,12 +3012,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.367,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.369,
       "line": 54,
       "checks": "response.status_code == 403",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-759D3A6469",
@@ -3022,12 +3027,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.375,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.366,
       "line": 71,
       "checks": "client.put(path + '/contributions/EXPERIENCE', json={'content': '경험'}, headers=headers(owner)).status_code == 422\nclient.put(path + '/contributions/EVIDENCE', json={'content': '근거', 'observed_on': '2999-01-01'}, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-7E762AAB60",
@@ -3037,12 +3042,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.405,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.414,
       "line": 77,
       "checks": "client.delete(path + f\"/contributions/{row['id']}\", headers=headers(owner)).status_code == 403\nclient.delete(path + f\"/contributions/{row['id']}\", headers=headers(other)).status_code == 200\nclient.get(path, headers=headers(owner)).json()['total'] == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-571A406697",
@@ -3052,12 +3057,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.412,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.416,
       "line": 86,
       "checks": "client.get(path + '/proposal', headers=headers(owner)).status_code == 409\nf\"의견 #{row['id']}\" in text and '수거함 악취도 고려' in text\n'지역 전체의 대표성·찬성률을 의미하지 않습니다' in text\n'공식 접수·검토·답변을 의미하지 않습니다' in text\nowner.email not in text and other.email not in text and (other.nickname not in text)\nfiltered['source_count'] == 0 and '수거함 악취도 고려' not in filtered['text']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-A5F312DCDB",
@@ -3067,12 +3072,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.367,
       "line": 101,
       "checks": "client.get(path).status_code == 401\nclient.get(path, headers=headers(owner)).status_code == 404",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0EDCAA92E5",
@@ -3082,12 +3087,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.393,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.4,
       "line": 151,
       "checks": "db_session.query(models.IssueBrief).filter_by(post_id=post.id).count() == 0\ndb_session.query(models.IssueContribution).filter_by(post_id=post.id).count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-874F458AA6",
@@ -3097,12 +3102,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.413,
       "line": 160,
       "checks": "(first['total'], first['participant_count'], len(first['items']), len(second['items'])) == (21, 21, 20, 1)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-A40211AC28",
@@ -3112,12 +3117,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.216,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.215,
       "line": 174,
       "checks": "response.status_code == 200\n(saved.location, saved.affected, saved.desired_change, saved.revision) == ('공원', '', '', 1)\nbool(response.json()['image_url']) is with_image",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-CD364B69B8",
@@ -3127,12 +3132,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.215,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.216,
       "line": 174,
       "checks": "response.status_code == 200\n(saved.location, saved.affected, saved.desired_change, saved.revision) == ('공원', '', '', 1)\nbool(response.json()['image_url']) is with_image",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-C5E541032F",
@@ -3142,12 +3147,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.191,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.188,
       "line": 195,
       "checks": "response.status_code == 422\ndetail['type'] == 'issue_future_date' and detail['loc'][-1] == 'observed_on'\n'개인정보가 될 수 있는 원문' not in response.text\ndb_session.query(models.Post).filter_by(title='미래 날짜 거부').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-1B12B66A7B",
@@ -3157,12 +3162,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.187,
       "line": 195,
       "checks": "response.status_code == 422\ndetail['type'] == 'issue_future_date' and detail['loc'][-1] == 'observed_on'\n'개인정보가 될 수 있는 원문' not in response.text\ndb_session.query(models.Post).filter_by(title='미래 날짜 거부').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-EA2DC38E64",
@@ -3186,12 +3191,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.362,
       "line": 244,
       "checks": "response.status_code == 422 and response.json()['detail'][0]['type'] == 'issue_future_date'",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FE26C364D1",
@@ -3201,12 +3206,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.431,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.453,
       "line": 263,
       "checks": "[c['ref'] for c in document['candidates']] == [f'brief:{post.id}', refs['ALTERNATIVE']]\ndocument['checks'] == [] and document['participant_count'] == 1\n'내용의 정확성이나 합의가 확인된 것은 아닙니다' in draft['text']\n'아직 연결하지 않음' in draft['text']\nclient.get(path + '/proposal', headers=headers(owner)).json()['fingerprint'] == draft['fingerprint']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-30A1ACD8CC",
@@ -3216,12 +3221,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.448,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.422,
       "line": 273,
       "checks": "response.status_code == 200\n'수거 주기를 확인했나요?' in text and '악취에 대한 검토가 필요합니다.' in text\n'검토할 우려: 아직 연결하지 않음' in text\n'근거·우려 연결은 검토자의 판단' in text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-CA68D3A99E",
@@ -3231,12 +3236,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.43,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.423,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0BDE061DDE",
@@ -3246,12 +3251,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.427,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.423,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-25C1744DB7",
@@ -3261,12 +3266,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.423,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.425,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-BAB609BA51",
@@ -3276,12 +3281,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.441,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.436,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-9744A91C6E",
@@ -3291,12 +3296,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.452,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.423,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-059BD8CB43",
@@ -3306,12 +3311,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.417,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.426,
       "line": 286,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint'], 'reviews': reviews}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-67F3CF399E",
@@ -3321,12 +3326,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.434,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.441,
       "line": 299,
       "checks": "response.status_code == 409 and '초안을 다시' in response.json()['detail']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-304D9B561B",
@@ -3336,12 +3341,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.435,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.43,
       "line": 299,
       "checks": "response.status_code == 409 and '초안을 다시' in response.json()['detail']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-71A3E1C538",
@@ -3351,12 +3356,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.438,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.432,
       "line": 299,
       "checks": "response.status_code == 409 and '초안을 다시' in response.json()['detail']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-6702553292",
@@ -3366,12 +3371,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.431,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.427,
       "line": 299,
       "checks": "response.status_code == 409 and '초안을 다시' in response.json()['detail']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-D42580138A",
@@ -3381,12 +3386,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.423,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.455,
       "line": 299,
       "checks": "response.status_code == 409 and '초안을 다시' in response.json()['detail']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-5AF0B16B52",
@@ -3396,12 +3401,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.383,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.378,
       "line": 315,
       "checks": "len(draft['document']['checks']) == 5\ndraft['document']['candidates'] == [] and draft['source_count'] == 0\n'반대가 없다는 뜻은 아니므로' in draft['text']\nclient.post(path + '/proposal/export', json={'fingerprint': draft['fingerprint']}).status_code == 401",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-82A3FF1EAF",
@@ -3411,12 +3416,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.424,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.438,
       "line": 328,
       "checks": "response.status_code == 200\nf'실행 방향: {direction}' in text\n'주민이 할 일 (계획): ' + (resident or '미정') in text\n'행정기관에 요청할 일 (미제출 초안): ' + (administration or '미정') in text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-268DA9E741",
@@ -3426,12 +3431,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.429,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.43,
       "line": 328,
       "checks": "response.status_code == 200\nf'실행 방향: {direction}' in text\n'주민이 할 일 (계획): ' + (resident or '미정') in text\n'행정기관에 요청할 일 (미제출 초안): ' + (administration or '미정') in text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-DE580265B8",
@@ -3441,12 +3446,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.431,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.484,
       "line": 328,
       "checks": "response.status_code == 200\nf'실행 방향: {direction}' in text\n'주민이 할 일 (계획): ' + (resident or '미정') in text\n'행정기관에 요청할 일 (미제출 초안): ' + (administration or '미정') in text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-11A204FD91",
@@ -3456,12 +3461,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.428,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.427,
       "line": 328,
       "checks": "response.status_code == 200\nf'실행 방향: {direction}' in text\n'주민이 할 일 (계획): ' + (resident or '미정') in text\n'행정기관에 요청할 일 (미제출 초안): ' + (administration or '미정') in text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0BEA32378C",
@@ -3471,12 +3476,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.453,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.437,
       "line": 347,
       "checks": "response.status_code == 200\nf'관련 봉사: #{activity_id} 공원 정리' in response.json()['text']\n'참여 신청·모집 생성이 아닙니다' in response.json()['text']\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0\nresponse.status_code == (409 if mode in ('deleted', 'relinked') else 422)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-F1E0E3E92F",
@@ -3486,12 +3491,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.452,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.446,
       "line": 347,
       "checks": "response.status_code == 200\nf'관련 봉사: #{activity_id} 공원 정리' in response.json()['text']\n'참여 신청·모집 생성이 아닙니다' in response.json()['text']\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0\nresponse.status_code == (409 if mode in ('deleted', 'relinked') else 422)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-AE0DB0B48B",
@@ -3501,12 +3506,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.456,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.441,
       "line": 347,
       "checks": "response.status_code == 200\nf'관련 봉사: #{activity_id} 공원 정리' in response.json()['text']\n'참여 신청·모집 생성이 아닙니다' in response.json()['text']\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0\nresponse.status_code == (409 if mode in ('deleted', 'relinked') else 422)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-046B2FD80A",
@@ -3516,12 +3521,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.449,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.453,
       "line": 347,
       "checks": "response.status_code == 200\nf'관련 봉사: #{activity_id} 공원 정리' in response.json()['text']\n'참여 신청·모집 생성이 아닙니다' in response.json()['text']\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0\nresponse.status_code == (409 if mode in ('deleted', 'relinked') else 422)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-DC0837C227",
@@ -3531,12 +3536,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.465,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.438,
       "line": 347,
       "checks": "response.status_code == 200\nf'관련 봉사: #{activity_id} 공원 정리' in response.json()['text']\n'참여 신청·모집 생성이 아닙니다' in response.json()['text']\ndb_session.query(models.VolunteerApplication).filter_by(volunteer_id=activity_id).count() == 0\nresponse.status_code == (409 if mode in ('deleted', 'relinked') else 422)",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-72C05025E6",
@@ -3546,12 +3551,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.437,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.421,
       "line": 369,
       "checks": "response.status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-E4A4D0277A",
@@ -3561,12 +3566,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.453,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.428,
       "line": 369,
       "checks": "response.status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-7356EF555E",
@@ -3576,12 +3581,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.429,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.43,
       "line": 369,
       "checks": "response.status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-670A9D4C8E",
@@ -3591,12 +3596,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.421,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.458,
       "line": 369,
       "checks": "response.status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-119E3AC01F",
@@ -3606,12 +3611,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.676,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.669,
       "line": 377,
       "checks": "draft['document']['activities'][0]['reward_points'] == expected\nexported.status_code == 200 and other.total_point == before\nclient.post(approve, headers=headers(other)).status_code == 403\nresponse.status_code == 200 and response.json()['awarded_points'] == expected\nother.total_point == before + expected\nclient.post(approve, headers=headers(admin)).status_code == 400\nlen(rows) == (1 if expected else 0)\nf'활동 #{activity.id}' in rows[0].description and f'인증 #{cert.id}' in rows[0].description\n'지급 대상이 아닌' in response.json()['message']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-49B4E68DDC",
@@ -3621,12 +3626,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.641,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.646,
       "line": 377,
       "checks": "draft['document']['activities'][0]['reward_points'] == expected\nexported.status_code == 200 and other.total_point == before\nclient.post(approve, headers=headers(other)).status_code == 403\nresponse.status_code == 200 and response.json()['awarded_points'] == expected\nother.total_point == before + expected\nclient.post(approve, headers=headers(admin)).status_code == 400\nlen(rows) == (1 if expected else 0)\nf'활동 #{activity.id}' in rows[0].description and f'인증 #{cert.id}' in rows[0].description\n'지급 대상이 아닌' in response.json()['message']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-D15230F1B6",
@@ -3636,12 +3641,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.639,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.687,
       "line": 377,
       "checks": "draft['document']['activities'][0]['reward_points'] == expected\nexported.status_code == 200 and other.total_point == before\nclient.post(approve, headers=headers(other)).status_code == 403\nresponse.status_code == 200 and response.json()['awarded_points'] == expected\nother.total_point == before + expected\nclient.post(approve, headers=headers(admin)).status_code == 400\nlen(rows) == (1 if expected else 0)\nf'활동 #{activity.id}' in rows[0].description and f'인증 #{cert.id}' in rows[0].description\n'지급 대상이 아닌' in response.json()['message']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FBBF4135B8",
@@ -3651,12 +3656,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.645,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.643,
       "line": 404,
       "checks": "client.post(path + '/proposal/export', headers=headers(owner), json={'fingerprint': draft['fingerprint']}).status_code == 409\nclient.get(path + '/proposal', headers=headers(owner)).status_code == 409\nclient.post(f'/volunteers/certifications/{cert.id}/approve', headers=headers(admin)).status_code == 400\ncert.status == 'PENDING' and other.total_point == before",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-CF31F26EFC",
@@ -22641,12 +22646,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.45,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.41,
       "line": 108,
       "checks": "'분리수거함 설치 검토' in draft['submission']['body']\n'다른 주민의 미검증 해결안' not in draft['submission']['body']\nnot draft['submission']['request_is_default']\nresponse.status_code == 200\nresponse.json()['body'].endswith('확인 부탁드립니다.')\nresponse.json()['text'].encode('utf-8').decode('utf-8').startswith('제목: 공원')\nclient.post(path + '/proposal/submission-text', json=payload).status_code == 401\nclient.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 409",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-7C3EA38CD1",
@@ -22656,12 +22661,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.381,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.391,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-9366AC2507",
@@ -22671,12 +22676,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.382,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.38,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-B1C82860C0",
@@ -22686,12 +22691,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.38,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.411,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-8A819FB342",
@@ -22701,12 +22706,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.386,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-680D43A99A",
@@ -22716,12 +22721,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.381,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.385,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-11F5045CFE",
@@ -22731,12 +22736,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.393,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.381,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-612D24E1C8",
@@ -22746,12 +22751,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.382,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.38,
       "line": 130,
       "checks": "client.post(path + '/proposal/submission-text', json=payload, headers=headers(owner)).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-3E5CAD73C5",
@@ -22761,12 +22766,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.393,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.387,
       "line": 138,
       "checks": "draft['submission']['request_is_default']\n'현장 확인과 개선 가능 여부 검토' in draft['submission']['body']\nresponse.status_code == 403\ndb_session.query(models.IssueReviewVersion).filter_by(post_id=post.id).count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "FE-EEEAE21CFF",
@@ -23108,12 +23113,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.832,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.779,
       "line": 26,
       "checks": "data['mode'] == 'basic' and data['question']['field'] == 'location'\ndata['question']['field'] == 'observed_on'\ndata['question'] is None and '확인 필요' in data['draft']['body']\nresult.status_code == 200 and '공원 입구' in result.json()['text']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-19397307CA",
@@ -23123,12 +23128,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.378,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.374,
       "line": 39,
       "checks": "result['question'] is None and result['mode'] == 'basic'\n'청소 요청' in result['draft']['body'] and '다른 주민' not in result['draft']['body']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-8C415D7028",
@@ -23138,12 +23143,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.414,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.408,
       "line": 50,
       "checks": "client.post(path + '/assistant', json={}).status_code == 401\nclient.post(path + '/assistant', headers=auth(other), json={}).status_code == 403\nclient.post(path + '/submission-text', headers=auth(other), json=export).status_code == 403\nclient.post(path + '/assistant', headers=auth(owner), json={'fingerprint': data['fingerprint']}).status_code == 409\nclient.post(path + '/submission-text', headers=auth(owner), json=export).status_code == 409",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-E8314AAE51",
@@ -23153,12 +23158,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.401,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.366,
       "line": 67,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'fingerprint': 'a' * 64, 'answers': answers}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-DC7D464FF3",
@@ -23168,12 +23173,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.377,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.361,
       "line": 67,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'fingerprint': 'a' * 64, 'answers': answers}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-84088D9D5F",
@@ -23183,12 +23188,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.365,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.367,
       "line": 67,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'fingerprint': 'a' * 64, 'answers': answers}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-64CCEA7DF4",
@@ -23198,12 +23203,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.361,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.362,
       "line": 67,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'fingerprint': 'a' * 64, 'answers': answers}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-09653CAA94",
@@ -23213,12 +23218,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.363,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.364,
       "line": 67,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'fingerprint': 'a' * 64, 'answers': answers}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-676C9D4EE5",
@@ -23228,12 +23233,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.362,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.36,
       "line": 72,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={'answers': [{'field': 'location', 'answer': '공원'}]}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-4B977E37BF",
@@ -23243,12 +23248,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.575,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.547,
       "line": 77,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={}).json()['mode'] == 'basic'\nclient.post(path + '/assistant', headers=auth(owner), json={'use_ai': True}).status_code == 429\ncall.call_count == 12\ndata['mode'] == 'ai' and data['destination']['url'] == assistant.DESTINATIONS['proposal']['url']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-8C9BDD6036",
@@ -23258,12 +23263,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.375,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.371,
       "line": 92,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={}).status_code == 409",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FCCE798125",
@@ -23273,12 +23278,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.37,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.374,
       "line": 102,
       "checks": "client.post(path + '/assistant', headers=auth(owner), json={}).status_code == 401",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-71E636FD12",
@@ -23288,12 +23293,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.0,
       "line": 112,
       "checks": "data['question'] is None and data['draft'] is not None",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-5601E58610",
@@ -23303,12 +23308,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
       "line": 180,
       "checks": "result['question'] is None\nall((secret not in sent for secret in ('a@example.test', '010-1234-5678', '900101-1234567')))",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-A63C5AA374",
@@ -23318,12 +23323,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
       "line": 191,
-      "checks": "result['mode'] == 'basic' and 'AI 응답을 받지 못해' in result['notice']\n'청소 요청' in result['draft']['body'] and 'private provider text' not in caplog.text",
+      "checks": "result['mode'] == 'basic' and 'AI 응답을 받지 못해' in result['notice']\n'청소 요청' in result['draft']['body'] and 'private provider text' not in caplog.text\n('reason=Incomplete provider response' in caplog.text) == (str(error) == 'Incomplete provider response')",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-63F7AA2441",
@@ -23333,12 +23338,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
       "line": 191,
-      "checks": "result['mode'] == 'basic' and 'AI 응답을 받지 못해' in result['notice']\n'청소 요청' in result['draft']['body'] and 'private provider text' not in caplog.text",
+      "checks": "result['mode'] == 'basic' and 'AI 응답을 받지 못해' in result['notice']\n'청소 요청' in result['draft']['body'] and 'private provider text' not in caplog.text\n('reason=Incomplete provider response' in caplog.text) == (str(error) == 'Incomplete provider response')",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-69D7AB4485",
@@ -23348,12 +23353,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.003,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-6C8EC7AAE0",
@@ -23363,12 +23368,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-52810FEDB1",
@@ -23378,12 +23383,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-5DE09B651D",
@@ -23393,12 +23398,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-A52A49B1EF",
@@ -23408,12 +23413,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0DD0199CF5",
@@ -23423,12 +23428,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-B7104B10DC",
@@ -23438,12 +23443,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-0104175B85",
@@ -23453,12 +23458,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 217,
+      "line": 220,
       "checks": "assistant.configuration() is None\nassistant.ask_gemini(facts(), True, ('synthetic', 'gemini-test')).destination == 'proposal'",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "FE-263DD492A3",
@@ -23543,12 +23548,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.0,
       "line": 127,
       "checks": "data['question'] is None and data['draft']['request_is_default']\n'공원 입구' in data['draft']['body'] and '2026-11-09' in data['draft']['body']\nnot data['draft']['request_is_default'] and '파손 보도 보수' in data['draft']['body']\nassistant.generate(source, [], False)['question']['field'] == 'location'",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-32B6C657EE",
@@ -23558,12 +23563,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.0,
       "line": 139,
       "checks": "data['question'] is None and data['destination']['kind'] == 'proposal'\npositions == sorted(positions)\n'담당기관 검토 필요' in body and '예상 효과·확인 기준: 중복 신청 감소' in body\n'2023.7.31' in data['destination']['form']['version']\n'실시' not in body and (not data['draft']['request_is_default'])\nassistant.generate(source, [], False)['question']['field'] == 'request'\n'구체적인 개선방안 확인 필요' in assistant.generate(source, [], True)['draft']['body']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-E62FE54200",
@@ -23573,12 +23578,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.377,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.372,
       "line": 155,
       "checks": "data['destination']['kind'] == 'proposal' and '개요\\n' in data['draft']['body']\nclient.post(path + '/assistant', headers=auth(owner), json={'kind': 'https://untrusted.example'}).status_code == 422",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-630F904050",
@@ -23588,12 +23593,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
       "line": 162,
       "checks": "data['question'] is None and '개선방안\\n접수 일원화' in data['draft']['body']\n'예상 효과와 확인 기준은 미확인' in data['draft']['body']\ncomplaint['destination']['kind'] == 'complaint' and '발생 장소:' in complaint['draft']['body']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-8EAB1B4991",
@@ -23603,12 +23608,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
       "line": 173,
       "checks": "hashlib.sha256(form.read_bytes()).hexdigest() == '7b44060443a0fd08d8569bc9889f7a738f036cf3a5e98936189101509fa5e7ed'",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "FE-5FA85556DF",
@@ -23767,12 +23772,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.405,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.376,
       "line": 212,
       "checks": "response.status_code == 200\ndb_session.get(models.IssueBrief, response.json()['id']) is None\nsaved.status_code == 200 and saved.json()['desired_change'] == ''",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-83B0D4D389",
@@ -23782,12 +23787,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.189,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.191,
       "line": 227,
       "checks": "result.status_code == 422\ndb_session.query(models.Post).filter_by(title='문제 정보 검증').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-FEEC6B51BC",
@@ -23797,12 +23802,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.189,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.188,
       "line": 227,
       "checks": "result.status_code == 422\ndb_session.query(models.Post).filter_by(title='문제 정보 검증').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-4B7852154C",
@@ -23812,12 +23817,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.191,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.187,
       "line": 227,
       "checks": "result.status_code == 422\ndb_session.query(models.Post).filter_by(title='문제 정보 검증').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-2C20BE54B5",
@@ -23827,12 +23832,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.193,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.19,
       "line": 227,
       "checks": "result.status_code == 422\ndb_session.query(models.Post).filter_by(title='문제 정보 검증').count() == 0",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-EC5CEBA35B",
@@ -23842,12 +23847,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_issue_workspace.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.199,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.195,
       "line": 234,
       "checks": "result.status_code == 200 and result.json()['image_url']\ndb_session.get(models.IssueBrief, result.json()['id']) is None",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "FE-3A877FACEC",
@@ -24652,12 +24657,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-5BCEC4F48A",
@@ -24667,12 +24672,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 199,
-      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False",
+      "line": 200,
+      "checks": "post.call_args.kwargs['timeout'] == (3, 25) and post.call_args.kwargs['allow_redirects'] is False\n('proposal_ai_provider_status status=302' in caplog.text) == (invalid == 'redirect')\n'synthetic' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-804F944EAB",
@@ -24727,12 +24732,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.0,
-      "line": 253,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.001,
+      "line": 256,
       "checks": "data['mode'] == 'ai' and data['question'] is None\ndata['draft']['body'] == '현황 및 문제점\\n' + original\nnot data['draft']['request_is_default']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-D7F53F7173",
@@ -24742,12 +24747,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.0,
-      "line": 264,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.001,
+      "line": 267,
       "checks": "assistant.generate(source, [], False, config)['question']['field'] == 'location'\nassistant.generate(source, answers, False, config)['question']['field'] == 'observed_on'\ndata['question'] is None and data['draft']['request_is_default']\n'정확한 날짜는 모릅니다' in data['draft']['body']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-C5D7C3D1CC",
@@ -24757,12 +24762,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
-      "seconds": 0.001,
-      "line": 277,
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.0,
+      "line": 280,
       "checks": "data['question'] is None\nsource['problem'] in data['draft']['body']\n'예상 효과와 확인 기준은 미확인' in data['draft']['body']\n'소관 부서·예산·시행 가능 여부는 미확인' in data['draft']['body']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "FE-8624F53BD7",
@@ -24952,12 +24957,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 232,
+      "line": 235,
       "checks": "result['mode'] == 'ai' and result['question']['field'] == 'location'\nunsupported not in draft['body'] and '확인 필요' in draft['body']\nsource['problem'] in draft['body'] and draft['title'] == source['title']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-C1D7550FAF",
@@ -24967,12 +24972,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 232,
+      "line": 235,
       "checks": "result['mode'] == 'ai' and result['question']['field'] == 'location'\nunsupported not in draft['body'] and '확인 필요' in draft['body']\nsource['problem'] in draft['body'] and draft['title'] == source['title']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-75A6C3BF5C",
@@ -24982,12 +24987,12 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 232,
+      "line": 235,
       "checks": "result['mode'] == 'ai' and result['question']['field'] == 'location'\nunsupported not in draft['body'] and '확인 필요' in draft['body']\nsource['problem'] in draft['body'] and draft['title'] == source['title']",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     },
     {
       "id": "IT-767CA052E4",
@@ -24997,12 +25002,27 @@
       "level": "API·PostgreSQL",
       "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
       "status": "통과",
-      "at": "2026-11-10 16:57:43",
+      "at": "2026-11-10 17:25:43",
       "seconds": 0.001,
-      "line": 242,
+      "line": 245,
       "checks": "data['mode'] == 'ai' and data['question'] is None\n'2026년 11월 9일' in data['draft']['body'] and '2026-11-09' not in data['draft']['body']\nsource['problem'] in data['draft']['body'] and '발생 장소: 확인 필요' not in data['draft']['body']\n'proposal_ai_quote_ignored field=observed_on' in caplog.text\n'2026-11-09' not in caplog.text and '2026년 11월 9일' not in caplog.text",
       "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
-      "evidence_commit": "db32ac873894a565481647d30422a19a0493664a"
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
+    },
+    {
+      "id": "IT-5CF3E6C473",
+      "path": "backend/tests/integration/test_proposal_assistant.py",
+      "name": "test_ai_failure_returns_honest_fallback_and_preserves_answers[error2]",
+      "category": "통합",
+      "level": "API·PostgreSQL",
+      "command": "python scripts/run_backend_tests.py backend/tests/integration/test_proposal_assistant.py -q",
+      "status": "통과",
+      "at": "2026-11-10 17:25:43",
+      "seconds": 0.001,
+      "line": 191,
+      "checks": "result['mode'] == 'basic' and 'AI 응답을 받지 못해' in result['notice']\n'청소 요청' in result['draft']['body'] and 'private provider text' not in caplog.text\n('reason=Incomplete provider response' in caplog.text) == (str(error) == 'Incomplete provider response')",
+      "note": "pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음.",
+      "evidence_commit": "e52a9563ef405b9419d49375f60e5603959fbcee"
     }
   ]
 }

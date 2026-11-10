@@ -1,0 +1,69 @@
+{
+  "target": "https://moyeoyong.me",
+  "mockedResponses": false,
+  "steps": [
+    {
+      "name": "Ordinary QA resident logs in on the real site",
+      "status": "passed"
+    },
+    {
+      "name": "Real menu hints, 5-second expiry and title alignment on mobile and desktop",
+      "status": "passed"
+    },
+    {
+      "name": "complete: create a separate QA issue through the composer",
+      "status": "passed"
+    },
+    {
+      "name": "complete: real Gemini draft, review, edit, validated copy and official destination",
+      "status": "passed"
+    },
+    {
+      "name": "missing: create a separate QA issue through the composer",
+      "status": "passed"
+    }
+  ],
+  "ai": [
+    {
+      "case": "complete",
+      "calls": [
+        {
+          "status": 200,
+          "mode": "ai",
+          "question": null,
+          "milliseconds": 2187
+        }
+      ],
+      "destination": "complaint",
+      "body": "현황 및 문제점\n기능 점검용 가상 사례입니다. 실제 신고가 아닙니다. 2026년 11월 9일 기흥구 동백호수공원 입구 보행로의 보도블록이 들떠 통행이 불편한 상황을 가정합니다. 현장 확인과 보수 가능 여부 검토를 요청합니다."
+    },
+    {
+      "case": "missing",
+      "calls": [
+        {
+          "status": 200,
+          "mode": "ai",
+          "question": "location",
+          "milliseconds": 2676
+        },
+        {
+          "status": 200,
+          "mode": "ai",
+          "question": "observed_on",
+          "milliseconds": 1816
+        },
+        {
+          "status": 200,
+          "mode": "basic",
+          "question": null,
+          "milliseconds": 1550
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "started": "2026-11-10T08:12:53.842Z",
+  "status": "failed",
+  "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"ai\"\nReceived: \"basic\"",
+  "finished": "2026-11-10T08:14:40.503Z"
+}
