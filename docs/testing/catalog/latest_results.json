@@ -615,6 +615,13 @@
       "count": 11,
       "observed_at": "2026-11-10 10:42:09",
       "note": "5a0e522 사전 코드 지문 캡처 후 브라우저11 재실행, 다른 검사는 개별 과거 실행 시각 참조."
+    },
+    {
+      "runner": "Production Chrome + actual Gemini (separate evidence)",
+      "report": "docs/testing/results/proposal-pet-2026-11-10/evidence.json",
+      "count": 3,
+      "observed_at": "2026-11-10T01:54:00.673Z",
+      "note": "55ffb81 운영 실API3사례 및 별도 마스코트 PC/모바일2화면. 누적 단위 사례 통과 수에 합산하지 않음."
     }
   ],
   "cases": [

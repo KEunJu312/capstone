@@ -48,7 +48,12 @@
     "build": "passed after filesystem sandbox retry"
   },
   "mascot_assets_bytes": 80560,
-  "deployment": "pending",
+  "deployment": {
+    "run": 42737676420,
+    "revision": "55ffb815d9bf57cc567c201cdbc656fe6ea03adc",
+    "status": "success",
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/42737676420"
+  },
   "unverified": [
     "physical devices and real resident usability",
     "official portal identity verification and final submission",
@@ -283,6 +288,184 @@
     "browser_passed": 11,
     "lint": "passed",
     "build": "passed",
-    "deployment": "pending"
+    "deployment": "success"
+  },
+  "production_final": {
+    "target": "https://moyeoyong.me",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "name": "Ordinary resident login on the real site",
+        "status": "passed"
+      },
+      {
+        "name": "complaint: write an issue through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "complaint: actual Gemini generation, editing and official destination",
+        "status": "passed"
+      },
+      {
+        "name": "missing: write an issue through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "missing: actual Gemini generation, editing and official destination",
+        "status": "passed"
+      },
+      {
+        "name": "proposal: write an issue through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "proposal: actual Gemini generation, editing and official destination",
+        "status": "passed"
+      }
+    ],
+    "ai": [
+      {
+        "case": "complaint",
+        "calls": [
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": null,
+            "milliseconds": 1770
+          }
+        ],
+        "destination": "complaint",
+        "portalOrigin": "https://www.yongin.go.kr"
+      },
+      {
+        "case": "missing",
+        "calls": [
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": "location",
+            "milliseconds": 1686
+          },
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": "observed_on",
+            "milliseconds": 1667
+          },
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": null,
+            "milliseconds": 1409
+          }
+        ],
+        "destination": "complaint",
+        "portalOrigin": "https://www.yongin.go.kr"
+      },
+      {
+        "case": "proposal",
+        "calls": [
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": null,
+            "milliseconds": 1935
+          }
+        ],
+        "destination": "proposal",
+        "portalOrigin": "https://www.yongin.go.kr"
+      }
+    ],
+    "pageErrors": [],
+    "started": "2026-11-10T01:53:27.747Z",
+    "finished": "2026-11-10T01:54:00.673Z"
+  },
+  "production_mascot_final": {
+    "target": "https://moyeoyong.me",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "width": 1280,
+        "stage": 1,
+        "points": 20,
+        "drag": "mouse",
+        "hideRestore": "passed",
+        "reducedMotion": "passed",
+        "image": "loaded"
+      },
+      {
+        "width": 390,
+        "stage": 1,
+        "points": 20,
+        "drag": "emulated touch",
+        "hideRestore": "passed",
+        "reducedMotion": "passed",
+        "image": "loaded"
+      }
+    ],
+    "errors": [],
+    "status": "passed"
+  },
+  "cleanup_final": {
+    "test_posts": 3,
+    "existing_row_changes": {
+      "users": 0,
+      "posts": 0,
+      "comments": 0,
+      "issue_briefs": 0,
+      "issue_contributions": 0,
+      "issue_review_versions": 0,
+      "issue_outcomes": 0,
+      "issue_submissions": 0
+    },
+    "remaining_test_users": 0,
+    "remaining_test_posts": 0,
+    "remaining_test_briefs": 0
+  },
+  "runtime_final": {
+    "read_only": true,
+    "containers": [
+      {
+        "name": "frontend",
+        "running": true,
+        "health": null,
+        "revision": "55ffb815d9bf57cc567c201cdbc656fe6ea03adc"
+      },
+      {
+        "name": "backend",
+        "running": true,
+        "health": "healthy",
+        "revision": "55ffb815d9bf57cc567c201cdbc656fe6ea03adc"
+      },
+      {
+        "name": "worker",
+        "running": true,
+        "health": "healthy",
+        "revision": "55ffb815d9bf57cc567c201cdbc656fe6ea03adc"
+      },
+      {
+        "name": "db",
+        "running": true,
+        "health": null
+      },
+      {
+        "name": "moyeoyong-proxy",
+        "running": true,
+        "health": null
+      }
+    ],
+    "http": {
+      "https://moyeoyong.me/": 200,
+      "https://moyeoyong.me/posts?tab=ISSUE": 200,
+      "https://api.moyeoyong.me/health/live": 200,
+      "https://api.moyeoyong.me/health/ready": 200
+    },
+    "free_bytes": 2588868608
+  },
+  "additional_space_cleanup": {
+    "status": "not_executed",
+    "reason": "Automatic approval review rejected deletion of two old production rollback images because it reduces rollback options.",
+    "free_bytes_after_deploy": 2588868608,
+    "current_service": "healthy"
   }
 }
