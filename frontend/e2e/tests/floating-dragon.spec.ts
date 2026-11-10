@@ -4,11 +4,15 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
   test(`mascot ${sample.stage} ${sample.width}px drag, restore and reduced motion (synthetic API)`, async ({ page, baseURL }, info) => {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width: sample.width, height: 850 });
-    let requests = 0;
+    await page.addInitScript(() => localStorage.setItem("token", "local-pet-fixture"));
+    let requests = 0, notificationRequests = 0;
+    let notifications = [{ id: 1, message: "회원님의 글 '점검...'에 새 댓글이 달렸습니다.", is_read: false, link: "/posts/1" }];
     await page.route("**/api-fixture/**", route => {
       const path = new URL(route.request().url()).pathname.replace("/api-fixture", "");
       let json: unknown = [];
       if (path === "/community/dragon-status") { requests++; json = { current_dragon_point: sample.points }; }
+      else if (path === "/users/me") json = { id: 1, is_admin: false };
+      else if (path === "/posts/my/notifications") { notificationRequests++; json = notifications; }
       else if (path === "/missions/daily") json = { mission: null, verification: null };
       else if (path === "/regions") json = [{ id: 1, name: "경기도 용인시 기흥구" }];
       else if (path.startsWith("/posts") || path.startsWith("/volunteers")) json = { items: [], total_pages: 1, current_page: 1 };
@@ -19,6 +23,15 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     const handle = page.getByRole("button", { name: sample.stage + " 이동", exact: true });
     await expect(handle).toBeVisible();
     await expect(handle.locator("img")).toHaveJSProperty("complete", true);
+    const bubble = widget.getByRole("link", { name: "댓글이 달렸어요 · 확인" });
+    await expect(bubble).toBeVisible();
+    await expect(bubble).toHaveText(sample.points === 0 ? "" : "댓글이 달렸어요");
+    expect(notificationRequests).toBe(1);
+    const image = handle.locator("img");
+    const firstTransform = await image.evaluate(node => getComputedStyle(node).transform);
+    await expect.poll(() => image.evaluate(node => getComputedStyle(node).transform)).not.toBe(firstTransform);
+    const homeImage = page.getByRole("button", { name: "화면 마스코트 다시 표시" }).locator("img");
+    await expect(homeImage).not.toHaveCSS("animation-name", "none");
     const before = (await widget.boundingBox())!;
     await page.mouse.move(before.x + 52, before.y + 52); await page.mouse.down();
     await page.mouse.move(70, 400, { steps: 8 }); await page.mouse.up();
@@ -36,8 +49,12 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await page.getByRole("button", { name: "화면 마스코트 다시 표시" }).click();
     await expect(widget).toBeVisible();
     await page.getByRole("button", { name: "마스코트 움직임 재개" }).click();
+    await page.evaluate(() => localStorage.removeItem("moyeoyong:dragon:paused"));
+    await page.reload();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(handle.locator("img")).toHaveCSS("animation-name", "none");
+    await page.getByRole("button", { name: "마스코트 움직임 재개" }).click();
+    await expect(handle.locator("img")).not.toHaveCSS("animation-name", "none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(handle.locator("img")).not.toHaveCSS("animation-name", "none");
     await page.setViewportSize({ width: 320, height: 568 });
@@ -51,8 +68,17 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 300 }] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     expect((await widget.boundingBox())!.x).not.toBe(start.x);
-    expect(requests).toBe(2);
+    expect(requests).toBe(3);
+    const balloon = (await bubble.boundingBox())!;
+    expect(balloon.x).toBeGreaterThanOrEqual(0); expect(balloon.x + balloon.width).toBeLessThanOrEqual(320);
+    expect(balloon.y).toBeGreaterThanOrEqual(0);
     await page.screenshot({ path: info.outputPath(`mascot-${sample.points}.png`) });
+    notifications = [{ id: 2, message: "누군가 회원님의 글 '점검...'에 공감했습니다. ❤️", is_read: false, link: "/posts/1" }];
+    await page.evaluate(() => window.dispatchEvent(new Event("notifications-changed")));
+    await expect(widget.getByRole("link", { name: "공감이 도착했어요 · 확인" })).toBeVisible();
+    notifications = [];
+    await page.evaluate(() => window.dispatchEvent(new Event("notifications-changed")));
+    await expect(widget.getByRole("link")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.goto("/login");
     await page.getByPlaceholder("이메일 주소").focus();

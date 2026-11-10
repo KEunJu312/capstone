@@ -5,7 +5,8 @@ import { internalLink } from "../lib/safe-links";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useContext } from "react";
+import { DragonContext } from "./DragonProvider";
 import { fetchCurrentUser } from "../lib/api";
 import MessageIcon from "./MessageIcon";
 interface Notification {
@@ -27,14 +28,16 @@ export default function Navbar() {
   const [showNoti, setShowNoti] = useState(false);
   const [notificationError, setNotificationError] = useState("");
   const notificationRequest = useRef(0);
+  const updateDragonNotice = useContext(DragonContext)?.updateNotice;
 
   const clearAuthState = useCallback(() => {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
     setIsAdmin(false);
     setNotifications([]);
+    updateDragonNotice?.(null);
     setShowNoti(false);
-  }, []);
+  }, [updateDragonNotice]);
 
   const fetchNotifications = useCallback(async (token: string) => {
     const sequence = ++notificationRequest.current;
@@ -51,16 +54,20 @@ export default function Navbar() {
         const data = await res.json();
         if (localStorage.getItem("token") !== token || sequence !== notificationRequest.current) return;
         setNotifications(Array.isArray(data) ? data : []); setNotificationError("");
+        updateDragonNotice?.(data);
       } else {
         setNotificationError("알림을 불러오지 못했습니다.");
+        updateDragonNotice?.(null);
       }
     } catch {
-      if (localStorage.getItem("token") === token && sequence === notificationRequest.current) setNotificationError("알림을 불러오지 못했습니다.");
+      if (localStorage.getItem("token") === token && sequence === notificationRequest.current) { setNotificationError("알림을 불러오지 못했습니다."); updateDragonNotice?.(null); }
     }
-  }, [clearAuthState]);
+  }, [clearAuthState, updateDragonNotice]);
 
   useEffect(() => {
     const verifyAuth = async () => {
+      ++notificationRequest.current;
+      updateDragonNotice?.(null);
       const token = localStorage.getItem("token");
       if (!token) {
         setIsLoggedIn(false);
@@ -99,7 +106,7 @@ export default function Navbar() {
     verifyAuth();
     window.addEventListener('auth-changed', verifyAuth);
     return () => window.removeEventListener('auth-changed', verifyAuth);
-  }, [pathname, clearAuthState, fetchNotifications]);
+  }, [pathname, clearAuthState, fetchNotifications, updateDragonNotice]);
 
 
 

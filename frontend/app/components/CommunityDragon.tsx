@@ -4,7 +4,7 @@ import Image from "next/image";
 import { dragonStageIndex, dragonStages, useDragon } from "./DragonProvider";
 
 export default function CommunityDragon() {
-  const { points, failed, retry, show } = useDragon();
+  const { points, failed, retry, show, motionClass } = useDragon();
   const dragonPoint = points ?? 0;
   const currentStageIndex = dragonStageIndex(dragonPoint);
   const currentStage = dragonStages[currentStageIndex];
@@ -20,8 +20,8 @@ export default function CommunityDragon() {
 
   return (
     <section className="home-card home-dragon" aria-label="우리 동네 마스코트">
-      <button type="button" className="home-dragon-image" data-show-dragon aria-label="화면 마스코트 다시 표시" onClick={show}>
-        <Image src={currentStage.image} alt={currentStage.name} fill sizes="112px" className="object-contain" />
+      <button type="button" className={`home-dragon-image ${motionClass}`} data-show-dragon aria-label="화면 마스코트 다시 표시" onClick={show}>
+        <Image src={currentStage.image} alt={currentStage.name} fill sizes="112px" className={`object-contain dragon-motion dragon-${currentStage.motion}`} />
       </button>
       <span className="home-badge">Lv.{currentStageIndex + 1} {currentStage.name}</span>
       <h2 className="mt-3">함께 키우는 우리 동네 마스코트</h2>

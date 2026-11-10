@@ -21,8 +21,23 @@ export function saveDragonPreference(key: string, value: string) {
   try { localStorage.setItem(`moyeoyong:dragon:${key}`, value); } catch { /* Storage may be disabled; controls still work for this visit. */ }
 }
 
-const DragonContext = createContext<{
+export type DragonNotice = { id: number; kind: "comment" | "like" | "message" | "update" };
+export function latestDragonNotice(rows: unknown): DragonNotice | null {
+  if (!Array.isArray(rows)) return null;
+  const latest = rows.filter(row => row && Number.isSafeInteger(row.id) && row.id > 0 && row.is_read === false && typeof row.message === "string")
+    .reduce((last, row) => !last || row.id > last.id ? row : last, null);
+  if (!latest) return null;
+  // Existing notifications have no type; match server suffixes, never words in a resident's title.
+  const kind = typeof latest.link === "string" && latest.link.startsWith("/messages?") ? "message"
+    : /새 댓글이 달렸습니다\.$/.test(latest.message) ? "comment"
+    : /공감했습니다\. ❤️$/.test(latest.message) ? "like" : "update";
+  return { id: latest.id, kind };
+}
+
+export const DragonContext = createContext<{
   points: number | null; failed: boolean; visible: boolean; retry: () => void; show: () => void; hide: () => void;
+  paused: boolean; motionClass: string; setPaused: (paused: boolean) => void;
+  notice: DragonNotice | null; updateNotice: (rows: unknown) => void;
 } | null>(null);
 
 export function useDragon() {
@@ -34,6 +49,15 @@ export function useDragon() {
 export function DragonProvider({ children }: { children: React.ReactNode }) {
   const [points, setPoints] = useState<number | null>(null), [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(false), [attempt, setAttempt] = useState(0);
+  const [motion, setMotion] = useState<"auto" | "play" | "pause">("auto");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [notice, setNotice] = useState<DragonNotice | null>(null);
+  const paused = motion === "pause" || (motion === "auto" && reducedMotion);
+  const setPaused = useCallback((value: boolean) => { setMotion(value ? "pause" : "play"); saveDragonPreference("paused", String(value)); }, []);
+  const updateNotice = useCallback((rows: unknown) => {
+    const next = latestDragonNotice(rows);
+    setNotice(previous => previous?.id === next?.id && previous?.kind === next?.kind ? previous : next);
+  }, []);
   const show = useCallback(() => { setVisible(true); saveDragonPreference("hidden", "false"); }, []);
   const hide = useCallback(() => { setVisible(false); saveDragonPreference("hidden", "true"); }, []);
 
@@ -41,6 +65,17 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     // Hydrate once so a blocked storage write cannot undo this visit's hide choice on refresh.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisible(readDragonPreference("hidden") !== "true");
+  }, []);
+
+  useEffect(() => {
+    const stored = readDragonPreference("paused");
+    // Browser preferences are hydrated once; explicit play can override reduced motion.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMotion(stored === "true" ? "pause" : stored === "false" ? "play" : "auto");
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(media.matches);
+    sync(); media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
@@ -62,5 +97,7 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     return () => { controller.abort(); document.removeEventListener("visibilitychange", load); };
   }, [attempt]);
 
-  return <DragonContext.Provider value={{ points, failed, visible, show, hide, retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
+  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused,
+    motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice,
+    retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
 }

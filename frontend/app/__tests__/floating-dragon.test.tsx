@@ -38,16 +38,16 @@ it("다시 방문해도 숨김·정지 설정을 유지하고 키보드로 이�
   fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
   expect(JSON.parse(localStorage.getItem("moyeoyong:dragon:position")!)).toEqual({ x: 140, y: 100 });
   fireEvent.keyDown(handle, { key: "Home" });
-  expect(JSON.parse(localStorage.getItem("moyeoyong:dragon:position")!).x).toBe(innerWidth - 128);
+  expect(JSON.parse(localStorage.getItem("moyeoyong:dragon:position")!).x).toBe(innerWidth - 168);
   fireEvent.keyDown(handle, { key: "Escape" });
   expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "화면 마스코트 다시 표시" })).toHaveFocus();
 });
 
 it("손상된 위치·작은 화면에서도 화면 밖으로 벗어나지 않는다", () => {
-  expect(boundedDragonPosition({ x: Infinity, y: NaN }, 320, 600)).toEqual({ x: 192, y: 428 });
+  expect(boundedDragonPosition({ x: Infinity, y: NaN }, 320, 600)).toEqual({ x: 152, y: 384 });
   expect(boundedDragonPosition({ x: -999, y: -999 }, 320, 600, 70)).toEqual({ x: 8, y: 70 });
-  expect(boundedDragonPosition({ x: 9999, y: 9999 }, 320, 600, 70)).toEqual({ x: 208, y: 444 });
+  expect(boundedDragonPosition({ x: 9999, y: 9999 }, 320, 600, 70)).toEqual({ x: 168, y: 400 });
 });
 
 it("저장소 차단과 잘못된 서버 숫자에도 임의 단계로 표시하지 않는다", async () => {
