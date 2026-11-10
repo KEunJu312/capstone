@@ -20,10 +20,13 @@ it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   await screen.findByLabelText("제출 본문");
   expect(JSON.parse(request.mock.calls[0][1]!.body as string)).toMatchObject({kind: "proposal"});
+  expect(screen.getByRole("button", { name: "확인하고 접수 준비" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button", { name: "확인하고 접수 준비" }));
+  await screen.findByRole("button", { name: "본문 복사" });
   fireEvent.click(screen.getByText("공식 제안서 서식 내려받기"));
   expect(screen.getByRole("link", { name: "용인시 제안서 원본 (.hwp)" })).toHaveAttribute("href", "/forms/yongin-citizen-proposal-20230731.hwp");
   expect(screen.getByText(/2023.7.31. 개정/)).toBeVisible();
-  expect(screen.getByRole("button", { name: "본문 복사" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "초안 다시 확인" }));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   fireEvent.change(screen.getByLabelText("접수 유형"), { target: { value: "complaint" } });
   fireEvent.click(screen.getByRole("button", { name: "계속 작성" }));
@@ -52,8 +55,9 @@ it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸�
   fireEvent.click(screen.getByRole("button", { name: "답변 반영" }));
   await screen.findByLabelText("제출 본문");
   expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: result.fingerprint, answers: [{ field: "request", answer: "수거 요청" }], use_ai: true });
-  request.mockResolvedValueOnce({ title: "공원", body: "현장 확인 요청", text: "제목: 공원" });
-  fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button", { name: "본문 복사" }));
+  request.mockResolvedValue({ title: "공원", body: "현장 확인 요청", text: "제목: 공원" });
+  fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button", { name: "확인하고 접수 준비" }));
+  fireEvent.click(await screen.findByRole("button", { name: "본문 복사" }));
   await waitFor(() => expect(copied).toHaveBeenCalledWith("현장 확인 요청"));
   expect(JSON.parse(request.mock.calls[2][1]!.body as string).source_mode).toBe("assistant");
 });

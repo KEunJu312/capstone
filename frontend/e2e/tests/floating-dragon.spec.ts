@@ -22,12 +22,12 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     const widget = page.getByRole("region", { name: "화면 마스코트", exact: true });
     const handle = page.getByRole("button", { name: sample.stage + " 이동", exact: true });
     await expect(handle).toBeVisible();
-    await expect(handle.locator("img")).toHaveJSProperty("complete", true);
+    await expect(handle.locator("img").first()).toHaveJSProperty("complete", true);
     const bubble = widget.getByRole("link", { name: "댓글이 달렸어요 · 확인" });
     await expect(bubble).toBeVisible();
     await expect(bubble).toHaveText(sample.points === 0 ? "" : "댓글이 달렸어요");
     expect(notificationRequests).toBe(1);
-    const image = handle.locator("img");
+    const image = handle.locator("img").first();
     const firstTransform = await image.evaluate(node => getComputedStyle(node).transform);
     await expect.poll(() => image.evaluate(node => getComputedStyle(node).transform)).not.toBe(firstTransform);
     const homeImage = page.getByRole("button", { name: "화면 마스코트 다시 표시" }).locator("img");
@@ -41,7 +41,7 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await handle.focus(); await handle.press("ArrowRight");
     expect((await widget.boundingBox())!.x).toBe(dragged.x + 10);
     await page.getByRole("button", { name: "마스코트 움직임 멈춤" }).click();
-    await expect(handle.locator("img")).toHaveCSS("animation-play-state", "paused");
+    await expect(handle.locator("img").first()).toHaveCSS("animation-play-state", "paused");
     await page.getByRole("button", { name: "마스코트 숨기기" }).click();
     await expect(widget).toBeHidden();
     await page.reload(); await expect(page.getByRole("button", { name: "화면 마스코트 다시 표시" })).toBeVisible();
@@ -52,11 +52,11 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await page.evaluate(() => localStorage.removeItem("moyeoyong:dragon:paused"));
     await page.reload();
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(handle.locator("img")).toHaveCSS("animation-name", "none");
+    await expect(handle.locator("img").first()).toHaveCSS("animation-name", "none");
     await page.getByRole("button", { name: "마스코트 움직임 재개" }).click();
-    await expect(handle.locator("img")).not.toHaveCSS("animation-name", "none");
+    await expect(handle.locator("img").first()).not.toHaveCSS("animation-name", "none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await expect(handle.locator("img")).not.toHaveCSS("animation-name", "none");
+    await expect(handle.locator("img").first()).not.toHaveCSS("animation-name", "none");
     await page.setViewportSize({ width: 320, height: 568 });
     const resized = (await widget.boundingBox())!;
     expect(resized.x + resized.width).toBeLessThanOrEqual(320);

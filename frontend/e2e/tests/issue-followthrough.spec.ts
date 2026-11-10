@@ -90,7 +90,9 @@ for (const width of [320, 390, 1280]) {
     await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
     await expect(page.getByLabel("제출 본문")).toHaveValue("공원 입구 청소 주기를 검토해 주세요.");
     expect(assistantCalls).toBe(1);
-    await page.getByLabel("내용을 확인하고 연락처·주민번호 등 개인정보를 제외했습니다.").check();
+    await expect(page.getByRole("button", { name: "본문 복사" })).toHaveCount(0);
+    await page.getByLabel("내용이 맞고, 불필요한 개인정보가 없습니다.").check();
+    await page.getByRole("button", {name:"확인하고 접수 준비"}).click();
     await expect(page.getByRole("button", { name: "본문 복사" })).toBeEnabled();
     await expect(page.getByRole("button", { name: "제출용 파일 (.txt)" })).toBeHidden();
     await expect(page.getByRole("link", { name: "용인시 민원신청 안내 ↗" })).toHaveAttribute("href", /yongin.go.kr/);
@@ -106,7 +108,9 @@ for (const width of [320, 390, 1280]) {
     await page.getByLabel("접수 유형", {exact:true}).selectOption("proposal");
     await page.getByRole("button", {name:"다시 시작", exact:true}).click();
     await expect(page.getByLabel("제출 본문")).toContainText("개선방안");
-    await expect(page.getByRole("button", {name:"본문 복사"})).toBeDisabled();
+    await expect(page.getByRole("button", {name:"확인하고 접수 준비"})).toBeDisabled();
+    await page.getByLabel("내용이 맞고, 불필요한 개인정보가 없습니다.").check();
+    await page.getByRole("button", {name:"확인하고 접수 준비"}).click();
     await page.getByText("공식 제안서 서식 내려받기", {exact:true}).click();
     const downloadHeight = (await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).boundingBox())!.height;
     expect(downloadHeight).toBeGreaterThanOrEqual(48);

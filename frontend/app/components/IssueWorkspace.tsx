@@ -74,7 +74,7 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
   if (!data) return <section className="seed-panel" aria-busy="true">문제 해결 공간을 불러오는 중입니다.</section>;
   const BriefContainer = data.can_edit ? "details" : "section";
   return <section className="seed-panel account-form issue-workspace" aria-label="함께 만드는 지역 제안">
-    <header className="issue-journey-heading"><h2>함께 만드는 지역 제안</h2><p>이웃의 의견을 모아 용인시 접수를 준비하고, 달라진 점을 함께 확인합니다.</p></header>
+    <header className="issue-journey-heading"><h2>함께 만드는 지역 제안</h2>{step !== "prepare" && <p>이웃의 의견을 모아 용인시 접수를 준비하고, 달라진 점을 함께 확인합니다.</p>}</header>
     <nav aria-label="문제 해결 순서"><ol className="issue-journey-steps">{(Object.entries(steps) as [Step, string][]).map(([key, label], index) => <li key={key}>
       <button type="button" aria-current={step === key ? "step" : undefined} aria-controls={`issue-${postId}-${key}`} onClick={() => selectStep(key)}><span className="issue-step-number" aria-hidden="true">{index + 1}</span>{label}</button>
     </li>)}</ol></nav>

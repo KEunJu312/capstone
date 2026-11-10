@@ -1,0 +1,22 @@
+"use client";
+
+import Image from "next/image";
+import { dragonStages } from "./DragonProvider";
+
+export const dragonActivities = [
+  { name: "look", duration: 3200 }, { name: "walk", duration: 4200 },
+  { name: "wave", duration: 2600 }, { name: "rest", duration: 2400 },
+  { name: "sleep", duration: 5200 }, { name: "walk", duration: 4200 },
+  { name: "joy", duration: 2400 },
+] as const;
+export type DragonActivity = typeof dragonActivities[number]["name"];
+
+export default function DragonAvatar({ stageIndex, activity }: { stageIndex: number; activity: DragonActivity }) {
+  const stage = dragonStages[stageIndex];
+  const pose = activity === "walk" ? "walk-a" : activity;
+  const src = stageIndex === 0 || activity === "rest" ? stage.image : `/mascot/motions/${stage.motion}-${pose}.webp`;
+  return <span className={`dragon-avatar dragon-do-${stageIndex === 0 ? "egg" : activity}`} aria-hidden="true">
+    <Image className={`dragon-motion dragon-${stage.motion}`} src={src} alt="" width={104} height={104} sizes="104px" draggable={false} />
+    {stageIndex > 0 && activity === "walk" && <Image className="dragon-motion dragon-walk-frame" src={`/mascot/motions/${stage.motion}-walk-b.webp`} alt="" width={104} height={104} sizes="104px" draggable={false} />}
+  </span>;
+}
