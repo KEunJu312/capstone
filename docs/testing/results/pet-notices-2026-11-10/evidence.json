@@ -43,5 +43,77 @@
   "unverified": [
     "physical devices",
     "real resident usability"
-  ]
+  ],
+  "first_deployment": {
+    "revision": "92c42718c7b4b5238d1ab23ce338ff42509cb028",
+    "run": 42741986765,
+    "status": "success"
+  },
+  "first_production": {
+    "target": "https://moyeoyong.me",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "name": "Two ordinary QA accounts log in on the real website",
+        "status": "passed"
+      },
+      {
+        "name": "Create a new QA-owned post through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "Actual egg and home image animate; shared pause and explicit play work",
+        "status": "passed"
+      },
+      {
+        "name": "Another QA resident likes the post; the actual notification shows a heart",
+        "status": "passed"
+      }
+    ],
+    "pageErrors": [],
+    "started": "2026-11-10T02:29:48.531Z",
+    "status": "failed",
+    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "finished": "2026-11-10T02:31:05.941Z"
+  },
+  "first_cleanup": {
+    "qa_posts_deleted": 1,
+    "existing_row_changes": {
+      "users": 0,
+      "posts": 0,
+      "comments": 0,
+      "post_likes": 0,
+      "notifications": 0,
+      "point_logs": 0,
+      "issue_briefs": 0,
+      "issue_contributions": 0,
+      "issue_review_versions": 0,
+      "issue_outcomes": 0,
+      "issue_submissions": 0
+    },
+    "remaining_qa_users": 0,
+    "remaining_qa_posts": 0,
+    "remaining_qa_notifications": 0
+  },
+  "additional_space_cleanup": {
+    "before_free": 3327336448,
+    "targets": [
+      {
+        "name": "frontend-rollback-9e5128f5dd82-42735748672-1",
+        "image": "sha256:e42ede21adf45350c087ea8781063d0f5f2b946cc0734faa5007dfdfadf5efe7",
+        "image_bytes": 801234662,
+        "mounts": 0,
+        "newer_rollbacks_preserved": 2
+      }
+    ],
+    "after_free": 4617596928
+  },
+  "form_fix": {
+    "commit": "1d80921",
+    "before_390px": "failed: mascot transparent area intercepted comment button",
+    "after_browser_passed": 14,
+    "type_lint_build": "passed",
+    "review": "manual official Ponytail review; required fixes addressed",
+    "deployment": "pending"
+  }
 }
