@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 test("all eighteen mascot frames keep transparent margins (local assets)", async () => {
   for (const stage of ["hatch", "young", "adult"]) for (const pose of ["walk-a", "walk-b", "look", "wave", "sleep", "joy"]) {
-    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     let edgeAlpha = 0;
     for (let y=0; y<info.height; y++) for (let x=0; x<info.width; x++) {
       if (x<8 || y<8 || x>=info.width-8 || y>=info.height-8) edgeAlpha = Math.max(edgeAlpha, data[(y*info.width+x)*info.channels+3]);
@@ -25,30 +25,38 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     });
     await page.goto('/');
     const pet=page.getByRole('region',{name:'화면 마스코트',exact:true});
+    const loaded = () => expect.poll(() => pet.locator('img').evaluateAll(imgs => imgs.length > 0 && imgs.every(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0))).toBe(true);
     await expect(pet).toHaveAttribute('data-activity','look');
+    await loaded();
     const start=(await pet.boundingBox())!;
     expect((await pet.locator('.dragon-avatar').boundingBox())!.width).toBe(120);
     await page.clock.runFor(3300);
     await expect(pet).toHaveAttribute('data-activity','walk');
     await expect(pet.locator('img')).toHaveCount(2);
+    await loaded();
     await page.clock.runFor(1400);
     expect((await pet.boundingBox())!.x).toBeLessThan(start.x);
     const opacity=await pet.locator('img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).opacity));
     expect(opacity.sort()).toEqual(['0','1']);
     await page.screenshot({path:info.outputPath('walking.png')});
     await page.clock.runFor(2800);await expect(pet).toHaveAttribute('data-activity','wave');
+    await loaded();
     await page.clock.runFor(2600);await expect(pet).toHaveAttribute('data-activity','rest');
+    await loaded();
     await page.clock.runFor(2400);await expect(pet).toHaveAttribute('data-activity','sleep');
     await expect(pet.locator('img')).toHaveAttribute('src',/sleep/);
+    await loaded();
     await page.screenshot({path:info.outputPath('sleeping.png')});
     await page.clock.runFor(5200);await expect(pet).toHaveAttribute('data-activity','walk');
     await page.clock.runFor(4200);await expect(pet).toHaveAttribute('data-activity','joy');
+    await loaded();
     const bounds=(await pet.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(8);expect(bounds.x+bounds.width).toBeLessThanOrEqual(sample.width);
     await page.getByRole('button',{name:'마스코트 움직임 멈춤'}).click();
     await page.clock.runFor(20000);await expect(pet).toHaveAttribute('data-activity','joy');
     await page.getByRole('button',{name:/ 이동$/}).press('Enter');
     await expect(pet).toHaveAttribute('data-activity','wave');
+    await loaded();
     await page.screenshot({path:info.outputPath('greeting.png')});
   });
 }
