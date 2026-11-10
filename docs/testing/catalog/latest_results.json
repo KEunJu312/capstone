@@ -720,6 +720,13 @@
       "runner": "Playwright Chromium",
       "report": "results.json",
       "count": 3
+    },
+    {
+      "observed_at": "2026-11-10T06:50:32.627Z",
+      "runner": "운영 Chrome·실제 Gemini",
+      "report": "draft-simple-2026-11-10/production.json",
+      "count": 7,
+      "note": "71798d4 배포. 민원/정보 부족/시민제안 3사례·실제AI5응답·수정/복사/공식 안내. 기존11테이블 변경0·QA정리. 문안의 사실 정확성을 보증하는 검사가 아니며 원문 밖 표현은 사용자 확인 필요."
     }
   ],
   "cases": [
