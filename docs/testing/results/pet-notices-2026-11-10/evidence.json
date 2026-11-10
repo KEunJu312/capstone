@@ -1,0 +1,47 @@
+{
+  "application_commit": "46b62eb",
+  "source": {
+    "application_fingerprint": "9d00e90334ad4f9e27ef2f66cc39771191fe10814d1bfb88b6a065dcccf8241e",
+    "commit": "46b62eb129da7c7567302632b80debafc26e3454",
+    "captured_at": "2026-11-10T02:15:21.168815+00:00"
+  },
+  "local": {
+    "jest": 359,
+    "browser": 11,
+    "browser_api": "synthetic",
+    "typescript": "app,cypress,build passed",
+    "lint": "0 errors,0 warnings",
+    "build": "passed"
+  },
+  "cleanup": {
+    "before_free": 2588680192,
+    "targets": [
+      {
+        "name": "frontend-rollback-204a71acab11-42579035672-1",
+        "image": "sha256:1c76affbe4775be04f9725270b6f8c393f22dc58415521a17d9fd85966c7291f",
+        "image_bytes": 800997605,
+        "mounts": 0,
+        "newer_rollbacks_preserved": 2
+      },
+      {
+        "name": "frontend-rollback-d594fc1742f9-42585035756-1",
+        "image": "sha256:4e560a41de558425c2c59bafa2f9df850672b2774774669146eddb8a40ab5c51",
+        "image_bytes": 800980195,
+        "mounts": 0,
+        "newer_rollbacks_preserved": 2
+      }
+    ],
+    "after_free": 5168136192
+  },
+  "review": {
+    "method": "official Ponytail instructions; manual review",
+    "range": "031d13a..46b62eb",
+    "must_fix_remaining": 0
+  },
+  "deployment": "pending",
+  "production": "pending",
+  "unverified": [
+    "physical devices",
+    "real resident usability"
+  ]
+}
