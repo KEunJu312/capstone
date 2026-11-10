@@ -113,9 +113,11 @@ def generate(document, answers, draft_now, config=None, kind: DraftKind = "auto"
             plan = ask_gemini({**facts, "submission_kind": kind}, draft_now, config)
             for field in QUESTIONS:
                 quote = getattr(plan, field)
-                if quote is not None and not any(quote in facts[key] for key in ("title", "problem", field)):
-                    raise ValueError("Unsupported source quote")
-            known = {field: known[field] or getattr(plan, field) is not None for field in QUESTIONS}
+                if quote is not None:
+                    matches = any(quote in facts[key] for key in ("title", "problem", field))
+                    known[field] = known[field] or matches
+                    if not matches:
+                        logging.getLogger(__name__).warning("proposal_ai_quote_ignored field=%s", field)
             destination = plan.destination if kind == "auto" else kind
             mode, notice = "ai", "입력한 내용만 제출문에 반영했습니다. 사실관계를 확인하세요."
         except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as error:

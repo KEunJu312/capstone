@@ -229,14 +229,25 @@ def test_provider_success_validates_json_and_configuration(monkeypatch):
     ("location", "보행자 통행이 잦은 수지구청 앞"), ("observed_on", "2026-11-10"),
     ("request", "주민 30명이 합의한 1억 원 예산 지원"),
 ])
-def test_unsupported_model_quotes_fall_back_without_rendering_new_facts(monkeypatch, field, unsupported):
+def test_unsupported_model_quotes_are_ignored_without_rendering_new_facts(monkeypatch, field, unsupported):
     monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(**{field: unsupported})))
     source = facts() | {"location": "", "observed_on": ""}
     result = assistant.generate(source, [], False, ("key", "gemini-test"))
-    assert result["mode"] == "basic" and result["question"]["field"] == "location"
+    assert result["mode"] == "ai" and result["question"]["field"] == "location"
     draft = assistant.generate(source, [], True, ("key", "gemini-test"))["draft"]
     assert unsupported not in draft["body"] and "확인 필요" in draft["body"]
     assert source["problem"] in draft["body"] and draft["title"] == source["title"]
+
+
+def test_reformatted_model_quote_cannot_replace_author_answer_or_discard_other_evidence(monkeypatch, caplog):
+    source = facts() | {"location": "", "observed_on": "", "problem": "공원 앞입니다. 보수를 요청합니다."}
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(location="공원 앞", observed_on="2026-11-09", request="보수를 요청합니다.")))
+    data = assistant.generate(source, [assistant.Answer(field="observed_on", answer="2026년 11월 9일")], False, ("key", "gemini-test"))
+    assert data["mode"] == "ai" and data["question"] is None
+    assert "2026년 11월 9일" in data["draft"]["body"] and "2026-11-09" not in data["draft"]["body"]
+    assert source["problem"] in data["draft"]["body"] and "발생 장소: 확인 필요" not in data["draft"]["body"]
+    assert "proposal_ai_quote_ignored field=observed_on" in caplog.text
+    assert "2026-11-09" not in caplog.text and "2026년 11월 9일" not in caplog.text
 
 
 def test_model_quotes_only_suppress_repeated_questions_not_rewrite_context(monkeypatch):
