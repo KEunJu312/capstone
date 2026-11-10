@@ -703,6 +703,13 @@
       "runner": "Playwright Chromium",
       "report": "results.json",
       "count": 11
+    },
+    {
+      "observed_at": "2026-11-10T06:01:41.190Z",
+      "runner": "운영 Chrome · 실제 API",
+      "report": "pet-framing-2026-11-10/production.json",
+      "count": 6,
+      "note": "배포92dce26·모의 응답 없음. 로그인·작성·18이미지·모션·실제 공감/댓글·읽음 해제. 기존11테이블 행 변경0; QA 자료 정리. 기존 사례 집계에 중복 추가하지 않음."
     }
   ],
   "cases": [

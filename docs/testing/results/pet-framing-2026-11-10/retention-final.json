@@ -1,0 +1,19 @@
+{
+  "free_bytes": 7678746624,
+  "rollbacks": [
+    {
+      "name": "frontend-rollback-dc07fef21413-42759180721-1",
+      "image": "sha256:5a4423166490cbfed597881feaf27e869433006cdf2cf95b94f9f58957e1890a",
+      "created": "2026-11-10T02:46:43.295490315Z",
+      "running": false,
+      "mounts": 0
+    },
+    {
+      "name": "frontend-rollback-92dce26031eb-42764422741-1",
+      "image": "sha256:367399cc1efeb019f0455380f969be22b97d179dadabe01d1120865b226065d6",
+      "created": "2026-11-10T05:07:28.904435758Z",
+      "running": false,
+      "mounts": 0
+    }
+  ]
+}

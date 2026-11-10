@@ -1,0 +1,29 @@
+{
+  "before_free": 3167715328,
+  "files": [
+    "/home/ubuntu/capstone-incoming/55ffb815d9bf57cc567c201cdbc656fe6ea03adc-42737676420-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/204a71acab11183e53b94102219ef265381e696b-42579035672-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/92c42718c7b4b5238d1ab23ce338ff42509cb028-42741986765-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/f375eebeb8b3db0656bb497271f0c184ae1ff9a2-41837726994-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/501b936b08b1360bfec6622dfdd971d97bc68191-42552292269-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/564ec6bf832d79cf2d1c6deaac35d54c314c7727-42568465573-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/b1ad9c54b5e4c93677c915b12c5582aeac085bb2-42566937931-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/05dfa5dc2215499ee5223de518d3c72198f2767f-42556719833-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/8cf552f7a1b009a5487c76d695667bd2195a931a-41849802329-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/2e2bf8129c2e6f8d98a85a5a2c2c2fcea1433e57-42573000581-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/4271c8400df718adf6609d2dc067ca0b40b78617-42544867448-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/6dec0503ef35eee7b417fbcd5da38e8adbe6f575-42548243875-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/e804d255a4129da106b359fc8f01d4f66d06efce-42558893730-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/d594fc1742f9f76f42f9bb0c5bcc43979c3f9811-42585035756-1/images.tar.gz",
+    "/home/ubuntu/capstone-incoming/9e5128f5dd824e87597680f083a85f5e97ec5c53-42735748672-1/images.tar.gz"
+  ],
+  "bytes": 5090650910,
+  "preserved": [
+    "74beb243e74d8a4dfe7e2ea40a387e3d1909471f-42744146925-1",
+    "92dce26031eb1458255eaa764d2fe17c205eae75-42763440951-1",
+    "dc07fef21413aabeba23b28a375d47a75d66ffab-42759180721-1"
+  ],
+  "resident_data_touched": false,
+  "rollback_containers_touched": false,
+  "after_free": 8258453504
+}

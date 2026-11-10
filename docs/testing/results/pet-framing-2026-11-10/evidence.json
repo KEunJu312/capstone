@@ -65,7 +65,7 @@
     "typescript": "passed",
     "eslint": "passed",
     "next_webpack_build": "passed after sandbox EPERM retry with approval",
-    "manual_ponytail": "4110b29..592be26; required findings0"
+    "manual_ponytail": "439ed4e..67a7d63 implementation and 92dce26 release; required findings0; manual review"
   },
   "assets": {
     "count": 18,
@@ -77,8 +77,139 @@
     "method": "same generated atlas; normalize subject bounds, preserve aspect ratio and alpha"
   },
   "review_correction": "Query-based image version returned Next optimizer400 in preview. Changed to new framed filenames; final tests require naturalWidth>0 for each pose and both walking frames.",
-  "deployment": "pending",
+  "deployment": {
+    "id": 42764422741,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "92dce26031eb1458255eaa764d2fe17c205eae75",
+    "event": "workflow_dispatch",
+    "html_url": "https://github.com/KEunJu312/capstone/actions/runs/42764422741",
+    "created_at": "2026-11-10T05:48:32Z",
+    "updated_at": "2026-11-10T05:58:12Z"
+  },
   "physical_devices": "not tested",
   "review_range": "439ed4e..67a7d63",
-  "motion_only": "rest uses the look motion frame; original stage artwork remains on home only; egg unchanged"
+  "motion_only": "rest uses the look motion frame; original stage artwork remains on home only; egg unchanged",
+  "production": {
+    "target": "https://moyeoyong.me",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "name": "All eighteen deployed frames match verified files and decode through Next image optimization",
+        "status": "passed"
+      },
+      {
+        "name": "Two ordinary QA accounts log in on the real website",
+        "status": "passed"
+      },
+      {
+        "name": "Create a new QA-owned post through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "Actual pet and home image animate; shared pause and explicit play work",
+        "status": "passed"
+      },
+      {
+        "name": "Another QA resident likes the post; the actual notification shows a heart",
+        "status": "passed"
+      },
+      {
+        "name": "Another QA resident comments; mobile egg shows a comment icon, then clears on read",
+        "status": "passed"
+      }
+    ],
+    "pageErrors": [],
+    "started": "2026-11-10T06:00:09.702Z",
+    "actualStage": "egg",
+    "status": "passed",
+    "finished": "2026-11-10T06:01:41.190Z"
+  },
+  "qa_cleanup": {
+    "qa_posts_deleted": 1,
+    "existing_row_changes": {
+      "users": 0,
+      "posts": 0,
+      "comments": 0,
+      "post_likes": 0,
+      "notifications": 0,
+      "point_logs": 0,
+      "issue_briefs": 0,
+      "issue_contributions": 0,
+      "issue_review_versions": 0,
+      "issue_outcomes": 0,
+      "issue_submissions": 0
+    },
+    "remaining_qa_users": 0,
+    "remaining_qa_posts": 0,
+    "remaining_qa_notifications": 0
+  },
+  "runtime": {
+    "read_only": true,
+    "containers": [
+      {
+        "name": "frontend",
+        "running": true,
+        "health": null,
+        "revision": "92dce26031eb1458255eaa764d2fe17c205eae75"
+      },
+      {
+        "name": "backend",
+        "running": true,
+        "health": "healthy",
+        "revision": "92dce26031eb1458255eaa764d2fe17c205eae75"
+      },
+      {
+        "name": "worker",
+        "running": true,
+        "health": "healthy",
+        "revision": "92dce26031eb1458255eaa764d2fe17c205eae75"
+      },
+      {
+        "name": "db",
+        "running": true,
+        "health": null
+      },
+      {
+        "name": "moyeoyong-proxy",
+        "running": true,
+        "health": null
+      }
+    ],
+    "http": {
+      "https://moyeoyong.me/": 200,
+      "https://moyeoyong.me/posts?tab=ISSUE": 200,
+      "https://api.moyeoyong.me/health/live": 200,
+      "https://api.moyeoyong.me/health/ready": 200
+    },
+    "free_bytes": 7678750720
+  },
+  "retention": {
+    "free_bytes": 7678746624,
+    "rollbacks": [
+      {
+        "name": "frontend-rollback-dc07fef21413-42759180721-1",
+        "image": "sha256:5a4423166490cbfed597881feaf27e869433006cdf2cf95b94f9f58957e1890a",
+        "created": "2026-11-10T02:46:43.295490315Z",
+        "running": false,
+        "mounts": 0
+      },
+      {
+        "name": "frontend-rollback-92dce26031eb-42764422741-1",
+        "image": "sha256:367399cc1efeb019f0455380f969be22b97d179dadabe01d1120865b226065d6",
+        "created": "2026-11-10T05:07:28.904435758Z",
+        "running": false,
+        "mounts": 0
+      }
+    ]
+  },
+  "deployment_recovery": {
+    "first_run": 42763440951,
+    "failure": "Disk preflight stopped before container changes; insufficient image and rollback space",
+    "old_image_archives_removed": 15,
+    "archive_bytes_freed": 5090650910,
+    "duplicate_retry_cancelled": true,
+    "resident_data_touched": false
+  },
+  "production_limits": "Actual egg stage; heart/comment through real API and focus/poll path. Grown stages use mocked API in browser tests. No real message send or physical device test this run."
 }
