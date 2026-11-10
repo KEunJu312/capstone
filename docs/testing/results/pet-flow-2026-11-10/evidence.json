@@ -1,0 +1,66 @@
+{
+  "implementation_commit": "a3d239f88ccc2db45c6e71551b71894e591cea4f",
+  "pre_run_source": {
+    "application_fingerprint": "43823bf11be3c9f271fddf6f35f71a732de72e3a73403215a197b6678580b865",
+    "commit": "a3d239f88ccc2db45c6e71551b71894e591cea4f",
+    "captured_at": "2026-11-10T04:52:59.481347+00:00"
+  },
+  "local_source_overrides": [
+    {
+      "path": "backend/app/main.py",
+      "note": "사용자가 성장 확인을 위해 현재 에너지를 2000으로 임시 변경. 보존하며 커밋/배포에서 제외. 이번 로컬 테스트는 프런트 및 모의 API 범위다."
+    }
+  ],
+  "jest": {
+    "passed": 365,
+    "suites": 40,
+    "failed": 0,
+    "start_time": 1794286389369
+  },
+  "browser": {
+    "synthetic_api": true,
+    "passed": 17,
+    "failed": 0,
+    "widths": [
+      320,
+      390,
+      1280,
+      1366
+    ],
+    "stats": {
+      "startTime": "2026-11-10T04:54:32.686Z",
+      "duration": 29820.268,
+      "expected": 13,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "board_stats": {
+      "startTime": "2026-11-10T04:55:18.313Z",
+      "duration": 8098.714000000001,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "checks": {
+    "typescript": "passed",
+    "eslint": "passed",
+    "next_webpack_build": "passed",
+    "manual_ponytail_review": "passed; required findings 0"
+  },
+  "assets": {
+    "built_in_imagegen": true,
+    "webp_count": 18,
+    "webp_bytes": 285476
+  },
+  "deployment": "pending",
+  "actual_gemini": "pending",
+  "physical_devices": "not tested",
+  "references": [
+    "https://fixmystreet.org/how-it-works/",
+    "https://www.glynncounty.org/government/departments/customer-service/report-issues-seeclickfix",
+    "https://lovecleanstreets.com/"
+  ]
+}
