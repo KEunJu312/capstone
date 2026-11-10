@@ -1,0 +1,13 @@
+{
+  "before_free": 3533963264,
+  "targets": [
+    {
+      "name": "frontend-rollback-39028b5fa088-42772454534-1",
+      "image": "sha256:f701d9a541f61404afb9ca800b228bd2ef7ffbe6238eb053459a03056380e1cd",
+      "image_bytes": 812941544,
+      "mounts": 0,
+      "newer_rollbacks_preserved": 2
+    }
+  ],
+  "after_free": 4848295936
+}

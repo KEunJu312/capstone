@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-10",
-  "reviewed_commit": "e4a6e312084fde81f15ea8d31967e2df30d1dd7c",
+  "reviewed_commit": "c38a14a09bf528c63f5921e64e349dacbee4d0fa",
   "tasks": [
     {
       "id": "ACC-01",
@@ -44,7 +44,7 @@
       "deploy": "기록 있음",
       "criterion": "제목·본문 등록, 목록·상세·검색 이동",
       "evidence": "frontend/app/posts/page.tsx",
-      "next": "실물 모바일 사용성 확인"
+      "next": "제목/탭 정렬·글쓰기 그림 제거 운영 확인; 실물 모바일 사용성 확인은 남음"
     },
     {
       "id": "POST-02",
@@ -85,10 +85,10 @@
       "title": "Gemini 초안·부족한 정보 질문",
       "code": "완료",
       "test": "확인",
-      "deploy": "기록 있음",
-      "criterion": "실제 mode=ai 응답과 필요한 질문 확인",
-      "evidence": "docs/개발변경이력.md",
-      "next": "사용자가 쓰지 않은 사실이 섞이는 사례 평가"
+      "deploy": "운영 확인",
+      "criterion": "원문과 답변만 제출문에 사용; 실제 Gemini 질문·초안 확인",
+      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
+      "next": "원문 자체의 사실 여부·과거 저장 문안은 사용자 확인"
     },
     {
       "id": "ISS-03",
@@ -96,9 +96,9 @@
       "title": "문안 읽기·수정·복사·공식 서식",
       "code": "완료",
       "test": "확인",
-      "deploy": "기록 있음",
+      "deploy": "운영 확인",
       "criterion": "읽기 우선, 수정·복사 실패 시 입력 보존",
-      "evidence": "docs/개발변경이력.md",
+      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
       "next": "기관 로그인 후 실제 입력 제한 확인"
     },
     {
@@ -234,6 +234,17 @@
       "next": "실제 기기·연령별 사용성 평가"
     },
     {
+      "id": "BRAND-04",
+      "area": "브랜드",
+      "title": "메뉴별 펫 말풍선·5초 표시",
+      "code": "완료",
+      "test": "확인",
+      "deploy": "운영 확인",
+      "criterion": "7개 메뉴 단위 검사·4개 메뉴 운영 확인; 보이는 시간5초·실제 알림 우선",
+      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
+      "next": "실물 모바일·연령별 아이콘 인지 확인"
+    },
+    {
       "id": "ADM-01",
       "area": "관리자",
       "title": "대시보드·업무 권한·심사·공지",
@@ -294,9 +305,9 @@
       "title": "GitHub Actions 검사·패키징·EC2 배포",
       "code": "완료",
       "test": "확인",
-      "deploy": "기록 있음",
+      "deploy": "운영 확인",
       "criterion": "backend/frontend/package/deploy 성공",
-      "evidence": ".github/workflows/ci-cd.yml",
+      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
       "next": "실행 링크·리비전 일치 매 배포 기록"
     },
     {
@@ -355,6 +366,6 @@
       "next": "현재 완료 기능으로 소개하지 않기"
     }
   ],
-  "note": "기록 있음은 저장소의 배포/검증 기록이며 현재 서버를 재검사한 결과가 아니다. 포함 확인은 배포 리비전에 코드가 포함되나 해당 화면은 직접 재검사하지 않은 상태다.",
-  "reviewed_fingerprint": "33d649903c2dc63eebbcf85635caa65e469d2db2786ffd4f72c3d454110a030b"
+  "note": "운영 확인은 해당 항목을 c38a14a 배포에서 확인한 기록이다. 기록 있음은 이전 저장소 근거, 포함 확인은 리비전에 포함된 상태이며 실시간 서버 감시는 아니다. 다른 영역의 미확인 상태는 유지했다.",
+  "reviewed_fingerprint": "b0426190b0fc4ccb940945f6cd73b9b831a67c78d16ada3085bd11d801f86bba"
 }

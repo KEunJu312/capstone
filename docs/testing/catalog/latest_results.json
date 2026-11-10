@@ -764,6 +764,13 @@
       "runner": "pytest",
       "report": "backend.xml",
       "count": 106
+    },
+    {
+      "observed_at": "2026-11-10T08:39:21.986Z",
+      "runner": "운영 Chrome·실제 Gemini",
+      "report": "grounded-draft-2026-11-10/production.json",
+      "count": 8,
+      "note": "c38a14a 배포. 메뉴/5초 안내·3개 합성 글·실제AI5응답·수정/복사/공식 안내. QA정리·기존10테이블 변경0, 타계정 알림 읽음 변화 별도 기록."
     }
   ],
   "cases": [
