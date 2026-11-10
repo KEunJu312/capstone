@@ -1,0 +1,57 @@
+{
+  "application_commit": "2d6dbf4",
+  "prior_production_revision": "d594fc1742f9f76f42f9bb0c5bcc43979c3f9811",
+  "baseline_live": {
+    "target": "https://moyeoyong.me",
+    "mockedResponses": false,
+    "steps": [
+      {
+        "name": "Ordinary resident login on the real site",
+        "status": "passed"
+      },
+      {
+        "name": "complaint: write an issue through the actual composer",
+        "status": "passed"
+      },
+      {
+        "name": "complaint: actual Gemini generation, editing and official destination",
+        "status": "passed"
+      }
+    ],
+    "ai": [
+      {
+        "case": "complaint",
+        "calls": [
+          {
+            "status": 200,
+            "mode": "ai",
+            "question": null,
+            "milliseconds": 2539
+          }
+        ],
+        "destination": "complaint",
+        "portalOrigin": "https://www.yongin.go.kr"
+      }
+    ],
+    "pageErrors": [],
+    "started": "2026-11-10T01:11:35.264Z",
+    "finished": "2026-11-10T01:11:49.576Z"
+  },
+  "local": {
+    "jest": 345,
+    "browser": 11,
+    "browser_uses_synthetic_api": true,
+    "postgresql": 485,
+    "sqlite": 10,
+    "lint": "0 errors, 0 warnings",
+    "typescript": "app, cypress, build configurations passed",
+    "build": "passed after filesystem sandbox retry"
+  },
+  "mascot_assets_bytes": 80560,
+  "deployment": "pending",
+  "unverified": [
+    "physical devices and real resident usability",
+    "official portal identity verification and final submission",
+    "external search grounding is not enabled"
+  ]
+}
