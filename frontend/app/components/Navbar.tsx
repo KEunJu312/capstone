@@ -9,6 +9,7 @@ import { useEffect, useState, useCallback, useRef, useContext } from "react";
 import { DragonContext } from "./DragonProvider";
 import { fetchCurrentUser } from "../lib/api";
 import MessageIcon from "./MessageIcon";
+import SeedIcon from "./SeedIcon";
 interface Notification {
   id: number;
   message: string;
@@ -292,9 +293,7 @@ export default function Navbar() {
                 )}
               </div>
               <Link href="/mypage" className="nav-icon" aria-label="내 계정" title="마이페이지">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                  <circle cx="12" cy="8" r="3.5" /><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2" />
-                </svg>
+                <SeedIcon name="profile" />
               </Link>
             </>
           ) : (
