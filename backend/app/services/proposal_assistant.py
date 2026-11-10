@@ -121,8 +121,12 @@ def generate(document, answers, draft_now, config=None, kind: DraftKind = "auto"
             destination = plan.destination if kind == "auto" else kind
             mode, notice = "ai", "입력한 내용만 제출문에 반영했습니다. 사실관계를 확인하세요."
         except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as error:
-            # Provider errors may contain prompts or credentials; log only the exception class.
-            logging.getLogger(__name__).warning("proposal_ai_fallback error_type=%s", type(error).__name__)
+            # Only our fixed validation messages are safe to log; provider errors may contain secrets.
+            reason = str(error) if type(error) is ValueError and str(error) in {
+                "Provider rejected generation", "Provider response too large", "Invalid provider candidate",
+                "Incomplete provider response", "Invalid provider parts",
+            } else "invalid_or_unavailable_response"
+            logging.getLogger(__name__).warning("proposal_ai_fallback error_type=%s reason=%s", type(error).__name__, reason)
             notice = "AI 응답을 받지 못해 기본 문안으로 정리했습니다. 입력한 내용은 유지됩니다."
     required = ("request",) if destination == "proposal" else ("location", "observed_on")
     asked = {answer.field for answer in answers}
@@ -171,6 +175,7 @@ def ask_gemini(facts, draft_now, config):
     with requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                        headers={"x-goog-api-key": key}, json=payload, timeout=(3, 25), stream=True, allow_redirects=False) as response:
         if response.status_code != 200:
+            logging.getLogger(__name__).warning("proposal_ai_provider_status status=%d", response.status_code)
             raise ValueError("Provider rejected generation")
         raw = bytearray()
         for chunk in response.iter_content(8192):

@@ -187,16 +187,17 @@ def test_redacts_common_identifiers_and_never_reasks_known_answer(monkeypatch):
     assert all(secret not in sent for secret in ("a@example.test", "010-1234-5678", "900101-1234567"))
 
 
-@pytest.mark.parametrize("error", [requests.Timeout(), ValueError("private provider text")])
+@pytest.mark.parametrize("error", [requests.Timeout(), ValueError("private provider text"), ValueError("Incomplete provider response")])
 def test_ai_failure_returns_honest_fallback_and_preserves_answers(monkeypatch, caplog, error):
     monkeypatch.setattr(assistant, "ask_gemini", MagicMock(side_effect=error))
     result = assistant.generate(facts(), [assistant.Answer(field="request", answer="청소 요청")], True, ("key", "gemini-test"))
     assert result["mode"] == "basic" and "AI 응답을 받지 못해" in result["notice"]
     assert "청소 요청" in result["draft"]["body"] and "private provider text" not in caplog.text
+    assert ("reason=Incomplete provider response" in caplog.text) == (str(error) == "Incomplete provider response")
 
 
 @pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts", "extra_prose", "empty_quote"])
-def test_provider_payload_validation_and_bounded_transport(monkeypatch, invalid):
+def test_provider_payload_validation_and_bounded_transport(monkeypatch, caplog, invalid):
     draft = plan().model_dump()
     if invalid == "html": draft["location"] = "<script>alert(1)</script>"
     if invalid == "url": draft["destination"] = "https://untrusted.example"
@@ -212,6 +213,8 @@ def test_provider_payload_validation_and_bounded_transport(monkeypatch, invalid)
     post = MagicMock(return_value=response); monkeypatch.setattr(assistant.requests, "post", post)
     with pytest.raises(ValueError): assistant.ask_gemini(facts(), True, ("synthetic", "gemini-test"))
     assert post.call_args.kwargs["timeout"] == (3, 25) and post.call_args.kwargs["allow_redirects"] is False
+    assert ("proposal_ai_provider_status status=302" in caplog.text) == (invalid == "redirect")
+    assert "synthetic" not in caplog.text
 
 
 def test_provider_success_validates_json_and_configuration(monkeypatch):
