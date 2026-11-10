@@ -78,7 +78,7 @@ def test_ai_requires_opt_in_and_respects_budget(client, case, monkeypatch):
     owner, _, _, path, auth = case
     monkeypatch.setenv("GEMINI_API_KEY", "synthetic-key")
     monkeypatch.setenv("PROPOSAL_AI_MODEL", "gemini-test")
-    call = MagicMock(return_value=assistant.ModelDraft(missing=None, title="제안", body="제도 개선 검토 요청", destination="proposal"))
+    call = MagicMock(return_value=plan(destination="proposal"))
     monkeypatch.setattr(assistant, "ask_gemini", call)
     assert client.post(path + "/assistant", headers=auth(owner), json={}).json()["mode"] == "basic"
     call.assert_not_called()
@@ -120,6 +120,10 @@ def facts():
     return {"title": "제목", "problem": "공원 통행 불편", "location": "공원", "observed_on": "2026-01-01", "request": "", "affected": "", "success_criterion": ""}
 
 
+def plan(**values):
+    return assistant.ModelPlan(**({"destination": "complaint", "location": None, "observed_on": None, "request": None} | values))
+
+
 def test_reuses_labelled_facts_and_defaults_complaint_request():
     source = facts() | {"location": "", "observed_on": "", "problem": "보행 불편\n장소: 공원 입구\n확인 날짜: 2026-11-09"}
     data = assistant.generate(source, [], False)
@@ -156,16 +160,14 @@ def test_explicit_kind_and_input_validation(client, case):
 
 
 def test_ai_structured_proposal_and_explicit_kind(monkeypatch):
-    draft = assistant.ModelDraft(missing="location", title="행정 절차 개선", body="모델 본문", destination="proposal",
-        proposal_sections=assistant.ProposalSections(overview="접수 절차 간소화", problem="중복 접수", improvement="접수 일원화", expected_effect="중복 감소", actions="담당기관 협의 필요"))
-    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=draft))
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(destination="proposal")))
     data = assistant.generate(facts() | {"request": "접수 일원화", "location": ""}, [], False, ("key", "gemini-test"))
-    assert data["question"] is None and "개요\n접수 절차 간소화" in data["draft"]["body"]
-    assert "예상 효과 (검증 전): 중복 감소" in data["draft"]["body"]
+    assert data["question"] is None and "개선방안\n접수 일원화" in data["draft"]["body"]
+    assert "예상 효과와 확인 기준은 미확인" in data["draft"]["body"]
     complaint = assistant.generate(facts(), [], True, ("key", "gemini-test"), "complaint")
     assert complaint["destination"]["kind"] == "complaint" and "발생 장소:" in complaint["draft"]["body"]
     with pytest.raises(ValueError):
-        assistant.ProposalSections(overview="<script>alert(1)</script>", problem="문제", improvement="개선", expected_effect="효과", actions="협의")
+        plan(location="<script>alert(1)</script>")
 
 
 def test_official_form_is_unchanged_source_file():
@@ -176,7 +178,7 @@ def test_official_form_is_unchanged_source_file():
 
 
 def test_redacts_common_identifiers_and_never_reasks_known_answer(monkeypatch):
-    call = MagicMock(return_value=assistant.ModelDraft(missing="request", title="정비", body="현장 확인 요청", destination="complaint"))
+    call = MagicMock(return_value=plan())
     monkeypatch.setattr(assistant, "ask_gemini", call)
     source = facts() | {"problem": "a@example.test 010-1234-5678 900101-1234567"}
     result = assistant.generate(source, [assistant.Answer(field="request", answer="모르겠습니다")], False, ("key", "gemini-test"))
@@ -193,12 +195,13 @@ def test_ai_failure_returns_honest_fallback_and_preserves_answers(monkeypatch, c
     assert "청소 요청" in result["draft"]["body"] and "private provider text" not in caplog.text
 
 
-@pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts", "missing_sections"])
+@pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts", "extra_prose", "empty_quote"])
 def test_provider_payload_validation_and_bounded_transport(monkeypatch, invalid):
-    draft = {"missing": None, "title": "제목", "body": "본문", "destination": "complaint"}
-    if invalid == "html": draft["body"] = "<script>alert(1)</script>"
+    draft = plan().model_dump()
+    if invalid == "html": draft["location"] = "<script>alert(1)</script>"
     if invalid == "url": draft["destination"] = "https://untrusted.example"
-    if invalid == "missing_sections": draft["destination"] = "proposal"
+    if invalid == "extra_prose": draft["body"] = "보행자 통행이 잦아 안전사고가 발생했습니다."
+    if invalid == "empty_quote": draft["location"] = ""
     response = MagicMock(); response.__enter__.return_value = response
     response.status_code = 302 if invalid == "redirect" else 200
     raw = json.dumps({"candidates": [{"finishReason": "MAX_TOKENS" if invalid == "truncated" else "STOP", "content": {"parts": [{"text": json.dumps(draft)}]}}]}).encode()
@@ -216,8 +219,56 @@ def test_provider_success_validates_json_and_configuration(monkeypatch):
     monkeypatch.setenv("PROPOSAL_AI_MODEL", "../../untrusted")
     assert assistant.configuration() is None
     response = MagicMock(); response.__enter__.return_value = response; response.status_code = 200
-    draft = {"missing": None, "title": "제목", "body": "본문", "destination": "proposal", "proposal_sections": {
-        "overview": "접수 일원화", "problem": "중복 접수", "improvement": "단일 창구", "expected_effect": "중복 감소 예상", "actions": "담당기관 검토 필요"}}
+    draft = plan(destination="proposal").model_dump()
     response.iter_content.return_value = [json.dumps({"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(draft)}]}}]}).encode()]
     monkeypatch.setattr(assistant.requests, "post", MagicMock(return_value=response))
     assert assistant.ask_gemini(facts(), True, ("synthetic", "gemini-test")).destination == "proposal"
+
+
+@pytest.mark.parametrize("field,unsupported", [
+    ("location", "보행자 통행이 잦은 수지구청 앞"), ("observed_on", "2026-11-10"),
+    ("request", "주민 30명이 합의한 1억 원 예산 지원"),
+])
+def test_unsupported_model_quotes_fall_back_without_rendering_new_facts(monkeypatch, field, unsupported):
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(**{field: unsupported})))
+    source = facts() | {"location": "", "observed_on": ""}
+    result = assistant.generate(source, [], False, ("key", "gemini-test"))
+    assert result["mode"] == "basic" and result["question"]["field"] == "location"
+    draft = assistant.generate(source, [], True, ("key", "gemini-test"))["draft"]
+    assert unsupported not in draft["body"] and "확인 필요" in draft["body"]
+    assert source["problem"] in draft["body"] and draft["title"] == source["title"]
+
+
+def test_model_quotes_only_suppress_repeated_questions_not_rewrite_context(monkeypatch):
+    original = "11월 9일 수지구청 앞을 지나갔습니다. 사고가 났다는 말은 확인하지 못했습니다. 현장 확인을 요청합니다."
+    source = facts() | {"location": "", "observed_on": "", "problem": original}
+    # Even misleading partial evidence cannot turn a denial into an asserted fact in the draft.
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(location="수지구청 앞", observed_on="11월 9일", request="사고가 났다")))
+    data = assistant.generate(source, [], False, ("key", "gemini-test"))
+    assert data["mode"] == "ai" and data["question"] is None
+    assert data["draft"]["body"] == "현황 및 문제점\n" + original
+    assert not data["draft"]["request_is_default"]
+
+
+def test_ai_missing_fields_ask_in_order_and_unknown_answer_is_preserved(monkeypatch):
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan()))
+    source = facts() | {"location": "", "observed_on": ""}
+    config = ("key", "gemini-test")
+    assert assistant.generate(source, [], False, config)["question"]["field"] == "location"
+    answers = [assistant.Answer(field="location", answer="공원 입구")]
+    assert assistant.generate(source, answers, False, config)["question"]["field"] == "observed_on"
+    answers.append(assistant.Answer(field="observed_on", answer="정확한 날짜는 모릅니다"))
+    data = assistant.generate(source, answers, False, config)
+    assert data["question"] is None and data["draft"]["request_is_default"]
+    assert "정확한 날짜는 모릅니다" in data["draft"]["body"]
+
+
+def test_policy_does_not_invent_effects_or_authority_and_keeps_uncertainty(monkeypatch):
+    source = facts() | {"location": "", "observed_on": "", "title": "신청 절차 개선 제안",
+                        "problem": "하나의 창구로 합치는 방안을 제안합니다. 비용 절감 여부는 모르겠습니다."}
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(destination="proposal", request="하나의 창구로 합치는 방안을 제안합니다.")))
+    data = assistant.generate(source, [], False, ("key", "gemini-test"))
+    assert data["question"] is None
+    assert source["problem"] in data["draft"]["body"]
+    assert "예상 효과와 확인 기준은 미확인" in data["draft"]["body"]
+    assert "소관 부서·예산·시행 가능 여부는 미확인" in data["draft"]["body"]

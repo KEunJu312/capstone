@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { dragonStageIndex, dragonStages, readDragonPreference, saveDragonPreference, useDragon } from "./DragonProvider";
 import DragonAvatar, { dragonActivities, type DragonActivity } from "./DragonAvatar";
+import DragonPageNotice from "./DragonPageNotice";
 
 type Position = { x: number; y: number };
 export function boundedDragonPosition(position: Position, width: number, height: number, top = 8): Position {
@@ -93,6 +94,7 @@ export default function FloatingDragon() {
     onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <div className="dragon-notice-slot" role="status" aria-live="polite" aria-atomic="true">
+      <DragonPageNotice suppressed={Boolean(notice)} />
       {notice && <Link className="dragon-notice" href={notice.kind === "message" ? "/messages" : "/notifications"} aria-label={`${noticeText} · 확인`}>
         {stageIndex === 0 ? <svg data-notice-kind={notice.kind} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           {notice.kind === "comment" ? <path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z M7 10h10M7 14h6" />

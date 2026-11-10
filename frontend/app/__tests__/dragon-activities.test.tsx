@@ -3,6 +3,8 @@ import { DragonContext } from "../components/DragonProvider";
 import FloatingDragon from "../components/FloatingDragon";
 import { dragonActivities } from "../components/DragonAvatar";
 
+jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
+
 const state = { points:100, failed:false, visible:true, paused:false, motionClass:"", notice:null,
   retry:jest.fn(), show:jest.fn(), hide:jest.fn(), setPaused:jest.fn(), updateNotice:jest.fn() };
 function app(value:typeof state=state) { return <DragonContext.Provider value={value}><FloatingDragon /></DragonContext.Provider>; }

@@ -4,6 +4,8 @@ import FloatingDragon, { boundedDragonPosition } from "../components/FloatingDra
 import CommunityDragon from "../components/CommunityDragon";
 import { jsonResponse } from "../testUtils";
 
+jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
+
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); });
 afterEach(() => jest.restoreAllMocks());
 function app() { return <DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>; }
