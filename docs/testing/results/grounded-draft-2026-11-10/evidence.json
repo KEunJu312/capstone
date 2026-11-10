@@ -1,0 +1,63 @@
+{
+  "implementation_commit": "c1d5fe7fb41f8a1670255377d5d22844b73b7e3a",
+  "review_base": "39028b5fa08856406e5b468b08b5e01e7573cc0d",
+  "pre_run_source": {
+    "application_fingerprint": "83791d1960b2dad64884b044a9af7f169e1eaef402dc34ec761d34a40b14b245",
+    "commit": "39028b5fa08856406e5b468b08b5e01e7573cc0d",
+    "captured_at": "2026-11-10T07:26:33.041909+00:00"
+  },
+  "checks": {
+    "backend_api": 104,
+    "jest": 377,
+    "jest_suites": 41,
+    "browser": 6,
+    "browser_mocked_api": true,
+    "widths": [
+      320,
+      390,
+      1280
+    ],
+    "lint": "passed",
+    "typescript": "passed",
+    "next_webpack_build": "passed",
+    "real_gemini_predeploy": 8
+  },
+  "ponytail": {
+    "official_skill": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "reviewed_commit": "c1d5fe7fb41f8a1670255377d5d22844b73b7e3a",
+    "external_analyzer": false,
+    "required_unresolved": 0,
+    "reviewed": [
+      "generate/ask_gemini/schema/exception handling",
+      "assistant endpoint authorization, source fingerprint and budgets",
+      "editor and submission-text unchanged contract",
+      "page hints, notification precedence, visible-time expiry, timer cleanup",
+      "shared title sizing and writing button",
+      "104 API, 377 Jest, 6 browser and 8 live Gemini cases"
+    ],
+    "resolved": [
+      "Real Gemini mistook an uncertain effect for a missing request; separated factual uncertainty from explicit future proposals, rechecked all8.",
+      "Kept original4096 output token limit to avoid newly truncating model reasoning.",
+      "Page hint timer tested with background visibility and real notification suppression."
+    ]
+  },
+  "intermediate_results": [
+    "Local tests initially blocked by old database name guard/sandbox and missing httpx/Pillow. Used existing isolated schema runner and required tooling packages; final104 pass. No .env or application dependency change.",
+    "Browser fixture lacked login and point balance for protected/shop pages. Corrected fixture, final6 pass; production permissions unchanged.",
+    "Initial real policy request asked an unnecessary question; fixed prompt and final8 pass. One earlier provider fallback was observed, not counted as a passing AI response."
+  ],
+  "research": [
+    {
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output?lang=rest",
+      "finding": "Structured JSON requires application-level value validation; schema alone does not establish truth."
+    }
+  ],
+  "ui_scope": "Explicit current user request only: pet menu hints, shared title/tab alignment, writing icon removal; original SEED layout and other controls preserved.",
+  "data_changes": "No migrations or resident data mutations. Three oldest stopped mount-free frontend rollback containers and their exclusive images removed; newest two retained.",
+  "limitations": [
+    "User statements are not independently verified. AI classification/missing-information judgment can err; source facts cannot be independently proven by this change.",
+    "Existing edited/saved drafts are not retroactively rewritten.",
+    "Real authority submission, physical devices and long-term load not tested."
+  ],
+  "deployment": "pending"
+}
