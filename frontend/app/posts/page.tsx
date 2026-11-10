@@ -1,4 +1,5 @@
 "use client";
+import SeedIcon from "../components/SeedIcon";
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -256,7 +257,7 @@ export default function PostsPage() {
           </button>
           </aside>
           {activeTab === "NEWS" ? <span className="seed-button seed-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
-            : isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>}
+            : isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}><SeedIcon name="write" />글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write"><SeedIcon name="write" />글쓰기</Link>}
         </header>
 
         <form 

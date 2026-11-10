@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-type IconName = "article" | "user_group" | "list_check" | "market_check" | "heart" | "star" | "trash" | "leaf" | "note" | "certification" | "profile" | "chatting";
+type IconName = "alert" | "mail" | "write" | "article" | "user_group" | "list_check" | "market_check" | "heart" | "star" | "trash" | "leaf" | "note" | "certification" | "profile" | "chatting";
 const brandIcons: Partial<Record<IconName, string>> = {
-  chatting: "comment", article: "issue", heart: "like", user_group: "participation",
+  alert: "alert", mail: "mail", write: "write", chatting: "comment", article: "issue", heart: "like", user_group: "participation",
   list_check: "mission", market_check: "shop", profile: "profile", star: "scrab",
 };
 
