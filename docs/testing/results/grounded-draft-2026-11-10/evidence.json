@@ -59,5 +59,39 @@
     "Existing edited/saved drafts are not retroactively rewritten.",
     "Real authority submission, physical devices and long-term load not tested."
   ],
-  "deployment": "pending"
+  "deployment": "followup pending",
+  "followup": {
+    "implementation_commit": "db32ac873894a565481647d30422a19a0493664a",
+    "backend_api": 105,
+    "pre_run_source": {
+      "application_fingerprint": "2c1f090fffb411e9424822b28b24577358b566aaa6e686cfb360a5c7f5a3d3f1",
+      "commit": "5ae1e64697897ab74ebd940a990319e56259224c",
+      "captured_at": "2026-11-10T07:57:37.126138+00:00"
+    },
+    "real_gemini": 8,
+    "reason": "Two production attempts observed a safe basic fallback. Exact rejection reason was not retained beyond ValueError. Same-input diagnostics were valid. Independently reproduced the all-or-nothing quote-validation weakness with a reformatted date; now ignore only unsupported excerpts, retain author answers and other valid evidence.",
+    "ponytail": {
+      "reviewed_commit": "db32ac873894a565481647d30422a19a0493664a",
+      "base": "5ae1e64",
+      "external_analyzer": false,
+      "required_unresolved": 0,
+      "checked": [
+        "invalid quote not rendered",
+        "partial validity does not discard other evidence",
+        "confirmed answer cannot be overwritten",
+        "missing facts still ask",
+        "no source/PII in warning",
+        "unchanged API contract/permissions/budgets"
+      ]
+    },
+    "deployment": "pending"
+  },
+  "first_deployment": {
+    "id": 42776225503,
+    "head_sha": "5ae1e64697897ab74ebd940a990319e56259224c",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/KEunJu312/capstone/actions/runs/42776225503",
+    "updated_at": "2026-11-10T07:44:50Z"
+  }
 }
