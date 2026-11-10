@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { accountRequest } from "../lib/api";
 
 export type SubmissionDraft = { title: string; body: string; request_is_default: boolean };
@@ -11,6 +11,7 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
   postId: number; fingerprint: string; initial: SubmissionDraft; stale: boolean; onEdit: () => void;
   sourceMode?: "review" | "assistant"; destination?: SubmissionDestination; onRecordSubmission?: () => void;
 }) {
+  const fieldId = useId();
   const [title, setTitle] = useState(initial.title), [body, setBody] = useState(initial.body);
   const [reviewed, setReviewed] = useState(false), [pending, setPending] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
@@ -45,8 +46,8 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
     {sourceMode === "review" && <p>작성한 글과 문제 정보를 정리했습니다. 내용은 여기서 바로 고칠 수 있습니다.</p>}
     {initial.request_is_default && <p className="seed-description">요청 사항은 ‘현장 확인과 개선 검토’로 넣었습니다. 원하는 조치가 있다면 구체적으로 바꾸세요.</p>}
     <fieldset disabled={pending} className="account-form">
-      <label>제출 제목<input value={title} onChange={e => { setTitle(e.target.value); edited(); }} /></label>
-      <label>제출 본문<textarea ref={bodyInput} rows={8} value={body} onChange={e => { setBody(e.target.value); edited(); }} /></label>
+      <div className="submission-field"><label htmlFor={`${fieldId}-title`}>제출 제목</label><input id={`${fieldId}-title`} value={title} onChange={e => { setTitle(e.target.value); edited(); }} /></div>
+      <div className="submission-field"><label htmlFor={`${fieldId}-body`}>제출 본문</label><textarea id={`${fieldId}-body`} ref={bodyInput} rows={8} value={body} onChange={e => { setBody(e.target.value); edited(); }} /></div>
       {!valid && <p role="alert">제목은 1~200자, 본문은 1~20,000자로 입력해 주세요.</p>}
       {stale && <p role="status">원문이 바뀌었습니다. 입력을 파일 외부에 보관한 뒤 초안을 다시 불러오세요.</p>}
       <label className="account-checkbox"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />내용을 확인하고 연락처·주민번호 등 개인정보를 제외했습니다.</label>

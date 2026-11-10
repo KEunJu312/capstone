@@ -7,6 +7,26 @@ jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); configureNavigation(); setUserToken(); });
 afterEach(() => jest.restoreAllMocks());
 
+it("생활 의견은 본문만으로 등록하고 작성한 글에서 제출 준비를 이어간다", async () => {
+  const router = configureNavigation();
+  const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    if (String(input).endsWith("/regions")) return jsonResponse([{ id: 1, name: "기흥구" }]);
+    if (String(input).endsWith("/users/me")) return jsonResponse({ id: 7, region_id: 1 });
+    if (init?.method === "POST") return jsonResponse({ id: 12 });
+    return jsonResponse({ items: [], total_pages: 1, current_page: 1 });
+  });
+  renderWithToast(<PostsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "글쓰기" }));
+  fireEvent.change(screen.getByLabelText("게시판 분류"), { target: { value: "ISSUE" } });
+  fireEvent.change(screen.getByLabelText("제목"), { target: { value: "주민 참여 제도" } });
+  fireEvent.change(screen.getByPlaceholderText("어떤 일이 있었고, 어떤 점이 불편했나요?"), { target: { value: "공개 조회 제도를 제안합니다." } });
+  expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "게시물 등록하기" }));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/posts/detail?id=12"));
+  const request = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")!;
+  expect(JSON.parse(String(request[1]?.body))).not.toHaveProperty("issue_brief");
+});
+
 it.each([false, true])("생활 의견은 사진 유무와 관계없이 문제 정보를 함께 전송한다: %s", async photo => {
   const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
@@ -19,6 +39,8 @@ it.each([false, true])("생활 의견은 사진 유무와 관계없이 문제 �
   fireEvent.click(await screen.findByRole("button", { name: "글쓰기" }));
   expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("게시판 분류"), { target: { value: "ISSUE" } });
+  expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText("장소·날짜 미리 입력 (선택)"));
   fireEvent.change(screen.getByPlaceholderText("게시물의 제목을 입력해 주세요."), { target: { value: "공원 입구" } });
   fireEvent.change(screen.getByPlaceholderText("어떤 일이 있었고, 어떤 점이 불편했나요?"), { target: { value: "통행이 불편합니다." } });
   fireEvent.change(screen.getByLabelText("발생 장소"), { target: { value: "공원" } });

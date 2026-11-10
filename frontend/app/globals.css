@@ -375,6 +375,29 @@ body:has(.site-header-page) { background: #f4f6f8; }
 .home-mission p { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .home-dragon { text-align: center; }
 .home-dragon-image { position: relative; width: 112px; height: 112px; margin: 0 auto 16px; }
+.home-dragon-image { display: block; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 16px; }
+.home-dragon-image:focus-visible, .floating-dragon button:focus-visible { outline: 3px solid #2164d6; outline-offset: 3px; }
+.home-dragon .dragon-home-hint { font-size: 12px; }
+.issue-brief-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.issue-brief-toggle input { width: 18px; height: 18px; flex: none; }
+.submission-field { display: grid; gap: 8px; }
+.floating-dragon { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 104px; height: 148px; user-select: none; }
+.dragon-handle { display: block; width: 104px; height: 104px; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; border-radius: 24px; }
+.dragon-handle:active { cursor: grabbing; }
+.dragon-handle img { pointer-events: none; object-fit: contain; }
+.dragon-controls { display: flex; justify-content: center; width: 88px; margin: 0 auto; background: #ffffffeb; border: 1px solid #e4eaf0; border-radius: 24px; box-shadow: 0 2px 8px #18345412; }
+.dragon-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 24px; background: transparent; color: #52637a; cursor: pointer; }
+.dragon-controls button:hover { background: #eff4fa; }
+.dragon-motion { transform-origin: 50% 85%; animation: dragon-bob 3.4s ease-in-out infinite; }
+.dragon-egg { animation-name: dragon-hop; }
+.dragon-hatch { animation-name: dragon-rock; }
+.dragon-adult { animation-duration: 4.5s; }
+.dragon-paused .dragon-motion { animation-play-state: paused; }
+body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:focus) .floating-dragon { visibility: hidden; pointer-events: none; }
+@keyframes dragon-hop { 0%, 55%, 100% { transform: translateY(0); } 70% { transform: translateY(-9px); } 82% { transform: translateY(0); } 90% { transform: translateY(-3px); } }
+@keyframes dragon-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
+@keyframes dragon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .dragon-motion { animation: none; } }
 .home-dragon p { margin: 12px 0; color: var(--muted); font-size: 13px; }
 .home-dragon progress { display: block; width: 100%; height: 10px; border: 0; border-radius: 12px; overflow: hidden; background: var(--surface); }
 .home-dragon progress::-webkit-progress-bar { background: var(--surface); }

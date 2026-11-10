@@ -8,6 +8,7 @@ import IssueBriefFields, { emptyIssueBrief } from "../components/IssueBriefField
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import NewsBoard from "../components/NewsBoard";
 import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
@@ -39,6 +40,7 @@ interface Region {
 }
 
 export default function PostsPage() {
+  const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
@@ -61,6 +63,7 @@ export default function PostsPage() {
   }, [photo]);
   const [postType, setPostType] = useState("GENERAL"); 
   const [issueBrief, setIssueBrief] = useState(emptyIssueBrief);
+  const [includeBrief, setIncludeBrief] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -201,7 +204,7 @@ export default function PostsPage() {
     setSubmitError("");
     try {
       const payload = { title, content, post_type: postType, is_notice: isAdmin ? isNotice : false, is_anonymous: isAnonymous,
-        ...(postType === "ISSUE" && !(isAdmin && isNotice) ? { issue_brief: issueBrief } : {}) };
+        ...(postType === "ISSUE" && !(isAdmin && isNotice) && includeBrief ? { issue_brief: issueBrief } : {}) };
       const body = new FormData();
       if (photo) {
         for (const [key, value] of Object.entries(payload)) body.append(key, typeof value === "object" ? JSON.stringify(value) : String(value));
@@ -213,16 +216,20 @@ export default function PostsPage() {
       });
 
       if (res.ok) {
+        const created = await res.json();
         setTitle("");
         setContent("");
         setIssueBrief(emptyIssueBrief);
+        setIncludeBrief(false);
         setPhoto(null);
         setIsNotice(false); 
         
         if (activeTab === "ALL") setPostType("GENERAL");
         
         setIsFormOpen(false); 
-        fetchPosts(selectedRegion, activeTab, searchQuery, 1);
+        if (postType === "ISSUE" && !payload.is_notice && Number.isInteger(created.id) && created.id > 0) {
+          router.push(`/posts/detail?id=${created.id}`);
+        } else fetchPosts(selectedRegion, activeTab, searchQuery, 1);
       } else {
         setSubmitError(await readApiError(res, "게시물을 등록하지 못했습니다. 입력 내용을 확인해주세요."));
       }
@@ -345,12 +352,9 @@ export default function PostsPage() {
               </div>
 
               {postType === "ISSUE" && !(isAdmin && isNotice) && <>
-                <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />
-                <details className="issue-optional"><summary>건의 초안 미리보기</summary>
-                  <p>입력한 내용으로 미리 보는 초안이에요. 게시물 등록 후에도 이웃과 함께 보완할 수 있어요.</p>
-                  <dl className="issue-brief"><div><dt>제목</dt><dd>{title || "제목을 적어 주세요."}</dd></div><div><dt>발생 장소·확인일</dt><dd>{issueBrief.location || "장소 미입력"} · {issueBrief.observed_on || "날짜 미입력"}</dd></div><div><dt>문제 상황</dt><dd>{content || "겪은 불편을 적어 주세요."}</dd></div><div><dt>요청할 변화</dt><dd>{issueBrief.desired_change || "아직 정하지 않았어요. 등록 후 함께 논의할 수 있어요."}</dd></div></dl>
-                </details>
-                <div className="issue-callout"><strong>생활 의견으로 공개돼요</strong><p>등록하면 이웃이 의견을 보탤 수 있어요. 용인시에 자동 접수되지 않으며, 연락처 등 개인정보는 적지 말아 주세요.</p></div>
+                <label className="issue-brief-toggle"><input type="checkbox" checked={includeBrief} onChange={event => setIncludeBrief(event.target.checked)} />장소·날짜 미리 입력 (선택)</label>
+                {includeBrief && <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />}
+                <div className="issue-callout"><strong>생활 의견으로 공개됩니다</strong><p>등록 후 ‘제출 준비’에서 이 글로 초안을 만들 수 있습니다. 빠진 내용만 추가로 묻습니다. 용인시에 자동 접수되지 않으니 개인정보는 제외해 주세요.</p></div>
               </>}
 
               <div className="post-upload">

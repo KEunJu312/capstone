@@ -2,6 +2,8 @@ import "./globals.css";
 import { connection } from "next/server";
 import Navbar from "./components/Navbar";
 import { ToastProvider } from './components/ToastContext'; 
+import { DragonProvider } from "./components/DragonProvider";
+import FloatingDragon from "./components/FloatingDragon";
 
 export const metadata = {
   title: '모여용',
@@ -14,10 +16,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ko">
       <body>
         <ToastProvider>
+        <DragonProvider>
           <Navbar /> 
           <main>
             {children}
           </main>
+          <FloatingDragon />
+        </DragonProvider>
         </ToastProvider>
       </body>
     </html>

@@ -209,12 +209,36 @@ def test_future_date_returns_safe_field_error_without_creating_post(client, user
     assert db_session.query(models.Post).filter_by(title="미래 날짜 거부").count() == 0
 
 
-def test_new_issue_requires_brief_but_existing_issue_can_be_completed(client, scenario):
+def test_new_issue_can_start_from_prose_and_existing_issue_can_be_completed(client, scenario, db_session):
     owner, _, _, path = scenario
     response = client.post("/posts", headers=headers(owner), json={"title": "새 문제", "content": "상황", "post_type": "ISSUE"})
-    assert response.status_code == 422 and response.json()["detail"][0]["type"] == "issue_brief_required"
+    assert response.status_code == 200
+    assert db_session.get(models.IssueBrief, response.json()["id"]) is None
     saved = client.put(path + "/brief", headers=headers(owner), json={"location": "공원", "observed_on": "2026-01-01", "revision": 0})
     assert saved.status_code == 200 and saved.json()["desired_change"] == ""
+
+
+@pytest.mark.parametrize("post_type,notice,brief", [
+    ("ISSUE", False, {"location": "공원"}),
+    ("ISSUE", False, {"location": " ", "observed_on": "2026-01-01"}),
+    ("GENERAL", False, {"location": "공원", "observed_on": "2026-01-01"}),
+    ("ISSUE", True, {"location": "공원", "observed_on": "2026-01-01"}),
+])
+def test_optional_brief_still_rejects_incomplete_or_wrong_category(client, user_factory, db_session, post_type, notice, brief):
+    owner = user_factory()
+    result = client.post("/posts", headers=headers(owner), json={"title": "문제 정보 검증", "content": "검증", "post_type": post_type, "is_notice": notice, "issue_brief": brief})
+    assert result.status_code == 422
+    assert db_session.query(models.Post).filter_by(title="문제 정보 검증").count() == 0
+
+
+def test_issue_with_image_can_start_without_structured_brief(client, user_factory, db_session, tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    monkeypatch.chdir(tmp_path)
+    image = io.BytesIO(); Image.new("RGB", (2, 2)).save(image, "PNG")
+    result = client.post("/posts/with-image", headers=headers(user_factory()), data={"title": "정책 제안", "content": "제도 개선", "post_type": "ISSUE"}, files={"file": ("test.png", image.getvalue(), "image/png")})
+    assert result.status_code == 200 and result.json()["image_url"]
+    assert db_session.get(models.IssueBrief, result.json()["id"]) is None
 
 
 def test_brief_update_future_date_is_identified(client, scenario):
