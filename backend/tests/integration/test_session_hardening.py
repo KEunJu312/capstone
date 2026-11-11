@@ -73,6 +73,27 @@ def test_budget_is_shared_by_instances_and_expires(db_session):
     consume_budget(db_session, 'test', 'user', 1, 60)
 
 
+@pytest.mark.parametrize('admin', [False, True])
+def test_login_renews_day_old_counter_with_production_autoflush_disabled(client, user_factory, db_session, admin):
+    from app.account_flows import digest
+    user = user_factory(is_admin=admin)
+    key = digest('login-ip:testclient')
+    db_session.add(SecurityWindow(key=key, count=100, expires_at=datetime.utcnow()-timedelta(days=2)))
+    db_session.add(SecurityWindow(key=digest('unused-expired'), count=3, expires_at=datetime.utcnow()-timedelta(days=3)))
+    db_session.add(SecurityWindow(key=digest('active-other'), count=7, expires_at=datetime.utcnow()+timedelta(minutes=10)))
+    db_session.commit()
+    db_session.autoflush = False
+    response = client.post('/auth/login', json={'email':user.email,'password':'Test-password-123!'})
+    assert response.status_code == 200
+    db_session.expire_all()
+    renewed = db_session.get(SecurityWindow, key)
+    assert renewed.count == 1 and renewed.expires_at > datetime.utcnow()
+    assert db_session.get(SecurityWindow, digest('unused-expired')) is None
+    assert db_session.get(SecurityWindow, digest('active-other')).count == 7
+    me = client.get('/users/me', headers={'Authorization':'Bearer '+response.json()['access_token']})
+    assert me.status_code == 200 and me.json()['is_admin'] is admin
+
+
 def test_residence_replay_rejected_before_provider_and_cross_region_reads_preserved(client, user_factory, monkeypatch):
     from app.routers import regions
     user = user_factory()
@@ -144,4 +165,36 @@ def test_budget_serializes_concurrent_workers():
     finally:
         with Session(engine) as db:
             db.query(SecurityWindow).filter_by(key=digest('parallel-test:'+identity)).delete()
+            db.commit()
+
+
+def test_budget_cleanup_skips_another_requests_locked_expired_counter():
+    from concurrent.futures import ThreadPoolExecutor
+    from uuid import uuid4
+    from sqlalchemy.orm import Session
+    from app.database import engine
+    from app.account_flows import digest
+    identity = uuid4().hex
+    keys = [digest('cleanup-test:'+identity+suffix) for suffix in ('-locked', '-other')]
+    with Session(engine) as db:
+        db.add(SecurityWindow(key=keys[0], count=10, expires_at=datetime.utcnow()-timedelta(days=2)))
+        db.commit()
+    def other_request():
+        with Session(engine, autoflush=False) as db:
+            consume_budget(db, 'cleanup-test', identity+'-other', 10, 60)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as workers:
+            with Session(engine, autoflush=False) as db:
+                locked = db.get(SecurityWindow, keys[0], with_for_update=True)
+                try:
+                    workers.submit(other_request).result(timeout=5)
+                    assert locked.count == 10
+                    consume_budget(db, 'cleanup-test', identity+'-locked', 10, 60)
+                    db.expire_all()
+                    assert db.get(SecurityWindow, keys[0]).count == 1
+                finally:
+                    db.rollback()
+    finally:
+        with Session(engine) as db:
+            db.query(SecurityWindow).filter(SecurityWindow.key.in_(keys)).delete(synchronize_session=False)
             db.commit()

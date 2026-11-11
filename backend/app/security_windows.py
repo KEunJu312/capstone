@@ -2,7 +2,7 @@
 import os
 from datetime import datetime, timedelta
 from fastapi import HTTPException
-from sqlalchemy import text
+from sqlalchemy import select, text
 from app.account_flows import digest
 from app.models import SecurityWindow
 
@@ -15,7 +15,7 @@ def consume_budget(db, namespace, identity, limit, seconds):
     elif os.getenv("APP_ENV") == "production":
         raise HTTPException(503, "보안 요청 제한 저장소를 확인해 주세요.")
     now = datetime.utcnow()
-    row = db.get(SecurityWindow, key)
+    row = db.get(SecurityWindow, key, with_for_update=True)
     if row is None:
         row = SecurityWindow(key=key, count=0, expires_at=now + timedelta(seconds=seconds))
         db.add(row)
@@ -26,5 +26,8 @@ def consume_budget(db, namespace, identity, limit, seconds):
         db.rollback()
         raise HTTPException(429, "요청이 많거나 이미 처리한 요청입니다. 잠시 후 다시 시도해 주세요.", headers={"Retry-After": str(retry)})
     row.count += 1
-    db.query(SecurityWindow).filter(SecurityWindow.expires_at < now - timedelta(days=1)).delete(synchronize_session=False)
+    # Persist a renewed expiry before cleanup; production sessions disable autoflush.
+    db.flush()
+    expired = select(SecurityWindow.key).where(SecurityWindow.expires_at < now - timedelta(days=1)).with_for_update(skip_locked=True)
+    db.query(SecurityWindow).filter(SecurityWindow.key.in_(expired)).delete(synchronize_session=False)
     db.commit()
