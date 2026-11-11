@@ -1,0 +1,7 @@
+{
+  "scope": "one temporary request counter",
+  "ordinary_user_records_changed": false,
+  "renewed_old_counter": true,
+  "active_limit_preserved": true,
+  "remaining_test_counters": 0
+}

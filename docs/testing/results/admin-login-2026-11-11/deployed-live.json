@@ -1,0 +1,15 @@
+{
+  "target": "https://moyeoyong.me",
+  "mockedResponses": false,
+  "account": "existing regional test resident",
+  "started": "2026-11-11T09:34:25.722Z",
+  "loginStatus": 200,
+  "profile": {
+    "status": 200,
+    "admin": false
+  },
+  "reloadStatus": 200,
+  "pageErrors": [],
+  "status": "passed",
+  "finished": "2026-11-11T09:34:33.329Z"
+}

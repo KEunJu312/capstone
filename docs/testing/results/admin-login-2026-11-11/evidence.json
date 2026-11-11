@@ -42,10 +42,23 @@
       "auth/residence/proposal callers"
     ]
   },
-  "deployment": "pending",
+  "deployment": {
+    "id": 42994854082,
+    "head_sha": "811f3736bbdb7b00686112331e7c5f871b7bf947",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/KEunJu312/capstone/actions/runs/42994854082",
+    "updated_at": "2026-11-11T09:33:35Z"
+  },
   "limits": [
-    "Production existing regional test credentials verified; existing administrator password unavailable for re-entry.",
-    "No OAuth, physical device or long duration load verification."
+    "Production existing regional resident credentials verified; administrator password login was not re-entered. Both administrator and ordinary login paths passed isolated regression tests.",
+    "No external OAuth, physical device or long duration load verification."
   ],
-  "ui_changed": false
+  "ui_changed": false,
+  "production_validation": {
+    "runtime": "runtime.json",
+    "counter_regression": "runtime-counter.json",
+    "browser_login": "deployed-live.json",
+    "resident_data_changed": false
+  }
 }

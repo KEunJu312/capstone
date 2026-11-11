@@ -1,0 +1,40 @@
+{
+  "read_only": true,
+  "containers": [
+    {
+      "name": "frontend",
+      "running": true,
+      "health": null,
+      "revision": "811f3736bbdb7b00686112331e7c5f871b7bf947"
+    },
+    {
+      "name": "backend",
+      "running": true,
+      "health": "healthy",
+      "revision": "811f3736bbdb7b00686112331e7c5f871b7bf947"
+    },
+    {
+      "name": "worker",
+      "running": true,
+      "health": "healthy",
+      "revision": "811f3736bbdb7b00686112331e7c5f871b7bf947"
+    },
+    {
+      "name": "db",
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "moyeoyong-proxy",
+      "running": true,
+      "health": null
+    }
+  ],
+  "http": {
+    "https://moyeoyong.me/": 200,
+    "https://moyeoyong.me/posts?tab=ISSUE": 200,
+    "https://api.moyeoyong.me/health/live": 200,
+    "https://api.moyeoyong.me/health/ready": 200
+  },
+  "free_bytes": 2405650432
+}
