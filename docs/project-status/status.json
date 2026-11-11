@@ -1,6 +1,6 @@
 {
-  "reviewed_at": "2026-11-10",
-  "reviewed_commit": "c38a14a09bf528c63f5921e64e349dacbee4d0fa",
+  "reviewed_at": "2026-11-11",
+  "reviewed_commit": "09df86355299fa39760c971d130f385b2f0dec55",
   "tasks": [
     {
       "id": "ACC-01",
@@ -34,6 +34,17 @@
       "criterion": "사진 변경과 탈퇴 시 연결 데이터 처리",
       "evidence": "backend/app/routers/account.py",
       "next": "운영 쓰기 시나리오의 최신 근거 연결"
+    },
+    {
+      "id": "ACC-04",
+      "area": "계정",
+      "title": "만료된 로그인 제한 카운터 갱신·정리",
+      "code": "완료",
+      "test": "확인",
+      "deploy": "긴급복구·수정배포 대기",
+      "criterion": "하루 이상 만료 후 관리자·일반 로그인200; 유효 제한 유지; 잠긴 행 정리 제외",
+      "evidence": "docs/testing/results/admin-login-2026-11-11/evidence.json",
+      "next": "재발 방지 코드 자동배포·운영 확인"
     },
     {
       "id": "POST-01",
@@ -366,6 +377,6 @@
       "next": "현재 완료 기능으로 소개하지 않기"
     }
   ],
-  "note": "운영 확인은 해당 항목을 c38a14a 배포에서 확인한 기록이다. 기록 있음은 이전 저장소 근거, 포함 확인은 리비전에 포함된 상태이며 실시간 서버 감시는 아니다. 다른 영역의 미확인 상태는 유지했다.",
-  "reviewed_fingerprint": "b0426190b0fc4ccb940945f6cd73b9b831a67c78d16ada3085bd11d801f86bba"
+  "note": "ACC-04는11월11일 긴급복구·회귀 결과이며 코드 배포는 별도 기록한다. 다른 운영 확인 항목은 이전 배포 근거를 유지하며 실시간 상태가 아니다.",
+  "reviewed_fingerprint": "05b6f0fa62a800cab4164d986db99e83a27f44b3586fa156b5c468947c056518"
 }
