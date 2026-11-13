@@ -1,6 +1,6 @@
 {
-  "reviewed_at": "2026-11-11",
-  "reviewed_commit": "811f3736bbdb7b00686112331e7c5f871b7bf947",
+  "reviewed_at": "2026-11-13",
+  "reviewed_commit": "3761c3c3882077a8988d16c493b481ba4a34b5ba",
   "tasks": [
     {
       "id": "ACC-01",
@@ -96,10 +96,10 @@
       "title": "Gemini 초안·부족한 정보 질문",
       "code": "완료",
       "test": "확인",
-      "deploy": "운영 확인",
+      "deploy": "확인 필요",
       "criterion": "원문과 답변만 제출문에 사용; 실제 Gemini 질문·초안 확인",
-      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
-      "next": "원문 자체의 사실 여부·과거 저장 문안은 사용자 확인"
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "실제 Gemini 3개 시나리오 확인. Google 계정의 결제 등급은 별도 확인 필요."
     },
     {
       "id": "ISS-03",
@@ -107,10 +107,10 @@
       "title": "문안 읽기·수정·복사·공식 서식",
       "code": "완료",
       "test": "확인",
-      "deploy": "운영 확인",
+      "deploy": "확인 필요",
       "criterion": "읽기 우선, 수정·복사 실패 시 입력 보존",
-      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
-      "next": "기관 로그인 후 실제 입력 제한 확인"
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "정보 확인·초안 검토·접수처 이동을 구분. 320/390/1280px 및 글자200% 확인."
     },
     {
       "id": "ISS-04",
@@ -143,7 +143,7 @@
       "deploy": "해당 없음",
       "criterion": "출처 URL·확인 시각·인용 문장 제공",
       "evidence": "docs/개발변경이력.md",
-      "next": "요금·출처 정책 결정 후 별도 승인"
+      "next": "무료 모델의 Google Search grounding은 지원되지 않는다. 외부 검색 도구와 출처 검증은 미구현."
     },
     {
       "id": "VOL-01",
@@ -214,24 +214,24 @@
     {
       "id": "BRAND-01",
       "area": "브랜드",
-      "title": "공통 브랜드 아이콘 11종",
+      "title": "Astryx 테마·Lucide 공통 아이콘 16종",
       "code": "완료",
       "test": "확인",
-      "deploy": "기록 있음",
+      "deploy": "확인 필요",
       "criterion": "새 아이콘 표시; 버튼 이름·클릭 동작 유지",
-      "evidence": "docs/개발변경이력.md",
-      "next": "실물 모바일의 작은 아이콘 구분 확인"
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "브랜드 용·글자 이미지와 성장 펫은 보존했다."
     },
     {
       "id": "BRAND-02",
       "area": "브랜드",
-      "title": "알림 보관함 제목 아이콘",
+      "title": "알림·쪽지·메뉴 제목 정렬",
       "code": "완료",
       "test": "확인",
-      "deploy": "포함 확인",
+      "deploy": "확인 필요",
       "criterion": "ServiceTitle alert로 변경; 19개 회귀 통과",
-      "evidence": "frontend/app/notifications/page.tsx",
-      "next": "운영 제목 화면을 직접 재확인"
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "공통 선형 아이콘과 제목 중심 정렬 적용."
     },
     {
       "id": "BRAND-03",
@@ -316,9 +316,9 @@
       "title": "GitHub Actions 검사·패키징·EC2 배포",
       "code": "완료",
       "test": "확인",
-      "deploy": "운영 확인",
+      "deploy": "확인 필요",
       "criterion": "backend/frontend/package/deploy 성공",
-      "evidence": "docs/testing/results/grounded-draft-2026-11-10/evidence.json",
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
       "next": "실행 링크·리비전 일치 매 배포 기록"
     },
     {
@@ -375,8 +375,105 @@
       "criterion": "기관 계약·본인인증·결제 정책 확보",
       "evidence": "docs/개발변경이력.md",
       "next": "현재 완료 기능으로 소개하지 않기"
+    },
+    {
+      "id": "UI-01",
+      "area": "화면",
+      "title": "Astryx 기반 전역 테마·버튼·입력·반응형 정렬",
+      "code": "완료",
+      "test": "확인",
+      "deploy": "확인 필요",
+      "criterion": "공통 테마·97개 버튼·25개 화면·게시판과 제안서 회귀",
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "실물 기기와 주민 사용성 확인은 별도 필요"
+    },
+    {
+      "id": "SEC-04",
+      "area": "보안",
+      "title": "CVE 검사·의존성 갱신·이미지 배포 차단",
+      "code": "완료",
+      "test": "부분 확인",
+      "deploy": "확인 필요",
+      "criterion": "npm·pip-audit·Trivy 검사와 보고서 보관; 수정 가능한 높은 위험도는 배포 차단",
+      "evidence": "docs/testing/results/astryx-2026-11-13/evidence.json",
+      "next": "수정판 없는 Debian·deepmerge 위험 추적. 호스트 OS와 운영 Caddy/DB 실제 버전 재점검 필요"
     }
   ],
-  "note": "ACC-04는11월11일 배포811f373과 실제 운영 로그인·만료 카운터 검증 근거로 갱신했다. 다른 운영 항목은 기존 확인 근거를 유지하며 실시간 상태가 아니다.",
-  "reviewed_fingerprint": "05b6f0fa62a800cab4164d986db99e83a27f44b3586fa156b5c468947c056518"
+  "note": "11월13일 코드·검증 근거 기준이다. 이번 변경의 운영 반영은 별도 표시한다. 이전 검증은 해당 근거의 날짜를 따른다.",
+  "reviewed_fingerprint": "0515cf90d7e81464fe72657aee5ad90d89c0339873afaca433541ebac1339f0d",
+  "recent": [
+    "Astryx 0.7.15 테마와 공통 버튼 적용. 기존 로고·마스코트·업무 기능 유지.",
+    "제출 준비 버튼을 위로 배치하고 정보 확인 → 초안 검토 → 접수처 이동으로 정리.",
+    "Jest 380건·운영 Docker 화면 회귀11건 통과. 25개 URL × 2개 크기 = 50회 화면 점검.",
+    "실제 Gemini 3개 시나리오 통과. 무료 사용 가능 모델이며 계정의 실제 결제 등급은 API 키만으로 확인 불가.",
+    "보안 검사와 의존성 갱신 자동화. 패치가 없는 취약점은 별도 공개하고 계속 추적.",
+    "이번 변경은 운영 반영 전이다."
+  ],
+  "feedback": [
+    {
+      "title": "큰 상단·적은 게시물 노출",
+      "status": "반영",
+      "detail": "좁은 상단과 게시판 밀도 유지, 뉴스 탭 높이 차이 수정, 넓은 화면의 지역 선택 유지."
+    },
+    {
+      "title": "글쓰기 진입이 불명확",
+      "status": "반영",
+      "detail": "기존 명시적 글쓰기 버튼 유지. 생활 의견의 선택 입력 범위를 장소·날짜·요청 사항으로 명확히 표시."
+    },
+    {
+      "title": "디자인 시스템 통일",
+      "status": "이번에 반영",
+      "detail": "Astryx 테마·버튼과 Lucide 아이콘, 간격·정렬·포커스·44px 조작 영역. 기본 입력은 기존 폼 동작을 보존하며 테마 적용."
+    },
+    {
+      "title": "사용자 선택과 입력 최소화",
+      "status": "반영",
+      "detail": "글 내용으로 유형을 추천하고 부족한 정보만 질문. 수정·공동 검토·서식은 필요한 때 펼침."
+    },
+    {
+      "title": "공식 제출용 초안·접수처",
+      "status": "반영",
+      "detail": "UTF-8 문안 복사, 시민제안 HWP 원본, 민원·시민제안 접수처. 최종 본인인증과 제출은 공식 사이트에서 직접 진행."
+    },
+    {
+      "title": "AI가 근거 없는 사실을 추가",
+      "status": "반영",
+      "detail": "문안은 원문·답변·고정 서식으로 구성. Gemini는 부족한 정보와 유형 판단을 돕고 확인되지 않은 사실은 생성 문안에 넣지 않음."
+    },
+    {
+      "title": "외부 검색을 결합한 AI",
+      "status": "미구현",
+      "detail": "현재 Gemini 무료 모델의 Search grounding은 지원되지 않음. 공공기관 고정 공식 링크는 제공하며 실시간 외부 검색은 추가하지 않음."
+    },
+    {
+      "title": "24시간 뉴스·증분 적재·삭제",
+      "status": "기존 구현 확인",
+      "detail": "최근24시간·직전 성공 이후 뉴스 수집, 중복 제외, 오전8시 노출, 만료 뉴스 반응 집계 후 정리. 별도 워커에서 처리."
+    },
+    {
+      "title": "CVE 점검과 패치",
+      "status": "자동화 구현·위험 남음",
+      "detail": "npm/pip-audit와 배포 이미지 Trivy, 주간 검사·Dependabot. 패치 가능한 높은 위험도는 배포 차단. 수정판 없는 항목과 호스트 OS는 남은 작업에 표시."
+    },
+    {
+      "title": "기관 자동 제출·지역화폐 결제",
+      "status": "외부 조건 필요",
+      "detail": "기관 접수 API·본인인증·결제 계약이 필요. 현재 포인트는 서비스 내부 보상이며 지역화폐로 표현하지 않음."
+    },
+    {
+      "title": "나만의 마스코트 AI 생성",
+      "status": "미구현",
+      "detail": "기존 성장 단계·걷기·숨김·이동·알림 펫은 구현. 사용자별 실시간 이미지 생성과 품질 심사는 별도 과제."
+    },
+    {
+      "title": "전연령 실제 사용성 검증",
+      "status": "부분 확인",
+      "detail": "PC·모바일 화면 크기·키보드·글자 확대 자동 검사. 실제 주민·실물 기기·스크린리더 평가는 미실행."
+    },
+    {
+      "title": "구조·체크리스트 시각화",
+      "status": "반영",
+      "detail": "이 HTML에 기능·구조·흐름·근거·남은 작업 수록. 수정 후 코드 지문과 HTML 일치 검사."
+    }
+  ]
 }
