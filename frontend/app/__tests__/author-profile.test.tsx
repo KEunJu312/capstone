@@ -11,7 +11,7 @@ it("사진과 닉네임을 표시하고 이미지 실패 시 모여용 기본 �
   expect(image).toHaveAttribute('width','40');
   fireEvent.error(image);
   expect(screen.queryByRole('img', {name:'프로필 사진'})).not.toBeInTheDocument();
-  expect(group.querySelector('svg.ui-icon')).toHaveAttribute('aria-hidden', 'true');
+  expect(group.querySelector('.ui-icon-brand')).toHaveAttribute('aria-hidden', 'true');
   rerender(<AuthorProfile nickname="프로필이웃" photo={"/uploads/profile_"+"b".repeat(32)+".jpg"} />);
   expect(screen.getByRole('img',{name:'프로필 사진'})).toBeInTheDocument();
 });
@@ -21,5 +21,5 @@ it.each([null, 'https://other.example/profile.png', '/uploads/missions/private.p
   const group=screen.getByRole('group',{name:'주최자'});
   expect(group).toHaveTextContent('동네 이웃');
   expect(screen.queryByRole('img', {name:'프로필 사진'})).not.toBeInTheDocument();
-  expect(group.querySelector('svg.ui-icon')).toHaveAttribute('aria-hidden', 'true');
+  expect(group.querySelector('.ui-icon-brand')).toHaveAttribute('aria-hidden', 'true');
 });

@@ -39,9 +39,82 @@ for (const width of [390, 1366]) {
       await page.waitForLoadState("networkidle");
       expect(errors, route).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
-      expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--color-accent").trim()), route).toBe("#0866ff");
+      expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--color-accent").trim()), route).toBe("#2464c8");
       expect(await page.locator("img").evaluateAll(images => images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth === 0).map(image => image.getAttribute("alt"))), route).toEqual([]);
+      if (route === "/") {
+        const header = (await page.locator('.site-header-home').boundingBox())!;
+        const brand = (await page.locator('.nav-brand').boundingBox())!;
+        const account = (await page.locator('.nav-account').boundingBox())!;
+        const search = (await page.locator('.nav-search').boundingBox())!;
+        expect(Math.abs(brand.y + brand.height / 2 - account.y - account.height / 2)).toBeLessThanOrEqual(1);
+        if (width > 600) expect(Math.abs(brand.y + brand.height / 2 - search.y - search.height / 2)).toBeLessThanOrEqual(1);
+        expect(Math.abs(Math.min(brand.y, search.y) - header.y - (header.y + header.height - Math.max(brand.y + brand.height, search.y + search.height) - 1))).toBeLessThanOrEqual(1);
+        await expect(page.locator('.home-welcome-mascot')).toBeVisible();
+      }
+      if (route === "/posts" || route === "/volunteers") await expect(page.locator('.mascot-empty img')).toBeVisible();
       await page.screenshot({ path: info.outputPath(`surface-${index}-${width}.png`), fullPage: true });
     }
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`brand images and readable info/error/success feedback ${width}px (synthetic API)`, async ({ page, baseURL }, info) => {
+    if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
+    await page.setViewportSize({ width, height: 900 });
+    let attempts = 0;
+    await page.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
+      const path = url.pathname.replace("/api-fixture", "");
+      const headers = { "Access-Control-Allow-Origin": baseURL, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type,x-browser-session,authorization", "Access-Control-Allow-Methods": "GET,POST,OPTIONS" };
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+      if (path === "/auth/login") return ++attempts === 1
+        ? route.fulfill({ status: 401, json: { message: "이메일 또는 비밀번호를 확인해 주세요." }, headers })
+        : route.fulfill({ json: { access_token: "synthetic-session-marker" }, headers });
+      const fixtures: Record<string, unknown> = {
+        "/users/me": { id: 7, nickname: "화면 점검", is_admin: false, region_id: 1, total_point: 100 },
+        "/regions": [{ id: 1, name: "경기도 용인시 기흥구" }],
+        "/community/dragon-status": { current_dragon_point: 20 },
+        "/missions/daily": { mission: null, verification: null },
+        "/posts": { items: [], total_pages: 1 }, "/volunteers": { items: [], total_pages: 1 },
+        "/messages/unread-count": { unread_count: 0 },
+      };
+      return route.fulfill({ json: fixtures[path] ?? [], headers });
+    });
+    async function readable(tone: string, message: string) {
+      const toast = page.locator(`.ui-snackbar.feedback-${tone}`);
+      await expect(toast).toContainText(message);
+      await toast.hover();
+      const ratio = await toast.evaluate(element => {
+        const luminance = (color: string) => {
+          const channels = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+          return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+        };
+        const text = luminance(getComputedStyle(element.querySelector('p')!).color);
+        const background = luminance(getComputedStyle(element).backgroundColor);
+        return (Math.max(text, background) + .05) / (Math.min(text, background) + .05);
+      });
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+      const close = toast.getByRole("button", { name: "알림 닫기" });
+      const bounds = (await close.boundingBox())!;
+      expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`feedback-${tone}-${width}.png`) });
+      await close.click();
+    }
+    await page.goto('/missions');
+    await readable('info', '로그인이 필요한 서비스입니다.');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.getByPlaceholder('이메일 주소').fill('layout@example.test');
+    await page.getByPlaceholder('비밀번호', { exact: true }).fill('Synthetic-password-1!');
+    await page.getByRole('button', { name: '로그인', exact: true }).click();
+    await readable('error', '이메일 또는 비밀번호를 확인해 주세요.');
+    await page.getByRole('button', { name: '로그인', exact: true }).click();
+    await readable('success', '로그인되었습니다.');
+    await page.goto('/posts');
+    const image = page.locator('h1 .ui-icon-brand img');
+    await expect(image).toHaveAttribute('src', /icons.*moyeoyong.*issue/);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => Array.from(document.fonts).some(font => font.status === 'loaded'))).toBe(true);
   });
 }

@@ -4,6 +4,7 @@ import LocalNews from "./components/LocalNews";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import PostPreview from "./components/PostPreview";
 import ServiceIcon from "./components/ServiceIcon";
 import { shortRegion } from "./lib/region";
@@ -138,6 +139,7 @@ export default function HomePage() {
   <div className="home-blue">
     <div className="home-shell">
       <div className="home-intro">
+        <Image className="home-welcome-mascot" src="/mascot/wave.webp" alt="" width={64} height={64} sizes="64px" />
         <h1>우리 동네, 모여용</h1>
         <span className="home-badge">{regionName}</span>
       </div>

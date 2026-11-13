@@ -6,6 +6,8 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { useEffect, useRef, useState } from "react";
 import { accountRequest } from "../lib/api";
 import IssueSubmissionDraft, { type SubmissionDraft, type SubmissionDestination } from "./IssueSubmissionDraft";
+import Image from "next/image";
+import Callout from "./Callout";
 
 type Answer = { field: "location" | "observed_on" | "request"; answer: string };
 type Result = { fingerprint: string; mode: "ai" | "basic"; notice: string;
@@ -50,8 +52,8 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
   }
 
   return <div className="proposal-assistant" aria-label="제출 초안 작성 도우미" aria-busy={pending}>
-    <ol className="proposal-progress" aria-label="초안 준비 단계">{["정보 확인", "초안 검토", "접수처 이동"].map((label, index) => <li key={label} aria-current={index === (prepared ? 2 : result?.draft ? 1 : 0) ? "step" : undefined}>{label}</li>)}</ol>
-    {!result && <div className="proposal-intro"><h3>이 글을 용인시에 전달해 보세요</h3><p>작성한 글로 초안을 만들고, 빠진 내용만 물어봅니다.</p>
+    <ol className="proposal-progress" aria-label="초안 준비 단계">{["정보 확인", "초안 검토", "접수처 이동"].map((label, index) => <li key={label} aria-current={index === (prepared ? 2 : result?.draft ? 1 : 0) ? "step" : undefined}><span className="proposal-step-number" aria-hidden="true">{index + 1}</span>{label}</li>)}</ol>
+    {!result && <div className="proposal-intro"><div className="proposal-intro-heading"><Image className="proposal-guide-mascot" src="/mascot/proposal.webp" alt="" width={88} height={88} sizes="88px" /><div><h3>내 의견을 용인시에 전달하기</h3><p>이 글로 제출 문안을 만듭니다. 부족한 정보만 답하면 됩니다.</p></div></div>
       {available ? <p className="ui-description">글과 답변은 Google Gemini로 전달됩니다. 개인정보는 제외하세요.</p>
         : <p className="ui-description">입력한 내용을 기본 서식으로 정리합니다.</p>}
       <ActionButton isDisabled={pending} isLoading={pending} onClick={() => void generate()} type="button" variant="primary" label="제출 초안 만들기" />
@@ -64,13 +66,14 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
     </details>}
     {stale && <p role="status">원문이 바뀌었습니다. 아래 입력을 보관한 뒤 ‘답변·다시 작성’에서 다시 시작하세요.</p>}
     {result?.question && <form className="proposal-question" onSubmit={event => { event.preventDefault(); if (answer.trim()) void generate(); }}>
-      <TextArea label={result.question.text} description="작성한 글에 없는 정보입니다. 모르면 건너뛰어도 됩니다." ref={answerInput} rows={3} maxLength={2000} value={answer} isDisabled={pending || stale} onChange={value => setAnswer(value)} />
+      <p className="question-caption">{labels[result.question.field]}만 더 확인할게요</p>
+      <TextArea label={result.question.text} description="원문에서 확인하지 못한 정보입니다. 모르면 건너뛸 수 있습니다." ref={answerInput} rows={3} maxLength={2000} value={answer} isDisabled={pending || stale} onChange={value => setAnswer(value)} />
       <div className="issue-actions"><ActionButton className="ui-button ui-button-primary" isDisabled={pending || stale || !answer.trim()} type="submit" variant="primary" label="계속" />
         <button type="button" className="account-text-link" disabled={pending || stale} onClick={() => void generate(true)}>지금 내용으로 초안 만들기</button></div>
     </form>}
     {pending && result && <p role="status">내용을 정리하고 있습니다…</p>}
-    {error && <p role="alert">{error}</p>}
-    {result?.mode === "basic" && <p className="ui-description" role="status">{result.notice}</p>}
+    {error && <Callout tone="error">{error}</Callout>}
+    {result?.mode === "basic" && <Callout tone="info">{result.notice}</Callout>}
     {result?.draft && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={result.fingerprint} initial={result.draft} stale={stale} onEdit={() => setDirty(true)} sourceMode="assistant" destination={result.destination} onRecordSubmission={onRecordSubmission} onPrepared={setPrepared} />}
     {result && !restart && <details><summary>답변·다시 작성</summary>
       {answers.length > 0 && <dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl>}

@@ -4,6 +4,7 @@ import ActionButton from "@/app/components/ActionButton";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { accountRequest } from "../lib/api";
+import Callout from "./Callout";
 
 export type SubmissionDraft = { title: string; body: string; request_is_default: boolean };
 export type SubmissionDestination = { kind: "complaint" | "proposal"; title: string; url: string; reason: string;
@@ -63,11 +64,11 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
     <div className="submission-preview-heading"><h3 ref={previewHeading} tabIndex={-1}>전달할 내용을 확인하세요</h3>
       <button type="button" className="account-text-link" disabled={pending || (editing && !valid)} aria-expanded={editing} aria-controls={`${fieldId}-editor`} onClick={() => setEditing(value => !value)}>{editing ? "수정 마치기" : "내용 수정"}</button>
     </div>
-    {!editing && <article className="submission-preview" aria-label="초안 미리보기"><h5>{title}</h5><p>{body}</p></article>}
+    {!editing && <article className="submission-preview" aria-label="초안 미리보기"><span className="submission-kind">{destination?.kind === "proposal" ? "시민제안" : "일반 민원"} · 제출 초안</span><h5>{title}</h5><p>{body}</p></article>}
     <div id={`${fieldId}-editor`} hidden={!editing}>
     <fieldset disabled={pending} className="account-form">
-      <div className="submission-field"><label htmlFor={`${fieldId}-title`}>제출 제목</label><input id={`${fieldId}-title`} value={title} onChange={e => { setTitle(e.target.value); edited(); }} /></div>
-      <div className="submission-field"><label htmlFor={`${fieldId}-body`}>제출 본문</label><textarea id={`${fieldId}-body`} ref={bodyInput} rows={8} value={body} onChange={e => { setBody(e.target.value); edited(); }} /></div>
+      <div className="submission-field"><label htmlFor={`${fieldId}-title`}>제출 제목</label><input id={`${fieldId}-title`} aria-describedby={`${fieldId}-title-count`} value={title} onChange={e => { setTitle(e.target.value); edited(); }} /><small id={`${fieldId}-title-count`}>{title.length.toLocaleString()} / 200자</small></div>
+      <div className="submission-field"><label htmlFor={`${fieldId}-body`}>제출 본문</label><textarea id={`${fieldId}-body`} aria-describedby={`${fieldId}-body-count`} ref={bodyInput} rows={10} value={body} onChange={e => { setBody(e.target.value); edited(); }} /><small id={`${fieldId}-body-count`}>{body.length.toLocaleString()} / 20,000자</small></div>
       {!valid && <p role="alert">제목은 1~200자, 본문은 1~20,000자로 입력해 주세요.</p>}
     </fieldset>
     </div>
@@ -76,11 +77,15 @@ export default function IssueSubmissionDraft({ postId, fingerprint, initial, sta
     <p className="ui-description">사실관계와 요청 내용을 확인하고, 불필요한 개인정보는 지워 주세요.</p>
     <div className="issue-actions"><ActionButton type="button" className="ui-button ui-button-primary" isDisabled={pending || !valid || stale} onClick={() => void exportText("prepare")} variant="primary" label={pending ? "확인 중…" : "확인하고 접수처 보기"} /></div>
     </>}
-    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {error && <Callout tone="error">{error}</Callout>}{notice && <Callout tone="success">{notice}</Callout>}
     {ready && <div className="submission-destination">
       <h3 ref={destinationHeading} tabIndex={-1}>{destination?.kind === "proposal" ? "접수처는 용인시 시민제안입니다" : "접수처는 국민신문고입니다"}</h3>
       {stale && <p role="alert">원문이 바뀌었습니다. 초안을 다시 작성해 주세요.</p>}
-      <p>접수 화면을 열고, 제목과 본문을 하나씩 복사해 각 칸에 붙여넣습니다.</p>
+      <ol className="submission-handoff" aria-label="공식 접수 방법">
+        <li><span><strong>제목과 본문 복사</strong><br />아래 버튼으로 각각 복사합니다.</span></li>
+        <li><span><strong>공식 접수 화면에서 붙여넣기</strong><br />본인인증 후 내용을 옮기고 필요한 사진을 첨부합니다.</span></li>
+        <li><span><strong>제출 후 접수번호 보관</strong><br />모여용의 ‘접수·답변’에 기록하면 처리 과정을 이어갈 수 있습니다.</span></li>
+      </ol>
       <div className="submission-copy-actions">
         <ActionButton type="button" className="ui-button ui-button-secondary" aria-label="제목 복사" isDisabled={pending || stale} onClick={() => void exportText("title")} variant="secondary" label={copied.title ? "제목 복사됨 ✓" : "제목 복사"} />
         <ActionButton type="button" className="ui-button ui-button-secondary" aria-label="본문 복사" isDisabled={pending || stale} onClick={() => void exportText("body")} variant="secondary" label={copied.body ? "본문 복사됨 ✓" : "본문 복사"} />

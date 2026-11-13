@@ -9,6 +9,7 @@ import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import RegionPicker from "../components/RegionPicker";
 import ServiceTitle from "../components/ServiceTitle";
 import { ActivityCategorySelect, ActivityTypeIcon } from "../components/ActivityCategory";
@@ -425,10 +426,10 @@ const executePromote = async () => {
               </button>
             </div>
           ) : volunteers.length === 0 ? (
-            <div className="col-span-full py-24 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
-
-              <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 활동이 없습니다.</p>
-              <p className="text-gray-400 text-sm">가장 먼저 주민 활동을 직접 모집해 보세요!</p>
+            <div className="mascot-empty col-span-full">
+              <Image src="/mascot/wave.webp" alt="" width={120} height={120} sizes="120px" />
+              <p className="mascot-empty-title">{searchQuery ? "검색한 활동이 없습니다." : "함께할 이웃을 기다리고 있어요."}</p>
+              <p>{searchQuery ? "다른 검색어로 찾아보세요." : "작은 모임부터 주민 활동을 시작해 보세요."}</p>
             </div>
           ) : ( 
             volunteers.map(vol => {

@@ -410,10 +410,10 @@ export default function PostsPage() {
               </button>
             </div>
           ) : posts.length === 0 ? (
-            <div className="py-24 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-
-              <p className="text-gray-800 font-extrabold text-lg mb-2">등록된 게시물이 없습니다.</p>
-              <p className="text-gray-400 text-sm">가장 먼저 이웃들에게 소식을 전해 보세요!</p>
+            <div className="mascot-empty">
+              <Image src="/mascot/discover.webp" alt="" width={120} height={120} sizes="120px" />
+              <p className="mascot-empty-title">{searchQuery ? "검색한 소식이 없습니다." : "아직 올라온 소식이 없습니다."}</p>
+              <p>{searchQuery ? "다른 검색어로 찾아보세요." : "첫 소식을 이웃에게 들려주세요."}</p>
             </div>
           ) : (
             posts.map(post => (

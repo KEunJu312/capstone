@@ -138,6 +138,10 @@ jobs:
           docker build --target production --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --build-arg NEXT_PUBLIC_API_URL --build-arg NEXT_PUBLIC_KAKAO_MAP_KEY \
             -t "moyeoyong-frontend:$GITHUB_SHA" frontend
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            -v "$PWD/scripts/check_backend_runtime.py:/check.py:ro" \
+            "moyeoyong-backend:$GITHUB_SHA" python /check.py
           docker run -d --name frontend-smoke -p 127.0.0.1:3100:3000 "moyeoyong-frontend:$GITHUB_SHA"
           trap 'docker rm -f frontend-smoke >/dev/null 2>&1 || true' EXIT
           # Docker may accept the connection before Next.js is ready, then reset it.

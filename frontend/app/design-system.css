@@ -1,23 +1,38 @@
 /* Astryx neutral foundations, with Moyeoyong's blue brand and Korean typography. */
 :root, [data-astryx-theme="neutral"] {
-  --font-family-body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-family-body: var(--font-moyeoyong), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-family-heading: var(--font-family-body);
   --font-family-code: Consolas, monospace;
-  --color-accent: #0866ff;
-  --color-accent-hover: #0756d6;
-  --color-accent-muted: #edf3ff;
+  --color-accent: #2464c8;
+  --color-accent-hover: #1d51a4;
+  --color-accent-muted: #eaf3ff;
   --color-on-accent: #fff;
-  --color-text-accent: #0756d6;
-  --color-background-body: #f5f6f7;
+  --color-text-accent: #2057af;
+  --color-background-body: #f4f7fb;
   --color-background-surface: #fff;
   --color-background-card: #fff;
-  --color-background-muted: #f1f3f5;
-  --color-text-primary: #1c1e21;
-  --color-text-secondary: #5b616b;
-  --color-border: #e1e5ea;
-  --color-border-emphasized: #bec5cf;
+  --color-background-muted: #edf2f8;
+  --color-text-primary: #20355c;
+  --color-text-secondary: #536580;
+  --color-border: #dce5f1;
+  --color-border-emphasized: #a9bbd4;
+  --color-background-inverted: #20355c;
+  --color-text-inverted: #fff;
+  --brand-sky: #86bdff;
+  --brand-gold: #ffe1a3;
+  --brand-blush: #ffd6dd;
+  --text-body-size: 16px;
+  --text-body-leading: 1.65;
+  --text-supporting-size: 14px;
+  --text-supporting-leading: 1.6;
+  --text-heading-1-size: 28px;
+  --text-heading-2-size: 22px;
+  --text-heading-3-size: 18px;
+  --text-heading-1-leading: 1.35;
+  --text-heading-2-leading: 1.4;
+  --text-heading-3-leading: 1.5;
   --radius-element: 10px;
-  --radius-container: 12px;
+  --radius-container: 14px;
 }
 
 @theme inline {
@@ -25,6 +40,8 @@
   --font-weight-extrabold: 650;
   --font-weight-black: 700;
   --color-blue-50: var(--color-accent-muted);
+  --color-blue-100: #dcecff;
+  --color-blue-500: #397ce1;
   --color-blue-600: var(--color-accent);
   --color-blue-700: var(--color-text-accent);
   --radius-2xl: var(--radius-container);
@@ -53,14 +70,27 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .ui-chip { line-height: 18px; white-space: nowrap; }
 .detail-author-profile, .post-preview-footer, .comment-meta { align-items: center; }
 .ui-icon { color: currentColor; }
+.ui-icon-brand { display: inline-flex; align-items: center; justify-content: center; background: transparent; mask-image: none; flex-shrink: 0; }
+.ui-icon-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nav-icon .ui-icon-brand { width: 30px; height: 30px; }
+.home-service-icon .ui-icon-brand { width: 40px; height: 40px; }
 .site-header-page, .site-header-home { background: var(--color-background-surface); }
-.site-header-home { border-bottom: 1px solid var(--color-border); }
+.site-header-home { border-bottom: 1px solid var(--color-border); padding-block: 0; }
+.nav-shell { padding-block: 8px; }
+.nav-search { min-height: 48px; padding-block: 1px; }
+.nav-search input { padding-block: 8px; line-height: 24px; }
+.nav-brand, .nav-account { min-height: 44px; }
 .nav-search { border: 1px solid var(--color-border); box-shadow: none; min-height: 44px; }
 .nav-brand { align-self: center; }
 .nav-links a { line-height: 20px; }
 .nav-unread-badge { font-variant-numeric: tabular-nums; }
 .home-blue { padding-top: 24px; }
-.home-service-icon { width: 40px; height: 40px; }
+.home-welcome-mascot { width: 64px; height: 64px; object-fit: contain; }
+.mascot-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 20px; text-align: center; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: #fff; color: var(--color-text-secondary); }
+.mascot-empty img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 8px; }
+.mascot-empty .mascot-empty-title { color: var(--color-text-primary); font-size: 18px; font-weight: 600; }
+.mascot-empty > p { margin: 0; }
+.home-service-icon { width: 40px; height: 40px; background: transparent; }
 .activity-card { border: 1px solid var(--color-border); box-shadow: none; background: var(--color-background-surface); }
 .activity-card-closed { background: var(--color-background-muted); }
 .activity-card-official .activity-label { background: #fff6dc; }
@@ -90,9 +120,72 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .submission-destination { gap: 16px; }
 .submission-destination h3 { margin: 0; }
 .submission-destination .submission-copy-actions { max-width: 420px; }
+
+/* Explicit foregrounds keep Astryx's paragraph reset from darkening feedback. */
+.ui-snackbar { --color-text-primary: #fff; --color-text-secondary: #dce8ff; background: var(--color-background-inverted); color: #fff; border-color: #3b5681; padding: 10px 10px 10px 18px; box-shadow: 0 8px 24px #20355c26; }
+.ui-snackbar :is(p, button) { color: inherit; }
+.ui-snackbar p { font-size: 15px; line-height: 1.6; }
+.ui-snackbar.feedback-info .feedback-icon { color: var(--brand-sky); }
+.ui-snackbar.feedback-success .feedback-icon { color: #a7e5c5; }
+.ui-snackbar.feedback-error .feedback-icon { color: var(--brand-blush); }
+.feedback-callout :is(p, strong), .ui-callout :is(p, strong) { color: inherit; }
+.feedback-callout, .ui-callout { background: #eaf3ff; color: #244c83; border-color: #c8dfff; }
+.feedback-callout.feedback-warning, .ui-callout-warning { background: #fff7e6; color: #6d4a12; border-color: #eed29a; }
+.feedback-callout.feedback-error, .ui-callout-danger { background: #fff0f2; color: #902d43; border-color: #f0c9d2; }
+.feedback-callout.feedback-success, .ui-callout.account-success { background: #edf8f2; color: #245940; border-color: #c8e5d5; }
+:where(.account-form, .issue-workspace, .submission-draft) p[role="alert"] { padding: 12px 14px; border-radius: 10px; border: 1px solid #f0c9d2; background: #fff0f2; color: #902d43; line-height: 1.6; }
+.ui-dialog-header { background: #f8fbff; border-bottom: 1px solid var(--color-border); }
+.ui-dialog-description { font-size: 15px; }
+.notification-unread { background: #f0f6ff; }
+.notification-row { transition: background-color .15s ease; }
+.notification-row:hover { background: var(--color-accent-muted); }
+.board-post, .activity-card, .ui-product-card { border-color: var(--color-border); }
+.board-post:hover { background: #f8fbff; }
+.board-post .post-preview-footer { font-variant-numeric: tabular-nums; }
+.service-title { letter-spacing: -.025em; font-weight: 700; }
+.ui-panel h2, .ui-section-heading h2 { letter-spacing: -.02em; }
+.ui-input:focus, .ui-textarea:focus, .account-form :is(input, textarea, select):focus { border-color: var(--color-accent); }
+.issue-journey-steps { gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-background-muted); }
+.issue-journey-steps button { min-height: 48px; padding: 8px; border: 1px solid transparent; background: transparent; border-radius: 9px; text-decoration: none; font-size: 14px; }
+.issue-journey-steps button[aria-current="step"] { background: #fff; border-color: var(--color-border); color: var(--color-text-accent); text-decoration: none; box-shadow: 0 1px 3px #20355c0d; }
+.issue-journey-steps .issue-step-number { width: 20px; height: 20px; font-size: 12px; }
+.proposal-assistant { max-width: 760px; }
+.proposal-progress { padding-block: 4px 16px; margin-bottom: 24px; border-bottom: 1px solid var(--color-border); justify-content: space-between; }
+.proposal-progress li { gap: 6px; }
+.proposal-progress li + li::before { content: none; }
+.proposal-step-number { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-muted); font-size: 12px; }
+.proposal-progress [aria-current="step"] .proposal-step-number { background: var(--color-accent); color: #fff; }
+.proposal-intro { padding: 0 0 16px; gap: 18px; }
+.proposal-intro-heading { display: flex; align-items: center; gap: 16px; }
+.proposal-guide-mascot { flex-shrink: 0; width: 88px; height: 88px; object-fit: contain; }
+.proposal-intro-heading h3 { font-size: 22px; letter-spacing: -.025em; }
+.proposal-intro-heading p { margin-top: 6px; color: var(--color-text-secondary); font-size: 15px; }
+.proposal-intro .astryx-button { justify-self: start; min-width: 180px; }
+.proposal-question { border-color: #c8dfff; background: #f8fbff; }
+.proposal-question .question-caption { margin: 0; color: var(--color-text-accent); font-weight: 600; font-size: 13px; }
+.submission-preview-heading { align-items: center; }
+.submission-preview { padding: 24px; border: 1px solid var(--color-border); border-radius: 12px; border-top: 3px solid var(--brand-sky); }
+.submission-preview h5 { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--color-border); font-size: 18px; line-height: 1.5; }
+.submission-preview p { font-size: 16px; line-height: 1.85; }
+.submission-kind { display: inline-flex; padding: 4px 10px; margin-bottom: 12px; border-radius: 6px; background: var(--color-accent-muted); color: var(--color-text-accent); font-size: 12px; font-weight: 600; }
+.submission-destination { padding: 24px; border: 1px solid #c8dfff; border-radius: 12px; background: #f8fbff; }
+.submission-destination .submission-copy-actions { max-width: none; }
+.submission-destination > a.ui-button-primary { justify-content: center; width: 100%; }
+.submission-destination .submission-handoff { display: grid; gap: 14px; padding: 0; margin: 4px 0; list-style: none; counter-reset: handoff; }
+.submission-handoff li { display: flex; align-items: flex-start; gap: 10px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.6; }
+.submission-handoff li::before { counter-increment: handoff; content: counter(handoff); display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #dcecff; color: var(--color-text-accent); font-size: 12px; font-weight: 600; }
+.submission-handoff strong { color: var(--color-text-primary); }
+.submission-draft .submission-field label { font-size: 14px; font-weight: 600; }
+.submission-field small { text-align: end; color: var(--color-text-secondary); }
 @media (max-width: 600px) {
   :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: 16px; }
   .board-tabs { gap: 20px; }
   .proposal-question { padding: 16px; }
   .proposal-progress { gap: 6px; font-size: 12px; }
+  .proposal-step-number { width: 20px; height: 20px; font-size: 11px; }
+  .submission-preview, .submission-destination { padding: 16px; }
+  .proposal-intro-heading { gap: 12px; }
+  .proposal-guide-mascot { width: 64px; height: 64px; }
+  .proposal-intro-heading h3 { font-size: 19px; }
+  .proposal-intro .astryx-button { width: 100%; }
 }

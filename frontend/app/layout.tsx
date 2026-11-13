@@ -6,6 +6,9 @@ import { ToastProvider } from './components/ToastContext';
 import { DragonProvider } from "./components/DragonProvider";
 import FloatingDragon from "./components/FloatingDragon";
 import DesignProvider from "./components/DesignProvider";
+import localFont from "next/font/local";
+
+const brandFont = localFont({ src: "./fonts/PretendardVariable.woff2", variable: "--font-moyeoyong", display: "swap", preload: false, weight: "100 900" });
 
 export const metadata = {
   title: '모여용',
@@ -15,7 +18,7 @@ export const metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection(); // Per-request CSP nonce must never be baked into static HTML.
   return (
-    <html lang="ko" data-theme="light" data-astryx-theme="neutral">
+    <html lang="ko" data-theme="light" data-astryx-theme="neutral" className={brandFont.variable}>
       <body>
         <DesignProvider>
         <ToastProvider>

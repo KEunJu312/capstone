@@ -10,11 +10,11 @@ it.each([
   ["/posts", "동네 소식", "issue"], ["/volunteers/detail", "지역 참여", "participation"],
   ["/missions", "데일리 미션", "mission"], ["/shop", "포인트 상점", "shop"],
   ["/messages", "쪽지", "mail"], ["/notifications", "알림", "alert"], ["/mypage", "마이페이지", "profile"],
-])("%s 메뉴에 Astryx 테마와 같은 선형 아이콘을 5초간 표시한다", (path, label) => {
+])("%s 메뉴의 모여용 전용 이미지를 5초간 표시한다", (path, label) => {
   jest.mocked(usePathname).mockReturnValue(path);
   render(<DragonPageNotice suppressed={false} />);
   const bubble = screen.getByRole("img", { name: `${label} 안내` });
-  expect(bubble.querySelector("svg.ui-icon")).toHaveAttribute("aria-hidden", "true");
+  expect(bubble.querySelector(".ui-icon-brand")).toHaveAttribute("aria-hidden", "true");
   act(() => jest.advanceTimersByTime(4999)); expect(bubble).toBeVisible();
   act(() => jest.advanceTimersByTime(1)); expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
