@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import NewsBoard from "../components/NewsBoard";
 import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
-import ServiceTitle from "../components/ServiceTitle";
+import ServiceTitle, { ServiceMascot } from "../components/ServiceTitle";
 import Modal from "../components/Modal";
 import { shortRegion, type RegionFilter } from "../lib/region";
 
@@ -256,6 +256,7 @@ export default function PostsPage() {
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
+          <ServiceMascot className="board-region-art" icon={activeTab === "ISSUE" ? "note" : "article"} />
           </aside>
           {activeTab === "NEWS" ? <span className="ui-button ui-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
             : isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>}

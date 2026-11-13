@@ -29,12 +29,12 @@ it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식
   fireEvent.click(screen.getByRole("button", { name: "초안 다시 확인" }));
   fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
-  fireEvent.change(screen.getByLabelText("접수 유형"), { target: { value: "complaint" } });
   fireEvent.click(screen.getByRole("button", { name: "계속 작성" }));
   expect(screen.getByLabelText("제출 본문")).toHaveValue(result.draft.body);
   fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
-  expect(screen.getByLabelText("접수 유형")).toHaveValue("proposal");
+  fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
+  expect(screen.getByLabelText("접수 유형")).toHaveValue("auto");
 });
 
 it("기존 문제 정보 없이도 시작하고 기본 도우미를 AI로 표시하지 않는다", async () => {
@@ -102,6 +102,32 @@ it("동일한 원문으로 다시 시작해도 이전 편집본이 남지 않는
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   expect(screen.getByLabelText("제출 본문")).toHaveValue("수정한 내용");
   fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
+  expect(screen.getByRole("button", { name: "제출 초안 만들기" })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   await waitFor(() => expect(screen.getByLabelText("제출 본문")).toHaveValue("현장 확인 요청"));
   expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: null, answers: [] });
+});
+
+it("접수처에서 재시작하면 이전 답변을 지우고 최신 원문으로 다시 질문한다", async () => {
+  request.mockResolvedValueOnce(question);
+  const view = render(<IssueDraftAssistant postId={7} sourceVersion={0} available />);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "수거 요청" } });
+  fireEvent.click(screen.getByRole("button", { name: "계속" }));
+  await screen.findByLabelText("제출 본문");
+  fireEvent.click(screen.getByRole("button", { name: "확인하고 접수처 보기" }));
+  await screen.findByRole("button", { name: "본문 복사" });
+  view.rerender(<IssueDraftAssistant postId={7} sourceVersion={1} available />);
+  fireEvent.click(screen.getByText("답변·다시 작성"));
+  fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
+  expect(screen.getByRole("group", { name: "초안 다시 시작 확인" })).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
+  expect(screen.getByRole("heading", { name: "내 의견을 용인시에 전달하기" })).toHaveFocus();
+  expect(screen.queryByRole("button", { name: "본문 복사" })).not.toBeInTheDocument();
+  expect(request).toHaveBeenCalledTimes(3);
+  request.mockResolvedValueOnce(question);
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  expect(await screen.findByLabelText("어떤 조치를 원하나요?")).toHaveValue("");
+  expect(JSON.parse(request.mock.calls[3][1]!.body as string)).toMatchObject({ fingerprint: null, answers: [], kind: "auto" });
 });

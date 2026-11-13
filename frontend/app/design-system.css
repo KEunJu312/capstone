@@ -145,16 +145,15 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .board-post:hover { background: #f8fbff; }
 .board-post .post-preview-footer { font-variant-numeric: tabular-nums; }
 .service-title { letter-spacing: -.025em; font-weight: 700; }
-.service-title-art { display: grid; place-items: center; width: 88px; height: 88px; flex: 0 0 88px; pointer-events: none; }
-.service-title-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.service-title-art { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; pointer-events: none; }
+.service-title-art img, .board-region-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.board-region-art { display: none; pointer-events: none; }
 .service-title-art .ui-icon { width: 32px; height: 32px; }
 .service-title > span:last-child { line-height: 1.4; }
-/* The right gutter is available on wide boards; keep artwork out of the reading column. */
 @media (min-width: 1360px) {
-  :is(.posts-page, .activities-page, .shop-page, .messages-page, .notifications-page, .support-page, .mission-page) > :is(.board-heading, .ui-page-heading) { position: relative; min-height: 48px; }
-  :is(.posts-page, .activities-page, .shop-page, .messages-page, .notifications-page, .support-page, .mission-page) > :is(.board-heading, .ui-page-heading) .service-title-art {
-    position: absolute; left: calc(100% + 16px); top: 0; width: 176px; height: 176px;
-  }
+  :is(.posts-page, .activities-page) > .board-heading { min-height: 48px; }
+  :is(.posts-page, .activities-page) > .board-heading .service-title-art { display: none; }
+  .board-region-art { display: block; width: 168px; height: 168px; flex: 0 0 168px; margin-top: 14px; }
 }
 .site-footer { border-top: 1px solid var(--color-border); background: #edf2f8; color: var(--color-text-secondary); font-size: 14px; line-height: 1.75; }
 .site-footer-inner { max-width: 960px; margin: auto; padding: 32px 16px 100px; }
@@ -215,7 +214,7 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .submission-draft .submission-field label { font-size: 14px; font-weight: 600; }
 .submission-field small { text-align: end; color: var(--color-text-secondary); }
 @media (max-width: 600px) {
-  .service-title-art { width: 72px; height: 72px; flex-basis: 72px; }
+  .service-title-art { width: 48px; height: 48px; flex-basis: 48px; }
   .post-detail-panel { padding: 20px 16px; }
   .detail-owner-actions { width: 100%; }
   .issue-admin-panel { padding: 16px; }

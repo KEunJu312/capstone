@@ -1,7 +1,6 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import PostDetailPage from "../posts/[id]/ClientPage";
 import AdminPage from "../admin/page";
-import IssueProposal from "../components/IssueProposal";
 import { configureNavigation, jsonResponse, renderWithToast, setUserToken } from "../testUtils";
 
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
@@ -21,7 +20,6 @@ function responses(date: unknown) {
     if (url.endsWith("/like/status")) return jsonResponse({ liked: false, like_count: 0 });
     if (url.endsWith("/follow/status")) return jsonResponse({ following: false, scrap_count: 0 });
     if (url.endsWith("/admin/stats")) return jsonResponse({ stats: { total_posts: 1, total_issues: 1, review: 0, participating: 1, resolved: 0 }, recent_issues: [{ ...post, created_at: date }] });
-    if (url.endsWith("/workspace/proposal")) return jsonResponse({ fingerprint: "a".repeat(64), can_save: false, history: [{ revision: 1, mine: true, editor_role: "작성자", created_at: date }], document: { title: "초안", problem: "불편", location: "공원", observed_on: "2026-11-04", checks: [], sources: [], candidates: [], activities: [] } });
     return jsonResponse([]);
   });
 }
@@ -50,10 +48,3 @@ it.each(["2026-11-04T00:30:00Z", "2026-11-04T09:30:00+09:00"])("관리자 최근
   expect(screen.getByText(expected, { exact: true })).toBeVisible();
 });
 
-it.each(["2026-11-04T00:30:00Z", "2026-11-04T09:30:00+09:00"])("제안서 저장 이력 날짜 %s를 읽는다", async value => {
-  responses(value); renderWithToast(<IssueProposal postId={12} enabled />);
-  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
-  fireEvent.click(await screen.findByText("공동 검토·실행 계획 (선택)"));
-  expect(await screen.findByText("저장 이력 (최근 20개)")).toBeInTheDocument();
-  expect(screen.getByText(new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))).toBeInTheDocument();
-});

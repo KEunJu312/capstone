@@ -45,15 +45,25 @@ for (const width of [390, 1366]) {
         const art = await title.locator('.service-title-art').boundingBox();
         const text = await title.locator('> span:last-child').boundingBox();
         if (art && text) {
-          const floating = await title.locator('.service-title-art').evaluate(el => getComputedStyle(el).position === 'absolute');
-          if (floating) {
-            const heading = (await title.locator('..').boundingBox())!;
-            expect(art.x, route).toBeGreaterThanOrEqual(heading.x + heading.width + 15);
-            expect(art.width, route).toBe(176);
-            expect(art.x + art.width, route).toBeLessThanOrEqual(width);
-            expect(heading.height, route).toBeLessThanOrEqual(60);
-          } else expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+          expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+          expect(art.width, route).toBe(width <= 600 ? 48 : 56);
         }
+      }
+      const sidebarArt = page.locator('.board-region-art');
+      if (await sidebarArt.count()) {
+        if (width >= 1360) {
+          await expect(sidebarArt).toBeVisible();
+          const art = (await sidebarArt.boundingBox())!;
+          const region = (await page.locator('.board-region').boundingBox())!;
+          const toggle = (await page.locator('.board-region > button').boundingBox())!;
+          const heading = (await page.locator('.board-heading').boundingBox())!;
+          expect(art.x, route).toBe(region.x);
+          expect(art.y, route).toBeGreaterThan(toggle.y + toggle.height);
+          expect(art.width, route).toBe(168);
+          expect(art.x, route).toBeGreaterThanOrEqual(0);
+          expect(art.x + art.width, route).toBeLessThan(heading.x);
+          await expect(page.locator('.service-title-art')).toBeHidden();
+        } else await expect(sidebarArt).toBeHidden();
       }
       const footer = page.getByRole('contentinfo', { name: '모여용 서비스 정보' });
       await expect(footer).toContainText('Amazon Web Services (AWS)');

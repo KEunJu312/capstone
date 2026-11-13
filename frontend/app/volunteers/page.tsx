@@ -11,7 +11,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import RegionPicker from "../components/RegionPicker";
-import ServiceTitle from "../components/ServiceTitle";
+import ServiceTitle, { ServiceMascot } from "../components/ServiceTitle";
 import { ActivityCategorySelect, ActivityTypeIcon } from "../components/ActivityCategory";
 import ActivityPlacePicker from "../components/ActivityPlacePicker";
 import { activityCategory, emptyPlace, type ServiceCategory, type ActivityPlace } from "../lib/activity";
@@ -295,6 +295,7 @@ const executePromote = async () => {
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
+          <ServiceMascot className="board-region-art" icon="user_group" />
           </aside>
           {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>

@@ -23,29 +23,39 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
   const [generation, setGeneration] = useState(0);
   const [prepared, setPrepared] = useState(false);
   const [kind, setKind] = useState<"auto" | "complaint" | "proposal">("auto");
-  const submittedKind = useRef(kind);
   const request = useRef<AbortController | null>(null);
   const answerInput = useRef<HTMLTextAreaElement>(null);
+  const restartPrompt = useRef<HTMLDivElement>(null);
+  const introHeading = useRef<HTMLHeadingElement>(null);
   const stale = result !== null && startedVersion !== sourceVersion;
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { if (result?.question) answerInput.current?.focus(); }, [result]);
+  useEffect(() => {
+    if (restart) restartPrompt.current?.focus();
+    else if (!result && generation > 0) introHeading.current?.focus();
+  }, [restart, result, generation]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (dirty || answer.trim()) { event.preventDefault(); event.returnValue = ""; } };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, answer]);
 
-  async function generate(draftNow = false, reset = false) {
+  function startOver() {
+    if (request.current) return;
+    setResult(null); setAnswers([]); setAnswer(""); setError(""); setDirty(false);
+    setPrepared(false); setRestart(false); setKind("auto"); setStartedVersion(sourceVersion);
+  }
+
+  async function generate(draftNow = false) {
     if (request.current) return;
     const controller = new AbortController(); request.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 35000);
-    const next = reset ? [] : result?.question && answer.trim() ? [...answers, { field: result.question.field, answer: answer.trim() }] : answers;
+    const next = result?.question && answer.trim() ? [...answers, { field: result.question.field, answer: answer.trim() }] : answers;
     setPending(true); setError("");
     try {
       const data = await accountRequest<Result>(`/posts/${postId}/workspace/proposal/assistant`, { method: "POST", signal: controller.signal,
-        body: JSON.stringify({ fingerprint: reset ? null : result?.fingerprint, answers: next, draft_now: draftNow, use_ai: available, kind }) });
+        body: JSON.stringify({ fingerprint: result?.fingerprint ?? null, answers: next, draft_now: draftNow, use_ai: available, kind }) });
       if (controller.signal.aborted) return;
-      submittedKind.current = kind;
       setResult(data); setPrepared(false); setGeneration(value => value + 1); setAnswers(next); setAnswer(""); setStartedVersion(sourceVersion); setDirty(true); setRestart(false);
     } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); else setError("응답이 지연되고 있습니다. 입력은 유지되며 다시 시도할 수 있습니다."); }
     finally { window.clearTimeout(timeout); request.current = null; setPending(false); }
@@ -53,12 +63,13 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
 
   return <div className="proposal-assistant" aria-label="제출 초안 작성 도우미" aria-busy={pending}>
     {result && <ol className="proposal-progress" aria-label="초안 준비 단계">{["정보 확인", "초안 검토", "접수처 이동"].map((label, index) => <li key={label} aria-current={index === (prepared ? 2 : result?.draft ? 1 : 0) ? "step" : undefined}><span className="proposal-step-number" aria-hidden="true">{index + 1}</span>{label}</li>)}</ol>}
-    {!result && <div className="proposal-intro"><div className="proposal-intro-heading"><Image className="proposal-guide-mascot" src="/mascot/proposal.webp" alt="" width={88} height={88} sizes="88px" /><div><h3>내 의견을 용인시에 전달하기</h3><p>작성한 글로 초안을 만들고, 맞는 접수처를 안내합니다.</p></div></div>
+    {!result && <div className="proposal-intro"><div className="proposal-intro-heading"><Image className="proposal-guide-mascot" src="/mascot/proposal.webp" alt="" width={88} height={88} sizes="88px" /><div><h3 ref={introHeading} tabIndex={-1}>내 의견을 용인시에 전달하기</h3><p>작성한 글로 초안을 만들고, 맞는 접수처를 안내합니다.</p></div></div>
+      {generation > 0 && <p role="status">다시 시작합니다. 원문을 바꾸려면 게시글이나 문제 정보를 먼저 수정하세요.</p>}
       {available ? <p className="ui-description">글과 답변은 Google Gemini로 전달됩니다. 개인정보는 제외하세요.</p>
         : <p className="ui-description">입력한 내용을 기본 서식으로 정리합니다.</p>}
       <ActionButton isDisabled={pending} isLoading={pending} onClick={() => void generate()} type="button" variant="primary" label="제출 초안 만들기" />
     </div>}
-    {(!result || restart) && <details className="proposal-options"><summary>접수 유형 변경</summary>
+    {!result && <details className="proposal-options"><summary>접수 유형 변경</summary>
       <label htmlFor={`proposal-kind-${postId}`}>접수 유형</label> <select id={`proposal-kind-${postId}`} value={kind} disabled={pending} onChange={event => setKind(event.target.value as typeof kind)}>
         <option value="auto">글 내용으로 추천</option><option value="complaint">일반 민원 · 현장 확인과 보수</option><option value="proposal">시민제안 · 정책과 제도 개선</option>
       </select>
@@ -79,6 +90,6 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
       {answers.length > 0 && <dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl>}
       <button className="account-text-link" disabled={pending} onClick={() => setRestart(true)}>처음부터 다시 작성</button>
     </details>}
-    {restart && <div className="issue-callout"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => { setKind(submittedKind.current); setRestart(false); }} type="submit" variant="secondary" label="계속 작성" /><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => void generate(false, true)} type="submit" variant="secondary" label="다시 시작" /></div></div>}
+    {restart && <div className="issue-callout" ref={restartPrompt} tabIndex={-1} role="group" aria-label="초안 다시 시작 확인"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => setRestart(false)} type="button" variant="secondary" label="계속 작성" /><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={startOver} type="button" variant="secondary" label="다시 시작" /></div></div>}
   </div>;
 }

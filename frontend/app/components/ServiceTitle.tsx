@@ -7,7 +7,11 @@ const mascots: Partial<Record<ComponentProps<typeof ServiceIcon>["name"], string
   mail: "mail", alert: "alert", profile: "wave", note: "proposal", certification: "proposal",
 };
 
-export default function ServiceTitle({ icon, children }: { icon: ComponentProps<typeof ServiceIcon>["name"]; children: ReactNode }) {
+export function ServiceMascot({ icon, className = "service-title-art" }: { icon: ComponentProps<typeof ServiceIcon>["name"]; className?: string }) {
   const mascot = mascots[icon];
-  return <h1 className="service-title"><span className="service-title-art" aria-hidden="true">{mascot ? <Image src={`/mascot/${mascot}.webp`} alt="" width={176} height={176} sizes="(min-width: 1360px) 176px, (min-width: 601px) 88px, 72px" /> : <ServiceIcon name={icon} />}</span><span>{children}</span></h1>;
+  return <span className={className} aria-hidden="true">{mascot ? <Image src={`/mascot/${mascot}.webp`} alt="" width={168} height={168} sizes="(min-width: 1360px) 168px, 56px" /> : <ServiceIcon name={icon} />}</span>;
+}
+
+export default function ServiceTitle({ icon, children }: { icon: ComponentProps<typeof ServiceIcon>["name"]; children: ReactNode }) {
+  return <h1 className="service-title"><ServiceMascot icon={icon} /><span>{children}</span></h1>;
 }

@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 for (const width of [320, 390, 1280]) {
-  test(`issue collaboration save and outcome workflow ${width}px (synthetic API)`, async ({ page, baseURL }, info) => {
+  test(`issue draft restart and outcome workflow ${width}px (synthetic API)`, async ({ page, baseURL }, info) => {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("token", "synthetic-session-marker"));
-    let saved: Record<string, unknown> | null = null, revision = 0, outcome: Record<string, unknown> | null = null, reminder = false, assistantCalls = 0;
+    let outcome: Record<string, unknown> | null = null, reminder = false, assistantCalls = 0;
     const submissions: Record<string, unknown>[] = [];
     const post = { id: 1, title: "공원 입구 쓰레기", content: "산책길 통행이 불편합니다.", user_id: 7, is_owner: true, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW", is_notice: false, created_at: "2026-01-01T00:00:00", author_nickname: "시연 참여자" };
     const brief = { location: "기흥구 공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 주기 검토", revision: 1 };
@@ -29,9 +29,6 @@ for (const width of [320, 390, 1280]) {
           destination: proposal ? { kind: "proposal", title: "용인시 시민제안 안내", url: "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001", reason: "정책 개선", form: {name:"용인시 제안제도 운영 조례 시행규칙 별지 제1호서식", version:"2023.7.31. 개정", source_url:"https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1842225", download_url:"/forms/yongin-citizen-proposal-20230731.hwp"} } : { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" } };
       }
       else if (path.endsWith("/proposal/submission-text")) json = { ...req.postDataJSON(), text: "제출 초안" };
-      else if (path.endsWith("/proposal/review")) { saved = req.postDataJSON(); revision++; json = { revision }; }
-      else if (path.endsWith("/proposal/export")) json = { text: "시연용 검토 초안\n주민 계획\n행정 요청 (미제출)" };
-      else if (path.endsWith("/proposal")) json = { fingerprint: "a".repeat(64), can_save: true, saved_review: saved ? { revision, stale: false, payload: saved } : null, history: [], document: { ...post, problem: post.content, ...brief, checks: ["등록된 근거 자료가 없습니다."], candidates: [{ ref: "brief:1", label: "작성자의 요청", text: "수거 주기 검토" }], sources: [], activities: [] } };
       else if (path.endsWith("/outcomes")) {
         if (req.method() === "POST") { outcome = { ...req.postDataJSON(), id: 1, can_check: false, checks: [], check_count: 0 }; json = { id: 1 }; }
         else json = { can_edit: true, reminder_opt_in: reminder, total: outcome ? 1 : 0, items: outcome ? [outcome] : [] };
@@ -130,9 +127,15 @@ for (const width of [320, 390, 1280]) {
     await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
     await page.getByText("답변·다시 작성", {exact:true}).click();
     await page.getByRole("button", {name:"처음부터 다시 작성"}).click();
+    await expect(page.getByRole("group", {name:"초안 다시 시작 확인"})).toBeFocused();
+    await page.getByRole("button", {name:"다시 시작", exact:true}).click();
+    await expect(page.getByRole("heading", {name:"내 의견을 용인시에 전달하기"})).toBeFocused();
+    await expect(page.getByRole("button", {name:"제출 초안 만들기"})).toBeVisible();
+    await expect(page.getByRole("article", {name:"초안 미리보기"})).toHaveCount(0);
+    expect(assistantCalls).toBe(1);
     await page.getByText("접수 유형 변경", {exact:true}).click();
     await page.getByLabel("접수 유형", {exact:true}).selectOption("proposal");
-    await page.getByRole("button", {name:"다시 시작", exact:true}).click();
+    await page.getByRole("button", {name:"제출 초안 만들기"}).click();
     await expect(page.getByLabel("제출 본문")).toContainText("개선방안");
     await expect(page.getByRole("button", {name:"확인하고 접수처 보기"})).toBeEnabled();
     await expect(page.getByRole("region", {name:"제출용 문안"}).getByRole("checkbox")).toHaveCount(0);
@@ -149,21 +152,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByText("서식·파일·다른 접수 방법", {exact:true}).scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath(`official-form-${width}.png`)});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
-    await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
-    await page.getByRole("button", { name: "공동 검토 불러오기" }).click();
-    await page.getByLabel("주민이 할 일 (선택)").fill("주변 정리와 반복 관찰");
-    await page.getByLabel("행정기관에 요청할 일 (선택)").fill("수거 일정 검토");
-    await page.getByLabel("추진할 해결안", { exact: true }).selectOption("brief:1");
-    await page.getByLabel("선택 이유", { exact: true }).fill("반복 발생을 줄이기 위해");
-    await page.getByLabel("담당 역할 (선택)").fill("주민 모임 진행자");
-    await page.getByLabel("내용·출처 연결·개인정보를 검토했습니다.").check();
-    await page.getByRole("button", { name: "공동 검토본 저장" }).click();
-    await expect(page.getByText(/공동 검토본 v1을 저장했습니다/)).toBeVisible();
-    await page.reload();
-    await page.getByRole("button", {name:"제출 준비",exact:true}).click();
-    await page.getByText("공동 검토·실행 계획 (선택)", { exact: true }).click();
-    await page.getByRole("button", { name: "공동 검토 불러오기" }).click();
-    await expect(page.getByRole("textbox", { name: "선택 이유", exact: true })).toHaveValue("반복 발생을 줄이기 위해");
+    await expect(page.getByText("공동 검토·실행 계획 (선택)", {exact:true})).toHaveCount(0);
     await page.evaluate(() => { window.location.hash = "issue-outcomes"; });
     await expect(journey.getByRole("button", {name:"변화 확인"})).toHaveAttribute("aria-current", "step");
     await page.getByRole("button", { name: "변화 기록하기" }).click();
