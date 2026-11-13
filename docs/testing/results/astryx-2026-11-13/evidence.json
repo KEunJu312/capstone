@@ -24,7 +24,18 @@
     "types": "3 TypeScript configurations passed",
     "lint": "zero warnings",
     "build": "production Docker webpack build passed",
-    "workflow_lint": "actionlint 1.7.12 passed"
+    "workflow_lint": "actionlint 1.7.12 passed",
+    "ci": {
+      "run_id": 43366287717,
+      "commit": "47795009ddc08e6f32682f8f4afd67523259f1c7",
+      "api_passed": 497,
+      "sqlite_passed": 10,
+      "deployment_tests_passed": 23,
+      "deployment_subtests_passed": 23,
+      "migrations": "upgrade, repeat and model comparison passed",
+      "existing_deprecation_warnings": true
+    },
+    "current_distinct_automated_passed": 921
   },
   "gemini": {
     "real_provider": true,
@@ -57,7 +68,8 @@
         "passed": true
       }
     ],
-    "passed": true
+    "passed": true,
+    "live_ui": "production.json"
   },
   "security": {
     "npm_all": {
@@ -132,7 +144,52 @@
     "verdict": "UI changes approved; vulnerability gate passes only patchable HIGH/CRITICAL policy, not zero vulnerabilities."
   },
   "deployment": {
-    "status": "pending"
+    "status": "success",
+    "commit": "47795009ddc08e6f32682f8f4afd67523259f1c7",
+    "run_id": 43366287717,
+    "url": "https://github.com/KEunJu312/capstone/actions/runs/43366287717",
+    "runtime": {
+      "read_only": true,
+      "containers": [
+        {
+          "name": "frontend",
+          "running": true,
+          "health": null,
+          "revision": "47795009ddc08e6f32682f8f4afd67523259f1c7"
+        },
+        {
+          "name": "backend",
+          "running": true,
+          "health": "healthy",
+          "revision": "47795009ddc08e6f32682f8f4afd67523259f1c7"
+        },
+        {
+          "name": "worker",
+          "running": true,
+          "health": "healthy",
+          "revision": "47795009ddc08e6f32682f8f4afd67523259f1c7"
+        },
+        {
+          "name": "db",
+          "running": true,
+          "health": null
+        },
+        {
+          "name": "moyeoyong-proxy",
+          "running": true,
+          "health": null
+        }
+      ],
+      "http": {
+        "https://moyeoyong.me/": 200,
+        "https://moyeoyong.me/posts?tab=ISSUE": 200,
+        "https://api.moyeoyong.me/health/live": 200,
+        "https://api.moyeoyong.me/health/ready": 200
+      },
+      "free_bytes": 6996738048
+    },
+    "ci_image_reports_match_local_counts": true,
+    "scheduled_service_image_job": "skipped on push; scheduled/manual only"
   },
   "limits": [
     "API key cannot establish whether the Google project billing tier is free.",
