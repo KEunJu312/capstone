@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import SeedIcon from "./SeedIcon";
+import ServiceIcon from "./ServiceIcon";
 
 const pages = {
   posts: { icon: "article", label: "동네 소식" },
@@ -31,7 +31,7 @@ function PageBubble({ page, suppressed }: { page: typeof pages[keyof typeof page
 
   if (expired || suppressed) return null;
   return <span className="dragon-notice dragon-page-notice" role="img" aria-label={`${page.label} 안내`}>
-    <SeedIcon name={page.icon} />
+    <ServiceIcon name={page.icon} />
   </span>;
 }
 

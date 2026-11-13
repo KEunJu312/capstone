@@ -18,5 +18,5 @@ export default function VerificationNotice() {
     update(); window.addEventListener("focus", update); window.addEventListener("auth-changed", update);
     return () => { active = false; window.removeEventListener("focus", update); window.removeEventListener("auth-changed", update); };
   }, []);
-  return missing.length ? <Callout className="verification-notice" title="이웃과 함께하기 전에 인증해 주세요" action={<Link href="/mypage?tab=ACCOUNT" className="seed-button seed-button-secondary">인증하러 가기</Link>}>{missing.join(" ")} 둘러보기는 계속 이용할 수 있습니다.</Callout> : null;
+  return missing.length ? <Callout className="verification-notice" title="이웃과 함께하기 전에 인증해 주세요" action={<Link href="/mypage?tab=ACCOUNT" className="ui-button ui-button-secondary">인증하러 가기</Link>}>{missing.join(" ")} 둘러보기는 계속 이용할 수 있습니다.</Callout> : null;
 }

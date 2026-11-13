@@ -36,7 +36,7 @@ describe("공통 피드백", () => {
   it("토스트를 읽는 동안 자동 닫기를 멈추고 직접 닫을 수 있다", () => {
     jest.useFakeTimers(); renderWithToast(<FeedbackTrigger commit={jest.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "결과 알림" }));
-    const snackbar = screen.getByText("변경했습니다.").closest(".seed-snackbar")!;
+    const snackbar = screen.getByText("변경했습니다.").closest(".ui-snackbar")!;
     fireEvent.pointerEnter(snackbar);
     act(() => jest.advanceTimersByTime(6000));
     expect(screen.getByText("변경했습니다.")).toBeInTheDocument();

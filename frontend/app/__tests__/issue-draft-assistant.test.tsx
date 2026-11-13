@@ -39,7 +39,7 @@ it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식
 
 it("기존 문제 정보 없이도 시작하고 기본 도우미를 AI로 표시하지 않는다", async () => {
   render(<IssueProposal postId={7} enabled={false} canAssist />);
-  expect(screen.getByText(/기본 작성 도우미입니다/)).toBeInTheDocument();
+  expect(screen.getByText(/입력한 내용을 기본 서식으로 정리합니다/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   expect(await screen.findByLabelText("제출 본문")).toHaveValue("현장 확인 요청");
   expect(JSON.parse(request.mock.calls[0][1]!.body as string).use_ai).toBe(false);
@@ -51,17 +51,22 @@ it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸�
   const copied = jest.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copied } });
   render(<IssueDraftAssistant postId={7} sourceVersion={0} available />);
+  expect(screen.getByText("정보 확인")).toHaveAttribute("aria-current", "step");
   expect(screen.getByText(/Google Gemini/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "수거 요청" } });
   fireEvent.click(screen.getByRole("button", { name: "계속" }));
   await screen.findByLabelText("제출 본문");
+  expect(screen.getByText("초안 검토")).toHaveAttribute("aria-current", "step");
   expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: result.fingerprint, answers: [{ field: "request", answer: "수거 요청" }], use_ai: true });
   request.mockResolvedValue({ title: "공원", body: "현장 확인 요청", text: "제목: 공원" });
   fireEvent.click(screen.getByRole("button", { name: "확인하고 접수처 보기" }));
   fireEvent.click(await screen.findByRole("button", { name: "본문 복사" }));
+  expect(screen.getByText("접수처 이동")).toHaveAttribute("aria-current", "step");
   await waitFor(() => expect(copied).toHaveBeenCalledWith("현장 확인 요청"));
   expect(JSON.parse(request.mock.calls[2][1]!.body as string).source_mode).toBe("assistant");
+  fireEvent.click(screen.getByRole("button", { name: "초안 다시 확인" }));
+  expect(screen.getByText("초안 검토")).toHaveAttribute("aria-current", "step");
 });
 
 it("답변 생략 버튼도 이미 입력한 답을 함께 전달한다", async () => {

@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -255,8 +257,8 @@ export default function PostsPage() {
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
           </aside>
-          {activeTab === "NEWS" ? <span className="seed-button seed-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
-            : isLoggedIn ? <button type="button" className="seed-button seed-button-primary board-write" onClick={() => setIsFormOpen(true)}>글쓰기</button> : <Link href="/login" className="seed-button seed-button-primary board-write">글쓰기</Link>}
+          {activeTab === "NEWS" ? <span className="ui-button ui-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
+            : isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>}
         </header>
 
         <form 
@@ -279,9 +281,7 @@ export default function PostsPage() {
               className="board-input"
             />
           </div>
-          <button type="submit" className="seed-button seed-button-secondary">
-            검색
-          </button>
+          <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />
         </form>
 
         <div className="board-tabs" role="group" aria-label="게시판 선택">
@@ -352,7 +352,7 @@ export default function PostsPage() {
               </div>
 
               {postType === "ISSUE" && !(isAdmin && isNotice) && <>
-                <label className="issue-brief-toggle"><input type="checkbox" checked={includeBrief} onChange={event => setIncludeBrief(event.target.checked)} />장소·날짜 미리 입력 (선택)</label>
+                <label className="issue-brief-toggle"><input type="checkbox" checked={includeBrief} onChange={event => setIncludeBrief(event.target.checked)} />장소·날짜·요청 사항 추가 (선택)</label>
                 {includeBrief && <IssueBriefFields value={issueBrief} onChange={setIssueBrief} disabled={loading} />}
                 <div className="issue-callout"><strong>생활 의견으로 공개됩니다</strong><p>등록 후 ‘제출 준비’에서 이 글로 초안을 만들 수 있습니다. 빠진 내용만 추가로 묻습니다. 용인시에 자동 접수되지 않으니 개인정보는 제외해 주세요.</p></div>
               </>}
@@ -378,7 +378,7 @@ export default function PostsPage() {
                 <span className="text-sm font-bold text-gray-700"> 익명</span>
               </label>
 
-              {submitError && <p role="alert" className="seed-callout seed-callout-danger">{submitError}</p>}
+              {submitError && <p role="alert" className="ui-callout ui-callout-danger">{submitError}</p>}
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
                   닫기

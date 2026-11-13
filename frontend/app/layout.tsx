@@ -1,9 +1,11 @@
 import "./globals.css";
+import "./design-system.css";
 import { connection } from "next/server";
 import Navbar from "./components/Navbar";
 import { ToastProvider } from './components/ToastContext'; 
 import { DragonProvider } from "./components/DragonProvider";
 import FloatingDragon from "./components/FloatingDragon";
+import DesignProvider from "./components/DesignProvider";
 
 export const metadata = {
   title: '모여용',
@@ -13,8 +15,9 @@ export const metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection(); // Per-request CSP nonce must never be baked into static HTML.
   return (
-    <html lang="ko">
+    <html lang="ko" data-theme="light" data-astryx-theme="neutral">
       <body>
+        <DesignProvider>
         <ToastProvider>
         <DragonProvider>
           <Navbar /> 
@@ -24,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <FloatingDragon />
         </DragonProvider>
         </ToastProvider>
+        </DesignProvider>
       </body>
     </html>
   );

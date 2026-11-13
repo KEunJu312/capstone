@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 
 import { useCallback, useEffect, useState } from "react";
 import { externalLink } from "../lib/safe-links";
@@ -41,9 +43,9 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
   }
   return <section id="issue-outcomes" className="account-separator issue-outcomes" aria-label="활동 후 변화 확인">
     <div className="issue-panel-heading"><div><h3>문제가 실제로 나아졌나요?</h3><p>주민 활동이나 기관 조치 뒤, 같은 장소의 변화를 확인합니다.</p></div>
-      {data?.can_edit && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setEditing(!editing)}>{editing ? "결과 작성 닫기" : "변화 기록하기"}</button>}</div>
+      {data?.can_edit && <ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => setEditing(!editing)} type="submit" variant="secondary" label={editing ? "결과 작성 닫기" : "변화 기록하기"} />}</div>
     <p>전후 관찰과 다른 참여자의 재확인 후 관리자가 해결 상태를 변경합니다. 기록은 참여자의 관찰이며 기관의 공식 검증이 아닙니다.</p>
-    {error && <div role="alert"><p>{error}</p><button className="seed-button seed-button-secondary" disabled={pending} onClick={load}>결과 다시 불러오기</button></div>}
+    {error && <div role="alert"><p>{error}</p><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={load} type="submit" variant="secondary" label="결과 다시 불러오기" /></div>}
     {notice && <p role="status">{notice}</p>}
     {data && <label className="account-checkbox"><input type="checkbox" disabled={pending} checked={Boolean(data.reminder_opt_in)} onChange={async e => {
       const enabled = e.target.checked; setPending(true); setError("");
@@ -59,10 +61,10 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
         <label>공개 증빙 자료 링크 (선택)<input type="url" maxLength={2000} value={form.evidence_url} onChange={e => setForm({...form, evidence_url:e.target.value})} placeholder="https://... (개인정보가 없는 공개 자료)" /></label>
         <label>현재 결과<select value={form.result} onChange={e => setForm({ ...form, result: e.target.value as Result })}>{Object.entries(results).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <div className="issue-field-grid"><label>결과 확인일<input required type="date" max={todayInKorea()} value={form.observed_on} onChange={e => setForm({ ...form, observed_on: e.target.value })} /></label><label>다음 확인 예정일 (선택)<input type="date" min={form.observed_on || undefined} value={form.next_check_on} onChange={e => setForm({ ...form, next_check_on: e.target.value })} /></label></div>
-        <button className="seed-button seed-button-primary">결과 기록 저장</button>
+        <ActionButton className="ui-button ui-button-primary" type="submit" variant="primary" label="결과 기록 저장" />
       </fieldset>
     </form>}
-    <div className="issue-contributions">{data?.items?.length ? data.items.map(row => <article key={row.id} className="seed-product-card">
+    <div className="issue-contributions">{data?.items?.length ? data.items.map(row => <article key={row.id} className="ui-product-card">
       <div className="issue-counts"><strong>{results[row.result]}</strong><span>확인일 {row.observed_on}</span></div>
       <p className="issue-content">{row.action}</p><dl className="issue-brief"><div><dt>조치 전</dt><dd>{row.before}</dd></div><div><dt>조치 후</dt><dd>{row.after}</dd></div></dl>
       {row.next_check_on && <p>다음 확인 예정: {row.next_check_on} · 알림을 켠 참여자에게 사이트 알림으로 안내해요.</p>}
@@ -75,20 +77,20 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
           e.preventDefault(); const values = new FormData(e.currentTarget); setPending(true); setError("");
           try { await accountRequest(`/posts/${postId}/workspace/checks/${item.id}/review`, {method:"PUT", body:JSON.stringify({status:values.get("status"), note:values.get("note")})}); await load(); onChange?.(); }
           catch (e) { setError((e as Error).message); } finally { setPending(false); }
-        }}><fieldset disabled={pending}><legend>이견 검토 (원문은 보존됩니다)</legend><label>판단<select name="status"><option value="CONFIRMED">현장 재확인 필요</option><option value="DISMISSED">근거를 확인하고 해결 판단에서 제외</option></select></label><label>검토 근거<input name="note" required minLength={5} maxLength={1000} /></label><button className="seed-button seed-button-secondary">검토 저장</button></fieldset></form>}
+        }}><fieldset disabled={pending}><legend>이견 검토 (원문은 보존됩니다)</legend><label>판단<select name="status"><option value="CONFIRMED">현장 재확인 필요</option><option value="DISMISSED">근거를 확인하고 해결 판단에서 제외</option></select></label><label>검토 근거<input name="note" required minLength={5} maxLength={1000} /></label><ActionButton className="ui-button ui-button-secondary" type="submit" variant="secondary" label="검토 저장" /></fieldset></form>}
       </div>)}
-      {row.can_check && <button className="seed-button seed-button-secondary" disabled={pending} onClick={() => {
+      {row.can_check && <ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => {
         setChecking(checking === row.id ? null : row.id);
         const mine = row.checks.find(c => c.mine);
         setCheck(mine ? { result: mine.result, content: mine.content, observed_on: mine.observed_on } : { result: "IMPROVED", content: "", observed_on: "" });
-      }}>{checking === row.id ? "재확인 닫기" : "현장 재확인 남기기"}</button>}
+      }} type="submit" variant="secondary" label={checking === row.id ? "재확인 닫기" : "현장 재확인 남기기"} />}
       {checking === row.id && <form onSubmit={e => { e.preventDefault(); void submit(true); }}><fieldset disabled={pending}><legend>직접 확인한 내용을 적어 주세요</legend>
         <label>재확인 결과<select value={check.result} onChange={e => setCheck({ ...check, result: e.target.value as Result })}>{Object.entries(results).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>재확인 내용<textarea required maxLength={2000} rows={3} value={check.content} onChange={e => setCheck({ ...check, content: e.target.value })} /></label>
         <label>재확인 날짜<input required type="date" min={row.observed_on} max={todayInKorea()} value={check.observed_on} onChange={e => setCheck({ ...check, observed_on: e.target.value })} /></label>
-        <p>계정당 한 건이며 다시 저장하면 내 재확인 내용이 수정됩니다. 포인트는 지급되지 않습니다.</p><button className="seed-button seed-button-primary">재확인 저장</button>
+        <p>계정당 한 건이며 다시 저장하면 내 재확인 내용이 수정됩니다. 포인트는 지급되지 않습니다.</p><ActionButton className="ui-button ui-button-primary" type="submit" variant="primary" label="재확인 저장" />
       </fieldset></form>}
     </article>) : <p>아직 활동 후 기록이 없어요. 실행 후 같은 장소의 변화를 남겨 주세요.</p>}</div>
-    {Boolean(data && data.total > 20) && <nav className="issue-actions" aria-label="결과 페이지"><button className="seed-button seed-button-secondary" disabled={page === 1 || pending} onClick={() => setPage(page - 1)}>이전 결과</button><span>{page}페이지</span><button className="seed-button seed-button-secondary" disabled={page * 20 >= data!.total || pending} onClick={() => setPage(page + 1)}>다음 결과</button></nav>}
+    {Boolean(data && data.total > 20) && <nav className="issue-actions" aria-label="결과 페이지"><ActionButton className="ui-button ui-button-secondary" isDisabled={page === 1 || pending} onClick={() => setPage(page - 1)} type="submit" variant="secondary" label="이전 결과" /><span>{page}페이지</span><ActionButton className="ui-button ui-button-secondary" isDisabled={page * 20 >= data!.total || pending} onClick={() => setPage(page + 1)} type="submit" variant="secondary" label="다음 결과" /></nav>}
   </section>;
 }

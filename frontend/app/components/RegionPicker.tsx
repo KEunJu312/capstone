@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useState } from "react";
@@ -38,7 +40,7 @@ export default function RegionPicker({ currentName, onSelect }: {
       <button type="button" className="nav-auth" disabled={locating} onClick={locate}>
         {locating ? "위치 확인 중…" : "현재 위치로 설정"}
       </button>
-      {error && <p className="seed-callout seed-callout-danger" role="alert">{error}</p>}
+      {error && <p className="ui-callout ui-callout-danger" role="alert">{error}</p>}
       {open && <Modal title="조회 지역 선택" onClose={() => setOpen(false)}>
         <form className="account-form region-select-form" onSubmit={event => {
           event.preventDefault();
@@ -52,7 +54,7 @@ export default function RegionPicker({ currentName, onSelect }: {
             {["기흥구", "수지구", "처인구"].map(name => <option key={name}>{name}</option>)}
           </select></div>
           <p>조회 지역만 변경됩니다. 게시물은 가입 지역에 등록됩니다.</p>
-          <button type="submit" className="seed-button seed-button-primary">이 지역으로 보기</button>
+          <ActionButton type="submit" className="ui-button ui-button-primary" variant="primary" label="이 지역으로 보기" />
         </form>
       </Modal>}
     </div>

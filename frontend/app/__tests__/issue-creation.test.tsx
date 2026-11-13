@@ -40,7 +40,7 @@ it.each([false, true])("생활 의견은 사진 유무와 관계없이 문제 �
   expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("게시판 분류"), { target: { value: "ISSUE" } });
   expect(screen.queryByLabelText("발생 장소")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByLabelText("장소·날짜 미리 입력 (선택)"));
+  fireEvent.click(screen.getByLabelText("장소·날짜·요청 사항 추가 (선택)"));
   fireEvent.change(screen.getByPlaceholderText("게시물의 제목을 입력해 주세요."), { target: { value: "공원 입구" } });
   fireEvent.change(screen.getByPlaceholderText("어떤 일이 있었고, 어떤 점이 불편했나요?"), { target: { value: "통행이 불편합니다." } });
   fireEvent.change(screen.getByLabelText("발생 장소"), { target: { value: "공원" } });

@@ -5,7 +5,7 @@ import LocalNews from "./components/LocalNews";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PostPreview from "./components/PostPreview";
-import SeedIcon from "./components/SeedIcon";
+import ServiceIcon from "./components/ServiceIcon";
 import { shortRegion } from "./lib/region";
 import HomeMissionWidget from './components/HomeMissionWidget'; 
 import CommunityDragon from "./components/CommunityDragon";
@@ -150,7 +150,7 @@ export default function HomePage() {
           { href: "/shop", icon: "market_check" as const, title: "포인트 상점" },
         ].map(({ href, icon, title }) => (
           <Link href={href} key={href}>
-            <span className={`home-service-icon home-service-${icon}`}><SeedIcon name={icon} /></span>
+            <span className={`home-service-icon home-service-${icon}`}><ServiceIcon name={icon} /></span>
             <strong>{title}</strong>
           </Link>
         ))}

@@ -14,13 +14,21 @@
     "test:e2e": "cypress run"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.15",
+    "@astryxdesign/theme-neutral": "0.7.15",
     "@capacitor/android": "^8.5.2",
     "@capacitor/core": "^8.5.2",
+    "@stylexjs/stylex": "0.19.0",
     "axios": "^1.20.0",
+    "lucide-react": "1.66.0",
     "next": "16.4.3",
     "react": "19.2.8",
     "react-barcode": "^1.6.1",
     "react-dom": "19.2.8"
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch@>=7 <11.0.1": "11.0.8"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.2",

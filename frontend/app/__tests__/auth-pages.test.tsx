@@ -67,7 +67,7 @@ describe("인증 페이지", () => {
     fireEvent.click(screen.getByLabelText("개인정보 수집·이용 동의"));
     fireEvent.change(screen.getByLabelText("가입 이메일"), { target: { value: "resident@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
-    expect(await within(screen.getByRole("region", { name: "이메일 확인" })).findByRole("status")).toHaveTextContent("인증번호를 요청했습니다.");
+    expect(await within(screen.getByRole("region", { name: "이메일 확인" })).findByText("인증번호를 요청했습니다.")).toHaveAttribute("role", "status");
     fireEvent.change(await screen.findByLabelText("이메일 인증번호"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "이메일 확인" }));
     await screen.findByRole("button", { name: "이메일 확인 완료" });

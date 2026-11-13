@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PASSWORD_PATTERN, PASSWORD_HELP } from "../lib/password";
@@ -34,7 +36,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
     try { await action(); } catch (error) { (email ? setEmailError : setError)((error as Error).message); } finally { setBusy(false); }
   };
   return <div className="space-y-6">
-    <section className="seed-panel account-form">
+    <section className="ui-panel account-form">
       <h2>계정 정보</h2>
       <dl className="account-info-list">
         <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
@@ -45,29 +47,29 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         <div><dt>국가</dt><dd>대한민국 (+82)</dd></div>
       </dl>
       {!info.is_admin && <div>
-        <p className="seed-description mb-3">전화번호는 휴대폰 본인확인 결과로 자동 등록됩니다. 번호가 변경되었다면 다시 본인확인해 주세요.</p>
+        <p className="ui-description mb-3">전화번호는 휴대폰 본인확인 결과로 자동 등록됩니다. 번호가 변경되었다면 다시 본인확인해 주세요.</p>
         <IdentityVerification disabled={!options?.phone_enabled || (info.login_provider === "LOCAL" && !info.email_verified_at)} onComplete={data => { setMessage(data.message); onUpdate(); }} />
-        {info.login_provider === "LOCAL" && !info.email_verified_at && <p className="seed-description">아래에서 가입 이메일을 먼저 인증해 주세요.</p>}
-        {options?.phone_enabled && <p className="seed-description">{options.phone_message}</p>}
-        {!options?.phone_enabled && <p className="seed-description">휴대폰 본인확인 서비스 준비 중입니다. 소셜 로그인만으로 본인확인 완료 처리하지 않습니다.</p>}
+        {info.login_provider === "LOCAL" && !info.email_verified_at && <p className="ui-description">아래에서 가입 이메일을 먼저 인증해 주세요.</p>}
+        {options?.phone_enabled && <p className="ui-description">{options.phone_message}</p>}
+        {!options?.phone_enabled && <p className="ui-description">휴대폰 본인확인 서비스 준비 중입니다. 소셜 로그인만으로 본인확인 완료 처리하지 않습니다.</p>}
       </div>}
       {!info.is_admin && <div className="account-separator" role="group" aria-label="이메일 인증">
         <h3>이메일 인증</h3>
-        <button type="button" disabled={busy || !info.email || !!info.email_verified_at} className="seed-button seed-button-secondary" onClick={() => void perform(async () => {
+        <ActionButton type="button" isDisabled={busy || !info.email || !!info.email_verified_at} className="ui-button ui-button-secondary" onClick={() => void perform(async () => {
           const data = await accountRequest<{ challenge_id: string; message: string }>("/account/email-verification/request", { method: "POST", signal: AbortSignal.timeout(30000) });
           setChallenge(data.challenge_id); setEmailMessage(data.message);
-        }, true)}>{info.email_verified_at ? "인증 완료" : "인증번호 받기"}</button>
+        }, true)} variant="secondary" label={info.email_verified_at ? "인증 완료" : "인증번호 받기"} />
         {challenge && <form onSubmit={event => { event.preventDefault(); void perform(async () => {
           const data = await accountRequest<{ message: string }>("/account/email-verification/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
           setChallenge(""); setCode(""); setEmailMessage(data.message); onUpdate();
-        }, true); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-primary">이메일 인증하기</button></form>}
-        {emailError && <p role="alert" className="seed-callout seed-callout-danger">{emailError}</p>}
-        {emailMessage && <p role="status" className="seed-callout account-success">{emailMessage}</p>}
+        }, true); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><ActionButton isDisabled={busy} className="ui-button ui-button-primary" type="submit" variant="primary" label="이메일 인증하기" /></form>}
+        {emailError && <p role="alert" className="ui-callout ui-callout-danger">{emailError}</p>}
+        {emailMessage && <p role="status" className="ui-callout account-success">{emailMessage}</p>}
       </div>}
     </section>
-    {info.is_admin ? <section className="seed-panel account-form"><h2>거주 지역 인증</h2><p className="seed-description">관리자는 이메일·본인확인·거주 지역 인증 없이 이용할 수 있습니다.</p>
+    {info.is_admin ? <section className="ui-panel account-form"><h2>거주 지역 인증</h2><p className="ui-description">관리자는 이메일·본인확인·거주 지역 인증 없이 이용할 수 있습니다.</p>
       <h3>관리자 활동 지역</h3>
-      <p className="seed-description">현재 지역: {info.region_name || "미설정"}. 변경 후 작성하는 글은 선택한 지역에 등록됩니다. 기존 글의 지역은 바뀌지 않습니다.</p>
+      <p className="ui-description">현재 지역: {info.region_name || "미설정"}. 변경 후 작성하는 글은 선택한 지역에 등록됩니다. 기존 글의 지역은 바뀌지 않습니다.</p>
       <form onSubmit={event => { event.preventDefault(); void perform(async () => {
         const data = await accountRequest<{message:string;access_token:string}>("/account/admin-region", {method:"PUT",body:JSON.stringify({district:adminDistrict})});
         localStorage.setItem("token",data.access_token); window.dispatchEvent(new Event("auth-changed"));
@@ -76,10 +78,10 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         <label>활동 지역<select value={adminDistrict} onChange={event => setAdminDistrict(event.target.value)} disabled={busy}>
           {["기흥구","수지구","처인구"].map(district => <option key={district}>{district}</option>)}
         </select></label>
-        <button disabled={busy} className="seed-button seed-button-primary">활동 지역 변경</button>
+        <ActionButton isDisabled={busy} className="ui-button ui-button-primary" type="submit" variant="primary" label="활동 지역 변경" />
       </form>
     </section> : <ResidenceVerification info={info} onUpdate={onUpdate} />}
-    <section className="seed-panel account-form">
+    <section className="ui-panel account-form">
       <h2>비밀번호 변경</h2>
       {info.has_password && info.login_provider === "LOCAL" ? <form onSubmit={event => { event.preventDefault(); void perform(async () => {
         if (password !== confirmation) throw new Error("새 비밀번호 확인이 일치하지 않습니다.");
@@ -89,13 +91,13 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         <label>현재 비밀번호<input type="password" autoComplete="current-password" required value={current} onChange={event => setCurrent(event.target.value)} /></label>
         <label>새 비밀번호<input type="password" autoComplete="new-password" minLength={10} maxLength={20} pattern={PASSWORD_PATTERN} title={PASSWORD_HELP} required value={password} onChange={event => setPassword(event.target.value)} /></label>
         <label>새 비밀번호 확인<input type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
-        <p className="seed-description">{PASSWORD_HELP}. 변경하면 모든 기기에서 로그아웃됩니다.</p>
-        <button disabled={busy} className="seed-button seed-button-primary">비밀번호 변경</button>
+        <p className="ui-description">{PASSWORD_HELP}. 변경하면 모든 기기에서 로그아웃됩니다.</p>
+        <ActionButton isDisabled={busy} className="ui-button ui-button-primary" type="submit" variant="primary" label="비밀번호 변경" />
         <Link href="/account/recovery" className="account-text-link">비밀번호를 잊으셨나요?</Link>
-      </form> : <p className="seed-description">소셜 로그인 계정입니다. 비밀번호 변경·복구는 카카오 또는 네이버에서 진행해 주세요.</p>}
+      </form> : <p className="ui-description">소셜 로그인 계정입니다. 비밀번호 변경·복구는 카카오 또는 네이버에서 진행해 주세요.</p>}
     </section>
-    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}
-    {message && <p role="status" className="seed-callout account-success">{message}</p>}
-    <button type="button" className="seed-button seed-button-secondary" onClick={onLogout}>로그아웃</button>
+    {error && <p role="alert" className="ui-callout ui-callout-danger">{error}</p>}
+    {message && <p role="status" className="ui-callout account-success">{message}</p>}
+    <ActionButton type="button" className="ui-button ui-button-secondary" onClick={onLogout} variant="secondary" label="로그아웃" />
   </div>;
 }

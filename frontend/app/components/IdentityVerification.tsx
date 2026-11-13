@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Script from "next/script";
 import { useState } from "react";
 import { accountRequest } from "../lib/api";
@@ -36,7 +38,7 @@ export default function IdentityVerification({ disabled, onComplete, purpose = "
   }
   return <>
     {!disabled && <Script src="https://cdn.portone.io/v2/browser-sdk.js" onReady={() => setReady(true)} onError={() => setError("본인확인 화면을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.")} />}
-    <button type="button" disabled={disabled || busy || !ready} className="seed-button seed-button-secondary" onClick={() => void start()}>{busy ? "본인확인 진행 중…" : "휴대폰 본인확인"}</button>
-    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}
+    <ActionButton type="button" isDisabled={disabled || busy || !ready} className="ui-button ui-button-secondary" onClick={() => void start()} variant="secondary" label={busy ? "본인확인 진행 중…" : "휴대폰 본인확인"} />
+    {error && <p role="alert" className="ui-callout ui-callout-danger">{error}</p>}
   </>;
 }

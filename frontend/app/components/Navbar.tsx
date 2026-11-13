@@ -9,7 +9,7 @@ import { useEffect, useState, useCallback, useRef, useContext } from "react";
 import { DragonContext } from "./DragonProvider";
 import { fetchCurrentUser } from "../lib/api";
 import MessageIcon from "./MessageIcon";
-import SeedIcon from "./SeedIcon";
+import ServiceIcon from "./ServiceIcon";
 interface Notification {
   id: number;
   message: string;
@@ -232,7 +232,7 @@ export default function Navbar() {
                   }} 
                   className="nav-icon"
                 >
-                  <SeedIcon name="alert" />
+                  <ServiceIcon name="alert" />
                   {unreadCount > 0 && (
                     <span className="nav-unread-badge">
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -247,7 +247,7 @@ export default function Navbar() {
                       <span className="text-[10px] font-bold bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">{unreadCount}개 안 읽음</span>
                     </div>
                     
-                    {notificationError && <p role="status" className="seed-callout seed-callout-danger m-3">{notificationError} <button type="button" className="account-text-link" onClick={() => { const token = localStorage.getItem("token"); if (token) void fetchNotifications(token); }}>다시 불러오기</button></p>}
+                    {notificationError && <p role="status" className="ui-callout ui-callout-danger m-3">{notificationError} <button type="button" className="account-text-link" onClick={() => { const token = localStorage.getItem("token"); if (token) void fetchNotifications(token); }}>다시 불러오기</button></p>}
                     <div className="max-h-72 overflow-y-auto">
                       {regularNotifications.length === 0 ? (
                         <div className="p-8 text-center flex flex-col items-center">
@@ -291,7 +291,7 @@ export default function Navbar() {
                 )}
               </div>
               <Link href="/mypage" className="nav-icon" aria-label="내 계정" title="마이페이지">
-                <SeedIcon name="profile" />
+                <ServiceIcon name="profile" />
               </Link>
             </>
           ) : (

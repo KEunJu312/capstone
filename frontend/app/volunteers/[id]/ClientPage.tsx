@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import type {} from "../../lib/kakao-map";
 import CommentThread from "../../components/CommentThread";
 import { can } from "@/app/lib/permissions";
@@ -264,9 +266,9 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
               </div>
             </div>
 
-            <div className="seed-dialog-inline-actions">
-              <button onClick={() => setIsPromoteModalOpen(false)} className="seed-button seed-button-secondary">취소</button>
-              <button onClick={executePromote} className="seed-button seed-button-primary">전환하기</button>
+            <div className="ui-dialog-inline-actions">
+              <ActionButton onClick={() => setIsPromoteModalOpen(false)} className="ui-button ui-button-secondary" type="submit" variant="secondary" label="취소" />
+              <ActionButton onClick={executePromote} className="ui-button ui-button-primary" type="submit" variant="primary" label="전환하기" />
             </div>
         </Modal>
       )}

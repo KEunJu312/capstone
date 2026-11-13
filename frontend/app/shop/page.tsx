@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -245,17 +247,17 @@ export default function ShopPage() {
     : displayLocals;
 
   return (
-    <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
+    <div className="ui-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
       <main className="service-page-main service-list-page shop-page">
         <VerificationNotice />
         <header className="board-heading"><ServiceTitle icon="market_check">포인트 상점</ServiceTitle></header>
         <div className="issue-callout"><strong>시제품 이용 안내</strong><p>현재 상점은 포인트 교환 흐름을 체험하는 공간입니다. 표시된 상품·쿠폰의 실제 구매나 제휴 매장 사용을 보장하지 않습니다.</p></div>
         
         {/* 1. 상단 포인트 요약 배너 */}
-        <section className="seed-hero">
+        <section className="ui-hero">
           <div className="z-10">
             <p className="text-gray-500 text-sm font-medium">사용 가능한 보유 포인트</p>
-            <div className="seed-point-balance">
+            <div className="ui-point-balance">
               {isLoggedIn && userInfo ? (
                 <>
                   {userInfo.total_point.toLocaleString()} <span className="text-2xl sm:text-3xl text-[#1D52C9] font-semibold ml-1">P</span>
@@ -271,7 +273,7 @@ export default function ShopPage() {
           <div className="z-10 flex gap-3">
             <Link 
               href="/mypage" 
-              className="seed-button seed-button-secondary"
+              className="ui-button ui-button-secondary"
             >
               내 쿠폰함 바로가기
             </Link>
@@ -301,7 +303,7 @@ export default function ShopPage() {
         </section>
 
         {/* 3. 관리자 전용 동기화 & 수동 등록 패널 */}
-        {isAdmin && syncJob && <button className="seed-button seed-button-secondary" onClick={async () => {
+        {isAdmin && syncJob && <ActionButton className="ui-button ui-button-secondary" onClick={async () => {
           try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/shop/sync-jobs/${syncJob}`, {headers:{Authorization:`Bearer ${localStorage.getItem("token")}`}});
             if (!res.ok) { showToast("동기화 상태를 확인하지 못했어요.", "error"); return; }
@@ -310,7 +312,7 @@ export default function ShopPage() {
             else if (job.status === "FAILED") { showToast("동기화에 실패했어요. 잠시 후 다시 요청해 주세요.", "error"); setSyncJob(null); }
             else showToast("아직 동기화 중이에요. 잠시 후 다시 확인해 주세요.", "info");
           } catch { showToast("동기화 상태를 확인하지 못했어요.", "error"); }
-        }}>요청한 동기화 상태 확인</button>}
+        }} type="submit" variant="secondary" label="요청한 동기화 상태 확인" />}
         {isAdmin && (
           <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
@@ -395,7 +397,7 @@ export default function ShopPage() {
                     />
                   </div>
                 </fieldset>
-                {saveError && <p role="alert" className="seed-callout seed-callout-danger">{saveError}</p>}
+                {saveError && <p role="alert" className="ui-callout ui-callout-danger">{saveError}</p>}
                 <div className="flex justify-end gap-2 pt-2">
                   {editingId && (
                     <button 
@@ -418,13 +420,13 @@ export default function ShopPage() {
           </div>
         )}
 
-        {productsError && <div className="seed-callout seed-callout-danger" role="alert"><p>{productsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" disabled={productsLoading} onClick={() => { setProductsLoading(true); void fetchData(); }}>다시 불러오기</button></div>}
+        {productsError && <div className="ui-callout ui-callout-danger" role="alert"><p>{productsError}</p><ActionButton type="button" className="ui-button ui-button-secondary mt-3" isDisabled={productsLoading} onClick={() => { setProductsLoading(true); void fetchData(); }} variant="secondary" label="다시 불러오기" /></div>}
         {productsLoading && <p role="status">상품을 불러오는 중입니다.</p>}
         {!productsLoading && !productsError && <>
         {/*  추가된 수동 쿠폰 전용 섹션 */}
         {(finalManualCoupons.length > 0 || isAdmin) && (
-          <section className="seed-panel space-y-6">
-            <div className="seed-section-heading">
+          <section className="ui-panel space-y-6">
+            <div className="ui-section-heading">
               <div>
                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                    스페셜 모바일 쿠폰
@@ -441,7 +443,7 @@ export default function ShopPage() {
               ) : finalManualCoupons.map(product => (
                 <div 
                   key={product.id} 
-                  className="seed-product-row group"
+                  className="ui-product-row group"
                 >
                   <div 
                     className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm transition-transform"
@@ -462,7 +464,7 @@ export default function ShopPage() {
                       {product.name}
                     </h4>
                     <p className="text-xs text-gray-400 truncate mb-1">{product.description}</p>
-                    <div className="seed-price">
+                    <div className="ui-price">
                       {product.price.toLocaleString()} <span className="text-xs font-bold">P</span>
                     </div>
                   </div>
@@ -490,8 +492,8 @@ export default function ShopPage() {
         )}
 
         {/* 4. 쿠폰 교환 섹션 (2열 카드 그리드) */}
-        <section className="seed-panel space-y-6">
-          <div className="seed-section-heading">
+        <section className="ui-panel space-y-6">
+          <div className="ui-section-heading">
             <div>
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                  모바일 쿠폰 교환
@@ -516,7 +518,7 @@ export default function ShopPage() {
             ) : finalCoupons.map(product => (
               <div 
                 key={product.id} 
-                className="seed-product-row group"
+                className="ui-product-row group"
               >
                 <div 
                   className="w-16 h-16 rounded-xl bg-white border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-2 cursor-pointer shadow-sm transition-transform"
@@ -537,7 +539,7 @@ export default function ShopPage() {
                     {product.name}
                   </h4>
                   <p className="text-xs text-gray-400 truncate mb-1">{product.description}</p>
-                  <div className="seed-price">
+                  <div className="ui-price">
                     {product.price.toLocaleString()} <span className="text-xs font-bold">P</span>
                   </div>
                 </div>
@@ -564,8 +566,8 @@ export default function ShopPage() {
         </section>
 
         {/* 5. 동네 특산물 쇼핑 섹션 (3열 카드 앨범) */}
-        <section className="seed-panel space-y-6">
-          <div className="seed-section-heading">
+        <section className="ui-panel space-y-6">
+          <div className="ui-section-heading">
             <div>
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                  동네 특산물 상점
@@ -590,7 +592,7 @@ export default function ShopPage() {
             ) : finalLocals.map(product => (
               <div 
                 key={product.id} 
-                className="seed-product-card group"
+                className="ui-product-card group"
               >
                 <div>
                   <div 
@@ -616,7 +618,7 @@ export default function ShopPage() {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-3 justify-between items-center">
-                  <div className="seed-price">
+                  <div className="ui-price">
                     {product.price.toLocaleString()} <span className="text-xs font-bold text-blue-600">P</span>
                   </div>
                   

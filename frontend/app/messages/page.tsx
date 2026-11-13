@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { accountRequest } from "../lib/api";
@@ -80,29 +82,29 @@ function MailboxPage() {
   }, [selected, detailRevision, validSelected]);
   const mailboxUrl = (nextBox = box, nextPage = page) => `/messages?box=${nextBox}&page=${nextPage}`;
   const close = () => { active.current?.abort(); setMessage(null); setReplying(false); setOpening(false); setReadError(""); router.replace(mailboxUrl()); };
-  return <main className="seed-page messages-page">
+  return <main className="ui-page messages-page">
     <header className="board-heading"><h1 className="service-title"><MessageIcon /><span>쪽지함</span></h1></header>
     <nav className="message-tabs" aria-label="쪽지함 구분">
-      <button className="seed-button seed-button-secondary" aria-pressed={box === "received"} onClick={() => router.push(mailboxUrl("received", 1))}>받은 쪽지</button>
-      <button className="seed-button seed-button-secondary" aria-pressed={box === "sent"} onClick={() => router.push(mailboxUrl("sent", 1))}>보낸 쪽지</button>
+      <ActionButton className="ui-button ui-button-secondary" aria-pressed={box === "received"} onClick={() => router.push(mailboxUrl("received", 1))} type="submit" variant="secondary" label="받은 쪽지" />
+      <ActionButton className="ui-button ui-button-secondary" aria-pressed={box === "sent"} onClick={() => router.push(mailboxUrl("sent", 1))} type="submit" variant="secondary" label="보낸 쪽지" />
     </nav>
     {selected && !validSelected && <p role="alert">쪽지를 찾을 수 없습니다.</p>}
     {error && <p role="alert">{error} <button className="account-text-link" onClick={() => { refresh(); setDetailRevision(value => value + 1); }}>다시 불러오기</button></p>}
     {opening && <p role="status">쪽지를 여는 중입니다.</p>}
     <section className="notification-list" aria-label={box === "received" ? "받은 쪽지 목록" : "보낸 쪽지 목록"}>
       {loading ? <p className="notification-empty" role="status">쪽지를 불러오고 있습니다.</p> : !error && data?.items.length === 0 ? <p className="notification-empty">{box === "received" ? "받은 쪽지가 없습니다." : "보낸 쪽지가 없습니다."}</p> : data?.items.map(row => <button type="button" key={row.id} className={`notification-row${row.incoming && !row.is_read ? " notification-unread" : ""}`} onClick={() => router.push(`${mailboxUrl()}&message=${row.id}`)}>
-        <span className="notification-copy"><strong>{box === "received" ? row.sender_name : `${row.recipient_name}에게`}{row.incoming && !row.is_read && <span className="seed-chip ml-2">안 읽음</span>}{!row.incoming && row.is_anonymous && <span className="seed-chip ml-2">익명 발송</span>}</strong><span className="message-preview">{row.content}</span><time>{dateLabel(row.created_at)}</time></span>
+        <span className="notification-copy"><strong>{box === "received" ? row.sender_name : `${row.recipient_name}에게`}{row.incoming && !row.is_read && <span className="ui-chip ml-2">안 읽음</span>}{!row.incoming && row.is_anonymous && <span className="ui-chip ml-2">익명 발송</span>}</strong><span className="message-preview">{row.content}</span><time>{dateLabel(row.created_at)}</time></span>
       </button>)}
     </section>
     {data && data.total_pages > 1 && <nav className="comment-pagination" aria-label="쪽지 페이지"><button disabled={loading || data.current_page <= 1} onClick={() => router.push(mailboxUrl(box, data.current_page - 1))}>이전</button><span>{data.current_page} / {data.total_pages}</span><button disabled={loading || data.current_page >= data.total_pages} onClick={() => router.push(mailboxUrl(box, data.current_page + 1))}>다음</button></nav>}
     {message && !replying && <Modal title={message.incoming ? "받은 쪽지" : "보낸 쪽지"} onClose={close}>
       {readError && <p role="alert">{readError} <button type="button" className="account-text-link" onClick={() => setDetailRevision(value => value + 1)}>읽음 상태 다시 저장</button></p>}
-      <div className="message-detail"><div className="message-detail-meta"><p><strong>{message.incoming ? message.sender_name : message.recipient_name}</strong>{message.incoming ? "에게서" : "에게"}{message.is_anonymous && !message.incoming && " · 익명 발송"}</p><time dateTime={message.created_at}>{dateLabel(message.created_at)}</time></div><p className="message-content">{message.content}</p>{message.incoming && <button className="seed-button seed-button-primary" onClick={() => setReplying(true)}>답장</button>}</div>
+      <div className="message-detail"><div className="message-detail-meta"><p><strong>{message.incoming ? message.sender_name : message.recipient_name}</strong>{message.incoming ? "에게서" : "에게"}{message.is_anonymous && !message.incoming && " · 익명 발송"}</p><time dateTime={message.created_at}>{dateLabel(message.created_at)}</time></div><p className="message-content">{message.content}</p>{message.incoming && <ActionButton className="ui-button ui-button-primary" onClick={() => setReplying(true)} type="submit" variant="primary" label="답장" />}</div>
     </Modal>}
     {message && replying && <MessageComposer target={{type:"message", id:message.id, name:message.sender_name}} defaultAnonymous={message.reply_anonymous} onClose={() => setReplying(false)} onSent={() => { close(); showToast("답장을 보냈습니다.", "success"); refresh(); }} />}
   </main>;
 }
 
 export default function MessagesPage() {
-  return <Suspense fallback={<main className="seed-page" role="status">쪽지함을 불러오고 있습니다.</main>}><MailboxPage /></Suspense>;
+  return <Suspense fallback={<main className="ui-page" role="status">쪽지함을 불러오고 있습니다.</main>}><MailboxPage /></Suspense>;
 }

@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
@@ -272,9 +274,9 @@ const executePromote = async () => {
               </div>
             </div>
 
-            <div className="seed-dialog-inline-actions">
-              <button onClick={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })} className="seed-button seed-button-secondary">취소</button>
-              <button onClick={executePromote} className="seed-button seed-button-primary">전환하기</button>
+            <div className="ui-dialog-inline-actions">
+              <ActionButton onClick={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })} className="ui-button ui-button-secondary" type="submit" variant="secondary" label="취소" />
+              <ActionButton onClick={executePromote} className="ui-button ui-button-primary" type="submit" variant="primary" label="전환하기" />
             </div>
         </Modal>
       )}
@@ -293,7 +295,7 @@ const executePromote = async () => {
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
           </aside>
-          {isLoggedIn && <button type="button" className="seed-button seed-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)}>활동 등록</button>}
+          {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>
 
         <form onSubmit={handleSearch} className="board-search">
@@ -301,7 +303,7 @@ const executePromote = async () => {
 
             <input type="text" aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input" />
           </div>
-          <button type="submit" className="seed-button seed-button-secondary">검색</button>
+          <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />
         </form>
 
         <div className="board-tabs" role="group" aria-label="활동 종류">
@@ -353,7 +355,7 @@ const executePromote = async () => {
                       </option>
                     ))}
                   </select>
-                  {issuePages > 1 && <div className="issue-actions"><button type="button" className="seed-button seed-button-secondary" disabled={issueLoading || issuePage === 1} onClick={() => setIssuePage(issuePage - 1)}>이전 의견</button><span>{issuePage} / {issuePages}</span><button type="button" className="seed-button seed-button-secondary" disabled={issueLoading || issuePage >= issuePages} onClick={() => setIssuePage(issuePage + 1)}>다음 의견</button></div>}
+                  {issuePages > 1 && <div className="issue-actions"><ActionButton type="button" className="ui-button ui-button-secondary" isDisabled={issueLoading || issuePage === 1} onClick={() => setIssuePage(issuePage - 1)} variant="secondary" label="이전 의견" /><span>{issuePage} / {issuePages}</span><ActionButton type="button" className="ui-button ui-button-secondary" isDisabled={issueLoading || issuePage >= issuePages} onClick={() => setIssuePage(issuePage + 1)} variant="secondary" label="다음 의견" /></div>}
               </div>
 
               <div className={`grid gap-5 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import SupportFrame from "../components/SupportFrame";
 
 export default function SupportPage() {
-  return <SupportFrame title="고객지원" backHref="/mypage"><section className="seed-panel account-form">
+  return <SupportFrame title="고객지원" backHref="/mypage"><section className="ui-panel account-form">
     {[
       ["/support/notices", "공지사항", "서비스 변경과 운영 소식을 확인해 주세요."],
       ["/support/contact", "고객센터", "불편한 점을 접수하고 관리자 답변을 확인해 주세요."],

@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -12,7 +14,7 @@ import IssueWorkspace from "../../components/IssueWorkspace";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import SeedIcon from "../../components/SeedIcon";
+import ServiceIcon from "../../components/ServiceIcon";
 import AuthorProfile from "../../components/AuthorProfile";
 import MessageButton from "../../components/MessageButton";
 import { postImageUrl } from "../../components/PostPreview";
@@ -409,7 +411,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                   isLiked ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                <SeedIcon name="heart" />
+                <ServiceIcon name="heart" />
                 <span className="font-bold text-sm">좋아요 {likeCount}</span>
               </button>
 
@@ -420,7 +422,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                     isFollowing ? "bg-yellow-50 border-yellow-300 text-yellow-700 font-black hover:bg-yellow-100" : "bg-white border-gray-200 text-gray-600 font-bold hover:border-gray-300 hover:bg-gray-50"
                   }`}
                 >
-                  <SeedIcon name="star" />
+                  <ServiceIcon name="star" />
                   <span className="text-sm">스크랩 {scrapCount}</span>
                 </button>
               )}
@@ -501,7 +503,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
         {showReportModal && <Modal title="게시물 신고" description="부적절한 사유를 선택해 주세요. 관리자가 검토한 뒤 조치합니다." dismissOnBackdrop={false} busy={reporting}
           onClose={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}
-          footer={<><button type="button" disabled={reporting} className="seed-button seed-button-secondary" onClick={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }}>취소</button><button type="button" disabled={reporting} className="seed-button seed-button-danger" onClick={handleReportSubmit}>{reporting ? "접수 중…" : "신고 접수"}</button></>}>
+          footer={<><ActionButton type="button" isDisabled={reporting} className="ui-button ui-button-secondary" onClick={() => { setShowReportModal(false); setReportReason("욕설/비방"); setCustomReason(""); }} variant="secondary" label="취소" /><ActionButton type="button" isDisabled={reporting} className="ui-button ui-button-danger" onClick={handleReportSubmit} variant="destructive" label={reporting ? "접수 중…" : "신고 접수"} /></>}>
           <div className="account-form"><label>신고 사유<select value={reportReason} onChange={event => { setReportReason(event.target.value); if (event.target.value !== "기타") setCustomReason(""); }}>
             <option value="욕설/비방">욕설 및 타인 비방</option><option value="광고/홍보">상업적 광고 및 홍보</option><option value="부적절한 내용">부적절한 내용</option><option value="기타">기타 사유</option>
           </select></label>{reportReason === "기타" && <label>상세 사유<textarea rows={3} maxLength={1000} value={customReason} onChange={event => setCustomReason(event.target.value)} placeholder="어떤 문제가 있는지 설명해 주세요." /></label>}</div>

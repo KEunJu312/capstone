@@ -35,8 +35,8 @@ export default function IdentityCallback() {
       })
       .catch(error => fail(error.message));
   }, []);
-  return <div className="seed-page identity-result-page"><section className="seed-panel account-form identity-result-card"><h1 className="text-xl font-bold">{completed ? "본인인증 완료" : "본인확인"}</h1>
+  return <div className="ui-page identity-result-page"><section className="ui-panel account-form identity-result-card"><h1 className="text-xl font-bold">{completed ? "본인인증 완료" : "본인확인"}</h1>
     <p role={error ? "alert" : "status"}>{message}</p>
-    <Link href={returnPath} className="seed-button seed-button-secondary">{returnPath === "/signup" ? "회원가입으로 돌아가기" : "계정 정보로 돌아가기"}</Link>
+    <Link href={returnPath} className="ui-button ui-button-secondary">{returnPath === "/signup" ? "회원가입으로 돌아가기" : "계정 정보로 돌아가기"}</Link>
   </section></div>;
 }

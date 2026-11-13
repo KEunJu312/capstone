@@ -1,5 +1,5 @@
-import SeedIcon from "./SeedIcon";
+import ServiceIcon from "./ServiceIcon";
 
 export default function MessageIcon() {
-  return <SeedIcon name="mail" />;
+  return <ServiceIcon name="mail" />;
 }

@@ -57,7 +57,7 @@ it("저장소 차단과 잘못된 서버 숫자에도 임의 단계로 표시하
   jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("storage blocked"); });
   const request = jest.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ current_dragon_point: -1 })).mockResolvedValue(jsonResponse({ current_dragon_point: 500 }));
   render(app());
-  expect(await screen.findByRole("status")).toHaveTextContent("불러오지 못했어요");
+  expect(await screen.findByText("마스코트 에너지를 불러오지 못했어요.")).toHaveAttribute("role", "status");
   expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "에너지 다시 불러오기" }));
   await screen.findByRole("button", { name: "활기찬 꼬마 용 이동" });

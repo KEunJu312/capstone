@@ -28,7 +28,7 @@ it("저장 실패 시 입력을 보존하고 다시 저장할 수 있다", async
   expect(await screen.findByRole("alert")).toHaveTextContent("저장 실패");
   expect(screen.getByLabelText("요약")).toHaveValue("현장 확인을 요청했습니다.");
   fireEvent.click(screen.getByRole("button", {name:"진행 기록 저장"}));
-  expect(await screen.findByRole("status")).toHaveTextContent("모여용에 진행 기록을 저장했습니다.");
+  expect(await screen.findByText("모여용에 진행 기록을 저장했습니다.")).toHaveAttribute("role", "status");
   expect(screen.getByLabelText("요약")).toHaveValue("");
 });
 

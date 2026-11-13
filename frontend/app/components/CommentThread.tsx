@@ -75,10 +75,10 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
       <label className="sr-only" htmlFor={fieldId}>{target ? "답글 내용" : "댓글 내용"}</label>
       <textarea id={fieldId} autoFocus={Boolean(target)} rows={2} maxLength={1000} required value={draft} disabled={busy} onChange={e => target ? setReplyContent(e.target.value) : setContent(e.target.value)} placeholder={target ? "이 댓글에 답글을 남겨주세요." : "따뜻한 댓글을 남겨주세요."} />
       <div className="issue-actions">{kind === "posts" && <label className="account-checkbox"><input type="checkbox" checked={target ? replyAnonymous : anonymous} disabled={busy} onChange={e => target ? setReplyAnonymous(e.target.checked) : setAnonymous(e.target.checked)} />익명</label>}
-        <button className="seed-button seed-button-primary" disabled={busy || loading || !draft.trim()}>{busy ? "등록 중…" : target ? "답글 등록" : "댓글 등록"}</button></div>
+        <button className="ui-button ui-button-primary" disabled={busy || loading || !draft.trim()}>{busy ? "등록 중…" : target ? "답글 등록" : "댓글 등록"}</button></div>
     </form>;
   }
-  return <section className="seed-panel comment-thread" aria-label="댓글" aria-busy={loading}>
+  return <section className="ui-panel comment-thread" aria-label="댓글" aria-busy={loading}>
     <h2>댓글 {data?.total ?? ""}</h2>
     {error && <p role="alert">{error} <button className="account-text-link" onClick={() => load(page)}>다시 불러오기</button></p>}
     {loading && !data && <p role="status">댓글을 불러오는 중입니다.</p>}
@@ -93,7 +93,7 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
       {signedIn && !comment.parent_id && !comment.deleted ? <button type="button" className="comment-body" disabled={busy} aria-label={`${comment.author_nickname} 댓글에 답글 달기`} onClick={() => setReply(comment)}>{comment.content}<span className="comment-reply-label">답글 달기</span></button> : <p className="comment-body">{comment.content}</p>}
       {reply?.id === comment.id && composer(comment)}
     </article>)}
-    {!loading && data?.total === 0 && <p className="seed-description">등록된 댓글이 없습니다.</p>}
+    {!loading && data?.total === 0 && <p className="ui-description">등록된 댓글이 없습니다.</p>}
     {data && data.total_pages > 1 && <nav className="comment-pagination" aria-label="댓글 페이지">
       <button disabled={busy || loading || page === 1} onClick={() => { setReply(null); void load(page-1); }}>이전</button>
       {Array.from({ length: Math.min(5, data.total_pages) }, (_, i) => Math.max(1, Math.min(page-2, data.total_pages-4))+i).map(n => <button key={n} disabled={busy || loading} aria-current={n === page ? "page" : undefined} aria-label={`댓글 ${n}페이지`} onClick={() => { setReply(null); void load(n); }}>{n}</button>)}

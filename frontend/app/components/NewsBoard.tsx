@@ -6,7 +6,7 @@ import { externalLink } from "../lib/safe-links";
 import type { RegionFilter } from "../lib/region";
 import NewsPreview, { NewsArticle } from "./NewsPreview";
 import CommentThread from "./CommentThread";
-import SeedIcon from "./SeedIcon";
+import ServiceIcon from "./ServiceIcon";
 
 type Edition = { items: NewsArticle[]; edition_date: string | null; delayed: boolean };
 export default function NewsBoard({ region, search = "" }: { region: RegionFilter; search?: string }) {
@@ -60,7 +60,7 @@ export default function NewsBoard({ region, search = "" }: { region: RegionFilte
   }
   return <section className="news-board" aria-label="오늘의 뉴스">
     <div className="news-heading">
-      <h2>오늘의 뉴스</h2><p className="seed-description">매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.</p>
+      <h2>오늘의 뉴스</h2><p className="ui-description">매일 오전 8시(한국 시간)에 뉴스가 새로고침됩니다.</p>
       {edition?.delayed && <p role="status">뉴스 수집이 지연되고 있습니다.</p>}
     </div>
     {error && <p role="alert">{error} <button className="account-text-link" onClick={() => { setLoading(true); setError(""); void load(); }}>목록 새로고침</button></p>}
@@ -70,7 +70,7 @@ export default function NewsBoard({ region, search = "" }: { region: RegionFilte
       {open === article.id && <div id={`news-${article.id}`} className="news-detail">
         <a className="account-text-link" href={externalLink(article.link) || undefined} target="_blank" rel="noopener noreferrer">언론사에서 기사 전문 읽기 ↗</a>
         {signedIn ? <div className="news-actions" role="group" aria-label={`${article.title} 반응`}>
-          <button className="seed-button seed-button-secondary" disabled={busy} aria-pressed={article.reaction === "LIKE"} onClick={() => react(article)}><SeedIcon name="heart" />좋아요 {article.like_count}</button>
+          <button className="ui-button ui-button-secondary" disabled={busy} aria-pressed={article.reaction === "LIKE"} onClick={() => react(article)}><ServiceIcon name="heart" />좋아요 {article.like_count}</button>
         </div> : <p><Link className="account-text-link" href="/login">로그인하고 반응 남기기</Link></p>}
         <CommentThread kind="news" id={article.id} onChange={delta => updateComments(article.id, delta)} />
       </div>}

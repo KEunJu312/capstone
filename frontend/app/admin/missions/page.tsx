@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { todayInKorea } from "../../components/IssueBriefFields";
 import { apiErrorMessage, readAllPages } from "../../lib/api";
 import CertificationImage from "../../components/CertificationImage";
@@ -223,11 +225,11 @@ export default function AdminMissionPage() {
   if (accessDenied) return null;
 
   return (
-    <div className="seed-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
+    <div className="ui-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800">
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 관리자 배너 */}
-        <section className="seed-hero">
+        <section className="ui-hero">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
 
@@ -240,7 +242,7 @@ export default function AdminMissionPage() {
         </section>
 
         {/* 탭 네비게이션 */}
-        <div className="seed-tabs" role="group" aria-label="미션 관리 보기">
+        <div className="ui-tabs" role="group" aria-label="미션 관리 보기">
           <button 
             onClick={() => setActiveTab("VERIFY")} 
             aria-pressed={activeTab === "VERIFY"}
@@ -260,13 +262,13 @@ export default function AdminMissionPage() {
           
           {/* 심사 탭 */}
           {activeTab === 'VERIFY' && (
-            <div className="lg:col-span-3 seed-panel">
+            <div className="lg:col-span-3 ui-panel">
               <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                  유저 인증 심사
               </h2>
               
               {verificationsLoading ? <p role="status">심사 목록을 불러오는 중입니다...</p> : verificationsError ? (
-                <div role="alert" className="seed-callout seed-callout-danger"><p>{verificationsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => { setVerificationsLoading(true); void fetchVerifications(localStorage.getItem('token') || ''); }}>다시 불러오기</button></div>
+                <div role="alert" className="ui-callout ui-callout-danger"><p>{verificationsError}</p><ActionButton type="button" className="ui-button ui-button-secondary mt-3" onClick={() => { setVerificationsLoading(true); void fetchVerifications(localStorage.getItem('token') || ''); }} variant="secondary" label="다시 불러오기" /></div>
               ) : verifications.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl">
 
@@ -275,7 +277,7 @@ export default function AdminMissionPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {verifications.map(v => (
-                    <div key={v.id} className="seed-review-card group">
+                    <div key={v.id} className="ui-review-card group">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <p className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md w-fit mb-1">{v.user_email}</p>
@@ -325,14 +327,14 @@ export default function AdminMissionPage() {
             <>
               {/* 좌측: 새 미션 폼 */}
               <div className="lg:col-span-1">
-                <form onSubmit={handleCreateMission} className="seed-panel space-y-5">
+                <form onSubmit={handleCreateMission} className="ui-panel space-y-5">
                   <div className="border-b border-gray-100 pb-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                        {editingId !== null ? '미션 수정' : '새 미션 예약'}
                     </h3>
                   </div>
                   
-                  {editingId === null && <button type="button" className="seed-button seed-button-secondary" onClick={() => { setNewTitle("동네 한 바퀴"); setNewDesc("동네를 가볍게 걷고 발견한 풍경이나 깨끗한 산책길을 직접 촬영해 인증해주세요. 다른 사람의 얼굴과 집 주소가 드러나지 않게 찍어주세요. 사진을 확인한 뒤 미션 참여가 승인됩니다."); }}>동네 한 바퀴 템플릿</button>}
+                  {editingId === null && <ActionButton type="button" className="ui-button ui-button-secondary" onClick={() => { setNewTitle("동네 한 바퀴"); setNewDesc("동네를 가볍게 걷고 발견한 풍경이나 깨끗한 산책길을 직접 촬영해 인증해주세요. 다른 사람의 얼굴과 집 주소가 드러나지 않게 찍어주세요. 사진을 확인한 뒤 미션 참여가 승인됩니다."); }} variant="secondary" label="동네 한 바퀴 템플릿" />}
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-gray-700 ml-1">진행 날짜</label>
                     <input type="date" required value={newDate} onChange={e => setNewDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white outline-none font-bold" />
@@ -349,23 +351,23 @@ export default function AdminMissionPage() {
                     <label className="text-xs font-semibold text-yellow-700 ml-1">보상 포인트</label>
                     <input type="number" required min="0" value={newPoints} onChange={e => setNewPoints(Number(e.target.value))} className="w-full border border-yellow-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-yellow-500 bg-yellow-50 font-bold" />
                   </div>
-                  <p className="seed-description">선택한 날짜 오전 8시에 자동 공개합니다(한국 시간). 오늘 오전 8시 이후 예약하면 약 1분 이내 공개됩니다. 공개된 미션은 날짜를 유지하면 바로 수정됩니다.</p>
+                  <p className="ui-description">선택한 날짜 오전 8시에 자동 공개합니다(한국 시간). 오늘 오전 8시 이후 예약하면 약 1분 이내 공개됩니다. 공개된 미션은 날짜를 유지하면 바로 수정됩니다.</p>
                   <button type="submit" disabled={loading} className="w-full bg-[#1D52C9] text-white font-bold py-3.5 rounded-xl hover:bg-[#1742A4] shadow-md transition-all mt-4">
                     {loading ? '저장 중...' : editingId !== null ? '수정 저장' : '미션 등록하기'}
                   </button>
-                  {editingId !== null && <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={cancelEdit}>수정 취소</button>}
+                  {editingId !== null && <ActionButton type="button" isDisabled={loading} className="ui-button ui-button-secondary" onClick={cancelEdit} variant="secondary" label="수정 취소" />}
                 </form>
               </div>
 
               {/* 우측: 미션 내역 리스트 */}
-              <div className="lg:col-span-2 seed-panel">
+              <div className="lg:col-span-2 ui-panel">
                 <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                    전체 미션 내역
                 </h3>
-                <p className="seed-description mb-4">참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정·삭제할 수 없습니다.</p>
+                <p className="ui-description mb-4">참여 인증이 제출된 미션은 기록과 보상 보호를 위해 수정·삭제할 수 없습니다.</p>
                 
                 {missionsLoading ? <p role="status">미션 목록을 불러오는 중입니다...</p> : missionsError ? (
-                  <div role="alert" className="seed-callout seed-callout-danger"><p>{missionsError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => { setMissionsLoading(true); void fetchMissions(localStorage.getItem('token') || ''); }}>다시 불러오기</button></div>
+                  <div role="alert" className="ui-callout ui-callout-danger"><p>{missionsError}</p><ActionButton type="button" className="ui-button ui-button-secondary mt-3" onClick={() => { setMissionsLoading(true); void fetchMissions(localStorage.getItem('token') || ''); }} variant="secondary" label="다시 불러오기" /></div>
                 ) : missions.length === 0 ? (
                   <div className="text-center py-12 bg-gray-50 rounded-2xl">
                     <p className="text-sm font-bold text-gray-500">등록된 데일리 미션이 없습니다.</p>
@@ -378,7 +380,7 @@ export default function AdminMissionPage() {
                           <div className="flex flex-wrap items-center gap-2 mb-1.5">
                             <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">{m.mission_date}</span>
                             <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{m.title}</h4>
-                            {m.scheduled_publish_at && <span className="seed-chip">오전 8시 예약</span>}
+                            {m.scheduled_publish_at && <span className="ui-chip">오전 8시 예약</span>}
                           </div>
                           <p className="text-xs text-gray-500">{m.description}</p>
                         </div>
@@ -388,11 +390,11 @@ export default function AdminMissionPage() {
                         <div className="flex flex-wrap gap-2 w-full min-w-0">
                           {deletingId === m.id ? <>
                             <span className="text-sm w-full">이 미션을 삭제할까요?</span>
-                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => setDeletingId(null)}>삭제 취소</button>
-                            <button type="button" disabled={loading} className="seed-button seed-button-danger" onClick={() => deleteMission(m.id)}>삭제 확정</button>
+                            <ActionButton type="button" isDisabled={loading} className="ui-button ui-button-secondary" onClick={() => setDeletingId(null)} variant="secondary" label="삭제 취소" />
+                            <ActionButton type="button" isDisabled={loading} className="ui-button ui-button-danger" onClick={() => deleteMission(m.id)} variant="destructive" label="삭제 확정" />
                           </> : <>
-                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => startEdit(m)}>수정</button>
-                            <button type="button" disabled={loading} className="seed-button seed-button-secondary" onClick={() => setDeletingId(m.id)}>삭제</button>
+                            <ActionButton type="button" isDisabled={loading} className="ui-button ui-button-secondary" onClick={() => startEdit(m)} variant="secondary" label="수정" />
+                            <ActionButton type="button" isDisabled={loading} className="ui-button ui-button-secondary" onClick={() => setDeletingId(m.id)} variant="secondary" label="삭제" />
                           </>}
                         </div>
                       </div>

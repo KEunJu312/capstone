@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { createContext, useContext, useState, useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Modal from "./Modal";
@@ -37,7 +39,7 @@ function Snackbar({ toast, onClose }: { toast: Toast; onClose: () => void }) {
     resume();
     return () => { observer.disconnect(); clearTimeout(timer.current); timer.current = undefined; };
   }, [resume]);
-  return host ? createPortal(<div className={`seed-snackbar feedback-${toast.type}`} role={toast.type === "error" ? "alert" : "status"} aria-atomic="true"
+  return host ? createPortal(<div className={`ui-snackbar feedback-${toast.type}`} role={toast.type === "error" ? "alert" : "status"} aria-atomic="true"
     onPointerEnter={pause} onPointerLeave={event => { if (!event.currentTarget.contains(document.activeElement)) resume(); }}
     onFocusCapture={pause} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume(); }}>
     <FeedbackIcon tone={toast.type} /><p>{toast.message}</p><button type="button" className="feedback-close" onClick={onClose} aria-label="알림 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
@@ -61,8 +63,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return <ToastContext.Provider value={{ showToast, confirmAction, requestText }}>
     {children}
     {question && <Modal title={question.title || (question.input ? "사유를 입력해 주세요" : "확인해 주세요")} description={question.message} onClose={() => finish(null)} alert dismissOnBackdrop={false}
-      footer={<><button type="button" className="seed-button seed-button-secondary" onClick={() => finish(null)} data-dialog-focus={!question.input || undefined}>취소</button>
-        <button type={question.input ? "submit" : "button"} form={question.input ? formId : undefined} className={`seed-button ${question.danger ? "seed-button-danger" : "seed-button-primary"}`} onClick={question.input ? undefined : () => finish("")}>{question.confirmLabel || "확인"}</button></>}>
+      footer={<><ActionButton type="button" className="ui-button ui-button-secondary" onClick={() => finish(null)} data-dialog-focus={!question.input || undefined} variant="secondary" label="취소" />
+        <button type={question.input ? "submit" : "button"} form={question.input ? formId : undefined} className={`ui-button ${question.danger ? "ui-button-danger" : "ui-button-primary"}`} onClick={question.input ? undefined : () => finish("")}>{question.confirmLabel || "확인"}</button></>}>
       {question.input && <form id={formId} onSubmit={event => { event.preventDefault(); finish(value); }}><label className="feedback-input-label">사유{!question.required && <span>선택</span>}<textarea autoFocus data-dialog-focus required={question.required} maxLength={2000} rows={4} value={value} onChange={event => setValue(event.target.value)} /></label></form>}
     </Modal>}
     {toast && <Snackbar key={toast.id} toast={toast} onClose={closeToast} />}

@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 
 import { useEffect, useState } from "react";
 import { accountRequest } from "../lib/api";
@@ -94,9 +96,9 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
     <ManualContainer className="proposal-review">
     {canAssist && <summary>공동 검토·실행 계획 (선택)</summary>}
     {!canAssist && <p>작성한 내용으로 제출용 문안을 만듭니다. 접수는 공식 사이트에서 진행합니다.</p>}
-    <button className="seed-button seed-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : canAssist ? "공동 검토 불러오기" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
-    {!enabled && <p className="seed-description">문제 정보에 장소와 확인 날짜를 저장하면 공동 검토를 시작할 수 있습니다.</p>}
-    {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><button className="seed-button seed-button-secondary" disabled={pending} onClick={() => setReloadWarning(false)}>계속 작성</button><button className="seed-button seed-button-secondary" disabled={pending} onClick={generate}>저장본 다시 불러오기</button></div></div>}
+    <button className="ui-button ui-button-primary" disabled={pending || !enabled} onClick={() => dirty || submissionDirty ? setReloadWarning(true) : void generate()}>{pending ? "초안 불러오는 중…" : canAssist ? "공동 검토 불러오기" : draft ? "초안 다시 만들기" : "제출 초안 만들기"}</button>
+    {!enabled && <p className="ui-description">문제 정보에 장소와 확인 날짜를 저장하면 공동 검토를 시작할 수 있습니다.</p>}
+    {reloadWarning && <div className="issue-callout" role="alert"><p>저장하지 않은 입력이 있습니다. 다시 불러오면 현재 입력이 바뀝니다.</p><div className="issue-actions"><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => setReloadWarning(false)} type="submit" variant="secondary" label="계속 작성" /><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={generate} type="submit" variant="secondary" label="저장본 다시 불러오기" /></div></div>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
     {!canAssist && draft?.submission && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={draft.fingerprint} initial={draft.submission} stale={sourceVersion !== draftVersion} onEdit={() => setSubmissionDirty(true)} onRecordSubmission={onRecordSubmission} />}
@@ -147,7 +149,7 @@ export default function IssueProposal({ postId, enabled, sourceVersion = 0, canA
       <h4>3. 저장하고 제출 준비</h4>
       <p>{draft.can_save ? `공동 검토본 ${revision ? `v${revision}` : "아직 저장 전"}${dirty ? " · 저장하지 않은 변경 있음" : ""}. 저장하면 다시 이어서 작성할 수 있어요.` : "작성자·관리자가 공동 검토본을 저장합니다. 나의 검토 내용은 파일로 내려받을 수 있어요."}</p>
       <label className="account-checkbox"><input type="checkbox" checked={reviewed} disabled={pending} onChange={e => setReviewed(e.target.checked)} />내용·출처 연결·개인정보를 검토했습니다.</label>
-      <div className="issue-actions">{draft.can_save && <button className="seed-button seed-button-primary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={save}>공동 검토본 저장</button>}<button className="seed-button seed-button-secondary" disabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={download}>검토 초안 내려받기 (.txt)</button></div>
+      <div className="issue-actions">{draft.can_save && <ActionButton className="ui-button ui-button-primary" isDisabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={save} type="submit" variant="primary" label="공동 검토본 저장" />}<ActionButton className="ui-button ui-button-secondary" isDisabled={!reviewed || pending || Boolean(decision.selected_candidate_ref && !decision.selection_reason.trim())} onClick={download} type="submit" variant="secondary" label="검토 초안 내려받기 (.txt)" /></div>
       <div className="issue-callout"><strong>공식 제출은 직접 진행해 주세요</strong><p>여기서 저장하거나 내려받아도 용인시에 접수되지 않습니다. 개인정보를 확인하고, 요청 성격에 맞는 접수 경로를 선택해 주세요.</p><a href="https://yongin.go.kr/citizen/index.do" target="_blank" rel="noopener noreferrer">용인시 시민참여 안내 (새 창)</a></div>
       {Boolean(draft.history?.length) && <details><summary>저장 이력 (최근 20개)</summary><ul>{draft.history!.map(item => <li key={item.revision}>v{item.revision} · {item.mine ? "내가 저장" : item.editor_role} · {formatApiDateTime(item.created_at)}</li>)}</ul></details>}
     </ReviewContainer>}

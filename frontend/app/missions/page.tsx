@@ -1,11 +1,13 @@
 'use client';
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from 'next/image';
 import { apiErrorMessage } from '@/app/lib/api';
 import VerificationNotice from '../components/VerificationNotice';
 
 import { useState, useEffect, ChangeEvent } from 'react';
 import { browserAxios as axios } from "@/app/lib/browser-request";
-import SeedIcon from '../components/SeedIcon';
+import ServiceIcon from '../components/ServiceIcon';
 import ServiceTitle from '../components/ServiceTitle';
 import { useRouter } from 'next/navigation'; 
 import { useToast } from '@/app/components/ToastContext';
@@ -108,22 +110,22 @@ export default function DailyMissionPage() {
   );
 
   if (loadError) return (
-    <main className="seed-page mission-page">
+    <main className="ui-page mission-page">
       <VerificationNotice />
-      <header className="seed-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
-      <section className="seed-panel text-center" role="alert">
+      <header className="ui-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
+      <section className="ui-panel text-center" role="alert">
         <h2 className="text-xl font-black text-gray-900 mb-2">미션을 불러오지 못했습니다.</h2>
         <p className="text-sm font-medium text-gray-500">잠시 후 다시 시도해 주세요.</p>
-        <button type="button" onClick={() => { setIsFetched(false); setLoadError(false); setRetry(value => value + 1); }} className="seed-button seed-button-primary mt-6">다시 시도</button>
+        <ActionButton type="button" onClick={() => { setIsFetched(false); setLoadError(false); setRetry(value => value + 1); }} className="ui-button ui-button-primary mt-6" variant="primary" label="다시 시도" />
       </section>
     </main>
   );
 
   if (!mission) return (
-    <main className="seed-page mission-page">
+    <main className="ui-page mission-page">
         <VerificationNotice />
-      <header className="seed-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
-      <section className="seed-panel text-center">
+      <header className="ui-page-heading"><ServiceTitle icon="list_check">데일리 미션</ServiceTitle></header>
+      <section className="ui-panel text-center">
 
         <h2 className="text-xl font-black text-gray-900 mb-2">미션이 없습니다.</h2>
         <p className="text-sm font-medium text-gray-500">오늘은 등록된 데일리 미션이 없습니다.<br/>내일 다시 와주세요!</p>
@@ -141,14 +143,14 @@ export default function DailyMissionPage() {
   };
   
   return (
-    <main className="seed-page mission-page">
+    <main className="ui-page mission-page">
         <VerificationNotice />
-      <header className="seed-page-heading">
+      <header className="ui-page-heading">
         <ServiceTitle icon="list_check">데일리 미션</ServiceTitle>
       </header>
-      <section className="seed-panel mission-summary">
+      <section className="ui-panel mission-summary">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <span className="seed-chip">오늘의 미션</span>
+          <span className="ui-chip">오늘의 미션</span>
           <time className="text-sm text-gray-500">{mission.mission_date}</time>
         </div>
         <h2>{mission.title}</h2>
@@ -157,31 +159,31 @@ export default function DailyMissionPage() {
       </section>
 
       {verification?.status === 'PENDING' && (
-        <section className="seed-panel mission-status" aria-live="polite">
-          <span className="seed-chip seed-chip-warning">심사 대기</span>
+        <section className="ui-panel mission-status" aria-live="polite">
+          <span className="ui-chip ui-chip-warning">심사 대기</span>
           <h2>인증 사진을 확인하고 있어요</h2>
           <p>관리자가 확인한 후 포인트를 지급합니다.</p>
           <p className="text-xs">제출 시간: {formatTime(verification.submitted_at)}</p>
         </section>
       )}
       {verification?.status === 'APPROVED' && (
-        <section className="seed-panel mission-status" aria-live="polite">
-          <span className="seed-chip">인증 완료</span>
+        <section className="ui-panel mission-status" aria-live="polite">
+          <span className="ui-chip">인증 완료</span>
           <h2>오늘의 미션을 완료했어요</h2>
           <p>동네를 위한 작은 실천에 감사드려요.</p>
           <strong className="activity-reward">+{mission.reward_points.toLocaleString()} P 지급 완료</strong>
         </section>
       )}
       {(!verification || verification.status === 'REJECTED') && (
-        <section className="seed-panel space-y-6">
+        <section className="ui-panel space-y-6">
           {verification?.status === 'REJECTED' && (
-            <div className="seed-callout seed-callout-danger" role="status">
+            <div className="ui-callout ui-callout-danger" role="status">
               <h3>인증 사진을 다시 확인해 주세요</h3>
               <p>반려 사유: {verification.reject_reason}</p>
               <p>안내된 사유를 확인하고 사진을 다시 제출해 주세요.</p>
             </div>
           )}
-          <div><h2>인증 사진</h2><p className="seed-description">오늘 날짜를 적은 메모와 함께 찍은 사진을 올려 주세요.</p></div>
+          <div><h2>인증 사진</h2><p className="ui-description">오늘 날짜를 적은 메모와 함께 찍은 사진을 올려 주세요.</p></div>
           {previewUrl ? (
             <div className="relative">
               <Image unoptimized width={800} height={450} src={previewUrl} alt="인증 사진 미리보기" className="w-full aspect-video object-cover rounded-2xl" />
@@ -189,11 +191,11 @@ export default function DailyMissionPage() {
             </div>
           ) : (
             <label className="mission-upload">
-              <SeedIcon name="article" /><strong>인증 사진 선택</strong><span>사진을 눌러 업로드해 주세요.</span>
+              <ServiceIcon name="article" /><strong>인증 사진 선택</strong><span>사진을 눌러 업로드해 주세요.</span>
               <input aria-label="인증 사진 선택" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
             </label>
           )}
-          <button onClick={handleSubmit} disabled={!photo || isLoading} className="seed-button seed-button-primary w-full">
+          <button onClick={handleSubmit} disabled={!photo || isLoading} className="ui-button ui-button-primary w-full">
             {isLoading ? '인증 제출 중...' : (verification?.status === 'REJECTED' ? '수정 후 다시 인증하기' : '미션 인증 제출하기')}
           </button>
         </section>

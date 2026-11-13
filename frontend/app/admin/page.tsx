@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -6,7 +8,7 @@ import { readApiError } from "../lib/api";
 import { formatApiDateTime } from "../lib/date-time";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import SeedIcon from "../components/SeedIcon";
+import ServiceIcon from "../components/ServiceIcon";
 import ServiceTitle from "../components/ServiceTitle";
 import { useToast } from '@/app/components/ToastContext';
 
@@ -137,14 +139,14 @@ export default function AdminDashboardPage() {
     </div>
   );
 
-  if (loadError) return <main className="seed-page max-w-[1000px] mx-auto p-6"><div role="alert" className="seed-callout seed-callout-danger"><p>{loadError}</p><button type="button" className="seed-button seed-button-secondary mt-3" onClick={() => fetchAdminData(localStorage.getItem("token") || "")}>다시 불러오기</button></div></main>;
+  if (loadError) return <main className="ui-page max-w-[1000px] mx-auto p-6"><div role="alert" className="ui-callout ui-callout-danger"><p>{loadError}</p><ActionButton type="button" className="ui-button ui-button-secondary mt-3" onClick={() => fetchAdminData(localStorage.getItem("token") || "")} variant="secondary" label="다시 불러오기" /></div></main>;
 
   return (
-    <div className="seed-page min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
+    <div className="ui-page min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         
         {/* 관리자 대시보드 */}
-        <section className="seed-hero">
+        <section className="ui-hero">
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
 
@@ -156,22 +158,22 @@ export default function AdminDashboardPage() {
 
         {/* 2. 관리자 퀵 메뉴 (입체적인 카드형 UI 적용) */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Link href="/admin/missions" className="seed-panel seed-admin-shortcut">
+          <Link href="/admin/missions" className="ui-panel ui-admin-shortcut">
 
             <div>
               <h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2">
-                 <SeedIcon name="list_check" /> 데일리 미션 심사
+                 <ServiceIcon name="list_check" /> 데일리 미션 심사
               </h2>
               <p className="text-sm font-medium text-gray-500 ml-1">유저 인증 사진 검토 및 포인트 지급</p>
             </div>
 
           </Link>
           
-          <Link href="/shop" className="seed-panel seed-admin-shortcut">
+          <Link href="/shop" className="ui-panel ui-admin-shortcut">
 
             <div>
               <h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2">
-                 <SeedIcon name="market_check" /> 상점 재고 관리
+                 <ServiceIcon name="market_check" /> 상점 재고 관리
               </h2>
               <p className="text-sm font-medium text-gray-500 ml-1">등록 상품 확인 및 교환 내역 관리</p>
             </div>
@@ -180,8 +182,8 @@ export default function AdminDashboardPage() {
         </section>
 
         {/* 3. 시스템 현황 통계 (둥글고 세련된 디자인) */}
-        <Link href="/admin/support" className="seed-panel seed-admin-shortcut"><div><h2 className="text-lg">고객지원 관리</h2><p className="seed-description">플랫폼 공지사항을 관리하고 고객센터 문의에 답변합니다.</p></div><span aria-hidden="true">›</span></Link>
-        <section className="seed-panel">
+        <Link href="/admin/support" className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg">고객지원 관리</h2><p className="ui-description">플랫폼 공지사항을 관리하고 고객센터 문의에 답변합니다.</p></div><span aria-hidden="true">›</span></Link>
+        <section className="ui-panel">
           <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
              지역 커뮤니티 현황
           </h2>
@@ -216,7 +218,7 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
           {/* 최근 등록된 생활 의견 */}
-          <section className="seed-panel flex flex-col h-[450px]">
+          <section className="ui-panel flex flex-col h-[450px]">
             <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
               <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                  최근 접수된 생활 의견
@@ -251,7 +253,7 @@ export default function AdminDashboardPage() {
           </section>
 
           {/* 신고 접수 내역 관리 */}
-          <section className="seed-panel flex flex-col h-[450px] relative overflow-hidden">
+          <section className="ui-panel flex flex-col h-[450px] relative overflow-hidden">
               <div className="flex justify-between items-center mb-6 border-b border-red-50 pb-4">
               <h2 className="text-xl font-bold text-red-700 flex items-center gap-2">
                  주민 신고 접수 내역

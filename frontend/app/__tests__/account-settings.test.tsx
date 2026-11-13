@@ -24,11 +24,11 @@ it("발송 안내와 발송 실패는 이메일 인증 영역 안에 표시한�
   renderWithToast(<AccountSettings info={{ email: "resident@example.test", login_provider: "LOCAL" }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
   fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
   const group = screen.getByRole("group", { name: "이메일 인증" });
-  expect(await within(group).findByRole("status")).toHaveTextContent("인증번호를 발송했습니다.");
+  expect(await within(group).findByText("인증번호를 발송했습니다.")).toHaveAttribute("role", "status");
   request.mockRejectedValueOnce(new Error("발송 실패"));
   fireEvent.click(screen.getByRole("button", { name: "인증번호 받기" }));
   expect(await within(group).findByRole("alert")).toHaveTextContent("발송 실패");
-  expect(within(group).queryByRole("status")).not.toBeInTheDocument();
+  expect(within(group).queryByText("인증번호를 발송했습니다.")).not.toBeInTheDocument();
 });
 
 it('관리자는 활동 지역을 변경하고 새 토큰과 계정 정보를 반영한다',async()=>{

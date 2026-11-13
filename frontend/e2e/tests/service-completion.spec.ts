@@ -70,7 +70,7 @@ for (const width of [390, 1280]) {
     await page.getByLabel('댓글 내용',{exact:true}).fill('작성 중인 기본 댓글');
     await page.getByRole('button',{name:'이웃7 댓글에 답글 달기'}).click();
     await expect(page.getByLabel('댓글 내용',{exact:true})).toHaveValue('작성 중인 기본 댓글');
-    await expect(page.getByRole('group',{name:'댓글 작성자'}).first().locator('.seed-icon')).toBeVisible();
+    await expect(page.getByRole('group',{name:'댓글 작성자'}).first().locator('.ui-icon')).toBeVisible();
     const beforeReplyReads=commentReads;
     await expect(page.getByLabel('답글 내용')).toBeFocused();
     await expect(page.getByText('@이웃7',{exact:true})).toBeVisible();

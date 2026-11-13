@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -13,7 +15,7 @@ import Barcode from "react-barcode";
 import ServiceTitle from "../components/ServiceTitle";
 import AccountSettings from "../components/AccountSettings";
 import BackButton from "../components/BackButton";
-import SeedIcon from "../components/SeedIcon";
+import ServiceIcon from "../components/ServiceIcon";
 import Modal from "../components/Modal";
 import ProfilePhoto from "../components/ProfilePhoto";
 const BarcodeComponent = Barcode;
@@ -99,7 +101,7 @@ function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupo
   const barcodeValue = `CPN-${coupon.user_id}-${coupon.id}`;
 
   return (
-    <Modal title="쿠폰 바코드" onClose={onClose} footer={<button type="button" className="seed-button seed-button-primary" onClick={onClose}>닫기</button>}>
+    <Modal title="쿠폰 바코드" onClose={onClose} footer={<ActionButton type="button" className="ui-button ui-button-primary" onClick={onClose} variant="primary" label="닫기" />}>
       <div className="coupon-feedback text-center">
         {isFullyUsed ? (
           <div className="py-8 flex flex-col items-center">
@@ -128,7 +130,7 @@ function CouponBarcodeModal({ initialCoupon, onClose, onUpdate }: { initialCoupo
             </div>
           </>
         )}
-        {syncError && <p role="status" className="seed-callout seed-callout-danger mb-4">{syncError}</p>}
+        {syncError && <p role="status" className="ui-callout ui-callout-danger mb-4">{syncError}</p>}
       </div>
     </Modal>
   );
@@ -455,7 +457,7 @@ export default function MyPage() {
   const cooldownInfo = getNicknameCooldownInfo();
 
   return (
-    <div className="seed-page mypage min-h-screen pb-24 relative">
+    <div className="ui-page mypage min-h-screen pb-24 relative">
       
       {selectedCoupon && (
         <CouponBarcodeModal 
@@ -474,11 +476,11 @@ export default function MyPage() {
             <section className="mypage-menu-card">
               <header className="mypage-profile-heading"><h2>내 정보</h2><button type="button" className="mypage-logout" onClick={handleLogout}>로그아웃</button></header>
               <div className="mypage-identity">
-                <span className="mypage-avatar">{myInfo.profile_image_url ? <Image unoptimized width={64} height={64} src={uploadUrl(myInfo.profile_image_url)} alt="내 프로필" /> : <SeedIcon name="profile" />}</span>
+                <span className="mypage-avatar">{myInfo.profile_image_url ? <Image unoptimized width={64} height={64} src={uploadUrl(myInfo.profile_image_url)} alt="내 프로필" /> : <ServiceIcon name="profile" />}</span>
                 <div className="min-w-0"><strong>{myInfo.nickname || (myInfo.email ? myInfo.email.split('@')[0] : '동네 이웃')}</strong>
                   <p>{myInfo.email || '소셜 연동 계정'}</p>
                 </div>
-                {isAdminUser && <span className="seed-chip mypage-admin-badge">관리자</span>}
+                {isAdminUser && <span className="ui-chip mypage-admin-badge">관리자</span>}
               </div>
               <button type="button" className="mypage-balance" onClick={() => openTab("POINTS")}>
                 <span>보유 포인트</span><strong>{(myInfo.total_point ?? 0).toLocaleString()} P</strong>
@@ -515,7 +517,7 @@ export default function MyPage() {
           </aside>
           <section ref={contentRef} id="mypage-content" className="mypage-content space-y-6" aria-label="선택한 내역">
             <button type="button" className="mypage-back-menu" onClick={() => document.querySelector(".mypage-sidebar")?.scrollIntoView({ behavior: "smooth", block: "start" })}>← 계정 메뉴로 돌아가기</button>
-            {sectionErrors[activeTab] && <div className="seed-callout seed-callout-danger" role="status"><p>{sectionErrors[activeTab]}</p><button type="button" disabled={isRefreshing} onClick={() => { setIsRefreshing(true); setLoadError(null); void fetchMyData(); }} className="seed-button seed-button-secondary mt-3">다시 불러오기</button></div>}
+            {sectionErrors[activeTab] && <div className="ui-callout ui-callout-danger" role="status"><p>{sectionErrors[activeTab]}</p><ActionButton type="button" isDisabled={isRefreshing} onClick={() => { setIsRefreshing(true); setLoadError(null); void fetchMyData(); }} className="ui-button ui-button-secondary mt-3" variant="secondary" label="다시 불러오기" /></div>}
 
           {isRefreshing && <p role="status" className="text-sm text-gray-500">내역을 불러오는 중입니다...</p>}
           {/* 나의 봉사 */}
@@ -668,12 +670,12 @@ export default function MyPage() {
 
           {/* 전체 인증 승인 관리 (관리자) */}
           {activeTab === "ADMIN_CERTS" && isAdminUser && !isRefreshing && !sectionErrors.ADMIN_CERTS && (
-            <div className="seed-panel">
+            <div className="ui-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  전체 활동 인증 승인 대기열
               </h3>
               
-              <div className="seed-tabs mb-6">
+              <div className="ui-tabs mb-6">
                 <button onClick={() => setAdminCertTab("REPORTS")} aria-pressed={adminCertTab === "REPORTS"}>
                   주최자 결과 보고서 ({adminCerts.filter(c => c.is_report).length})
                 </button>
@@ -718,7 +720,7 @@ export default function MyPage() {
 
           {/* 포인트 내역 */}
           {activeTab === "POINTS" && !isRefreshing && !sectionErrors.POINTS && (
-            <div className="seed-panel">
+            <div className="ui-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  포인트 적립/사용 내역
               </h3>
@@ -741,7 +743,7 @@ export default function MyPage() {
 
           {/* 내 쿠폰함 */}
           {activeTab === "COUPONS" && !isRefreshing && !sectionErrors.COUPONS && (
-            <div className="seed-panel">
+            <div className="ui-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  내 쿠폰함
               </h3>
@@ -792,7 +794,7 @@ export default function MyPage() {
 
           {/* 관심 이슈 */}
           {activeTab === "FOLLOWED_ISSUES" && !isRefreshing && !sectionErrors.FOLLOWED_ISSUES && (
-            <div className="seed-panel">
+            <div className="ui-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
  스크랩한 게시물
               </h3>
@@ -815,12 +817,12 @@ export default function MyPage() {
 
           {/* 내가 쓴 글/댓글 */}
           {activeTab === "POSTS" && !isRefreshing && !sectionErrors.POSTS && (
-            <div className="seed-panel">
+            <div className="ui-panel">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-6">
                  내 활동 기록
               </h3>
               
-              <div className="seed-tabs mb-6">
+              <div className="ui-tabs mb-6">
                 <button onClick={() => setPostSubTab("POSTS")} aria-pressed={postSubTab === "POSTS"}>내가 쓴 글</button>
                 <button onClick={() => setPostSubTab("COMMENTS")} aria-pressed={postSubTab === "COMMENTS"}>내가 쓴 댓글</button>
               </div>
@@ -862,11 +864,11 @@ export default function MyPage() {
           {activeTab === "SETTINGS" && (
             <div className="space-y-6"><BackButton onBack={backToMenu} />
               {/* 1. 닉네임 변경 카드 */}
-              <div className="seed-panel">
+              <div className="ui-panel">
                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 mb-2">
                    프로필 수정
                 </h3>
-                <p className="seed-description mb-4">가입일: {myInfo.created_at ? asDate(myInfo.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</p>
+                <p className="ui-description mb-4">가입일: {myInfo.created_at ? asDate(myInfo.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</p>
                 <ProfilePhoto src={uploadUrl(myInfo.profile_image_url)} onUpdate={fetchMyData} />
                 <p className="text-sm text-gray-500 font-medium mb-6">
                   커뮤니티에서 활동할 닉네임을 설정할 수 있습니다. 무분별한 변경 방지를 위해 <strong className="text-gray-800 font-semibold">변경 후 30일 동안은 재변경이 제한</strong>됩니다.

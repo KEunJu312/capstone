@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 
 import Image from "next/image";
 import { dragonStageIndex, dragonStages, useDragon } from "./DragonProvider";
@@ -14,7 +16,7 @@ export default function CommunityDragon() {
     ? Math.min(100, Math.max(0, ((dragonPoint - currentStage.threshold) / (nextStage.threshold - currentStage.threshold)) * 100))
     : 100;
 
-  if (failed) return <section className="home-card" aria-label="우리 동네 마스코트"><p role="status">마스코트 에너지를 불러오지 못했어요.</p><button className="seed-button seed-button-secondary" onClick={retry}>에너지 다시 불러오기</button></section>;
+  if (failed) return <section className="home-card" aria-label="우리 동네 마스코트"><p role="status">마스코트 에너지를 불러오지 못했어요.</p><ActionButton className="ui-button ui-button-secondary" onClick={retry} type="submit" variant="secondary" label="에너지 다시 불러오기" /></section>;
 
   if (points === null) return <div className="home-card animate-pulse h-48" aria-label="마스코트 불러오는 중" />;
 

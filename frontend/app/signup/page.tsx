@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -79,23 +81,23 @@ export default function SignupPage() {
     setDone(true);
     sessionStorage.removeItem("signup-draft"); sessionStorage.removeItem("signup-identity-result");
   }
-  return <main className="auth-page"><section className="seed-panel auth-card account-form">
+  return <main className="auth-page"><section className="ui-panel auth-card account-form">
     <Link href="/" className="auth-brand"><Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 홈" /></Link>
-    <header><p className="auth-eyebrow">우리 동네를 더 가깝게</p><h1>{done ? "가입을 완료했습니다" : "회원가입"}</h1><p className="seed-description">{done ? "게시물 작성과 지역 활동을 시작하기 전에 계정 정보에서 거주 지역 인증을 완료해 주세요." : social ? `${social.provider === "KAKAO" ? "카카오" : "네이버"} 계정으로 모여용을 시작하세요.` : "사용할 이메일을 확인하고 내 동네를 선택해 주세요."}</p></header>
-    {loading ? <p role="status">가입 정보를 확인하고 있습니다.</p> : done ? <Link href={social ? "/mypage?tab=ACCOUNT" : "/login"} className="seed-button seed-button-primary">{social ? "계정 인증하러 가기" : "로그인하기"}</Link> : <>
+    <header><p className="auth-eyebrow">우리 동네를 더 가깝게</p><h1>{done ? "가입을 완료했습니다" : "회원가입"}</h1><p className="ui-description">{done ? "게시물 작성과 지역 활동을 시작하기 전에 계정 정보에서 거주 지역 인증을 완료해 주세요." : social ? `${social.provider === "KAKAO" ? "카카오" : "네이버"} 계정으로 모여용을 시작하세요.` : "사용할 이메일을 확인하고 내 동네를 선택해 주세요."}</p></header>
+    {loading ? <p role="status">가입 정보를 확인하고 있습니다.</p> : done ? <Link href={social ? "/mypage?tab=ACCOUNT" : "/login"} className="ui-button ui-button-primary">{social ? "계정 인증하러 가기" : "로그인하기"}</Link> : <>
       <SignupConsent terms={terms} privacy={privacy} onTerms={setTerms} onPrivacy={setPrivacy} />
       {!social && <section className="auth-email-verification" aria-label="이메일 확인">
         <label>가입 이메일<input type="email" autoComplete="email" maxLength={254} value={email} onChange={event => { setEmail(event.target.value); setEmailTicket(""); setIdentityTicket(""); sessionStorage.removeItem("signup-draft"); sessionStorage.removeItem("signup-identity-result"); setChallenge(""); setCode(""); setMessage(""); }} /></label>
-        <button type="button" disabled={busy || !!emailTicket || !email.trim()} className="seed-button seed-button-secondary" onClick={() => void perform(sendCode)}>{emailTicket ? "이메일 확인 완료" : challenge ? "인증번호 다시 받기" : "인증번호 받기"}</button>
+        <button type="button" disabled={busy || !!emailTicket || !email.trim()} className="ui-button ui-button-secondary" onClick={() => void perform(sendCode)}>{emailTicket ? "이메일 확인 완료" : challenge ? "인증번호 다시 받기" : "인증번호 받기"}</button>
         {challenge && !emailTicket && <form onSubmit={event => { event.preventDefault(); void perform(async () => {
           const data = await accountRequest<{ email_ticket: string; message: string }>("/auth/signup/email/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
           setEmailTicket(data.email_ticket); setCode(""); setMessage(data.message);
-        }); }}><label>이메일 인증번호<input required pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" inputMode="numeric" value={code} onChange={event => setCode(event.target.value)} /></label><button disabled={busy} className="seed-button seed-button-secondary">이메일 확인</button></form>}
-        {message && <p role="status" className="seed-callout account-success">{message}</p>}
+        }); }}><label>이메일 인증번호<input required pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" inputMode="numeric" value={code} onChange={event => setCode(event.target.value)} /></label><ActionButton isDisabled={busy} className="ui-button ui-button-secondary" type="submit" variant="secondary" label="이메일 확인" /></form>}
+        {message && <p role="status" className="ui-callout account-success">{message}</p>}
       </section>}
       <section className="auth-email-verification" aria-label="가입 본인확인">
         <h2>휴대폰 본인확인</h2>
-        <p className="seed-description">한 사람은 계정 하나만 사용할 수 있습니다. 탈퇴 후 30일이 지나야 다시 가입할 수 있습니다.</p>
+        <p className="ui-description">한 사람은 계정 하나만 사용할 수 있습니다. 탈퇴 후 30일이 지나야 다시 가입할 수 있습니다.</p>
         {!signupAvailable && <p role="status">본인확인 서비스 준비 중으로 현재 신규 가입을 완료할 수 없습니다.</p>}
         {identityTicket ? <p role="status">본인확인 완료</p> : <IdentityVerification purpose="SIGNUP" disabled={!signupAvailable || busy || !terms || !privacy || (!social && !emailTicket)} signupCredential={social ? { social_ticket: social.ticket } : { email_ticket: emailTicket }} onStart={() => {
           sessionStorage.setItem("signup-draft", JSON.stringify({ email, emailTicket, nickname, region, terms, privacy, social, expiresAt: Date.now() + 600000 }));
@@ -107,15 +109,15 @@ export default function SignupPage() {
         }} />}
       </section>
       <form onSubmit={event => { event.preventDefault(); void perform(signup); }}>
-        {!social && <><label>비밀번호<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} pattern={PASSWORD_PATTERN} title={PASSWORD_HELP} value={password} onChange={event => setPassword(event.target.value)} /></label><p className="seed-description">{PASSWORD_HELP}</p><label>비밀번호 확인<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label></>}
+        {!social && <><label>비밀번호<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} pattern={PASSWORD_PATTERN} title={PASSWORD_HELP} value={password} onChange={event => setPassword(event.target.value)} /></label><p className="ui-description">{PASSWORD_HELP}</p><label>비밀번호 확인<input required type="password" autoComplete="new-password" minLength={10} maxLength={20} value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label></>}
         <label>닉네임<input required minLength={2} maxLength={15} autoComplete="nickname" placeholder="이웃에게 보여줄 이름" value={nickname} onChange={event => setNickname(event.target.value)} /></label>
         <label>내 동네<select aria-label="내 동네" required value={region} onChange={event => setRegion(event.target.value)}><option value="" disabled>용인시의 구를 선택해 주세요</option>{regions.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-        <p className="seed-description">선택한 지역은 기본 조회 지역입니다. 거주 지역 인증은 가입 후 현재 위치로 진행합니다.</p>
-        <button disabled={!signupAvailable || busy || !terms || !privacy || !identityTicket || (!social && !emailTicket)} className="seed-button seed-button-primary w-full">{busy ? "처리 중…" : "가입 완료"}</button>
+        <p className="ui-description">선택한 지역은 기본 조회 지역입니다. 거주 지역 인증은 가입 후 현재 위치로 진행합니다.</p>
+        <ActionButton isDisabled={!signupAvailable || busy || !terms || !privacy || !identityTicket || (!social && !emailTicket)} className="ui-button ui-button-primary w-full" type="submit" variant="primary" label={busy ? "처리 중…" : "가입 완료"} />
       </form>
       <p className="auth-footer">이미 가입하셨나요? <Link href="/login">로그인</Link></p>
       {!social && <div className="auth-social-links"><a className="auth-naver" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/naver/login?intent=signup`}>네이버로 시작하기</a><a className="auth-kakao" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/kakao/login?intent=signup`}>카카오로 시작하기</a></div>}
     </>}
-    {error && <p role="alert" className="seed-callout seed-callout-danger">{error}</p>}{social && message && <p role="status" className="seed-callout account-success">{message}</p>}
+    {error && <p role="alert" className="ui-callout ui-callout-danger">{error}</p>}{social && message && <p role="status" className="ui-callout account-success">{message}</p>}
   </section></main>;
 }

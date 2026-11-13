@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/app/components/ActionButton";
+
 import { useEffect, useRef, useState } from "react";
 import { accountRequest } from "../lib/api";
 import Modal from "./Modal";
@@ -38,9 +40,9 @@ export default function MessageComposer({ target, defaultAnonymous = false, onCl
       <label className="sr-only" htmlFor="private-message-content">쪽지 내용</label>
       <textarea id="private-message-content" data-dialog-focus rows={6} maxLength={2000} required disabled={busy} value={content} onChange={e => setContent(e.target.value)} placeholder="전하고 싶은 내용을 입력해 주세요." />
       <label className="account-checkbox"><input type="checkbox" checked={anonymous} disabled={busy} onChange={e => setAnonymous(e.target.checked)} />익명으로 보내기</label>
-      <p className="seed-description">{anonymous ? "상대에게 ‘익명 주민’으로 표시됩니다." : "상대에게 내 닉네임으로 표시됩니다."}</p>
+      <p className="ui-description">{anonymous ? "상대에게 ‘익명 주민’으로 표시됩니다." : "상대에게 내 닉네임으로 표시됩니다."}</p>
       {error && <p role="alert">{error}</p>}
-      <div className="issue-actions"><button type="button" className="seed-button seed-button-secondary" disabled={busy} onClick={onClose}>취소</button><button className="seed-button seed-button-primary" disabled={busy || !content.trim()}>{busy ? "보내는 중…" : "보내기"}</button></div>
+      <div className="issue-actions"><ActionButton type="button" className="ui-button ui-button-secondary" isDisabled={busy} onClick={onClose} variant="secondary" label="취소" /><ActionButton className="ui-button ui-button-primary" isDisabled={busy || !content.trim()} type="submit" variant="primary" label={busy ? "보내는 중…" : "보내기"} /></div>
     </form>
   </Modal>;
 }

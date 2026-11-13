@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+
   backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -107,7 +110,7 @@ jobs:
           retention-days: 14
 
   package:
-    needs: [backend, frontend]
+    needs: [backend, frontend, security]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -159,6 +162,36 @@ jobs:
               'images': images, 'archive_sha256': digest}))
           PY
           cp scripts/deploy_ec2.py release/deploy_ec2.py
+      - name: Report backend release vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: moyeoyong-backend:${{ github.sha }}
+          scanners: vuln
+          format: json
+          output: security-backend.json
+          exit-code: '0'
+      - name: Report frontend release vulnerabilities
+        if: '!cancelled()'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: moyeoyong-frontend:${{ github.sha }}
+          scanners: vuln
+          format: json
+          output: security-frontend.json
+          exit-code: '0'
+      - name: Block release with fixable high or critical vulnerabilities
+        run: |
+          trivy image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "moyeoyong-backend:$GITHUB_SHA"
+          trivy image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "moyeoyong-frontend:$GITHUB_SHA"
+      - name: Keep release vulnerability reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-security-results
+          path: security-*.json
+          retention-days: 14
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: release-${{ github.sha }}-${{ github.run_attempt }}

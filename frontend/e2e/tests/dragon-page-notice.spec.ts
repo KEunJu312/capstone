@@ -25,7 +25,7 @@ for (const width of [320, 390, 1280]) {
     await page.goto("/posts?tab=ISSUE");
     const writing = page.getByRole("button", { name: "글쓰기", exact: true });
     await expect(writing).toBeVisible();
-    await expect(writing.locator("img,svg,.seed-icon")).toHaveCount(0);
+    await expect(writing.locator("img,svg,.ui-icon")).toHaveCount(0);
     for (const [path, label] of [["/posts", "동네 소식"], ["/volunteers", "지역 참여"], ["/missions", "데일리 미션"], ["/shop", "포인트 상점"]]) {
       if (path !== "/posts") await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: label, exact: true }).click();
       const bubble = page.getByRole("img", { name: `${label} 안내` });

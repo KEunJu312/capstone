@@ -21,6 +21,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }).catch(e => { if (active) { setAllowedPath(""); setFailure({ path, message: e.message }); } });
     return () => { active = false; };
   }, [path]);
-  if (allowedPath !== path) return <main className="support-page"><section className="seed-panel"><p role={error ? "alert" : "status"}>{error || "접근 권한을 확인하고 있어요."}</p><Link href="/">홈으로</Link></section></main>;
+  if (allowedPath !== path) return <main className="support-page"><section className="ui-panel"><p role={error ? "alert" : "status"}>{error || "접근 권한을 확인하고 있어요."}</p><Link href="/">홈으로</Link></section></main>;
   return <>{children}</>;
 }
