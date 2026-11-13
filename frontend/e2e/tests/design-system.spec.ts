@@ -44,8 +44,22 @@ for (const width of [390, 1366]) {
       for (const title of await page.locator('.service-title').all()) {
         const art = await title.locator('.service-title-art').boundingBox();
         const text = await title.locator('> span:last-child').boundingBox();
-        if (art && text) expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+        if (art && text) {
+          const floating = await title.locator('.service-title-art').evaluate(el => getComputedStyle(el).position === 'absolute');
+          if (floating) {
+            const heading = (await title.locator('..').boundingBox())!;
+            expect(art.x, route).toBeGreaterThanOrEqual(heading.x + heading.width + 15);
+            expect(art.width, route).toBe(176);
+            expect(art.x + art.width, route).toBeLessThanOrEqual(width);
+            expect(heading.height, route).toBeLessThanOrEqual(60);
+          } else expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+        }
       }
+      const footer = page.getByRole('contentinfo', { name: '모여용 서비스 정보' });
+      await expect(footer).toContainText('Amazon Web Services (AWS)');
+      await expect(footer.getByRole('link')).toHaveCount(6);
+      const footerBounds = (await footer.boundingBox())!;
+      expect(footerBounds.y, route).toBeGreaterThan(100);
       if (route === "/") {
         const header = (await page.locator('.site-header-home').boundingBox())!;
         const brand = (await page.locator('.nav-brand').boundingBox())!;
@@ -58,6 +72,12 @@ for (const width of [390, 1366]) {
       }
       if (route === "/posts" || route === "/volunteers") await expect(page.locator('.mascot-empty img')).toBeVisible();
       await page.screenshot({ path: info.outputPath(`surface-${index}-${width}.png`), fullPage: true });
+    }
+    for (const [name, policy] of [['이용약관', 'terms'], ['개인정보처리방침', 'privacy'], ['운영 정책', 'operation'], ['위치기반서비스 이용약관', 'location']]) {
+      await page.getByRole('contentinfo', { name: '모여용 서비스 정보' }).getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`policy=${policy}$`));
+      await expect(page.locator('.support-article').first()).toBeVisible();
+      await expect(page.locator('.policy-tabs button[aria-pressed="true"]')).toHaveCount(1);
     }
   });
 }

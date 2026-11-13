@@ -145,10 +145,26 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .board-post:hover { background: #f8fbff; }
 .board-post .post-preview-footer { font-variant-numeric: tabular-nums; }
 .service-title { letter-spacing: -.025em; font-weight: 700; }
-.service-title-art { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; }
+.service-title-art { display: grid; place-items: center; width: 88px; height: 88px; flex: 0 0 88px; pointer-events: none; }
 .service-title-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .service-title-art .ui-icon { width: 32px; height: 32px; }
 .service-title > span:last-child { line-height: 1.4; }
+/* The right gutter is available on wide boards; keep artwork out of the reading column. */
+@media (min-width: 1360px) {
+  :is(.posts-page, .activities-page, .shop-page, .messages-page, .notifications-page, .support-page, .mission-page) > :is(.board-heading, .ui-page-heading) { position: relative; min-height: 48px; }
+  :is(.posts-page, .activities-page, .shop-page, .messages-page, .notifications-page, .support-page, .mission-page) > :is(.board-heading, .ui-page-heading) .service-title-art {
+    position: absolute; left: calc(100% + 16px); top: 0; width: 176px; height: 176px;
+  }
+}
+.site-footer { border-top: 1px solid var(--color-border); background: #edf2f8; color: var(--color-text-secondary); font-size: 14px; line-height: 1.75; }
+.site-footer-inner { max-width: 960px; margin: auto; padding: 32px 16px 100px; }
+.site-footer-name { display: block; margin-bottom: 8px; color: var(--color-text-primary); font-size: 16px; }
+.site-footer p { margin: 4px 0; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 16px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.site-footer a strong { color: var(--color-text-primary); }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 2px; }
 .nav-icon > svg { display: block; width: 24px; height: 24px; color: #35577e; flex: none; }
 .detail-owner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-self: flex-start; gap: 8px; margin-left: auto; flex-shrink: 0; max-width: 100%; }
 .detail-owner-actions button { min-height: 44px; white-space: nowrap; }
@@ -199,7 +215,7 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .submission-draft .submission-field label { font-size: 14px; font-weight: 600; }
 .submission-field small { text-align: end; color: var(--color-text-secondary); }
 @media (max-width: 600px) {
-  .service-title-art { width: 48px; height: 48px; flex-basis: 48px; }
+  .service-title-art { width: 72px; height: 72px; flex-basis: 72px; }
   .post-detail-panel { padding: 20px 16px; }
   .detail-owner-actions { width: 100%; }
   .issue-admin-panel { padding: 16px; }

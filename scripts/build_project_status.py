@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'docs/project-status'
 
 def fingerprint():
-    paths = subprocess.check_output(['git', 'ls-files', '-z', 'frontend/app', 'frontend/public', 'frontend/package.json', 'frontend/next.config.ts', 'backend/app', 'backend/alembic', 'backend/requirements.txt', '.github/workflows', 'scripts/deploy_ec2.py'], cwd=ROOT).decode().split('\0')
+    paths = subprocess.check_output(['git', 'ls-files', '-z', 'frontend/app', 'frontend/public', 'frontend/package.json', 'frontend/package-lock.json', 'frontend/next.config.ts', 'backend/app', 'backend/alembic', 'backend/requirements.txt', 'frontend/android', 'docker', '*Dockerfile', '*compose*.yml', '.github/workflows', 'scripts/deploy_ec2.py'], cwd=ROOT).decode().split('\0')
     digest = hashlib.sha256()
     for path in sorted(filter(None, paths)):
         digest.update(path.encode() + b'\0' + (ROOT/path).read_bytes())
@@ -35,6 +35,11 @@ def main():
     assert data.get('reviewed_fingerprint') == current, 'Code changed. Review task statuses/evidence, then use --accept-review.'
     data['pages'] = [str(p.relative_to(ROOT)) for p in sorted((ROOT/'frontend/app').rglob('page.tsx'))]
     data['routers'] = [str(p.relative_to(ROOT)) for p in sorted((ROOT/'backend/app/routers').glob('*.py'))]
+    data['software'] = json.loads((DEST/'software.json').read_text())
+    packages = json.loads((ROOT/'frontend/package-lock.json').read_text())['packages']
+    direct = packages['']
+    data['software']['frontend_lock'] = [{'name': path, 'version': package['version'], 'scope': '개발' if package.get('dev') else '운영 의존성'} for path, package in packages.items() if path and 'version' in package]
+    data['software']['frontend_direct'] = [{'name': name, 'version': packages['node_modules/'+name]['version'], 'scope': label} for group, label in [('dependencies','운영'),('devDependencies','개발·테스트')] for name in direct.get(group,{})]
     html = (DEST/'template.html').read_text().replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
     target=DEST/'index.html'
     if args.check:
