@@ -75,7 +75,10 @@
     "verdict": "Ship within verified scope"
   },
   "deployment": {
-    "status": "pending"
+    "status": "success",
+    "commit": "11398ebfb29c89816b3028461a63c62fc34e288a",
+    "run_id": 43374118123,
+    "evidence": "docs/testing/results/brand-hardening-2026-11-13/production.json"
   },
   "limits": [
     "실물 기기·스크린리더·주민 사용성·장기 부하 미실행",

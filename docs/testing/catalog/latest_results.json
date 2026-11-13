@@ -861,6 +861,13 @@
       "count": 13,
       "observed_at": "2026-11-13 14:42:46",
       "note": "이번 코드 버전 실행. API 응답 모의, 운영 Docker UI 검사."
+    },
+    {
+      "observed_at": "2026-11-13",
+      "runner": "운영 Chrome / 실제 Gemini",
+      "report": "docs/testing/results/brand-hardening-2026-11-13/production.json",
+      "count": 8,
+      "note": "별도 일반 QA 계정, 실제 Gemini5호출·3시나리오. 모의 응답 없음. 자동923건과 별도 집계. QA자료 정리, 기존11테이블 행 변경0."
     }
   ],
   "cases": [
