@@ -8,9 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "jest --runInBand",
-    "test:coverage": "jest --coverage --runInBand",
-    "test:watch": "jest --watch",
+    "test": "node --disable-proto=throw node_modules/jest/bin/jest.js --runInBand",
+    "test:coverage": "node --disable-proto=throw node_modules/jest/bin/jest.js --coverage --runInBand",
+    "test:watch": "node --disable-proto=throw node_modules/jest/bin/jest.js --watch",
     "test:e2e": "cypress run"
   },
   "dependencies": {

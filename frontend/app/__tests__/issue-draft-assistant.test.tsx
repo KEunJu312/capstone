@@ -7,7 +7,7 @@ const request = jest.mocked(accountRequest);
 const destination = { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" };
 const result = { fingerprint: "a".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null, draft: { title: "공원", body: "현장 확인 요청", request_is_default: false }, destination };
 const question = { ...result, draft: null, question: { field: "request", text: "어떤 조치를 원하나요?" } };
-beforeEach(() => { jest.clearAllMocks(); request.mockResolvedValue(result); });
+beforeEach(() => { request.mockReset(); request.mockResolvedValue(result); });
 
 it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식으로 바꾼다", async () => {
   request.mockResolvedValue({ ...result, destination: { kind: "proposal", title: "용인시 시민제안 안내", url: "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001", reason: "정책 개선", form: {
@@ -51,10 +51,11 @@ it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸�
   const copied = jest.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copied } });
   render(<IssueDraftAssistant postId={7} sourceVersion={0} available />);
-  expect(screen.getByText("정보 확인")).toHaveAttribute("aria-current", "step");
+  expect(screen.queryByLabelText("초안 준비 단계")).not.toBeInTheDocument();
   expect(screen.getByText(/Google Gemini/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "수거 요청" } });
+  expect(screen.getByText("정보 확인")).toHaveAttribute("aria-current", "step");
   fireEvent.click(screen.getByRole("button", { name: "계속" }));
   await screen.findByLabelText("제출 본문");
   expect(screen.getByText("초안 검토")).toHaveAttribute("aria-current", "step");

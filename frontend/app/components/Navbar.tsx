@@ -8,8 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useRef, useContext } from "react";
 import { DragonContext } from "./DragonProvider";
 import { fetchCurrentUser } from "../lib/api";
-import MessageIcon from "./MessageIcon";
-import ServiceIcon from "./ServiceIcon";
+import { Bell, Mail, UserRound } from "lucide-react";
 interface Notification {
   id: number;
   message: string;
@@ -215,7 +214,7 @@ export default function Navbar() {
         <div className="nav-account">
           {isLoggedIn ? (
             <>
-              <Link href="/messages" className="nav-icon" aria-label="쪽지함" title="쪽지함"><MessageIcon />{unreadMessages > 0 && <span className="nav-unread-badge" aria-label={`안 읽은 쪽지 ${unreadMessages}개`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
+              <Link href="/messages" className="nav-icon" aria-label="쪽지함" title="쪽지함"><Mail aria-hidden="true" strokeWidth={1.75} />{unreadMessages > 0 && <span className="nav-unread-badge" aria-label={`안 읽은 쪽지 ${unreadMessages}개`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
               <div className="notification-container">
                 <button 
                   type="button"
@@ -232,7 +231,7 @@ export default function Navbar() {
                   }} 
                   className="nav-icon"
                 >
-                  <ServiceIcon name="alert" />
+                  <Bell aria-hidden="true" strokeWidth={1.75} />
                   {unreadCount > 0 && (
                     <span className="nav-unread-badge">
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -291,7 +290,7 @@ export default function Navbar() {
                 )}
               </div>
               <Link href="/mypage" className="nav-icon" aria-label="내 계정" title="마이페이지">
-                <ServiceIcon name="profile" />
+                <UserRound aria-hidden="true" strokeWidth={1.75} />
               </Link>
             </>
           ) : (

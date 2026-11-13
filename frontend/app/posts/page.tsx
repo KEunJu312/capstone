@@ -247,7 +247,7 @@ export default function PostsPage() {
         <VerificationNotice />
         
         <header className="board-heading">
-          <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
+          <ServiceTitle icon={activeTab === "ISSUE" ? "note" : "article"}>{regionLabel} 동네 소식</ServiceTitle>
           <aside className="board-region" aria-label="조회 지역 설정">
           <p className="board-region-label">조회 지역</p>
           <p className="board-region-current">{regionLabel}</p>

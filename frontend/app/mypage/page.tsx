@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useToast } from '@/app/components/ToastContext';
 import Barcode from "react-barcode";
 import ServiceTitle from "../components/ServiceTitle";
+import SubmissionIdentity from "../components/SubmissionIdentity";
 import AccountSettings from "../components/AccountSettings";
 import BackButton from "../components/BackButton";
 import ServiceIcon from "../components/ServiceIcon";
@@ -46,7 +47,7 @@ interface MyInfo {
 }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
 interface MyApp { application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
-interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
+interface AdminCert { cert_id: number; volunteer_id: number; volunteer_title: string; user_email: string | null; user_nickname: string; content: string; image_url: string | null; created_at: string; is_report: boolean; }
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
 interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; image_url?: string | null; }
@@ -574,6 +575,7 @@ export default function MyPage() {
 
                           {certifyingVolId === app.volunteer_id && (!app.cert_status || app.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, app.volunteer_id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-green-200 space-y-4">
+                              <SubmissionIdentity />
                               {app.cert_status === 'REJECTED' && (
                                 <div className="p-4 bg-red-50 rounded-xl border border-red-100 mb-2">
                                   <p className="text-sm text-red-600 font-bold mb-1">※ 관리자에 의해 반려되었습니다. 내용을 보강해 재제출해주세요.</p>
@@ -646,6 +648,7 @@ export default function MyPage() {
 
                           {certifyingVolId === vol.id && (!vol.cert_status || vol.cert_status === 'REJECTED') && (
                             <form onSubmit={(e) => handleSubmitCert(e, vol.id)} className="mt-5 p-5 bg-gray-50 rounded-2xl border border-blue-200 space-y-4">
+                              <SubmissionIdentity />
                               <p className="text-xs font-semibold text-blue-700 bg-blue-100 px-3 py-2 rounded-lg mb-2">※ 주최자 권한으로 활동 결과를 보고합니다.</p>
                               
                               {vol.cert_status === 'REJECTED' && (
@@ -699,9 +702,7 @@ export default function MyPage() {
                         <div className="flex-1 flex flex-col justify-between">
                           <div>
                             <div className="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg w-fit mb-3 border border-blue-100"> 봉사명: {cert.volunteer_title}</div>
-                            <p className="text-[11px] text-gray-500 font-semibold bg-gray-100 px-2.5 py-1 rounded-md w-fit mb-2">
-                              {adminCertTab === "REPORTS" ? "주최자" : "참여자"} [{cert.user_email || '동네 이웃'}] 님의 제출 내용
-                            </p>
+                            <div className="submission-author"><strong>{adminCertTab === "REPORTS" ? "주최자" : "참여자"} · {cert.user_nickname || "동네 이웃"}</strong><span>{cert.user_email || "이메일 미등록"}</span></div>
                             <p className="text-sm font-medium text-gray-700 mt-3 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">&quot;{cert.content}&quot;</p>
                             <p className="text-xs font-bold text-gray-400 mt-3">{asDate(cert.created_at).toLocaleString('ko-KR')}</p>
                           </div>

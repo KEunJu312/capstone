@@ -19,6 +19,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
   const [options, setOptions] = useState<Options | null>(null);
   const [challenge, setChallenge] = useState("");
   const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -39,7 +40,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
     <section className="ui-panel account-form">
       <h2>계정 정보</h2>
       <dl className="account-info-list">
-        <div><dt>이메일</dt><dd>{info.email || "연결된 이메일 없음"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "소셜 계정은 별도 이메일 인증이 필수가 아닙니다."}</small></dd></div>
+        <div><dt>이메일</dt><dd>{info.email || "이메일 미등록"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "아래에서 이메일을 등록할 수 있습니다."}</small></dd></div>
         <div><dt>가입일</dt><dd>{info.created_at ? new Date(info.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</dd></div>
         <div><dt>로그인 방식</dt><dd>{info.login_provider === "KAKAO" ? "카카오" : info.login_provider === "NAVER" ? "네이버" : "이메일"}</dd></div>
         <div><dt>본인인증</dt><dd>{info.is_admin ? "관리자 인증 면제" : info.phone_verified_at ? "본인인증 완료" : "미인증"}</dd></div>
@@ -55,12 +56,13 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
       </div>}
       {!info.is_admin && <div className="account-separator" role="group" aria-label="이메일 인증">
         <h3>이메일 인증</h3>
-        <ActionButton type="button" isDisabled={busy || !info.email || !!info.email_verified_at} className="ui-button ui-button-secondary" onClick={() => void perform(async () => {
-          const data = await accountRequest<{ challenge_id: string; message: string }>("/account/email-verification/request", { method: "POST", signal: AbortSignal.timeout(30000) });
+        {!info.email && <label>등록할 이메일<input type="email" autoComplete="email" maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); setChallenge(""); setCode(""); }} placeholder="name@example.com" /></label>}
+        <ActionButton type="button" isDisabled={busy || (!info.email && !email.trim()) || !!info.email_verified_at} className="ui-button ui-button-secondary" onClick={() => void perform(async () => {
+          const data = await accountRequest<{ challenge_id: string; message: string }>(info.email ? "/account/email-verification/request" : "/account/email-registration/request", { method: "POST", ...(!info.email ? { body: JSON.stringify({ email }) } : {}), signal: AbortSignal.timeout(30000) });
           setChallenge(data.challenge_id); setEmailMessage(data.message);
         }, true)} variant="secondary" label={info.email_verified_at ? "인증 완료" : "인증번호 받기"} />
         {challenge && <form onSubmit={event => { event.preventDefault(); void perform(async () => {
-          const data = await accountRequest<{ message: string }>("/account/email-verification/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code }) });
+          const data = await accountRequest<{ message: string }>(info.email ? "/account/email-verification/confirm" : "/account/email-registration/confirm", { method: "POST", body: JSON.stringify({ challenge_id: challenge, code, ...(!info.email ? { email } : {}) }) });
           setChallenge(""); setCode(""); setEmailMessage(data.message); onUpdate();
         }, true); }}><label>인증번호 (5분 이내)<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><ActionButton isDisabled={busy} className="ui-button ui-button-primary" type="submit" variant="primary" label="이메일 인증하기" /></form>}
         {emailError && <p role="alert" className="ui-callout ui-callout-danger">{emailError}</p>}

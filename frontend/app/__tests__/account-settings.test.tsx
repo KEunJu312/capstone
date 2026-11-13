@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within, waitFor } from "@testing-library/react";
 import AccountSettings from "../components/AccountSettings";
 import { accountRequest } from "../lib/api";
 import { configureNavigation, renderWithToast } from "../testUtils";
@@ -46,4 +46,17 @@ it('관리자는 활동 지역을 변경하고 새 토큰과 계정 정보를 �
 it('일반 사용자에게 관리자 지역 선택을 표시하지 않는다',async()=>{
   renderWithToast(<AccountSettings info={{email:'resident@example.test',is_admin:false}} onUpdate={jest.fn()} onLogout={jest.fn()}/>);
   expect(screen.queryByRole('combobox',{name:'활동 지역'})).not.toBeInTheDocument();
+});
+
+it('이메일 없는 소셜 계정은 인증 후 이메일을 등록하고 제출자 정보를 갱신한다', async () => {
+  const update = jest.fn();
+  renderWithToast(<AccountSettings info={{ email: null, login_provider: 'KAKAO' }} onUpdate={update} onLogout={jest.fn()} />);
+  fireEvent.change(screen.getByLabelText('등록할 이메일'), { target: { value: 'social@example.test' } });
+  fireEvent.click(screen.getByRole('button', { name: '인증번호 받기' }));
+  fireEvent.change(await screen.findByLabelText('인증번호 (5분 이내)'), { target: { value: '123456' } });
+  fireEvent.click(screen.getByRole('button', { name: '이메일 인증하기' }));
+  await screen.findByRole('button', { name: '인증번호 받기' });
+  expect(request).toHaveBeenCalledWith('/account/email-registration/request', expect.objectContaining({ body: JSON.stringify({ email: 'social@example.test' }) }));
+  expect(request).toHaveBeenCalledWith('/account/email-registration/confirm', expect.objectContaining({ body: JSON.stringify({ challenge_id: 'fake', code: '123456', email: 'social@example.test' }) }));
+  await waitFor(() => expect(update).toHaveBeenCalled());
 });

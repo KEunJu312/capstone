@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { accountRequest } from "../lib/api";
 import MessageComposer from "../components/MessageComposer";
-import MessageIcon from "../components/MessageIcon";
+import ServiceTitle from "../components/ServiceTitle";
 import Modal from "../components/Modal";
 import { useToast } from "../components/ToastContext";
 
@@ -83,7 +83,7 @@ function MailboxPage() {
   const mailboxUrl = (nextBox = box, nextPage = page) => `/messages?box=${nextBox}&page=${nextPage}`;
   const close = () => { active.current?.abort(); setMessage(null); setReplying(false); setOpening(false); setReadError(""); router.replace(mailboxUrl()); };
   return <main className="ui-page messages-page">
-    <header className="board-heading"><h1 className="service-title"><MessageIcon /><span>쪽지함</span></h1></header>
+    <header className="board-heading"><ServiceTitle icon="mail">쪽지함</ServiceTitle></header>
     <nav className="message-tabs" aria-label="쪽지함 구분">
       <ActionButton className="ui-button ui-button-secondary" aria-pressed={box === "received"} onClick={() => router.push(mailboxUrl("received", 1))} type="submit" variant="secondary" label="받은 쪽지" />
       <ActionButton className="ui-button ui-button-secondary" aria-pressed={box === "sent"} onClick={() => router.push(mailboxUrl("sent", 1))} type="submit" variant="secondary" label="보낸 쪽지" />

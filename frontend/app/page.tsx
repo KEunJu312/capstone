@@ -139,7 +139,7 @@ export default function HomePage() {
   <div className="home-blue">
     <div className="home-shell">
       <div className="home-intro">
-        <Image className="home-welcome-mascot" src="/mascot/wave.webp" alt="" width={64} height={64} sizes="64px" />
+        <Image className="home-welcome-mascot" src="/mascot/location.webp" alt="" width={48} height={48} sizes="48px" />
         <h1>우리 동네, 모여용</h1>
         <span className="home-badge">{regionName}</span>
       </div>

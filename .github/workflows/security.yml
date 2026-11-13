@@ -54,10 +54,20 @@ jobs:
       matrix:
         include:
           - name: caddy
-            image: caddy:2
+            image: moyeoyong-caddy:security-check
+            context: docker/caddy
           - name: postgres
-            image: postgres:16-alpine
+            image: moyeoyong-postgres:security-check
+            context: docker/postgres
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build maintained service image
+        env:
+          SERVICE_IMAGE: ${{ matrix.image }}
+          BUILD_CONTEXT: ${{ matrix.context }}
+        run: docker build --pull -t "$SERVICE_IMAGE" "$BUILD_CONTEXT"
       - name: Report service image vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

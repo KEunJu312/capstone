@@ -275,7 +275,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
         <VerificationNotice />
 
         {isAdmin && post.post_type === 'ISSUE' && (
-          <div className="bg-gray-800 text-white p-6 rounded-2xl shadow-lg mb-2 border border-gray-700">
+          <div className="issue-admin-panel ui-panel">
             <h3 className="font-extrabold mb-4 flex items-center gap-2"> 관리자 이슈 컨트롤 패널</h3>
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
@@ -313,7 +313,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </div>
         )}
 
-        <article className="bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
+        <article className="post-detail-panel bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
           <div className="border-b border-gray-100 pb-6 mb-6">
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
             <div className="w-full min-w-0">
@@ -355,7 +355,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             </div>
 
             {(post.is_owner || currentUserId === post.user_id || isAdmin) && (
-              <div className="flex gap-2 flex-shrink-0">
+              <div className="detail-owner-actions">
                 {isEditing ? (
                   <>
                     <button onClick={handleUpdatePost} className="text-xs bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition">저장</button>

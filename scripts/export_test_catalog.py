@@ -41,7 +41,7 @@ def source_fingerprint():
                      if p.is_file() and p.suffix in ('.py','.sh','.js','.mjs','.cjs','.ts','.tsx','.json','.sql','.css'))
     for pattern in ('package*.json','docker-compose.yml','.github/*.yaml','.github/workflows/*.yml','.github/workflows/*.yaml','backend/requirements*.txt','backend/Dockerfile',
                     'backend/pytest.ini','frontend/proxy.ts','frontend/security-policy.ts','frontend/playwright*.config.ts','frontend/package*.json','frontend/tsconfig*.json',
-                    'frontend/next.config.*','frontend/jest*','frontend/Dockerfile'):
+                    'frontend/next.config.*','frontend/jest*','frontend/Dockerfile','docker/*/Dockerfile','.github/dependabot.yml'):
         paths.extend(p for p in ROOT.glob(pattern) if p.is_file())
     digest = hashlib.sha256()
     for path in sorted(set(paths)):

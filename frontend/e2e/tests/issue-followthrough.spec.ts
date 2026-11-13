@@ -64,6 +64,25 @@ for (const width of [320, 390, 1280]) {
     await page.getByText("생활 의견으로 공개됩니다", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`compose-viewport-${width}.png`) });
     await page.goto("/posts/detail?id=1");
+    const controls = page.locator('.issue-admin-panel');
+    await expect(controls).toBeVisible();
+    for (const element of await controls.locator('h3, p, textarea, select').all()) {
+      const contrast = await element.evaluate(node => {
+        const rgb = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+        const luminance = (value: string) => rgb(value).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [.2126,.7152,.0722][i], 0);
+        let parent: Element | null = node;
+        while (parent && getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') parent = parent.parentElement;
+        const a = luminance(getComputedStyle(node).color), b = luminance(parent ? getComputedStyle(parent).backgroundColor : 'rgb(255,255,255)');
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
+    const ownerActions = page.locator('.detail-owner-actions');
+    await expect(ownerActions.getByRole('button', { name: '수정', exact: true })).toBeVisible();
+    const boxes = await ownerActions.getByRole('button').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x:r.x, right:r.right, height:r.height, top:r.top }; }));
+    expect(boxes.every(b => b.x >= 0 && b.right <= width && b.height >= 44)).toBe(true);
+    expect(boxes[0].top).toBe(boxes[1].top);
+    await controls.screenshot({ path: info.outputPath(`admin-controls-${width}.png`) });
     const journey = page.getByRole("navigation", {name:"문제 해결 순서"});
     await expect(journey.getByRole("button", {name:"의견 모으기"})).toHaveAttribute("aria-current", "step");
     await expect(page.getByLabel("의견 내용", {exact:true})).toBeHidden();

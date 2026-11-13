@@ -41,6 +41,11 @@ for (const width of [390, 1366]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
       expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--color-accent").trim()), route).toBe("#2464c8");
       expect(await page.locator("img").evaluateAll(images => images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth === 0).map(image => image.getAttribute("alt"))), route).toEqual([]);
+      for (const title of await page.locator('.service-title').all()) {
+        const art = await title.locator('.service-title-art').boundingBox();
+        const text = await title.locator('> span:last-child').boundingBox();
+        if (art && text) expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+      }
       if (route === "/") {
         const header = (await page.locator('.site-header-home').boundingBox())!;
         const brand = (await page.locator('.nav-brand').boundingBox())!;
@@ -112,8 +117,8 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: '로그인', exact: true }).click();
     await readable('success', '로그인되었습니다.');
     await page.goto('/posts');
-    const image = page.locator('h1 .ui-icon-brand img');
-    await expect(image).toHaveAttribute('src', /icons.*moyeoyong.*issue/);
+    const image = page.locator('h1 .service-title-art img');
+    await expect(image).toHaveAttribute('src', /mascot.*discover/);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => Array.from(document.fonts).some(font => font.status === 'loaded'))).toBe(true);
   });

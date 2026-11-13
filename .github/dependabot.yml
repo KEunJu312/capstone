@@ -22,3 +22,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: docker
+    directory: /docker/caddy
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /docker/postgres
+    schedule:
+      interval: weekly

@@ -4,6 +4,7 @@ import ActionButton from "@/app/components/ActionButton";
 import Image from 'next/image';
 import { apiErrorMessage } from '@/app/lib/api';
 import VerificationNotice from '../components/VerificationNotice';
+import SubmissionIdentity from '../components/SubmissionIdentity';
 
 import { useState, useEffect, ChangeEvent } from 'react';
 import { browserAxios as axios } from "@/app/lib/browser-request";
@@ -176,6 +177,7 @@ export default function DailyMissionPage() {
       )}
       {(!verification || verification.status === 'REJECTED') && (
         <section className="ui-panel space-y-6">
+          <SubmissionIdentity />
           {verification?.status === 'REJECTED' && (
             <div className="ui-callout ui-callout-danger" role="status">
               <h3>인증 사진을 다시 확인해 주세요</h3>

@@ -32,6 +32,7 @@ it("이전 로그인 계정의 늦은 뉴스 응답을 표시하지 않는다", 
 });
 
 it("권한이 없는 관리 페이지는 자식 내용을 렌더링하지 않는다", async () => {
+  localStorage.setItem("token", "authenticated-session");
   configureNavigation("/admin/missions"); request.mockResolvedValue({role:"ANALYST", permissions:["analytics.read"]});
   render(<AdminLayout><p>보호된 심사 화면</p></AdminLayout>);
   expect(await screen.findByRole("alert")).toHaveTextContent("권한이 없습니다");
@@ -39,6 +40,7 @@ it("권한이 없는 관리 페이지는 자식 내용을 렌더링하지 않는
 });
 
 it("활동 운영 역할은 관리자 플래그 없이 미션 화면에 접근한다", async () => {
+  localStorage.setItem("token", "authenticated-session");
   configureNavigation("/admin/missions"); request.mockResolvedValue({is_admin:false,role:"COORDINATOR",permissions:["missions.manage"]});
   render(<AdminLayout><p>활동 심사</p></AdminLayout>);
   expect(await screen.findByText("활동 심사")).toBeInTheDocument();

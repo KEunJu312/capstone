@@ -14,6 +14,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.dependencies import get_current_admin
@@ -58,6 +59,10 @@ class CodeInput(BaseModel):
 
 
 class ResetConfirm(PasswordInput, CodeInput):
+    pass
+
+
+class EmailRegistrationConfirm(ResetRequest, CodeInput):
     pass
 
 
@@ -130,14 +135,14 @@ def issue_code(db, request, email, purpose, user, background):
         purpose=purpose, code_hash=digest(challenge_id + code), expires_at=now + timedelta(minutes=5)))
     db.query(AccountChallenge).filter(AccountChallenge.created_at < now - timedelta(days=1)).delete(synchronize_session=False)
     db.commit()
-    if purpose in ("SIGNUP_EMAIL", "VERIFY_EMAIL"):
+    if purpose in ("SIGNUP_EMAIL", "VERIFY_EMAIL", "REGISTER_EMAIL"):
         if not deliver_safely(email, code, challenge_id):
             db.query(AccountChallenge).filter(AccountChallenge.id == challenge_id).update({"consumed_at": datetime.utcnow()}, synchronize_session=False)
             db.commit()
             raise HTTPException(502, "인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
     elif user:
         background.add_task(deliver_safely, email, code, challenge_id)
-    return {"challenge_id": challenge_id, "message": "인증번호를 발송했습니다. 5분 안에 입력해 주세요." if purpose in ("SIGNUP_EMAIL", "VERIFY_EMAIL") else "입력한 이메일이 대상 계정이면 인증번호가 발송됩니다. 스팸함도 확인해 주세요."}
+    return {"challenge_id": challenge_id, "message": "인증번호를 발송했습니다. 5분 안에 입력해 주세요." if purpose in ("SIGNUP_EMAIL", "VERIFY_EMAIL", "REGISTER_EMAIL") else "입력한 이메일이 대상 계정이면 인증번호가 발송됩니다. 스팸함도 확인해 주세요."}
 
 
 def consume_code(db, payload, purpose, owner_id=None, allow_unbound=False):
@@ -336,6 +341,35 @@ def change_password(payload: PasswordChange, request: Request, db: Session = Dep
     user.session_version += 1
     db.commit()
     return {"message": "비밀번호를 변경했습니다. 모든 기기에서 다시 로그인해 주세요."}
+
+
+@router.post("/email-registration/request")
+def request_email_registration(payload: ResetRequest, request: Request, background: BackgroundTasks, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if user.email:
+        raise HTTPException(409, "이미 등록된 이메일이 있습니다.")
+    if db.query(User.id).filter(func.lower(User.email) == payload.email).first():
+        raise HTTPException(409, "등록할 수 없는 이메일입니다. 다른 이메일을 사용해 주세요.")
+    return issue_code(db, request, payload.email, "REGISTER_EMAIL", user, background)
+
+
+@router.post("/email-registration/confirm")
+def confirm_email_registration(payload: EmailRegistrationConfirm, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    challenge = consume_code(db, payload, "REGISTER_EMAIL", user.id, allow_unbound=True)
+    if not hmac.compare_digest(challenge.target_hash, digest(payload.email)):
+        db.commit()  # A correct code cannot be reused for another address.
+        raise HTTPException(400, "인증번호를 받은 이메일을 입력해 주세요.")
+    user = db.query(User).filter(User.id == user.id).populate_existing().with_for_update().one()
+    if user.email or db.query(User.id).filter(func.lower(User.email) == payload.email).first():
+        db.rollback()
+        raise HTTPException(409, "이미 등록되었거나 사용할 수 없는 이메일입니다.")
+    user.email = payload.email
+    user.email_verified_at = datetime.utcnow()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "이미 등록된 이메일입니다. 다른 이메일을 사용해 주세요.") from None
+    return {"message": "이메일을 등록했습니다. 인증 제출 목록에도 표시됩니다."}
 
 
 @router.post("/email-verification/request")

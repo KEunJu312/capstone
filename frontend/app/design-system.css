@@ -70,6 +70,8 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .ui-chip { line-height: 18px; white-space: nowrap; }
 .detail-author-profile, .post-preview-footer, .comment-meta { align-items: center; }
 .ui-icon { color: currentColor; }
+/* Dark legacy surfaces must pass their foreground to Astryx text resets. */
+.text-white { --color-text-primary: #fff; --color-text-secondary: #dce8ff; color: #fff; }
 .ui-icon-brand { display: inline-flex; align-items: center; justify-content: center; background: transparent; mask-image: none; flex-shrink: 0; }
 .ui-icon-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .nav-icon .ui-icon-brand { width: 30px; height: 30px; }
@@ -85,7 +87,7 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .nav-links a { line-height: 20px; }
 .nav-unread-badge { font-variant-numeric: tabular-nums; }
 .home-blue { padding-top: 24px; }
-.home-welcome-mascot { width: 64px; height: 64px; object-fit: contain; }
+.home-welcome-mascot { width: 48px; height: 48px; object-fit: contain; }
 .mascot-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 20px; text-align: center; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: #fff; color: var(--color-text-secondary); }
 .mascot-empty img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 8px; }
 .mascot-empty .mascot-empty-title { color: var(--color-text-primary); font-size: 18px; font-weight: 600; }
@@ -143,6 +145,25 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .board-post:hover { background: #f8fbff; }
 .board-post .post-preview-footer { font-variant-numeric: tabular-nums; }
 .service-title { letter-spacing: -.025em; font-weight: 700; }
+.service-title-art { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; }
+.service-title-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.service-title-art .ui-icon { width: 32px; height: 32px; }
+.service-title > span:last-child { line-height: 1.4; }
+.nav-icon > svg { display: block; width: 24px; height: 24px; color: #35577e; flex: none; }
+.detail-owner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-self: flex-start; gap: 8px; margin-left: auto; flex-shrink: 0; max-width: 100%; }
+.detail-owner-actions button { min-height: 44px; white-space: nowrap; }
+.submission-author { display: grid; gap: 2px; margin-block: 4px 12px; overflow-wrap: anywhere; }
+.submission-author strong { color: var(--color-text-primary); font-size: 14px; }
+.submission-author span { color: var(--color-text-secondary); font-size: 13px; }
+.submission-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-block: 12px; border-bottom: 1px solid var(--color-border); font-size: 14px; overflow-wrap: anywhere; }
+.submission-identity > strong { flex-basis: 100%; }
+.submission-identity > a { color: var(--color-text-accent); text-decoration: underline; text-underline-offset: 3px; }
+.issue-admin-panel { background: #eef5ff; border: 1px solid #c8dfff; }
+.issue-admin-panel :is(h3, p, span, a) { color: #20355c; }
+.issue-admin-panel :is(textarea, select) { min-width: 0; background: #fff; color: #20355c; border-color: #a9bbd4; }
+.issue-admin-panel textarea::placeholder { color: #536580; }
+.issue-admin-panel span { flex-shrink: 0; }
+.issue-admin-panel button { background: #2464c8; color: #fff; }
 .ui-panel h2, .ui-section-heading h2 { letter-spacing: -.02em; }
 .ui-input:focus, .ui-textarea:focus, .account-form :is(input, textarea, select):focus { border-color: var(--color-accent); }
 .issue-journey-steps { gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-background-muted); }
@@ -178,6 +199,10 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .submission-draft .submission-field label { font-size: 14px; font-weight: 600; }
 .submission-field small { text-align: end; color: var(--color-text-secondary); }
 @media (max-width: 600px) {
+  .service-title-art { width: 48px; height: 48px; flex-basis: 48px; }
+  .post-detail-panel { padding: 20px 16px; }
+  .detail-owner-actions { width: 100%; }
+  .issue-admin-panel { padding: 16px; }
   :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: 16px; }
   .board-tabs { gap: 20px; }
   .proposal-question { padding: 16px; }

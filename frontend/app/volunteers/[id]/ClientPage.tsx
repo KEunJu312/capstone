@@ -295,7 +295,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             </div>
 
             {(isAuthor || isAdmin) && (
-              <div className="flex gap-2 flex-shrink-0">
+              <div className="detail-owner-actions">
                 {isAdmin && !isOfficial && (
                   <button onClick={() => setIsPromoteModalOpen(true)} className="text-xs bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition shadow-sm"> 공식 전환</button>
                 )}
