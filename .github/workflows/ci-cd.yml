@@ -49,7 +49,7 @@ jobs:
           -v "$PWD/.github/actionlint.yaml:/actionlint.yaml:ro"
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -config-file /actionlint.yaml - < .github/workflows/ci-cd.yml
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
