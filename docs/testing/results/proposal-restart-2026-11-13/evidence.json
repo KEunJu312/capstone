@@ -1,0 +1,36 @@
+{
+  "commit": "5d3b0f3144c8a9c5d35cbc3f02f18cd1365fb71a",
+  "issue": 187,
+  "jest": {
+    "passed": 390,
+    "failed": 0,
+    "suites": 45
+  },
+  "playwright": {
+    "startTime": "2026-11-13T08:55:48.759Z",
+    "duration": 72345.897,
+    "expected": 13,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "source_manifest": "source.json",
+  "type_checks": [
+    "root",
+    "cypress/tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "docker_build": "production image build passed",
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "method": "manual review of changed code, callers, server permission boundaries and tests",
+    "must_fix": [],
+    "verdict": "Ship"
+  },
+  "scope": "Frontend only; APIs and resident records unchanged. Browser uses synthetic responses. Live checks pending.",
+  "retired_tests": "Removed manual planning UI tests (including its history view); existing outcomes/admin date tests remain. Prior results retained as historical, not rerun."
+}
