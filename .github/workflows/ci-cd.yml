@@ -68,7 +68,7 @@ jobs:
         run: python -m pytest scripts/tests -q --junitxml=test-results/operations.xml
       - name: Migration upgrade, repeat and model comparison
         run: python scripts/check_migrations.py
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: backend-results
@@ -102,7 +102,7 @@ jobs:
       - run: npx tsc --noEmit -p cypress/tsconfig.json
       - run: npx tsc --noEmit -p tsconfig.build.json
       - run: npm run build -- --webpack
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: frontend-results
@@ -187,12 +187,12 @@ jobs:
           trivy image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "moyeoyong-frontend:$GITHUB_SHA"
       - name: Keep release vulnerability reports
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-security-results
           path: security-*.json
           retention-days: 14
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ github.sha }}-${{ github.run_attempt }}
           path: release/
