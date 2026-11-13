@@ -903,6 +903,13 @@
       "count": 13,
       "observed_at": "2026-11-13 16:20:41",
       "note": "이번 버전 재실행. 외부 API 모의 응답은 실제 Gemini/OAuth/메일 검증과 구분."
+    },
+    {
+      "observed_at": "2026-11-13",
+      "runner": "운영 Chrome / 실제 Gemini",
+      "report": "docs/testing/results/final-polish-2026-11-13/production.json",
+      "count": 9,
+      "note": "실제 일반 QA 계정·관리URL/권한·7메뉴정렬·Gemini3시나리오. 모의 응답 없음. 자동944건과 별도 집계. 기존11테이블행변경0."
     }
   ],
   "cases": [

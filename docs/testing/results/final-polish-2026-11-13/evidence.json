@@ -66,7 +66,10 @@
     "remaining_high_package_occurrences": 64
   },
   "application_deployment": {
-    "status": "pending"
+    "status": "success",
+    "commit": "31df90d3ff062888b452a400d9481666d6ce9573",
+    "run_id": 43386010244,
+    "evidence": "docs/testing/results/final-polish-2026-11-13/production.json"
   },
   "ponytail": {
     "official_skill": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
