@@ -1,0 +1,7 @@
+{
+  "volume_reuse": "passed",
+  "backup_restore": "passed",
+  "gosu_non_root": "passed",
+  "postgres_major": 16,
+  "synthetic_rows": 2
+}

@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-13",
+  "base_commit": "a5108e9d78e66c96e049c490c70d518bcfc75ccb",
+  "implementation_commit": "656fa3913a6e28f0ce3f70bce43675bc0073623b",
+  "tests": {
+    "backend": 508,
+    "sqlite": 10,
+    "operations": 23,
+    "jest": 390,
+    "browser": 13,
+    "total": 944,
+    "route_viewports": 50,
+    "widths": [
+      320,
+      390,
+      1280,
+      1366
+    ],
+    "browser_api": "synthetic",
+    "typescript": "3 configurations passed",
+    "lint": "0 errors / 0 warnings",
+    "actionlint": "passed with repository runner labels",
+    "build": "frontend and backend release images passed",
+    "runtime_libraries": {
+      "uid": 10001,
+      "sqlite_removed": true,
+      "installers_removed": true,
+      "checks": [
+        "CA certificates",
+        "Korea timezone",
+        "bcrypt",
+        "JWT",
+        "SQLAlchemy/PostgreSQL driver",
+        "PNG/JPEG/WebP",
+        "greenlet",
+        "libpq",
+        "httptools"
+      ]
+    },
+    "db_rehearsal": {
+      "volume_reuse": "passed",
+      "backup_restore": "passed",
+      "gosu_non_root": "passed",
+      "postgres_major": 16,
+      "synthetic_rows": 2
+    }
+  },
+  "infra_deployment": {
+    "images": {
+      "db": "sha256:770acf9ab4a4b47e12ace40d7bca5a7c8584c5a3990647c89f8369ac1dae0ccf",
+      "moyeoyong-proxy": "sha256:61c469a41ec3af46c9426f2f266834aae2186790b6fd52e112a2a81898a6602f"
+    },
+    "data_hashes_unchanged": true,
+    "table_count": 44,
+    "file_count": 29,
+    "backup_bytes": 555048,
+    "public_https": 200,
+    "rollback_needed": false
+  },
+  "host": {
+    "kernel": "7.0.0-1017-aws",
+    "rebooted": true,
+    "runner_active": true,
+    "fixable_findings_after": 0,
+    "remaining_high_unique": 8,
+    "remaining_high_package_occurrences": 64
+  },
+  "application_deployment": {
+    "status": "pending"
+  },
+  "ponytail": {
+    "official_skill": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "reviewed_commit": "656fa3913a6e28f0ce3f70bce43675bc0073623b",
+    "external_analyzer": false,
+    "scope": [
+      "email challenge ownership, normalization, expiry, one-time use, collision rollback, callers and tests",
+      "administrator page routing, staff permissions, account switches and stale response rejection",
+      "Astryx foreground inheritance, icon title centers and mobile action bounds",
+      "same-major PostgreSQL volume reuse, backup restoration and live data preservation",
+      "Caddy build dependencies, existing env/config/certificate volumes",
+      "deepmerge test-only use and actual malicious input rejection"
+    ],
+    "fixed_findings": [
+      "existing draft tests assumed initial progress display; retained stage checks after first response",
+      "admin tests lacked authenticated session marker; authenticated role and anonymous denial tested separately",
+      "standalone Caddy validation required existing domain environment; validated before any stop",
+      "kernel1016 was residual metadata, not installed; final inventory corrected rather than claiming two installed kernels"
+    ],
+    "unresolved_must_fix": 0,
+    "verdict": "Ship with documented unfixed upstream findings"
+  },
+  "issues": [
+    181,
+    182,
+    183,
+    184
+  ],
+  "limits": [
+    "Actual external OAuth, identity provider and SMTP delivery were not exercised.",
+    "Browser viewport checks are not physical-device or screen-reader tests.",
+    "No long-duration load or real resident usability study.",
+    "Unfixed kernel/Caddy/deepmerge findings remain; scanner zero is not proof of absolute security."
+  ]
+}

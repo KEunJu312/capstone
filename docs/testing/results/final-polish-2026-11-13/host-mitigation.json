@@ -1,0 +1,2 @@
+{"kernel": "7.0.0-1017-aws", "unused_modules_blocked": ["algif_skcipher", "amdgpu", "binder_linux", "ksmbd", "ntfs3"], "unprivileged_bpf_disabled": 2, "installed_kernel_images": ["linux-image-7.0.0-1017-aws", "linux-image-aws"], "old_kernel_removal_exit": 0, "note": "1016 was a residual package entry, not an installed fallback. Current 1017 was boot-tested before removal of 1014. Unfixed kernel findings remain tracked."}
+
