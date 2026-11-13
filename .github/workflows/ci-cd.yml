@@ -221,7 +221,7 @@ jobs:
           with urllib.request.urlopen(request, timeout=15) as response: head = json.load(response)['object']['sha']
           assert head == os.environ['GITHUB_SHA'], 'main advanced; deploy the latest successful run instead'
           PY
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/capstone-release-${{ github.run_id }}-${{ github.run_attempt }}
