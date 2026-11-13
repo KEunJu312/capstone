@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-11-13T07:58:19.071358+00:00",
+  "observed_at": "2026-11-13T08:29:36.416074+00:00",
   "runtime": {
     "Ubuntu": "Ubuntu 26.04.1 LTS",
     "Linux kernel": "7.0.0-1017-aws",
@@ -937,7 +937,7 @@
       "zlib-1.4-r0"
     ],
     "backend": [
-      ".app-rundeps-20261113.073250",
+      ".app-rundeps-20261113.082157",
       "alpine-baselayout-3.7.2-r1",
       "alpine-baselayout-data-3.7.2-r1",
       "alpine-keys-2.6-r0",
@@ -1270,6 +1270,21 @@
       "name": "gosu",
       "version": "1.19",
       "scope": "PostgreSQL 이미지 Dockerfile"
+    },
+    {
+      "name": "CI Node.js",
+      "version": "22 (패치 버전은 runner 설치 시 결정)",
+      "scope": "ci-cd.yml 설정"
+    },
+    {
+      "name": "CI Python",
+      "version": "3.12 (패치 버전은 runner 설치 시 결정)",
+      "scope": "ci-cd.yml 설정"
+    },
+    {
+      "name": "CI pytest / httpx",
+      "version": "설치 시 최신 · 고정 버전 없음",
+      "scope": "ci-cd.yml 설정"
     }
   ]
 }
