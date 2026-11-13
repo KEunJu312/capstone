@@ -4,8 +4,9 @@
   "release": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
   "ci_backend": {
     "postgresql_api": 508,
-    "integration": 10,
-    "deployment_script_tests": 23
+    "deployment_script_tests": 23,
+    "sqlite_regressions": 10,
+    "deployment_script_tests_note": "CLI mocked"
   },
   "runtime_revisions": {
     "frontend": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
