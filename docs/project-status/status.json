@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-13",
-  "reviewed_commit": "5d3b0f3144c8a9c5d35cbc3f02f18cd1365fb71a",
+  "reviewed_commit": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
   "tasks": [
     {
       "id": "ACC-01",
@@ -85,10 +85,10 @@
       "title": "주민 의견·제출 준비 흐름",
       "code": "완료",
       "test": "확인",
-      "deploy": "확인 필요",
+      "deploy": "운영 확인",
       "criterion": "공동 검토·실행 계획 입력 UI 제거; 의견·초안·접수·변화 확인 유지",
-      "evidence": "docs/testing/results/proposal-restart-2026-11-13/evidence.json",
-      "next": "기존 검토 저장 자료와 API는 보존. 새 화면에는 입력 폼을 표시하지 않는다. 배포 후 확인 필요."
+      "evidence": "docs/testing/results/proposal-restart-2026-11-13/production.json",
+      "next": "수동 계획 입력 UI 제거, 기존 검토 자료/API 유지. 의견·접수·결과 확인 흐름 유지."
     },
     {
       "id": "ISS-02",
@@ -96,10 +96,10 @@
       "title": "Gemini 초안·부족한 정보 질문",
       "code": "완료",
       "test": "확인",
-      "deploy": "확인 필요",
+      "deploy": "운영 확인",
       "criterion": "원문과 답변만 제출문에 사용; 실제 Gemini 질문·초안 확인",
-      "evidence": "docs/testing/results/proposal-restart-2026-11-13/evidence.json",
-      "next": "재시작 확인 → 시작 화면·초점 복귀. 취소·오류 시 편집 보존. 실제 Gemini 운영 재확인 예정."
+      "evidence": "docs/testing/results/proposal-restart-2026-11-13/production.json",
+      "next": "운영 실제 Gemini2호출 성공. 취소 시 편집 유지·초기화·모바일 복사·공식 창구 열기 확인. 기관 최종 제출과 외부 OAuth는 미실행."
     },
     {
       "id": "ISS-03",
@@ -107,10 +107,10 @@
       "title": "문안 읽기·수정·복사·공식 서식",
       "code": "완료",
       "test": "확인",
-      "deploy": "확인 필요",
+      "deploy": "운영 확인",
       "criterion": "읽기 우선, 수정·복사 실패 시 입력 보존",
-      "evidence": "docs/testing/results/proposal-restart-2026-11-13/evidence.json",
-      "next": "재시작 확인 → 시작 화면·초점 복귀. 취소·오류 시 편집 보존. 실제 Gemini 운영 재확인 예정."
+      "evidence": "docs/testing/results/proposal-restart-2026-11-13/production.json",
+      "next": "운영 실제 Gemini2호출 성공. 취소 시 편집 유지·초기화·모바일 복사·공식 창구 열기 확인. 기관 최종 제출과 외부 OAuth는 미실행."
     },
     {
       "id": "ISS-04",
@@ -217,10 +217,10 @@
       "title": "조회 지역 아래 마스코트·작은 제목 그림",
       "code": "완료",
       "test": "확인",
-      "deploy": "확인 필요",
+      "deploy": "운영 확인",
       "criterion": "1360px 이상 좌측 조회 지역 아래168px; 모바일48px·중간56px; 홈은 기존 모여용 용 사용",
-      "evidence": "docs/testing/results/proposal-restart-2026-11-13/evidence.json",
-      "next": "로컬 4화면 너비·25경로 정렬 확인. 운영 화면 확인 예정."
+      "evidence": "docs/testing/results/proposal-restart-2026-11-13/production.json",
+      "next": "운영 390/1366px 조회 지역 아래168px·모바일48px 확인. 실물 기기와 주민 사용성 평가는 별도."
     },
     {
       "id": "BRAND-02",
@@ -341,7 +341,7 @@
       "deploy": "해당 없음",
       "criterion": "최근 복구본·백업을 보존하며 공간 확보",
       "evidence": "docs/개발변경이력.md",
-      "next": "2026-11-13 전달 압축파일12개 일회 정리로4.19GB 확보, 최신2개와 후보 보존. 자동 보관 정책은 아직 제안이며 이번 해결과 구분한다. 기존 이슈#141에 기록."
+      "next": "배포 후 전송 압축파일3개(중복1 포함) 추가 일회 정리로1.067GB 확보, 최근 서로 다른2버전 유지. 남은2.69GB. 자동 정리와 향후 배포 공간 관리는 미구현/추가 과제."
     },
     {
       "id": "QA-01",
@@ -457,7 +457,7 @@
   "note": "11월13일 변경 코드와 검증 근거를 확인했다. 구현·검증·배포 상태는 구분하며 서버 실시간 감시는 아니다.",
   "reviewed_fingerprint": "cce570df1fa7329b9d7a81cd67f19ea339b679a06110995742434a2e6884958b",
   "recent": [
-    "초안 재시작 #187을 수정하고 공동 검토·실행 계획 입력 화면을 정리했다. 마스코트는 좌측 조회 지역 아래로 이동. 로컬403건·타입3종·lint·Docker 빌드 통과, 운영 반영 전.",
+    "마스코트를 좌측 조회 지역 아래로 옮기고 #187 재작성을 수정했다. 배포65818ae·Actions43397638611 성공. 로컬403건·운영20회와 실제 Gemini2회 통과. QA글/계정 정리 후 기존11테이블 행 변경0.",
     "마스코트 여백 배치·모바일 크기·하단 안내·정책 바로가기를 배포364c566으로 반영했다. 자동408건·타입3종·lint·빌드와 실제 사이트20회 읽기 전용 확인을 통과했다.",
     "성장 펫 구현과 사용자별 AI 이미지 생성 미구현을 분리했다. 운영 버전 실측과 전체 npm 잠금 목록·Python·호스트·컨테이너 패키지·Android·CI·로컬 도구를 버전 표에 수록했다.",
     "모든 주요 탭의 제목 그림과 글자를 같은 중심선으로 맞췄다. 관리자 패널 대비·모바일 수정/삭제 배치를 확인했다.",

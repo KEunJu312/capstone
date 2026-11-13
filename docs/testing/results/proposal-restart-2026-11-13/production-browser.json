@@ -1,0 +1,107 @@
+{
+  "observed_at": "2026-11-13T09:11:20.278Z",
+  "checks": [
+    {
+      "path": "/",
+      "width": 390,
+      "footer": true
+    },
+    {
+      "path": "/posts",
+      "width": 390,
+      "mascotWidth": 48
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 390,
+      "mascotWidth": 48
+    },
+    {
+      "path": "/volunteers",
+      "width": 390,
+      "mascotWidth": 48
+    },
+    {
+      "path": "/shop",
+      "width": 390,
+      "footer": true
+    },
+    {
+      "path": "/support",
+      "width": 390,
+      "footer": true
+    },
+    {
+      "path": "policy=terms",
+      "width": 390,
+      "directContent": true
+    },
+    {
+      "path": "policy=privacy",
+      "width": 390,
+      "directContent": true
+    },
+    {
+      "path": "policy=operation",
+      "width": 390,
+      "directContent": true
+    },
+    {
+      "path": "policy=location",
+      "width": 390,
+      "directContent": true
+    },
+    {
+      "path": "/",
+      "width": 1366,
+      "footer": true
+    },
+    {
+      "path": "/posts",
+      "width": 1366,
+      "mascotWidth": 168
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 1366,
+      "mascotWidth": 168
+    },
+    {
+      "path": "/volunteers",
+      "width": 1366,
+      "mascotWidth": 168
+    },
+    {
+      "path": "/shop",
+      "width": 1366,
+      "footer": true
+    },
+    {
+      "path": "/support",
+      "width": 1366,
+      "footer": true
+    },
+    {
+      "path": "policy=terms",
+      "width": 1366,
+      "directContent": true
+    },
+    {
+      "path": "policy=privacy",
+      "width": 1366,
+      "directContent": true
+    },
+    {
+      "path": "policy=operation",
+      "width": 1366,
+      "directContent": true
+    },
+    {
+      "path": "policy=location",
+      "width": 1366,
+      "directContent": true
+    }
+  ],
+  "data_changes": 0,
+  "mode": "unauthenticated read-only"
+}

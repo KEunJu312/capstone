@@ -1,0 +1,30 @@
+{
+  "workflow": 43397638611,
+  "workflow_status": "success",
+  "release": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
+  "ci_backend": {
+    "postgresql_api": 508,
+    "integration": 10,
+    "deployment_script_tests": 23
+  },
+  "runtime_revisions": {
+    "frontend": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
+    "backend": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
+    "worker": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed"
+  },
+  "health": {
+    "https://moyeoyong.me/": 200,
+    "https://moyeoyong.me/posts?tab=ISSUE": 200,
+    "https://api.moyeoyong.me/health/live": 200,
+    "https://api.moyeoyong.me/health/ready": 200
+  },
+  "archive_cleanup": {
+    "count": 3,
+    "bytes_freed": 1067333687,
+    "free_after": 2691809280,
+    "preserved_distinct_releases": 2,
+    "resident_data_photos_backups_changed": false
+  },
+  "readonly_checks": 20,
+  "live_gemini_calls": 2
+}

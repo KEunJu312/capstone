@@ -1,0 +1,41 @@
+{
+  "target": "https://moyeoyong.me",
+  "mockedResponses": false,
+  "steps": [
+    {
+      "name": "Separate ordinary QA account logs in",
+      "status": "passed"
+    },
+    {
+      "name": "Create one labelled synthetic issue with known facts",
+      "status": "passed"
+    },
+    {
+      "name": "Real Gemini draft; cancel restart preserves edits; confirm returns to start without AI call",
+      "status": "passed"
+    },
+    {
+      "name": "Mobile restart generates a fresh real Gemini draft and opens the official destination",
+      "status": "passed"
+    }
+  ],
+  "ai": [
+    {
+      "mode": "ai",
+      "status": 200,
+      "hasDraft": true,
+      "question": null,
+      "destination": "complaint"
+    },
+    {
+      "mode": "ai",
+      "status": 200,
+      "hasDraft": true,
+      "question": null,
+      "destination": "complaint"
+    }
+  ],
+  "pageErrors": [],
+  "status": "passed",
+  "assistantCalls": 2
+}
