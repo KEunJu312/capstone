@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       if (!localStorage.getItem("token")) { setAllowedPath(""); router.replace("/login"); return; }
       accountRequest<StaffInfo>("/users/me", { cache: "no-store" }).then(user => {
       const permission = path.startsWith("/admin/missions") ? "missions.manage" : path.startsWith("/admin/support") ? "support.manage" : "posts.moderate";
-      const allowed = path === "/admin/tools" ? user.is_admin || Boolean(user.permissions?.length) : can(user, permission) || (path.startsWith("/admin/support") && can(user, "notices.manage"));
+      const allowed = path.startsWith("/admin/users") ? user.is_admin === true : path === "/admin/tools" ? user.is_admin || Boolean(user.permissions?.length) : can(user, permission) || (path.startsWith("/admin/support") && can(user, "notices.manage"));
       if (active && request === sequence) { if (allowed) setAllowedPath(path); else { setAllowedPath(""); setFailure({ path, message: "이 관리 화면에 접근할 권한이 없습니다." }); router.replace("/"); } }
       }).catch(e => { if (active && request === sequence) { setAllowedPath(""); setFailure({ path, message: e.message }); } });
     };

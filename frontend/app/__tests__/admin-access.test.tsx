@@ -6,7 +6,7 @@ jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn
 beforeEach(() => { localStorage.clear(); jest.clearAllMocks(); });
 afterEach(() => jest.restoreAllMocks());
 
-it.each(["/admin", "/admin/tools", "/admin/missions", "/admin/support"])("blocks a resident opening %s directly", async path => {
+it.each(["/admin", "/admin/tools", "/admin/missions", "/admin/support", "/admin/users"])("blocks a resident opening %s directly", async path => {
   const router = configureNavigation(path); setUserToken();
   jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ is_admin: false, role: "RESIDENT", permissions: [] }));
   render(<AdminLayout><p>관리 전용 내용</p></AdminLayout>);
@@ -19,6 +19,14 @@ it("does not request admin content without a session", () => {
   const router = configureNavigation("/admin"); const request = jest.spyOn(globalThis, "fetch");
   render(<AdminLayout><p>관리 전용 내용</p></AdminLayout>);
   expect(router.replace).toHaveBeenCalledWith("/login"); expect(request).not.toHaveBeenCalled();
+});
+
+it("does not expose member information to a moderator", async () => {
+  const router = configureNavigation("/admin/users"); setUserToken();
+  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ is_admin: false, role: "MODERATOR", permissions: ["posts.moderate"] }));
+  render(<AdminLayout><p>회원 개인정보</p></AdminLayout>);
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+  expect(screen.queryByText("회원 개인정보")).not.toBeInTheDocument();
 });
 
 it.each(["auth-changed", "storage", "focus"])("rechecks authorization after %s and ignores stale results", async event => {

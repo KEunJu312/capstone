@@ -32,6 +32,7 @@ export default function StaffTools() {
     <p>{roleNames[user?.role || ""] || "운영 권한"} · 부여받은 업무만 이용할 수 있어요.</p>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <div className="issue-actions">
+      {user?.is_admin && <Link className="ui-button ui-button-secondary" href="/admin/users">회원 정보</Link>}
       {can(user, "posts.moderate") && <Link className="ui-button ui-button-secondary" href="/admin">생활 의견·신고</Link>}
       {can(user, "missions.manage") && <Link className="ui-button ui-button-secondary" href="/admin/missions">미션 운영</Link>}
       {can(user, "activities.manage") && <Link className="ui-button ui-button-secondary" href="/mypage">활동 인증 심사</Link>}

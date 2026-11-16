@@ -2,7 +2,8 @@ from app.permissions import permission_dependency, role_of, permissions_of
 from datetime import datetime, timedelta
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import or_
 from fastapi.responses import FileResponse
 from app.dependencies import get_current_admin
 from app.services.withdrawals import WithdrawalInput, refresh_report
@@ -21,6 +22,25 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 # 🌟 나중에 관리자 이메일을 바꿀 때는 아래 변수 값만 수정하시면 됩니다!
 ADMIN_EMAIL = "admin@test.com"
+
+@router.get("/admin/members")
+def get_members(response: Response, db: Session = Depends(get_db), current_user: User = Depends(get_current_admin),
+                search: str = Query("", max_length=100), page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le=50)):
+    response.headers["Cache-Control"] = "no-store"
+    query = db.query(User)
+    if term := search.strip():
+        query = query.filter(or_(User.nickname.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True)))
+    total = query.count()
+    rows = query.options(joinedload(User.region)).order_by(User.id.desc()).offset((page - 1) * limit).limit(limit).all()
+    from app.security import residence_valid
+    return {"total": total, "page": page, "items": [{
+        "id": user.id, "nickname": user.nickname, "email": user.email,
+        "profile_image_url": user.profile_image_url, "phone_number": user.phone_number,
+        "country": user.country, "region_name": user.region.name if user.region else None,
+        "login_provider": user.login_provider, "role": role_of(user), "created_at": user.created_at,
+        "total_point": user.total_point, "email_verified": bool(user.email_verified_at),
+        "phone_verified": bool(user.phone_verified_at), "residence_valid": residence_valid(user),
+    } for user in rows]}
 
 # 1. 내 정보 조회
 @router.get("/me")

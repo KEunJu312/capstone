@@ -84,10 +84,10 @@ export default function LoginPage() {
         {/*  PC 화면 전용: 좌측 서비스 소개 영역 */}
         <div className="hidden md:flex md:w-1/2 bg-[#E8F3FF] text-[#1C2D42] p-12 flex-col justify-between">
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 로고" className="h-24 w-auto object-contain" />
-              <h1 className="text-3xl font-black">모여용</h1>
-            </div>
+            <Link href="/" className="nav-brand mb-6" aria-label="모여용 홈">
+              <Image className="nav-brand-mascot" src="/brand/moyeoyong-mascot.png" alt="" width={60} height={44} />
+              <Image className="nav-brand-wordmark" src="/brand/moyeoyong-wordmark.png" alt="" width={88} height={44} />
+            </Link>
             <h2 className="text-2xl font-bold mb-6 leading-snug">
               우리 동네를 더 가깝게,<br />
               이웃과 함께하는 우리 동네
@@ -111,10 +111,10 @@ export default function LoginPage() {
         <div className="w-full md:w-1/2 p-6 sm:p-10 lg:p-12 flex flex-col overflow-y-auto">
           
           <div className="md:hidden text-center mb-8 mt-4">
-            <div className="flex justify-center items-center gap-2 mb-2">
-              <Image  width={144} height={144} src="/MoyeoYong.png" alt="모여용 로고" className="h-16 w-auto object-contain" />
-              <h1 className="text-2xl font-black text-[#1D52C9]">모여용</h1>
-            </div>
+            <Link href="/" className="nav-brand justify-center mb-2" aria-label="모여용 홈">
+              <Image className="nav-brand-mascot" src="/brand/moyeoyong-mascot.png" alt="" width={60} height={44} />
+              <Image className="nav-brand-wordmark" src="/brand/moyeoyong-wordmark.png" alt="" width={88} height={44} />
+            </Link>
             <p className="text-gray-500 text-sm font-medium">우리 동네를 더 가깝게</p>
           </div>
 

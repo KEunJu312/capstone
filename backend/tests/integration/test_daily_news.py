@@ -244,6 +244,42 @@ def test_hourly_expiry_archives_once_and_preserves_current_conversations(db_sess
     assert db_session.query(models.NewsComment).filter_by(article_id=current.id).count() == 1
     assert db_session.query(models.NewsComment).filter_by(article_id=old.id).count() == 0
     assert db_session.query(models.NewsDailyStat).filter_by(link_hash=old.link_hash,participant_region='전체').one().comments == 1
+
+
+def test_missing_regional_news_can_be_filled_without_replacing_conversations(db_session, user_factory, monkeypatch):
+    from collections import Counter
+    now = datetime.now(timezone.utc)
+    user = user_factory()
+    existing = article(db_session)
+    comment = models.NewsComment(article_id=existing.id, user_id=user.id, region_id=user.region_id, content='보존할 댓글')
+    db_session.add(comment)
+    run = models.NewsSyncRun(run_date=now.astimezone(news.ZoneInfo('Asia/Seoul')).date().isoformat(), completed_at=now-timedelta(hours=1))
+    db_session.add(run); db_session.flush()
+    completed_at = run.completed_at
+    connection = db_session.connection()
+    monkeypatch.setattr(news, 'SessionLocal', lambda: Session(bind=connection, join_transaction_mode='create_savepoint'))
+    monkeypatch.setenv('NAVER_NEWS_CLIENT_ID', 'test-only'); monkeypatch.setenv('NAVER_NEWS_CLIENT_SECRET', 'test-only')
+    calls = []
+    class Provider:
+        def __init__(self, query): self.query = query
+        def raise_for_status(self): pass
+        def json(self):
+            return {'items': [{'title': f'{self.query} 소식{i}', 'link': f'https://example.test/{self.query}/{i}',
+                'pubDate': format_datetime(now-timedelta(hours=2))} for i in range(5)]}
+    def fetch(*args, **kwargs):
+        calls.append(kwargs['params']); return Provider(kwargs['params']['query'])
+    monkeypatch.setattr(news.requests, 'get', fetch)
+    assert news.collect_news()['status'] == 'already_completed'
+    assert news.collect_news(fill_missing=True)['upserted'] == 11
+    rows = db_session.query(models.NewsArticle).all()
+    assert Counter(r.query for r in rows) == {q: 3 for q in news.configured_queries()}
+    assert len({r.link_hash for r in rows}) == 12
+    assert db_session.get(models.NewsComment, comment.id).content == '보존할 댓글'
+    db_session.refresh(run)
+    assert run.completed_at == completed_at
+    assert {c['query'] for c in calls} == {'용인시', '용인 기흥구', '용인 수지구', '용인 처인구'}
+    assert all(c['display'] == 100 for c in calls)
+    assert news.collect_news(fill_missing=True)['upserted'] == 0
     assert db_session.query(models.NewsDailyStat).filter_by(link_hash=current.link_hash).count() == 0
 
 

@@ -380,7 +380,7 @@ export default function PostsPage() {
               </label>
 
               {submitError && <p role="alert" className="ui-callout ui-callout-danger">{submitError}</p>}
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-gray-100">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">
                   닫기
                 </button>

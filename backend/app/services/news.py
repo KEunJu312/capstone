@@ -104,7 +104,7 @@ def expire_news(db, now=None):
     return len(expired)
 
 
-def collect_news(force=False):
+def collect_news(force=False, fill_missing=False):
     key, secret = os.getenv('NAVER_NEWS_CLIENT_ID'), os.getenv('NAVER_NEWS_CLIENT_SECRET')
     if not key or not secret:
         logger.warning('news_sync_missing_credentials')
@@ -115,28 +115,34 @@ def collect_news(force=False):
             return {'status': 'already_running', 'upserted': 0}
         run_date = now.astimezone(ZoneInfo('Asia/Seoul')).date().isoformat()
         # Repeated jobs must not erase today's resident conversations, even when forced.
-        if db.get(NewsSyncRun, run_date) or db.query(NewsArticle.id).filter(
-                NewsArticle.edition_date == now.astimezone(ZoneInfo('Asia/Seoul')).date()).first():
+        completed = db.get(NewsSyncRun, run_date) or db.query(NewsArticle.id).filter(
+                NewsArticle.edition_date == now.astimezone(ZoneInfo('Asia/Seoul')).date()).first()
+        if completed and not fill_missing:
             return {'status': 'already_completed', 'upserted': 0}
+        supplement = bool(completed and fill_missing)
+        existing = active_news(db).all() if supplement else []
         previous = db.query(func.max(NewsSyncRun.completed_at)).scalar()
-        cutoff = max(now-timedelta(hours=24), previous) if previous else now-timedelta(hours=24)
+        cutoff = max(now-timedelta(hours=24), previous) if previous and not supplement else now-timedelta(hours=24)
         def fetch(query):
             response = requests.get('https://openapi.naver.com/v1/search/news.json',
                 headers={'X-Naver-Client-Id': key, 'X-Naver-Client-Secret': secret},
-                params={'query': query, 'display': 20, 'sort': 'date'}, timeout=(3, 10))
+                params={'query': '용인 ' + source_region(query) if query != '용인시' else query,
+                        'display': 100, 'sort': 'date'}, timeout=(3, 10))
             response.raise_for_status()
             items = response.json()['items']
             if not isinstance(items, list):
                 raise ValueError('Invalid provider payload')
-            return [normalize(item, query, now) for item in items[:20]]
+            return [normalize(item, query, now) for item in items[:100]]
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=4) as pool:
             batches = list(pool.map(fetch, configured_queries()))
-        rows, seen = [], set()
+        rows, seen = [], {row.link_hash for row in existing}
         for batch in batches:
-            selected = 0
+            selected = sum(article.query == batch[0]['query'] for article in existing) if batch else 0
             for row in sorted(batch, key=lambda r: r['published_at'], reverse=True):
-                if not cutoff <= row['published_at'] <= now or (previous and row['published_at'] <= previous):
+                if selected >= 3:
+                    break
+                if not cutoff <= row['published_at'] <= now or (previous and not supplement and row['published_at'] <= previous):
                     continue
                 if row['link_hash'] in seen:
                     continue
@@ -145,13 +151,15 @@ def collect_news(force=False):
                 seen.add(row['link_hash']); rows.append(row); selected += 1
                 if selected == 3:
                     break
-        old = db.query(NewsArticle).order_by(NewsArticle.id).with_for_update().all()
-        archive_edition(db, old)
-        db.query(NewsArticle).delete(synchronize_session=False)
+        if not supplement:
+            old = db.query(NewsArticle).order_by(NewsArticle.id).with_for_update().all()
+            archive_edition(db, old)
+            db.query(NewsArticle).delete(synchronize_session=False)
         db.add_all([NewsArticle(**row) for row in rows])
-        db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < now.astimezone(ZoneInfo('Asia/Seoul')).date()-timedelta(days=365)).delete()
-        db.query(NewsSyncRun).filter(NewsSyncRun.completed_at < now-timedelta(days=365)).delete()
-        db.merge(NewsSyncRun(run_date=run_date, completed_at=now))
+        if not supplement:
+            db.query(NewsDailyStat).filter(NewsDailyStat.edition_date < now.astimezone(ZoneInfo('Asia/Seoul')).date()-timedelta(days=365)).delete()
+            db.query(NewsSyncRun).filter(NewsSyncRun.completed_at < now-timedelta(days=365)).delete()
+            db.merge(NewsSyncRun(run_date=run_date, completed_at=now))
         db.commit()
     logger.info('news_sync_completed upserted=%d', len(rows))
     return {'status': 'success', 'upserted': len(rows)}

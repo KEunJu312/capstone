@@ -182,6 +182,7 @@ export default function AdminDashboardPage() {
         </section>
 
         {/* 3. 시스템 현황 통계 (둥글고 세련된 디자인) */}
+        <Link href="/admin/users" className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg">회원 정보</h2><p className="ui-description">가입 정보와 연락처, 지역·인증 상태를 조회합니다.</p></div><span aria-hidden="true">›</span></Link>
         <Link href="/admin/support" className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg">고객지원 관리</h2><p className="ui-description">플랫폼 공지사항을 관리하고 고객센터 문의에 답변합니다.</p></div><span aria-hidden="true">›</span></Link>
         <section className="ui-panel">
           <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
