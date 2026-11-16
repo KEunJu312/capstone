@@ -273,6 +273,11 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         <VerificationNotice />
+        <div>
+          <Link href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="inline-flex items-center text-xs font-bold text-gray-500 hover:text-gray-900 bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm transition">
+            ← 목록으로 돌아가기
+          </Link>
+        </div>
 
         {isAdmin && post.post_type === 'ISSUE' && (
           <div className="issue-admin-panel ui-panel">
