@@ -33,7 +33,7 @@ for (const width of [320, 390, 1366, 1920]) {
     expect(sizes[0]).toEqual(sizes[1]); expect(sizes[0].width).toBe(112);
     await expect(page.getByRole('img', { name: '인증사진', exact: true }).first()).toHaveJSProperty('naturalWidth', 400);
     const missionHeader = await page.locator('.ui-hero').boundingBox();
-    await expect(page.getByRole('link', { name: '관리자 메인', exact: true })).toHaveAttribute('href', '/admin');
+    await expect(page.getByRole('link', { name: '이전', exact: true })).toHaveAttribute('href', '/admin');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`missions-${width}.png`), fullPage: true });
     await page.goto('/admin/certifications'); await expect(page.getByRole('button', { name: '보고서 다운로드 (PDF)' })).toBeVisible();
@@ -50,8 +50,8 @@ for (const width of [320, 390, 1366, 1920]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`certifications-${width}.png`), fullPage: true });
     for (const path of ['/admin/users', '/admin/support', '/shop']) {
-      await page.goto(path); await expect(page.getByRole('link', { name: '관리자 메인', exact: true })).toBeVisible();
-      await page.getByRole('link', { name: '관리자 메인', exact: true }).click(); await expect(page).toHaveURL(/\/admin$/);
+      await page.goto(path); await expect(page.getByRole('link', { name: '이전', exact: true })).toBeVisible();
+      await page.getByRole('link', { name: '이전', exact: true }).click(); await expect(page).toHaveURL(/\/admin$/);
       await expect(page.getByRole('heading', { name: '관리자 통합 대시보드' })).toBeVisible();
     }
     await page.goto('/admin/tools'); await expect(page).toHaveURL(/\/admin$/);

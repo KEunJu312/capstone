@@ -428,7 +428,7 @@ const executePromote = async () => {
             </div>
           ) : volunteers.length === 0 ? (
             <div className="mascot-empty col-span-full">
-              <Image src="/mascot/wave.webp" alt="" width={120} height={120} sizes="120px" />
+              <Image src="/mascot/adult-participate.webp" alt="" width={120} height={120} sizes="120px" />
               <p className="mascot-empty-title">{searchQuery ? "검색한 활동이 없습니다." : "함께할 이웃을 기다리고 있어요."}</p>
               <p>{searchQuery ? "다른 검색어로 찾아보세요." : "작은 모임부터 주민 활동을 시작해 보세요."}</p>
             </div>

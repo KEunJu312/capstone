@@ -1,0 +1,20 @@
+{
+  "source": {
+    "application_fingerprint": "78fdb87f92d02f2b14ef6c61d5545f93c48c9490bfc3038c31b1ce6ff19877da",
+    "commit": "d7b7b63a41592ddd09384dece47fa8c3995ab1fe",
+    "captured_at": "2026-11-16T05:01:44.497940+00:00"
+  },
+  "jest": 406,
+  "playwright": 14,
+  "failed": 0,
+  "lint": "경고0",
+  "types": "기본·Jest·빌드 통과",
+  "build": "통과",
+  "scope": "최신 main #193 병합 및 관리자 이전 문구. 로컬 합성API, 실제 주민 쓰기 아님.",
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "d7b7b63a41592ddd09384dece47fa8c3995ab1fe",
+    "result": "공통 BackButton 전체 호출부·표시 문구·목적지·권한·테스트 수동 사후 검토. 필수 지적 없음. 별도 분석기 아님."
+  },
+  "deploy": "배포 전"
+}

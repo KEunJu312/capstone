@@ -19,7 +19,7 @@ it.each(["/admin/missions", "/admin/support", "/admin/users", "/admin/certificat
   configureNavigation(path); setUserToken();
   jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ is_admin: true }));
   render(<AdminLayout><p>관리 화면</p></AdminLayout>);
-  expect(await screen.findByRole("link", { name: "관리자 메인" })).toHaveAttribute("href", "/admin");
+  expect(await screen.findByRole("link", { name: "이전" })).toHaveAttribute("href", "/admin");
 });
 
 it("does not request admin content without a session", () => {
