@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-16",
+  "implementation_commit": "050455e9f1a7ed4569f33d5e968d37c8ba752fdb",
+  "issue": 191,
+  "scope": [
+    "관리자 심사 통합·회원 상세",
+    "제출자 정보 제거·검색 대비",
+    "보고서 Word 서식·비공개 첨부·수정·최신 심사",
+    "펫 알림 확인 후 이전 말풍선 숨김"
+  ],
+  "tests": {
+    "state": "통과",
+    "backend": 551,
+    "frontend": 398,
+    "browser": 6,
+    "total": 955,
+    "backend_warnings": 7693,
+    "lint": "0 warnings",
+    "type_checks": 3,
+    "production_build": "pass",
+    "migration": "disposable PostgreSQL upgrade twice; model differences 0",
+    "source": {
+      "application_fingerprint": "22a4ca136766981dbbf42cf2bf573d8a7209ec01cae79817219afd33acea2703",
+      "commit": "050455e9f1a7ed4569f33d5e968d37c8ba752fdb",
+      "captured_at": "2026-11-16T02:35:51.375684+00:00"
+    },
+    "scope": "실제 로컬 PostgreSQL. 브라우저 320/390/1366px와 외부 API는 합성 응답. 기존 주민 자료 사용 안 함."
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "050455e9f1a7ed4569f33d5e968d37c8ba752fdb",
+    "method": "지침을 읽고 변경 코드·호출부·테스트를 수동 검토. 외부 분석기 아님",
+    "findings_resolved": [
+      "승인 후 수정·취소·재신청 시 중복 보상 경로 차단",
+      "기존 함수 직접 호출 인자 순서 유지",
+      "심사 API 관리자 변수명 교정",
+      "저장 실패 테스트의 500 응답 계약 반영"
+    ],
+    "remaining": [
+      "문서 형식·용량 검사이며 악성코드 전체 탐지 검사가 아님",
+      "실물 모바일·보조기기·실제 외부 로그인은 미실행"
+    ],
+    "verdict": "Ship. 필수 지적은 수정 후 회귀 통과. 여러 사용자·API/worker 공유 DB를 기준으로 행 잠금·수정번호·보상 일회 처리 확인."
+  },
+  "documents": {
+    "templates": [
+      "frontend/public/forms/participant-report.docx",
+      "frontend/public/forms/host-report.docx"
+    ],
+    "reference": "https://www.yongin1365.or.kr/www/selectBbsNttView.do?bbsNo=3&key=976&nttNo=3728&pageIndex=1",
+    "scope": "모여용 내부 심사용. 공식 1365 시간 인증을 대신하지 않음",
+    "render": "기존 Microsoft Word로 PDF 변환 후 2개 서식의 1페이지씩 이미지 확인. LibreOffice 설치 거절로 시스템 설치는 완료되지 않음. 임시 추출본 렌더 실패 후 기존 Word 사용.",
+    "hwp": "센터의 공개 빈 HWP 60928bytes 실제 형식 검사 통과. 주민 문서를 사용하지 않음."
+  },
+  "deployment": {
+    "state": "배포 전"
+  }
+}
