@@ -365,13 +365,13 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               <div className="detail-owner-actions">
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdatePost} className="text-xs bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="text-xs bg-gray-100 text-gray-600 font-bold px-4 py-2.5 rounded-xl hover:bg-gray-200 transition">취소</button>
+                    <button onClick={handleUpdatePost} className="detail-action-button">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="detail-action-button">취소</button>
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="text-xs bg-gray-50 text-gray-600 font-bold border border-gray-200 px-4 py-2.5 rounded-xl hover:bg-gray-100 transition">수정</button>
-                    <button onClick={handleDeletePost} className="text-xs bg-white text-red-600 font-bold border border-red-200 px-4 py-2.5 rounded-xl hover:bg-red-50 transition">삭제</button>
+                    <button onClick={() => setIsEditing(true)} className="detail-action-button">수정</button>
+                    <button onClick={handleDeletePost} className="detail-action-button detail-action-danger">삭제</button>
                   </>
                 )}
               </div>
