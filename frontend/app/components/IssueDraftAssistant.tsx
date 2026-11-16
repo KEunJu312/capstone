@@ -10,7 +10,7 @@ import Image from "next/image";
 import Callout from "./Callout";
 
 type Answer = { field: "location" | "situation" | "observed_on" | "request"; answer: string };
-type Result = { fingerprint: string; mode: "ai" | "basic"; notice: string;
+type Result = { fingerprint: string; context?: string; mode: "ai" | "basic"; notice: string;
   question: { field: Answer["field"]; text: string } | null; draft: SubmissionDraft | null; destination: SubmissionDestination };
 const labels = { location: "장소", situation: "불편 내용", observed_on: "확인 시기", request: "요청 사항" };
 
@@ -56,7 +56,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
     setPending(true); setError("");
     try {
       const data = await accountRequest<Result>(`/posts/${postId}/workspace/proposal/assistant`, { method: "POST", signal: controller.signal,
-        body: JSON.stringify({ fingerprint: result?.fingerprint ?? null, answers: next, skipped_fields: nextSkipped, use_ai: available, kind }) });
+        body: JSON.stringify({ fingerprint: result?.fingerprint ?? null, context: result?.context, answers: next, skipped_fields: nextSkipped, use_ai: available, kind }) });
       if (controller.signal.aborted) return;
       setResult(data); setPrepared(false); setGeneration(value => value + 1); setAnswers(next); setSkipped(nextSkipped); setAnswer(""); setStartedVersion(sourceVersion); setDirty(true); setRestart(false);
     } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); else setError("응답이 지연되고 있습니다. 입력은 유지되며 다시 시도할 수 있습니다."); }

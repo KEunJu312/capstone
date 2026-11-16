@@ -7,7 +7,10 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await page.addInitScript(() => localStorage.setItem("token", "local-pet-fixture"));
     let requests = 0, notificationRequests = 0;
     let notifications = [{ id: 1, message: "회원님의 글 '점검...'에 새 댓글이 달렸습니다.", is_read: false, link: "/posts/1" }];
-    await page.route("**/api-fixture/**", route => {
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
+      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
       const path = new URL(route.request().url()).pathname.replace("/api-fixture", "");
       let json: unknown = [];
       if (path === "/community/dragon-status") { requests++; json = { current_dragon_point: sample.points }; }
@@ -16,7 +19,7 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
       else if (path === "/missions/daily") json = { mission: null, verification: null };
       else if (path === "/regions") json = [{ id: 1, name: "경기도 용인시 기흥구" }];
       else if (path.startsWith("/posts") || path.startsWith("/volunteers")) json = { items: [], total_pages: 1, current_page: 1 };
-      return route.fulfill({ json });
+      return route.fulfill({ json, headers: {"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true"} });
     });
     await page.goto("/");
     const widget = page.getByRole("region", { name: "화면 마스코트", exact: true });
@@ -82,9 +85,9 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.goto("/login");
     await page.getByPlaceholder("이메일 주소").focus();
-    await expect(widget).toBeHidden();
+    await expect(widget).toBeVisible();
     await page.getByRole("button", { name: "로그인", exact: true }).focus();
-    await expect(widget).toBeHidden();
+    await expect(widget).toBeVisible();
     await page.getByRole("heading").first().click();
     await expect(widget).toBeVisible();
   });

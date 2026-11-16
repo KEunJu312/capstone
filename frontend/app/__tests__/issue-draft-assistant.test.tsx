@@ -6,7 +6,7 @@ jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
 const destination = { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" };
 const result = { fingerprint: "a".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null, draft: { title: "공원", body: "현장 확인 요청", request_is_default: false }, destination };
-const question = { ...result, draft: null, question: { field: "request", text: "어떤 조치를 원하나요?" } };
+const question = { ...result, context: "signed-context", draft: null, question: { field: "request", text: "어떤 조치를 원하나요?" } };
 beforeEach(() => { request.mockReset(); request.mockResolvedValue(result); });
 
 it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식으로 바꾼다", async () => {
@@ -57,7 +57,7 @@ it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸�
   fireEvent.click(screen.getByRole("button", { name: "계속" }));
   await screen.findByLabelText("제출 본문");
   expect(screen.getByText("초안 검토")).toHaveAttribute("aria-current", "step");
-  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: result.fingerprint, answers: [{ field: "request", answer: "수거 요청" }], use_ai: true });
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ fingerprint: result.fingerprint, context: "signed-context", answers: [{ field: "request", answer: "수거 요청" }], use_ai: true });
   request.mockResolvedValue({ title: "공원", body: "현장 확인 요청", text: "제목: 공원" });
   fireEvent.click(screen.getByRole("button", { name: "확인하고 접수처 보기" }));
   fireEvent.click(await screen.findByRole("button", { name: "본문 복사" }));

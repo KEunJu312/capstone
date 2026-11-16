@@ -81,7 +81,8 @@ def test_complete_brief_requires_no_selections_and_ignores_other_residents(clien
                                     desired_change="청소 요청", affected="보행자", revision=1))
     db_session.add(models.IssueContribution(post_id=post.id, user_id=other.id, kind="ALTERNATIVE", content="다른 주민의 비공개 개인정보"))
     db_session.flush()
-    result = client.post(path + "/assistant", headers=auth(owner), json={"use_ai": True}).json()
+    assert client.post(path + "/assistant", headers=auth(owner), json={"use_ai": True}).status_code == 503
+    result = client.post(path + "/assistant", headers=auth(owner), json={"use_ai": False}).json()
     assert result["question"] is None and result["mode"] == "basic"
     assert "청소 요청" in result["draft"]["body"] and "다른 주민" not in result["draft"]["body"]
 
@@ -149,9 +150,9 @@ def test_ai_requires_opt_in_and_respects_budget(client, case, monkeypatch):
 def test_original_changes_during_generation_are_rejected(client, case, db_session, monkeypatch):
     owner, _, post, path, auth = case
     original = assistant.generate
-    def change(*args):
+    def change(*args, **kwargs):
         post.content = "변경됨"; db_session.flush()
-        return original(*args)
+        return original(*args, **kwargs)
     monkeypatch.setattr(assistant, "generate", change)
     assert client.post(path + "/assistant", headers=auth(owner), json={}).status_code == 409
 
@@ -159,9 +160,9 @@ def test_original_changes_during_generation_are_rejected(client, case, db_sessio
 def test_session_revoked_during_generation_is_rejected(client, case, db_session, monkeypatch):
     owner, _, _, path, auth = case
     original = assistant.generate
-    def revoke(*args):
+    def revoke(*args, **kwargs):
         owner.session_version += 1; db_session.flush()
-        return original(*args)
+        return original(*args, **kwargs)
     monkeypatch.setattr(assistant, "generate", revoke)
     assert client.post(path + "/assistant", headers=auth(owner), json={}).status_code == 401
 
@@ -245,12 +246,11 @@ def test_redacts_common_identifiers_and_never_reasks_known_answer(monkeypatch):
 
 
 @pytest.mark.parametrize("error", [requests.Timeout(), ValueError("private provider text"), ValueError("Incomplete provider response")])
-def test_ai_failure_returns_honest_fallback_and_preserves_answers(monkeypatch, caplog, error):
+def test_ai_failure_does_not_replace_context_with_basic_questions(monkeypatch, caplog, error):
     monkeypatch.setattr(assistant, "ask_gemini", MagicMock(side_effect=error))
-    result = assistant.generate(facts(), [assistant.Answer(field="request", answer="청소 요청")], True, ("key", "gemini-test"))
-    assert result["mode"] == "basic" and "AI 응답을 받지 못해" in result["notice"]
-    assert "청소 요청" in result["draft"]["body"] and "private provider text" not in caplog.text
-    assert ("reason=Incomplete provider response" in caplog.text) == (str(error) == "Incomplete provider response")
+    with pytest.raises(assistant.gemini_transport.Unavailable, match="입력한 내용은 유지"):
+        assistant.generate(facts(), [assistant.Answer(field="request", answer="청소 요청")], True, ("key", "gemini-test"))
+    assert "private provider text" not in caplog.text
 
 
 @pytest.mark.parametrize("invalid", ["html", "url", "truncated", "oversize", "redirect", "malformed", "invalid_parts", "extra_prose", "empty_quote"])
@@ -269,9 +269,51 @@ def test_provider_payload_validation_and_bounded_transport(monkeypatch, caplog, 
     response.iter_content.return_value = [raw]
     post = MagicMock(return_value=response); monkeypatch.setattr(assistant.requests, "post", post)
     with pytest.raises(ValueError): assistant.ask_gemini(facts(), True, ("synthetic", "gemini-test"))
-    assert post.call_args.kwargs["timeout"] == (3, 25) and post.call_args.kwargs["allow_redirects"] is False
-    assert ("proposal_ai_provider_status status=302" in caplog.text) == (invalid == "redirect")
+    assert post.call_args.kwargs["timeout"] == (3, 10) and post.call_args.kwargs["allow_redirects"] is False
     assert "synthetic" not in caplog.text
+
+
+def test_signed_context_keeps_source_information_across_followups(client, case, monkeypatch, db_session):
+    owner, _, post, path, auth = case
+    post.content = "11월 16일 수지구청 정문 앞에 다녀왔습니다."
+    db_session.flush()
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic-key")
+    monkeypatch.setenv("PROPOSAL_AI_MODEL", "gemini-test")
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(side_effect=[
+        plan(location="수지구청 정문 앞", observed_on="11월 16일", situation=None),
+        plan(location=None, observed_on=None, situation=None),
+    ]))
+    first = client.post(path + "/assistant", headers=auth(owner), json={"use_ai": True}).json()
+    assert first["question"]["field"] == "situation"
+    response = client.post(path + "/assistant", headers=auth(owner), json={"use_ai": True, "fingerprint": first["fingerprint"],
+        "context": first["context"], "answers": [{"field": "situation", "answer": "보도블록이 들떠 걷기 불편했습니다."}]})
+    assert response.status_code == 200 and response.json()["question"] is None
+    assert post.content in response.json()["draft"]["body"]
+
+
+@pytest.mark.parametrize("invalid", ["signature", "source", "answer", "expiry", "access-token"])
+def test_context_rejects_tampering_changed_answers_and_expiry(monkeypatch, invalid):
+    answers = [assistant.Answer(field="location", answer="공원")]
+    fingerprint = "a" * 64
+    token = assistant.sign_context(fingerprint, answers, ["location"])
+    if invalid == "signature": token = "x" + token
+    if invalid == "source": fingerprint = "b" * 64
+    if invalid == "answer": answers = [assistant.Answer(field="location", answer="모름")]
+    if invalid == "expiry":
+        monkeypatch.setattr(assistant.time, "time", lambda: 1)
+        token = assistant.sign_context(fingerprint, answers, ["location"])
+    if invalid == "access-token": token = create_access_token({"sub": "1", "sv": 0})
+    with pytest.raises(ValueError): assistant.read_context(token, fingerprint, answers)
+
+
+def test_unavailable_ai_returns_retryable_error_without_reasking(client, case, monkeypatch):
+    owner, _, _, path, auth = case
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic-key")
+    monkeypatch.setenv("PROPOSAL_AI_MODEL", "gemini-test")
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(side_effect=requests.Timeout()))
+    response = client.post(path + "/assistant", headers=auth(owner), json={"use_ai": True})
+    assert response.status_code == 503 and response.headers["retry-after"] == "10"
+    assert "입력한 내용은 유지" in response.json()["detail"] and "question" not in response.json()
 
 
 def test_provider_success_validates_json_and_configuration(monkeypatch):

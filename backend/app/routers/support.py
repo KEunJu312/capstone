@@ -2,7 +2,7 @@ from app.permissions import has_permission, permission_dependency
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,37 @@ from app.models import Notification, PlatformNotice, SupportReply, SupportTicket
 from app.security import get_current_user
 
 router = APIRouter(prefix="/support", tags=["Support"])
+
+
+class GuideInput(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    history: list[str] = Field(default_factory=list, max_length=3)
+
+    @field_validator("question", "history")
+    @classmethod
+    def clean_guide_text(cls, value):
+        from app.schemas import PlainTextInput
+        rows = value if isinstance(value, list) else [value]
+        if any(not text.strip() or len(text) > 500 for text in rows):
+            raise ValueError("질문은 1~500자로 입력해 주세요.")
+        cleaned = [PlainTextInput.plain_text(text) for text in rows]
+        return cleaned if isinstance(value, list) else cleaned[0]
+
+
+@router.post("/assistant")
+def service_assistant(data: GuideInput, request: Request, db: Session = Depends(get_db)):
+    from app.security_windows import consume_budget
+    from app.services import gemini_transport, proposal_assistant, service_guide
+    config = proposal_assistant.configuration()
+    if not config:
+        raise HTTPException(503, "AI 이용 안내를 잠시 사용할 수 없습니다. 위의 이용 방법 버튼을 선택해 주세요.")
+    consume_budget(db, "service-help-ip", request.client.host if request.client else "unknown", 12, 3600)
+    try:
+        return service_guide.answer(data.question, data.history, config,
+            before_attempt=lambda: consume_budget(db, "proposal-ai-global", "generation", 100, 86400))
+    except (gemini_transport.Unavailable, ValueError, TypeError, KeyError):
+        raise HTTPException(503, "AI 응답을 받지 못했습니다. 질문은 유지됩니다. 잠시 후 다시 시도하거나 이용 방법 버튼을 선택해 주세요.",
+                            headers={"Retry-After": "10"}) from None
 
 
 class TextInput(BaseModel):

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { DragonProvider, dragonStageIndex } from "../components/DragonProvider";
+import { DragonContext, DragonProvider, dragonStageIndex } from "../components/DragonProvider";
 import FloatingDragon, { boundedDragonPosition } from "../components/FloatingDragon";
 import CommunityDragon from "../components/CommunityDragon";
 import { jsonResponse } from "../testUtils";
@@ -9,6 +9,15 @@ jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); });
 afterEach(() => jest.restoreAllMocks());
 function app() { return <DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>; }
+
+it("에너지 갱신 실패에도 마지막 확인한 펫을 유지하고 사용자 숨김만 적용한다", () => {
+  const state = { points: 100, failed: true, visible: true, retry: jest.fn(), show: jest.fn(), hide: jest.fn(), paused: true,
+    motionClass: "", setPaused: jest.fn(), notice: null, updateNotice: jest.fn(), acknowledgeNotice: jest.fn() };
+  const {rerender} = render(<DragonContext.Provider value={state}><FloatingDragon /></DragonContext.Provider>);
+  expect(screen.getByRole("region", {name:"화면 마스코트"})).toBeVisible();
+  rerender(<DragonContext.Provider value={{...state,visible:false}}><FloatingDragon /></DragonContext.Provider>);
+  expect(screen.queryByRole("region", {name:"화면 마스코트"})).not.toBeInTheDocument();
+});
 
 it.each([[0,0],[99,0],[100,1],[499,1],[500,2],[1999,2],[2000,3],[999999,3]])("공동 에너지 %s에서 성장 단계 %s", (points, stage) => {
   expect(dragonStageIndex(points)).toBe(stage);

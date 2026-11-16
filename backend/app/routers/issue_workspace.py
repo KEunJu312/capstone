@@ -207,6 +207,7 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
 
 class AssistantInput(BaseModel):
     fingerprint: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    context: str | None = Field(default=None, max_length=2048)
     answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=4)
     skipped_fields: list[proposal_assistant.FieldName] = Field(default_factory=list, max_length=4)
     draft_now: bool = False
@@ -219,7 +220,7 @@ class AssistantInput(BaseModel):
             raise ValueError("같은 항목에 대한 답변이 중복되었습니다.")
         if len(set(self.skipped_fields)) != len(self.skipped_fields) or set(self.skipped_fields).intersection(answer.field for answer in self.answers):
             raise ValueError("답변과 건너뛴 항목을 확인해 주세요.")
-        if (self.answers or self.skipped_fields) and not self.fingerprint:
+        if (self.answers or self.skipped_fields or self.context) and not self.fingerprint:
             raise ValueError("초안을 다시 시작해 주세요.")
         return self
 
@@ -240,19 +241,29 @@ def assist_proposal(post_id: int, data: AssistantInput, db: Session = Depends(ge
     if data.fingerprint and data.fingerprint != fingerprint:
         raise HTTPException(409, "원문이 바뀌었습니다. 입력을 보관하고 초안을 다시 시작해 주세요.")
     config = proposal_assistant.configuration() if data.use_ai else None
+    if data.use_ai and not config:
+        raise HTTPException(503, "AI 작성 도우미를 잠시 사용할 수 없습니다. 입력한 내용은 유지됩니다. 잠시 후 다시 시도해 주세요.")
+    try:
+        known = proposal_assistant.read_context(data.context, fingerprint, data.answers)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from None
     if config:
         consume_budget(db, "proposal-ai-user", str(user.id), 12, 3600)
-        consume_budget(db, "proposal-ai-global", "generation", 100, 86400)
     # Never keep a DB connection or row lock while waiting for an external model.
     db.commit()
-    result = proposal_assistant.generate(document, data.answers, data.draft_now, config, data.kind, data.skipped_fields)
+    try:
+        result = proposal_assistant.generate(document, data.answers, data.draft_now, config, data.kind, data.skipped_fields,
+            known, before_attempt=lambda: consume_budget(db, "proposal-ai-global", "generation", 100, 86400))
+    except proposal_assistant.gemini_transport.Unavailable as error:
+        raise HTTPException(503, str(error), headers={"Retry-After": "10"}) from None
     db.expire_all()
     current_user = db.query(User).filter(User.id == user_id).first()
     if current_user is None or current_user.session_version != session_version:
         raise HTTPException(401, "다시 로그인해 주세요.")
     if assistant_source(db, post_id, current_user)[1] != fingerprint:
         raise HTTPException(409, "작성 중 원문이 바뀌었습니다. 초안을 다시 시작해 주세요.")
-    return {"fingerprint": fingerprint, **result}
+    context = proposal_assistant.sign_context(fingerprint, data.answers, result.pop("known_fields"))
+    return {"fingerprint": fingerprint, "context": context, **result}
 
 
 class SubmissionText(PlainTextInput):

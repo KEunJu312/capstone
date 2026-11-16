@@ -14,10 +14,10 @@ export function boundedDragonPosition(position: Position, width: number, height:
 }
 
 export default function FloatingDragon() {
-  const { points, failed, visible, hide, paused, setPaused, motionClass, notice } = useDragon();
+  const { points, visible, hide, paused, setPaused, motionClass, notice } = useDragon();
   const node = useRef<HTMLDivElement>(null), position = useRef<Position>({ x: NaN, y: NaN });
   const dragging = useRef<{ id: number; x: number; y: number; startX: number; startY: number } | null>(null);
-  const shown = visible && points !== null && !failed;
+  const shown = visible && points !== null;
   const stageIndex = dragonStageIndex(points ?? 0);
   const [turn, setTurn] = useState(0), [reaction, setReaction] = useState<DragonActivity | null>(null);
   const [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false), [away, setAway] = useState(false);

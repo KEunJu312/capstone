@@ -105,7 +105,7 @@ for (const width of [320, 390, 1280]) {
     expect(Math.max(...bounds.map(r=>r.width))-Math.min(...bounds.map(r=>r.width))).toBeLessThanOrEqual(1);
     expect(bounds[0].y).toBe(bounds[1].y); expect(bounds[2].y).toBe(bounds[3].y);
     await page.getByRole("button", {name:"제출 준비하기",exact:true}).click();
-    await expect(page.getByRole("region", {name:"화면 마스코트",exact:true})).toBeHidden();
+    await expect(page.getByRole("region", {name:"화면 마스코트",exact:true})).toBeVisible();
     const banner = (await page.getByRole("banner").boundingBox())!;
     expect((await journey.boundingBox())!.y).toBeGreaterThanOrEqual(banner.y + banner.height);
     await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();

@@ -31,9 +31,9 @@ for (const width of [320, 390, 1280]) {
       const bubble = page.getByRole("img", { name: `${label} 안내` });
       await expect(bubble).toBeVisible();
       const title = page.locator("h1.service-title"); await expect(title).toBeVisible();
-      const icon = (await title.locator(".home-service-icon").boundingBox())!;
+      const icon = (await title.locator(".service-title-art").boundingBox())!;
       const text = (await title.locator(":scope > span:last-child").boundingBox())!;
-      expect(icon.width).toBe(32); expect(icon.height).toBe(32);
+      expect(icon.width).toBe(width <= 600 ? 48 : 56); expect(icon.height).toBe(icon.width);
       expect(Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2)).toBeLessThanOrEqual(1);
       const balloon = (await bubble.boundingBox())!;
       expect(balloon.x).toBeGreaterThanOrEqual(0); expect(balloon.x + balloon.width).toBeLessThanOrEqual(width);
@@ -46,7 +46,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("button", { name: "오늘의 뉴스", exact: true }).click();
     await expect(page.getByRole("button", { name: "글쓰기", exact: true })).toHaveCount(0);
     await page.addStyleTag({ content: "h1.service-title {font-size:40px !important}" });
-    expect((await page.locator(".service-title .home-service-icon").boundingBox())!.width).toBe(32);
+    expect((await page.locator(".service-title .service-title-art").boundingBox())!.width).toBe(width <= 600 ? 48 : 56);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

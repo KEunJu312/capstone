@@ -24,9 +24,12 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     if (!baseURL || !['localhost','127.0.0.1'].includes(new URL(baseURL).hostname)) throw new Error('Local only');
     await page.setViewportSize({width:sample.width,height:850});
     await page.clock.install();
-    await page.route('**/api-fixture/**', route=>{
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
+      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
       const path=new URL(route.request().url()).pathname.replace('/api-fixture','');
-      return route.fulfill({json: path==='/community/dragon-status' ? {current_dragon_point:sample.points} : path.startsWith('/posts') || path.startsWith('/volunteers') ? {items:[],total_pages:1,current_page:1} : path==='/missions/daily' ? {mission:null,verification:null} : []});
+      return route.fulfill({headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true"},json: path==='/community/dragon-status' ? {current_dragon_point:sample.points} : path.startsWith('/posts') || path.startsWith('/volunteers') ? {items:[],total_pages:1,current_page:1} : path==='/missions/daily' ? {mission:null,verification:null} : []});
     });
     await page.goto('/');
     const pet=page.getByRole('region',{name:'화면 마스코트',exact:true});

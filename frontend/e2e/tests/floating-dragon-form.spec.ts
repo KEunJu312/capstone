@@ -6,20 +6,25 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.addInitScript(() => localStorage.setItem("token", "local-pet-fixture"));
     let submissions = 0;
-    await page.route("**/api-fixture/**", route => {
+    let comment: Record<string, unknown> | null = null;
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
+      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
       const path = new URL(route.request().url()).pathname.replace("/api-fixture", "");
       let json: unknown = [];
       if (path === "/users/me") json = { id: 7, is_admin: false };
       else if (path === "/community/dragon-status") json = { current_dragon_point: 20 };
       else if (path === "/posts/1") json = { id: 1, title: "펫 알림 점검", content: "댓글 버튼과 겹쳐도 등록할 수 있습니다.", user_id: 8, post_type: "GENERAL", created_at: "2026-11-10T00:00:00Z", author_nickname: "점검 사용자" };
-      else if (path.endsWith("/comment-page")) json = { items: [], total: 0, total_pages: 1, current_page: 1, page_size: 6 };
+      else if (path.endsWith("/comment-page")) json = { items: comment ? [comment] : [], total: comment ? 1 : 0, total_pages: 1, current_page: 1, page_size: 6 };
       else if (path.endsWith("/like/status")) json = { liked: false, like_count: 0 };
       else if (path.endsWith("/follow/status")) json = { following: false, scrap_count: 0 };
       else if (path === "/posts/1/comments" && route.request().method() === "POST") {
         submissions++;
         json = { id: 1, content: route.request().postDataJSON().content, author_nickname: "점검 사용자", created_at: "2026-11-10T00:00:00Z", parent_id: null, reply_to: null, deleted: false, is_owner: true, can_delete: true };
+        comment = json as Record<string, unknown>;
       }
-      return route.fulfill({ json });
+      return route.fulfill({ json, headers: {"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true"} });
     });
     await page.goto("/posts/detail?id=1");
     const submit = page.getByRole("button", { name: "댓글 등록", exact: true });

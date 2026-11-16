@@ -42,11 +42,22 @@ for (const width of [390, 1366]) {
       expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--color-accent").trim()), route).toBe("#2464c8");
       expect(await page.locator("img").evaluateAll(images => images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth === 0).map(image => image.getAttribute("alt"))), route).toEqual([]);
       for (const title of await page.locator('.service-title').all()) {
+        if (!await title.locator('.service-title-art').count()) {
+          expect(route.startsWith('/support') || route.startsWith('/admin'), route).toBe(true);
+          await expect(title.locator('> span:last-child')).toBeVisible();
+          continue;
+        }
         const art = await title.locator('.service-title-art').boundingBox();
         const text = await title.locator('> span:last-child').boundingBox();
         if (art && text) {
-          expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
-          expect(art.width, route).toBe(width <= 600 ? 48 : 56);
+          if (width >= 1360 && (route === '/missions' || route === '/shop')) {
+            expect(art.width, route).toBe(168);
+            expect(art.x + art.width, route).toBeLessThan(text.x);
+            expect(art.x, route).toBeGreaterThanOrEqual(0);
+          } else {
+            expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
+            expect(art.width, route).toBe(width <= 600 ? 48 : 56);
+          }
         }
       }
       const sidebarArt = page.locator('.board-region-art');
