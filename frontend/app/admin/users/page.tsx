@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { MemberDetails, Member, providerName } from "../../components/MemberInfoButton";
 import ActionButton from "../../components/ActionButton";
 import { accountRequest } from "../../lib/api";
@@ -27,7 +26,6 @@ export default function AdminUsers() {
     setQuery(previous => ({ search, page, refresh: previous.refresh + 1 }));
   }
   return <main className="support-page account-form admin-members">
-    <Link href="/admin/tools">← 운영 도구</Link>
     <h1>회원 정보</h1>
     <form className="admin-member-search" onSubmit={event => { event.preventDefault(); load(search.trim(), 1); }}>
       <label htmlFor="member-search">닉네임 또는 이메일<input id="member-search" value={search} onChange={event => setSearch(event.target.value)} maxLength={100} autoComplete="off" /></label>

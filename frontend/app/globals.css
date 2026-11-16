@@ -641,7 +641,12 @@ body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:
 .admin-member-search input:focus-visible, .report-form input:focus-visible, .report-form textarea:focus-visible { outline: 2px solid #1d52c9; outline-offset: 2px; }
 .report-form label { display: grid; gap: 8px; }
 .report-download { white-space: normal; overflow-wrap: anywhere; }
-.submission-author .ui-button { align-self: flex-start; margin-top: 4px; }
+.ui-button.member-info-button { width: 112px; min-width: 112px; flex: none; justify-self: start; white-space: nowrap; padding-inline: 12px; }
+.admin-review-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); align-self: start; }
+.admin-review-tabs > button { min-width: 0; padding: 10px 12px; white-space: normal; line-height: 20px; }
+.admin-return { max-width: 1000px; margin: auto; padding: 16px 16px 0; }
+.admin-area .support-page { max-width: 1000px; }
+@media (min-width: 640px) { .admin-return { padding-inline: 24px; } }
 .admin-member-list { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); }
 .admin-member-list li + li { border-top: 1px solid var(--color-border); }
 .admin-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 16px; text-align: left; }

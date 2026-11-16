@@ -1,3 +1,4 @@
+jest.mock("../components/AdminOperations", () => ({ __esModule: true, default: () => null }));
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import AdminDashboardPage from "../admin/page";
 import MyPage from "../mypage/page";
@@ -218,6 +219,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     const router = configureNavigation();
     jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({is_admin:true}));
       if (url.endsWith("/posts/admin/reports")) {
         return Promise.resolve(jsonResponse([]));
       }
@@ -240,6 +242,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     setUserToken();
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
+      if (url.endsWith("/users/me")) return Promise.resolve(jsonResponse({is_admin:true}));
       if (url.endsWith("/posts/admin/reports")) {
         if (init?.method === "PATCH") return Promise.resolve(jsonResponse({}));
         return Promise.resolve(jsonResponse([{

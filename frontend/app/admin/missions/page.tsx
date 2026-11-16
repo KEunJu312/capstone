@@ -246,7 +246,7 @@ export default function AdminMissionPage() {
         </section>
 
         {/* 탭 네비게이션 */}
-        <div className="ui-tabs" role="group" aria-label="미션 관리 보기">
+        <div className="ui-tabs admin-review-tabs" role="group" aria-label="미션 관리 보기">
           <button 
             onClick={() => setActiveTab("VERIFY")} 
             aria-pressed={activeTab === "VERIFY"}
@@ -282,12 +282,12 @@ export default function AdminMissionPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {verifications.map(v => (
                     <div key={v.id} className="ui-review-card group">
-                      <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <div className="submission-author"><strong>{v.user_nickname || "동네 이웃"}</strong><span>{v.user_email || "이메일 미등록"}</span>{v.can_view_member && <MemberInfoButton userId={v.user_id} />}</div>
+                      <div className="flex flex-wrap justify-between items-start gap-3 mb-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="submission-author"><strong>{v.user_nickname || "동네 이웃"}</strong><span>{v.user_email || "이메일 미등록"}</span></div>
                           <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{v.mission_title}</h4>
                         </div>
-                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm shrink-0">대기 중</span>
+                        <div className="flex shrink-0 flex-col items-end gap-2"><span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm">대기 중</span>{v.can_view_member && <MemberInfoButton userId={v.user_id} />}</div>
                       </div>
                       
                       <div className="w-full aspect-video bg-gray-100 rounded-xl mb-4 overflow-hidden border border-gray-200">

@@ -6,7 +6,8 @@ import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useToast } from "../../components/ToastContext";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import SupportFrame from "../../components/SupportFrame";
+import ServiceTitle from "../../components/ServiceTitle";
+import BackButton from "../../components/BackButton";
 import { accountRequest, readApiError } from "../../lib/api";
 import { inquiryCategories, ticketStatus, type Ticket } from "../../lib/support";
 type Notice = { id: number; title: string; content: string; pinned: boolean };
@@ -34,7 +35,7 @@ export default function AdminSupportPage() {
   const perform = async (action: () => Promise<void>) => {
     setError(""); setBusy(true); try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
   };
-  return <SupportFrame title="고객지원 관리" backHref="/admin" onBack={selected ? () => setSelected(null) : undefined}>
+  return <main className="ui-page support-page">{selected && <BackButton onBack={() => setSelected(null)} />}<header className="board-heading my-6"><ServiceTitle icon="note">고객지원 관리</ServiceTitle></header>
     {error && <p role="alert" className="ui-callout ui-callout-danger mb-6">{error}</p>}
     {listError && <div role="alert" className="ui-callout ui-callout-danger mb-6">목록을 불러오지 못했습니다. {listError}<ActionButton type="button" className="ui-button ui-button-secondary ml-3" isDisabled={busy || loading} onClick={() => void load(staff)} variant="secondary" label="다시 불러오기" /></div>}
     {!ready ? <p role="status">관리자 권한을 확인하고 있습니다...</p> : <>
@@ -62,5 +63,5 @@ export default function AdminSupportPage() {
         <section className="ui-panel account-form"><h2>등록된 플랫폼 공지</h2>{notices.map(row => <article key={row.id} className="account-user-row"><strong>{row.title}</strong><div className="flex gap-2"><ActionButton type="button" isDisabled={busy} className="ui-button ui-button-secondary" onClick={() => { setEditing(row.id); setTitle(row.title); setContent(row.content); setPinned(row.pinned); window.scrollTo({ top: 0, behavior: "smooth" }); }} variant="secondary" label="수정" /><ActionButton type="button" isDisabled={busy} className="ui-button ui-button-secondary" onClick={async () => { if ((await confirmAction("이 플랫폼 공지사항을 삭제하시겠습니까?", { title: "공지사항 삭제", confirmLabel: "삭제", danger: true }))) void perform(async () => { await accountRequest(`/support/admin/notices/${row.id}`, { method: "DELETE" }); await load(staff); }); }} variant="secondary" label="삭제" /></div></article>)}</section>
       </div>}
     </>}
-  </SupportFrame>;
+  </main>;
 }

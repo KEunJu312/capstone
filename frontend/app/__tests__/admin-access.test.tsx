@@ -6,13 +6,20 @@ jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn
 beforeEach(() => { localStorage.clear(); jest.clearAllMocks(); });
 afterEach(() => jest.restoreAllMocks());
 
-it.each(["/admin", "/admin/tools", "/admin/missions", "/admin/support", "/admin/users"])("blocks a resident opening %s directly", async path => {
+it.each(["/admin", "/admin/tools", "/admin/missions", "/admin/support", "/admin/users", "/admin/certifications"])("blocks a resident opening %s directly", async path => {
   const router = configureNavigation(path); setUserToken();
   jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ is_admin: false, role: "RESIDENT", permissions: [] }));
   render(<AdminLayout><p>관리 전용 내용</p></AdminLayout>);
   expect(screen.queryByText("관리 전용 내용")).not.toBeInTheDocument();
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
   expect(screen.queryByText("관리 전용 내용")).not.toBeInTheDocument();
+});
+
+it.each(["/admin/missions", "/admin/support", "/admin/users", "/admin/certifications"])("%s에서 관리자 메인으로 돌아가는 링크를 제공한다", async path => {
+  configureNavigation(path); setUserToken();
+  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ is_admin: true }));
+  render(<AdminLayout><p>관리 화면</p></AdminLayout>);
+  expect(await screen.findByRole("link", { name: "관리자 메인" })).toHaveAttribute("href", "/admin");
 });
 
 it("does not request admin content without a session", () => {

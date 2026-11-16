@@ -6,6 +6,13 @@ jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); setUserToken(); configureNavigation(); });
 afterEach(() => jest.restoreAllMocks());
 const row = { cert_id: 1, volunteer_id: 2, volunteer_title: "심사할 활동", user_id: 4, user_nickname: "테스트 주민", user_email: null, can_view_member: true, is_report: true, revision: 2, content: "수정한 보고서", created_at: "2026-11-16T01:00:00Z" };
+it("본문 없는 보고서에 안내 문구를 채워 넣지 않고 첨부만 표시한다", async () => {
+ jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse([{...row,content:"",image_url:"/uploads/reports/report.pdf"}]));
+ renderWithToast(<CertificationReview/>);
+ expect(await screen.findByRole("button",{name:"보고서 다운로드 (PDF)"})).toBeVisible();
+ expect(screen.queryByText("첨부한 보고서를 확인해 주세요.")).not.toBeInTheDocument();
+ expect(screen.queryByRole("link",{name:/데일리 미션|운영 도구/})).not.toBeInTheDocument();
+});
 it("관리자가 최신 보고서를 보고 회원 정보와 심사 버전을 연결한다", async () => {
  const spy=jest.spyOn(globalThis,"fetch").mockImplementation(async (input,init) => jsonResponse(String(input).includes('/members/')?{id:4,nickname:'테스트 주민',email:null,country:'KR',login_provider:'KAKAO',role:'RESIDENT',total_point:0}:init?.method==='POST'?{message:'완료'}:[row]));
  renderWithToast(<CertificationReview/>);

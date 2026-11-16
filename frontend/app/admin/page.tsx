@@ -1,5 +1,7 @@
 "use client";
 import ActionButton from "@/app/components/ActionButton";
+import AdminOperations from "../components/AdminOperations";
+import { can, StaffInfo } from "../lib/permissions";
 
 
 import { browserFetch as fetch } from "@/app/lib/browser-request";
@@ -43,6 +45,7 @@ interface RecentIssue {
 export default function AdminDashboardPage() {
   const router = useRouter();
   
+  const [staff, setStaff] = useState<StaffInfo | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [recentIssues, setRecentIssues] = useState<RecentIssue[]>([]);
@@ -54,27 +57,27 @@ export default function AdminDashboardPage() {
 
   const { showToast, confirmAction, requestText } = useToast();
 
-  const fetchAdminData = useCallback(async (token: string) => {
-    return Promise.all([
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/stats`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) })
-      ]).then(async ([reportRes, statsRes]) => {
-      if ([reportRes, statsRes].some(res => res.status === 401 || res.status === 403)) {
-        setAccessDenied(true);
-        router.replace([reportRes, statsRes].some(res => res.status === 401) ? "/login" : "/");
-        return;
-      }
-      if (reportRes.ok && statsRes.ok) {
-        const reportsData = await reportRes.json();
-        const statsData = await statsRes.json();
+  const fetchAdminData = useCallback((token: string) => {
+    return fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }).then(async profile => {
+      if (profile.status === 401 || profile.status === 403) { setAccessDenied(true); router.replace(profile.status === 401 ? "/login" : "/"); return; }
+      if (!profile.ok) throw new Error("운영 권한 조회 오류");
+      const me: StaffInfo = await profile.json();
+      if (!me.is_admin && !me.permissions?.length) { setAccessDenied(true); router.replace("/"); return; }
+      setStaff(me);
+      if (can(me, "posts.moderate")) {
+        const [reportRes, statsRes] = await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/reports`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/admin/stats`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) })
+        ]);
+        if ([reportRes, statsRes].some(res => res.status === 401 || res.status === 403)) {
+          setAccessDenied(true); router.replace([reportRes, statsRes].some(res => res.status === 401) ? "/login" : "/"); return;
+        }
+        if (!reportRes.ok || !statsRes.ok) throw new Error("대시보드 조회 오류");
+        const reportsData = await reportRes.json(), statsData = await statsRes.json();
         if (!Array.isArray(reportsData) || !statsData.stats || !Array.isArray(statsData.recent_issues)) throw new Error("대시보드 응답 오류");
-        setReports(reportsData);
-        setStats(statsData.stats);
-        setRecentIssues(statsData.recent_issues);
-        setLoadError("");
-      } else {
-        throw new Error("대시보드 조회 오류");
+        setReports(reportsData); setStats(statsData.stats); setRecentIssues(statsData.recent_issues);
       }
+      setLoadError("");
     }).catch(() => { setLoadError("관리자 현황을 불러오지 못했습니다."); })
       .finally(() => { setLoading(false); });
   }, [router]);
@@ -156,37 +159,17 @@ export default function AdminDashboardPage() {
           </div>
         </section>
 
-        {/* 2. 관리자 퀵 메뉴 (입체적인 카드형 UI 적용) */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Link href="/admin/certifications" className="ui-panel ui-admin-shortcut">
-            <div><h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2"><ServiceIcon name="certification" /> 활동 인증 심사</h2><p className="text-sm font-medium text-gray-500 ml-1">주최자 결과 보고서와 참여자 인증 검토</p></div>
-          </Link>
-          <Link href="/admin/missions" className="ui-panel ui-admin-shortcut">
-
-            <div>
-              <h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2">
-                 <ServiceIcon name="list_check" /> 데일리 미션 심사
-              </h2>
-              <p className="text-sm font-medium text-gray-500 ml-1">유저 인증 사진 검토 및 포인트 지급</p>
-            </div>
-
-          </Link>
-          
-          <Link href="/shop" className="ui-panel ui-admin-shortcut">
-
-            <div>
-              <h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2">
-                 <ServiceIcon name="market_check" /> 상점 재고 관리
-              </h2>
-              <p className="text-sm font-medium text-gray-500 ml-1">등록 상품 확인 및 교환 내역 관리</p>
-            </div>
-
-          </Link>
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="관리 메뉴">
+          {([
+            { href: "/admin/certifications", title: "활동 인증 심사", detail: "주최자 결과 보고서와 참여자 인증 검토", icon: "certification", allowed: can(staff, "activities.manage") },
+            { href: "/admin/missions", title: "데일리 미션 심사", detail: "인증 사진 검토 및 포인트 지급", icon: "list_check", allowed: can(staff, "missions.manage") },
+            { href: "/shop", title: "상점 재고 관리", detail: "등록 상품 확인 및 교환 내역 관리", icon: "market_check", allowed: can(staff, "shop.manage") },
+            { href: "/admin/users", title: "회원 정보", detail: "가입 정보와 연락처, 지역·인증 상태 조회", icon: "profile", allowed: staff?.is_admin },
+            { href: "/admin/support", title: "고객지원 관리", detail: "플랫폼 공지사항과 고객센터 문의 관리", icon: "note", allowed: can(staff, "support.manage") || can(staff, "notices.manage") },
+          ] as const).filter(item => item.allowed).map(item => <Link key={item.href} href={item.href} className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2"><ServiceIcon name={item.icon} />{item.title}</h2><p className="text-sm font-medium text-gray-500 ml-1">{item.detail}</p></div></Link>)}
         </section>
 
-        {/* 3. 시스템 현황 통계 (둥글고 세련된 디자인) */}
-        <Link href="/admin/users" className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg">회원 정보</h2><p className="ui-description">가입 정보와 연락처, 지역·인증 상태를 조회합니다.</p></div><span aria-hidden="true">›</span></Link>
-        <Link href="/admin/support" className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg">고객지원 관리</h2><p className="ui-description">플랫폼 공지사항을 관리하고 고객센터 문의에 답변합니다.</p></div><span aria-hidden="true">›</span></Link>
+        {can(staff, "posts.moderate") && <>
         <section className="ui-panel">
           <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
              지역 커뮤니티 현황
@@ -320,6 +303,8 @@ export default function AdminDashboardPage() {
           </section>
 
         </div>
+        </>}
+        {staff && <AdminOperations user={staff} />}
       </main>
     </div>
   );

@@ -8,6 +8,7 @@ import MemberInfoButton from "../../components/MemberInfoButton";
 import ReportAttachment from "../../components/ReportAttachment";
 import Modal from "../../components/Modal";
 import CertificationImage from "../../components/CertificationImage";
+import ServiceTitle from "../../components/ServiceTitle";
 
 type Certification = { cert_id: number; volunteer_id: number; volunteer_title: string; user_id: number;
   user_nickname: string; user_email: string | null; can_view_member: boolean; is_report: boolean;
@@ -47,17 +48,16 @@ export default function CertificationReview() {
     finally { setBusy(null); }
   }
   const visible = rows.filter(row => row.is_report === (tab === "REPORTS"));
-  return <main className="support-page account-form">
-    <Link href="/admin/tools">← 운영 도구</Link>
-    <header className="board-heading"><h1>활동 인증 심사</h1><Link href="/admin/missions">데일리 미션 심사 →</Link></header>
-    <div className="ui-tabs mb-6"><button aria-pressed={tab === "REPORTS"} onClick={() => setTab("REPORTS")}>주최자 결과 보고서 ({rows.filter(row => row.is_report).length})</button><button aria-pressed={tab === "CERTS"} onClick={() => setTab("CERTS")}>참여자 개별 인증 ({rows.filter(row => !row.is_report).length})</button></div>
+  return <div className="ui-page min-h-screen bg-[#F4F6F8] pb-24 font-sans text-gray-800"><main className="max-w-[1000px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
+    <section className="ui-hero"><div className="z-10"><div className="flex items-center gap-3 mb-2"><ServiceTitle icon="certification">활동 인증 심사</ServiceTitle></div><p className="text-sm font-medium text-gray-500 ml-1">주최자 결과 보고서와 참여자의 활동 인증을 심사합니다.</p></div></section>
+    <div className="ui-tabs admin-review-tabs" role="group" aria-label="활동 인증 보기"><button aria-pressed={tab === "REPORTS"} onClick={() => setTab("REPORTS")}>주최자 결과 보고서 ({rows.filter(row => row.is_report).length})</button><button aria-pressed={tab === "CERTS"} onClick={() => setTab("CERTS")}>참여자 개별 인증 ({rows.filter(row => !row.is_report).length})</button></div>
     {error ? <div role="alert" className="ui-callout ui-callout-danger"><p>{error}</p><button className="ui-button ui-button-secondary" onClick={reload}>다시 불러오기</button></div> : loading ? <p role="status">심사 내역을 불러오는 중입니다.</p> : !visible.length ? <p>대기 중인 내역이 없습니다.</p> : <div className="grid gap-5">{visible.map(row => <article key={row.cert_id} className="ui-panel space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><Link className="font-bold" href={`/volunteers/${row.volunteer_id}`}>{row.volunteer_title}</Link><div className="submission-author"><strong>{row.is_report ? "주최자" : "참여자"} · {row.user_nickname}</strong><span>{row.user_email || "이메일 미등록"}</span></div></div>{row.can_view_member && <MemberInfoButton userId={row.user_id} />}</div>
-      <p className="whitespace-pre-wrap break-words">{row.content || "첨부한 보고서를 확인해 주세요."}</p>
+      {row.content?.trim() && <p className="whitespace-pre-wrap break-words">{row.content}</p>}
       {row.image_url && <ReportAttachment src={row.image_url} onPreview={() => setPreview(row.image_url)} />}
       <p className="ui-description">{row.updated_at ? "최종 수정" : "제출"} · {formatApiDateTime(row.updated_at || row.created_at)}{row.revision > 1 && ` · ${row.revision}차 제출`}</p>
       <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => void review(row, false)}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null} onClick={() => void review(row, true)}>승인하기</button></div>
     </article>)}</div>}
     {preview && <Modal title="인증 사진" onClose={() => setPreview(null)}><CertificationImage src={preview} className="w-full h-auto" /></Modal>}
-  </main>;
+  </main></div>;
 }

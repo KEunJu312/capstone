@@ -94,7 +94,7 @@ export default function Navbar() {
           setIsLoggedIn(true);
           accountId.current = data.id;
           setIsAdmin(data?.is_admin === true || Boolean(data?.permissions?.length));
-          setAdminHref(data?.is_admin ? "/admin" : "/admin/tools");
+          setAdminHref("/admin");
           await fetchNotifications(token);
         }
       } catch {

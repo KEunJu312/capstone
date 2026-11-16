@@ -1,3 +1,4 @@
+jest.mock("../components/AdminOperations", () => ({ __esModule: true, default: () => null }));
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import axios from "axios";
 import MyPage from "../mypage/page";
@@ -80,6 +81,7 @@ describe.each(failures)("관리자 목록 %s", failure => {
     const router = configureNavigation();
     jest.spyOn(globalThis, "fetch").mockImplementation(async input => {
       const url = String(input);
+      if (url.endsWith("/users/me")) return jsonResponse(user);
       if (!recovered && url.endsWith(endpoint)) {
         if (failure === "network") throw new TypeError("Failed to fetch");
         if (failure === "timeout") throw new DOMException("Timed out", "TimeoutError");

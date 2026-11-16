@@ -1,3 +1,4 @@
+jest.mock("../components/AdminOperations", () => ({ __esModule: true, default: () => null }));
 import { screen } from "@testing-library/react";
 import PostDetailPage from "../posts/[id]/ClientPage";
 import AdminPage from "../admin/page";

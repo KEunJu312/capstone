@@ -41,5 +41,5 @@ export default function MemberInfoButton({ userId }: { userId: number }) {
     catch (error) { showToast((error as Error).message, "error"); }
     finally { setLoading(false); }
   }
-  return <><button type="button" className="ui-button ui-button-secondary" disabled={loading} onClick={() => void open()}>{loading ? "불러오는 중…" : "회원 정보"}</button>{member && <MemberDetails selected={member} onClose={() => setMember(null)} />}</>;
+  return <><button type="button" className="ui-button ui-button-secondary member-info-button" disabled={loading} onClick={() => void open()}>{loading ? "불러오는 중…" : "회원 정보"}</button>{member && <MemberDetails selected={member} onClose={() => setMember(null)} />}</>;
 }

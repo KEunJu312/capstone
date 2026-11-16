@@ -167,7 +167,7 @@ describe("홈, 알림, 내비게이션", () => {
 
   it.each([
     {is_admin:true,permissions:[],href:'/admin'},
-    {is_admin:false,permissions:['analytics.read'],href:'/admin/tools'},
+    {is_admin:false,permissions:['analytics.read'],href:'/admin'},
   ])("운영 권한에 맞는 관리자 메뉴 $href와 알림·계정 아이콘을 확인한다", async account => {
     setUserToken();
     configureNavigation("/posts");
