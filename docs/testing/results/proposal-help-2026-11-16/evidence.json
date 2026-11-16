@@ -1,0 +1,50 @@
+{
+  "code_commit": "d740bb5dfa7d575850991f33c9822591f47a5681",
+  "issue": 203,
+  "local_tests": {
+    "postgresql": 80,
+    "jest": 426,
+    "browser": 6,
+    "total": 512
+  },
+  "checks": {
+    "lint": "pass, 0 warnings",
+    "types": "3 configurations passed",
+    "build": "pass, Next.js Turbopack, fresh output directory",
+    "browser": "320/390/1280px; centered intro, single input border, compact steps, skip, draft review/export/restart, FAQ selection/Escape/focus restoration/fixed placement/notice links, pet clearance"
+  },
+  "gemini": {
+    "evidence": "gemini-final.json",
+    "model": "gemini-3.5-flash-lite",
+    "cases": 16,
+    "passed": 16,
+    "execution": "Candidate service code executed in memory in current server container; real provider, synthetic inputs, no DB writes. Production code not yet replaced."
+  },
+  "initial_failures": [
+    "Real Gemini did not extract location/time when problem description was absent. Simplified prompt to classify four independent facts; final14 omission cases and2 follow-ups passed.",
+    "FAQ browser fixture returned an array for paginated posts API, causing fixture-only crash. Corrected response contract; no production workaround.",
+    "Existing local .next cache failed to start a Turbopack child process; clean .next-proposal-help output built successfully without source/config changes."
+  ],
+  "review": {
+    "guide": "https://raw.githubusercontent.com/dietrichgebert/ponytail/main/skills/ponytail-review/SKILL.md",
+    "commit": "d740bb5dfa7d575850991f33c9822591f47a5681",
+    "method": "Manual review of code, callers and tests; no external analyzer",
+    "findings_resolved": [
+      "Missing situation field added through schema/service/UI/tests; four-field cap and duplicate/overlap/fingerprint checks retained.",
+      "Original text retained, explicit situation answer appended; model only suppresses repeated questions using exact quotes. Unknown facts are not generated.",
+      "Existing Astryx wrapper provides border and focus state; duplicate native/form borders removed.",
+      "Fixed help button could overlap pet controls; saved and default pet positions now leave bottom clearance.",
+      "FAQ uses existing native Modal focus/Escape/scroll behavior and shared notice content, no dependency or provider call."
+    ],
+    "remaining": []
+  },
+  "deployment": {
+    "state": "pending"
+  },
+  "limits": [
+    "UI browser requests synthetic; real Gemini verified separately with synthetic text.",
+    "No resident writes/photos modified; no physical device/OAuth/official government submission or long load test.",
+    "Gemini responses can vary; provider failures still fall back honestly. Basic mode has conservative keyword detection.",
+    "Existing Pydantic/datetime deprecation warnings remain."
+  ]
+}
