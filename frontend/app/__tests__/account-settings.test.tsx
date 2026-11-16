@@ -5,14 +5,14 @@ import { configureNavigation, renderWithToast } from "../testUtils";
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
-it.each(["KAKAO", "NAVER"])("%s에서 제공한 이메일은 별도 이메일 인증을 요구하지 않는다", async provider => {
+it.each(["NAVER"])("%s에서 제공한 이메일은 별도 이메일 인증을 요구하지 않는다", async provider => {
   renderWithToast(<AccountSettings info={{ email: "social@example.test", email_from_social: true, login_provider: provider }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
   expect(await screen.findByText("소셜 계정에서 제공한 이메일")).toBeInTheDocument();
   expect(screen.getByText("social@example.test")).toBeInTheDocument();
   expect(screen.queryByRole("group", { name: "이메일 인증" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "소셜 이메일 연결하기" })).not.toBeInTheDocument();
 });
-it.each(["KAKAO", "NAVER"])("%s 이메일이 없으면 해당 제공자의 추가 동의로 안내한다", async provider => {
+it.each(["NAVER"])("%s 이메일이 없으면 해당 제공자의 추가 동의로 안내한다", async provider => {
   renderWithToast(<AccountSettings info={{ email: null, login_provider: provider }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
   expect(await screen.findByRole("link", { name: "소셜 이메일 연결하기" })).toHaveAttribute("href", `${process.env.NEXT_PUBLIC_API_URL}/auth/${provider.toLowerCase()}/login?email_consent=true`);
   expect(screen.getByText("소셜 계정의 이메일 제공 동의를 확인해 주세요.")).toBeInTheDocument();
@@ -63,6 +63,7 @@ it('일반 사용자에게 관리자 지역 선택을 표시하지 않는다',as
 it('이메일 없는 소셜 계정은 인증 후 이메일을 등록하고 제출자 정보를 갱신한다', async () => {
   const update = jest.fn();
   renderWithToast(<AccountSettings info={{ email: null, login_provider: 'KAKAO' }} onUpdate={update} onLogout={jest.fn()} />);
+  expect(screen.queryByRole('link', { name: '소셜 이메일 연결하기' })).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('등록할 이메일'), { target: { value: 'social@example.test' } });
   fireEvent.click(screen.getByRole('button', { name: '인증번호 받기' }));
   fireEvent.change(await screen.findByLabelText('인증번호 (5분 이내)'), { target: { value: '123456' } });

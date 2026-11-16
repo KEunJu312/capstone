@@ -16,7 +16,7 @@ type Options = { email_enabled: boolean; phone_enabled: boolean; phone_message: 
 export default function AccountSettings({ info, onUpdate, onLogout }: { info: Info; onUpdate: () => void; onLogout: () => void }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const socialProvider = info.login_provider === "KAKAO" ? "kakao" : info.login_provider === "NAVER" ? "naver" : null;
+  const socialProvider = info.login_provider === "NAVER" ? "naver" : null;
   const [options, setOptions] = useState<Options | null>(null);
   const [challenge, setChallenge] = useState("");
   const [code, setCode] = useState("");

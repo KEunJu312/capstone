@@ -163,8 +163,8 @@ def start_oauth(provider, db, intent='login', email_consent=False):
     db.commit()
     host = 'https://kauth.kakao.com/oauth/authorize' if provider == 'kakao' else 'https://nid.naver.com/oauth2.0/authorize'
     params = {'client_id':client_id, 'redirect_uri':redirect_uri, 'response_type':'code', 'state':state}
-    if email_consent:
-        params.update({'scope':'account_email'} if provider == 'kakao' else {'auth_type':'reprompt'})
+    if email_consent and provider == 'naver':
+        params['auth_type'] = 'reprompt'
     response = RedirectResponse(host+'?'+urlencode(params))
     cookie(response, BROWSER_COOKIE, browser, 600)
     response.headers['Cache-Control'] = 'no-store'
@@ -173,8 +173,8 @@ def start_oauth(provider, db, intent='login', email_consent=False):
 
 
 @router.get('/kakao/login')
-def kakao_login(intent: Literal['login', 'signup'] = 'login', email_consent: bool = False, db: Session = Depends(get_db)):
-    return start_oauth('kakao', db, intent, email_consent)
+def kakao_login(intent: Literal['login', 'signup'] = 'login', db: Session = Depends(get_db)):
+    return start_oauth('kakao', db, intent)
 
 
 @router.get('/naver/login')
@@ -215,10 +215,8 @@ def provider_identity(provider, code, state):
             raise ValueError('Invalid provider identity')
         account = (body.get('kakao_account') or {}) if kakao else body
         nickname = ((account.get('profile') or {}).get('nickname') or (body.get('properties') or {}).get('nickname')) if kakao else body.get('nickname')
-        email = account.get('email')
-        if kakao and (account.get('is_email_valid') is not True or account.get('is_email_verified') is not True
-                      or account.get('email_needs_agreement') is True):
-            email = None
+        # Kakao is nickname-only; its app has no email consent permission.
+        email = None if kakao else account.get('email')
         try:
             email = ResetRequest(email=email).email if isinstance(email, str) else None
         except ValueError:

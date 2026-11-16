@@ -4,7 +4,7 @@ for (const width of [320, 390, 1366]) {
   test(`login branding and admin member lookup ${width}px (synthetic API)`, async ({ page, baseURL }, info) => {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({ width, height: 850 });
-    const people = [{ id: 11, nickname: "일반 가입 주민", email: "resident-with-a-long-address@example.test", login_provider: "LOCAL", phone_number: "+821012345678", region_name: "경기도 용인시 기흥구", country: "KR", role: "RESIDENT", total_point: 1234, created_at: "2026-11-16T00:00:00Z", email_verified: true, phone_verified: true, residence_valid: true }, { id: 12, nickname: "소셜 주민", email: "social@example.test", email_from_social: true, login_provider: "KAKAO", phone_number: null, region_name: "경기도 용인시 수지구", country: "KR", role: "RESIDENT", total_point: 0, created_at: null, email_verified: false, phone_verified: false, residence_valid: false }];
+    const people = [{ id: 11, nickname: "일반 가입 주민", email: "resident-with-a-long-address@example.test", login_provider: "LOCAL", phone_number: "+821012345678", region_name: "경기도 용인시 기흥구", country: "KR", role: "RESIDENT", total_point: 1234, created_at: "2026-11-16T00:00:00Z", email_verified: true, phone_verified: true, residence_valid: true }, { id: 12, nickname: "소셜 주민", email: "social@example.test", email_from_social: true, login_provider: "NAVER", phone_number: null, region_name: "경기도 용인시 수지구", country: "KR", role: "RESIDENT", total_point: 0, created_at: null, email_verified: false, phone_verified: false, residence_valid: false }];
     let fail = false;
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
@@ -45,7 +45,7 @@ for (const width of [320, 390, 1366]) {
     await page.getByRole("button", { name: "검색", exact: true }).click();
     await expect(page.getByRole("button", { name: /일반 가입 주민/ })).toHaveCount(0);
     await page.getByRole("button", { name: /소셜 주민/ }).click();
-    await expect(detail.getByText("카카오", { exact: true })).toBeVisible();
+    await expect(detail.getByText("네이버", { exact: true })).toBeVisible();
     await expect(detail.getByText("미등록", { exact: true })).toHaveCount(2);
     await expect(detail.getByText("social@example.test", { exact: true })).toBeVisible();
     await expect(detail.getByText("소셜 계정에서 제공", { exact: true })).toBeVisible();

@@ -122,7 +122,7 @@ class User(Base):
 
     @property
     def email_from_social(self):
-        return self.login_provider in ("KAKAO", "NAVER") and bool(self.social_email)
+        return self.login_provider == "NAVER" and bool(self.social_email)
 
     @property
     def display_email(self):

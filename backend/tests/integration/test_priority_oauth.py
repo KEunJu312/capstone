@@ -73,7 +73,7 @@ def test_social_signup_requires_verified_browser_proof(client, db_session, regio
     assert created.status_code==200 and created.json()['access_token']
     saved=db_session.query(models.User).filter_by(login_provider=provider.upper(),social_id='12345').one()
     assert saved.is_admin is False and saved.password is None
-    assert saved.social_email == 'social@example.test'
+    assert saved.social_email == ('social@example.test' if provider == 'naver' else None)
     assert client.post('/auth/social/signup',json=payload).status_code==401
 
 
@@ -91,9 +91,10 @@ def test_existing_social_login_exchanges_browser_bound_code_once(client, db_sess
     exchange=client.post('/auth/social/exchange',json={'code':code})
     assert exchange.status_code==200 and 'access_token' in exchange.json()
     db_session.refresh(user)
-    assert user.social_email == 'social@example.test'
+    assert user.social_email == ('social@example.test' if provider == 'naver' else None)
     me = client.get('/users/me', headers={'Authorization':'Bearer '+exchange.json()['access_token']}).json()
-    assert me['email'] == 'social@example.test' and me['email_from_social'] is True
+    assert me['email'] == ('social@example.test' if provider == 'naver' else user.email)
+    assert me['email_from_social'] is (provider == 'naver')
     assert exchange.headers['cache-control']=='no-store'
     assert client.post('/auth/social/exchange',json={'code':code}).status_code==401
     assert_oauth_failure(client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False))
@@ -293,11 +294,11 @@ def test_provider_email_collision_never_links_accounts_and_refreshes_contact(cli
         code = parse_qs(urlsplit(callback.headers['location']).fragment)['code'][0]
         token = client.post('/auth/social/exchange', json={'code':code}).json()['access_token']
         me = client.get('/users/me', headers={'Authorization':'Bearer '+token}).json()
-        assert me['id'] == social.id and me['email'] == (email or 'manual@example.test')
-        assert me['email_from_social'] is bool(email)
+        assert me['id'] == social.id and me['email'] == ((email if provider == 'naver' else None) or 'manual@example.test')
+        assert me['email_from_social'] is (provider == 'naver' and bool(email))
         db_session.refresh(social); db_session.refresh(local)
         assert social.email == 'manual@example.test' and local.email == 'shared@example.test'
-        assert social.social_email == email and local.social_email is None
+        assert social.social_email == (email if provider == 'naver' else None) and local.social_email is None
 
 
 @pytest.mark.parametrize('provider', ['kakao', 'naver'])
@@ -308,14 +309,13 @@ def test_unavailable_provider_email_does_not_invent_an_address_or_block_login(mo
     assert provider_identity(provider, 'code', 'state')[2] is None
 
 
-@pytest.mark.parametrize('flags', [{'is_email_verified':False}, {'is_email_valid':False}, {'email_needs_agreement':True}, {'is_email_verified':None}])
-def test_kakao_email_requires_current_valid_verified_consent(monkeypatch, flags):
-    configure(monkeypatch, 'kakao'); mock_provider(monkeypatch, 'kakao', **flags)
+def test_kakao_does_not_collect_email_even_when_included_in_provider_response(monkeypatch):
+    configure(monkeypatch, 'kakao'); mock_provider(monkeypatch, 'kakao')
     from app.routers.auth import provider_identity
     assert provider_identity('kakao', 'code', 'state')[2] is None
 
 
-@pytest.mark.parametrize('provider,param,value', [('kakao','scope','account_email'), ('naver','auth_type','reprompt')])
+@pytest.mark.parametrize('provider,param,value', [('naver','auth_type','reprompt')])
 def test_email_reconsent_is_opt_in_and_keeps_browser_bound_state(client, monkeypatch, provider, param, value):
     configure(monkeypatch, provider)
     default = client.get(f'/auth/{provider}/login', follow_redirects=False)
@@ -328,3 +328,9 @@ def test_email_reconsent_is_opt_in_and_keeps_browser_bound_state(client, monkeyp
     client.cookies.clear()
     assert_oauth_failure(client.get(f'/auth/{provider}/callback', params={'code':'x','state':query['state'][0]}, follow_redirects=False))
 
+
+
+def test_kakao_login_never_requests_email_scope(client, monkeypatch):
+    configure(monkeypatch, "kakao")
+    response = client.get("/auth/kakao/login?email_consent=true", follow_redirects=False)
+    assert "scope" not in parse_qs(urlsplit(response.headers["location"]).query)
