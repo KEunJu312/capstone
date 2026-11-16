@@ -85,6 +85,14 @@ for (const width of [320, 390, 1366]) {
     const writing = page.getByRole("dialog", { name: "글쓰기", exact: true });
     await checkSpacing(writing);
     await expect(writing.getByLabel("제목", { exact: true })).toBeFocused();
+    await writing.getByRole("combobox", { name: "게시판 분류" }).selectOption("ISSUE");
+    const gap = await writing.evaluate(node => {
+      const guide = node.querySelector(".issue-callout")!.getBoundingClientRect();
+      return node.querySelector(".post-upload")!.getBoundingClientRect().top - guide.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(24);
+    await writing.locator(".post-upload").scrollIntoViewIfNeeded();
+    await writing.screenshot({ path: info.outputPath(`issue-upload-${width}.png`) });
     const body = writing.locator(".ui-dialog-body");
     expect(await body.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
     await writing.getByRole("button", { name: "닫기", exact: true }).first().click();

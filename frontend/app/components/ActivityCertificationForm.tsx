@@ -18,7 +18,7 @@ export default function ActivityCertificationForm({ volunteerId, revision, conte
   const [start, setStart] = useState(koreanInput(reward?.activity_started_at));
   const [end, setEnd] = useState(koreanInput(reward?.activity_ended_at));
   const [breaks, setBreaks] = useState(reward?.break_minutes || 0);
-  const timed = reward?.reward_policy === "TIME_V1" && (reward.reward_point || 0) > 0;
+  const timed = reward?.reward_policy === "TIME_V2" || (reward?.reward_policy === "TIME_V1" && (reward.reward_point || 0) > 0);
   const minutes = start && end ? Math.floor((Date.parse(`${end}+09:00`) - Date.parse(`${start}+09:00`)) / 60000) - breaks : 0;
   const { showToast } = useToast();
   async function submit(event: React.FormEvent) {
@@ -49,7 +49,7 @@ export default function ActivityCertificationForm({ volunteerId, revision, conte
       <label>시작<input type="datetime-local" required value={start} disabled={busy} onChange={e => setStart(e.target.value)} /></label>
       <label>종료<input type="datetime-local" required value={end} disabled={busy} onChange={e => setEnd(e.target.value)} /></label>
       <label>휴게시간 (분)<input type="number" required min={0} max={1440} value={breaks} disabled={busy} onChange={e => setBreaks(Number(e.target.value))} /></label>
-      <p className="ui-description">{minutes > 0 ? `실제 활동 ${minutes}분 · 심사 후 최대 ${Math.min(pointsForMinutes(minutes), reward?.reward_point || 0)}P` : "본인이 실제 참여한 시간을 입력해 주세요."}</p>
+      <p className="ui-description">{minutes > 0 ? `실제 활동 ${minutes}분 · 심사 후 최대 ${Math.min(pointsForMinutes(minutes), reward?.reward_policy === "TIME_V2" ? 150 : reward?.reward_point || 0)}P` : "본인이 실제 참여한 시간을 입력해 주세요."}</p>
     </fieldset>}
     <label htmlFor={`report-file-${volunteerId}`}>보고서 또는 사진<input id={`report-file-${volunteerId}`} type="file" accept=".pdf,.docx,.hwp,.hwpx,.jpg,.jpeg,.png,.webp" disabled={busy} onChange={event => setFile(event.target.files?.[0] || null)} /></label>
     <p className="ui-description">PDF·Word(DOCX)·한글(HWP/HWPX) 10MB, 사진 5MB까지 첨부할 수 있습니다.</p>

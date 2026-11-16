@@ -43,16 +43,16 @@ def test_unsupported_birth_field_not_silently_accepted(client,region,birth):
 @pytest.mark.parametrize('date',['2026-13-01T12:00:00','2025-02-29T12:00:00','2026-04-31T12:00:00','2026-01-01T25:00:00','',1234567890,True,'1234567890','2026-01-01'])
 def test_invalid_activity_dates(date):
     with pytest.raises(ValidationError):
-        VolunteerCreate(title='활동',content='내용',location='용인',capacity=3,start_date=date,end_date='2028-03-01T12:00:00')
+        VolunteerCreate(title='활동',content='내용',location='용인',capacity=3,expected_minutes=60,start_date=date,end_date='2028-03-01T12:00:00')
 
 def test_leap_day_timezone_and_reversed_dates():
-    data=dict(title='활동',content='내용',location='용인',capacity=3,start_date='2028-02-29T09:00:00+09:00',end_date='2028-03-01T00:00:00Z')
+    data=dict(title='활동',content='내용',location='용인',capacity=3,expected_minutes=60,start_date='2028-02-29T09:00:00+09:00',end_date='2028-03-01T00:00:00Z')
     assert VolunteerCreate(**data).start_date==datetime(2028,2,29)
     with pytest.raises(ValidationError): VolunteerCreate(**{**data,'end_date':data['start_date']})
 
 def test_partial_activity_date_update_cannot_reverse_period(client,db_session,user_factory):
     user=user_factory()
-    vol=models.Volunteer(title='활동',content='내용',location='용인',capacity=3,start_date=datetime(2028,1,1),end_date=datetime(2028,1,2),user_id=user.id,region_id=user.region_id,activity_type='COMMUNITY',reward_point=0)
+    vol=models.Volunteer(title='활동',content='내용',location='용인',capacity=3,expected_minutes=60,start_date=datetime(2028,1,1),end_date=datetime(2028,1,2),user_id=user.id,region_id=user.region_id,activity_type='COMMUNITY',reward_point=0)
     db_session.add(vol); db_session.flush()
     response=client.patch(f'/volunteers/{vol.id}',json={'start_date':'2028-01-03T00:00:00'},headers={'Authorization':'Bearer '+create_access_token({'sub':str(user.id)})})
     assert response.status_code==422

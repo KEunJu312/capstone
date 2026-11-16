@@ -49,7 +49,8 @@ try:
         with engine.connect() as connection:
             legacy = connection.execute(text('SELECT reward_policy, reward_point, content, reward_spent FROM volunteers WHERE id=:id'), {'id': volunteer_id}).one()
             report = connection.execute(text('SELECT content, image_url, status, reward_processed, awarded_points FROM volunteer_certifications WHERE volunteer_id=:id'), {'id': volunteer_id}).one()
-            assert tuple(legacy) == ('LEGACY', 300, 'original content', 0)
+            assert tuple(legacy) == ('TIME_V2', 300, 'original content', 0)
+            assert connection.execute(text('SELECT activity_type FROM volunteers WHERE id=:id'), {'id': volunteer_id}).scalar_one() == 'COMMUNITY'
             assert tuple(report) == ('original report', '/uploads/synthetic-report.pdf', 'APPROVED', True, None)
             assert connection.execute(text('SELECT total_point FROM users WHERE id=:id'), {'id': user_id}).scalar_one() == 300
             print('Legacy rewards, balances, reports and attachment paths preserved')

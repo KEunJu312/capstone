@@ -175,8 +175,8 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .service-title-art .ui-icon { width: 32px; height: 32px; }
 .mypage-avatar .ui-icon-brand { width: 100%; height: 100%; }
 .mypage-avatar .ui-icon-brand img { object-fit: contain; }
-.mypage-avatar .ui-icon-profile { position: relative; overflow: hidden; border: 1.5px solid #5299eb; border-radius: inherit; }
-/* The source has an inset frame; crop it and use the avatar's own outline. */
+.mypage-avatar .ui-icon-profile { position: relative; overflow: hidden; border: 0; border-radius: inherit; }
+/* Crop the source frame; the fallback has no outline. */
 .mypage-avatar .ui-icon-profile img { position: absolute; width: 140%; height: 140%; max-width: none; left: -20%; top: -20%; object-fit: cover; border-radius: 0; }
 .service-title > span:last-child { line-height: 1.4; }
 @media (min-width: 1360px) {
@@ -263,8 +263,23 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 
 /* Detail navigation/actions use Astryx Button; only brand and compact layout vary. */
 .astryx-button.detail-return-link, .astryx-button.detail-action-button { min-width: 44px; min-height: 44px; padding: 10px 12px; font-size: 13px; line-height: 20px; border-radius: var(--radius-element); }
-.astryx-button.detail-promote-button { color: var(--color-accent); }
-.astryx-button.activity-promote-button { min-height: 0; padding: 6px 10px; font-size: 13px; line-height: inherit; border: 0; border-radius: var(--radius-container); background: var(--color-background-surface); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
-.astryx-button.activity-promote-button:hover { background: var(--color-accent-muted); }
 
 .detail-page-title { font-family: var(--font-family-heading); font-size: var(--text-heading-1-size); line-height: var(--text-heading-1-leading); font-weight: 700; color: var(--color-text-primary); }
+
+.activities-page > .board-heading { margin-bottom: 8px; align-items: center; }
+.activities-page .board-write { margin: 0; flex: 0 0 auto; }
+.activities-page .activity-guide { margin: 4px 0 12px; line-height: 1.5; }
+.mypage > .service-page-main { padding-top: 8px; }
+.mypage .mypage-heading { margin-bottom: 16px; }
+.activity-card .activity-reward, .activity-card-closed .activity-reward { font-size: 13px; line-height: 20px; }
+.activity-reward-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.activity-paid { color: var(--color-text-secondary); font-size: 13px; font-weight: 600; }
+.ui-snackbar { width: max-content; max-width: min(640px, calc(100dvw - 24px)); }
+.ui-snackbar > p { flex: 1 1 auto; word-break: keep-all; overflow-wrap: anywhere; white-space: normal; }
+.ui-snackbar > .feedback-icon, .ui-snackbar > .feedback-close { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .activities-page > .board-heading { column-gap: 8px; row-gap: 8px; }
+  .activities-page .board-write { min-width: 88px; padding-inline: 12px; }
+  .ui-snackbar { gap: 8px; padding-left: 12px; }
+}
+.issue-callout + .post-upload { margin-top: 24px; }

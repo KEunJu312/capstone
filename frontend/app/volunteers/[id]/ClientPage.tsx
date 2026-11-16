@@ -7,8 +7,6 @@ import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import { kstDateInput, activityDateUpdate } from "../../lib/activity";
 import ActionButton from "../../components/ActionButton";
-import ActivityRewardApproval from "../../components/ActivityRewardApproval";
-import { rewardLabel } from "../../lib/activity-rewards";
 import VerificationNotice from "../../components/VerificationNotice";
 
 import { useEffect, useState, useCallback } from "react";
@@ -31,9 +29,9 @@ interface Volunteer {
   location_address?: string | null;
   latitude?: number | null;
   longitude?: number | null;
-  capacity: number;
+  capacity: number; paid_points?: number | null;
   activity_type: string;
-  reward_point: number; reward_policy?: string; expected_minutes?: number | null; reward_budget?: number; reward_spent?: number; reward_review_note?: string | null; reward_budget_summary?: { reserved: number; released: number; settled: boolean } | null;
+  reward_point: number; reward_policy?: string; expected_minutes?: number | null;
   status: string;
   start_date: string;
   end_date: string;
@@ -62,7 +60,6 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const [editCategory, setEditCategory] = useState<ServiceCategory>("OTHER");
   const [editPlace, setEditPlace] = useState<ActivityPlace>(emptyPlace);
 
-  const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
 
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -186,9 +183,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       if ((editPlace.latitude === null) !== (editPlace.longitude === null)) return showToast("위도와 경도를 함께 지정해 주세요.", "error");
       if (new Date(editForm.start_date) > new Date(editForm.end_date)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error');
       const token = localStorage.getItem("token");
-      const payload = volunteer?.reward_policy === "TIME_V1" && volunteer.activity_type === "OFFICIAL"
-        ? { title: editForm.title, content: editForm.content }
-        : { ...editForm, ...editPlace, service_category: editCategory, start_date: activityDateUpdate(editForm.start_date, volunteer!.start_date), end_date: activityDateUpdate(editForm.end_date, volunteer!.end_date, true) };
+      const payload = { ...editForm, ...editPlace, service_category: editCategory, start_date: activityDateUpdate(editForm.start_date, volunteer!.start_date), end_date: activityDateUpdate(editForm.end_date, volunteer!.end_date, true) };
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
       if (res.ok) { showToast("수정되었습니다.", 'success'); setIsEditing(false); fetchData(currentUserId); }
       else { showToast(await readApiError(res, "활동을 수정하지 못했습니다."), 'error'); }
@@ -213,12 +208,11 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const isAuthor = currentUserId === volunteer.user_id;
   const isFull = appCount >= volunteer.capacity;
   const isOfficial = volunteer.activity_type === "OFFICIAL";
-  const rewardLocked = isOfficial && volunteer.reward_policy === "TIME_V1";
   const now = new Date();
   const activityDate = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z");
   const start = activityDate(volunteer.start_date);
   const end = activityDate(volunteer.end_date);
-  const closed = volunteer.status === "COMPLETED" || now > end || isFull;
+  const closed = volunteer.status === "COMPLETED" || now > end || isFull || volunteer.status === "RECRUITMENT_CLOSED";
   const theme = closed ? "activity-card-closed" : isOfficial ? "activity-card-official" : "activity-card-community";
 
   let statusText = "모집중";
@@ -226,6 +220,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   let canApply = true;
 
   if (volunteer.status === "COMPLETED" || now > end) { statusText = "활동 종료"; statusClass = "bg-gray-100 text-gray-500"; canApply = false; }
+  else if (volunteer.status === "RECRUITMENT_CLOSED") { statusText = "모집 마감"; canApply = false; }
   else if (now < start) { statusText = "모집 예정"; canApply = false; }
   else if (isFull) { statusText = "정원 마감"; statusClass = "bg-red-100 text-red-600"; canApply = false; }
 
@@ -243,7 +238,6 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
         />
       )}
 
-      {isPromoteModalOpen && <ActivityRewardApproval activity={volunteer} onClose={() => setIsPromoteModalOpen(false)} onApproved={() => { setIsPromoteModalOpen(false); showToast("포인트 지급 활동으로 승인했습니다.", "success"); void fetchData(currentUserId); }} />}
 
       <div className="detail-navigation-layout activity-detail-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
@@ -259,7 +253,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           <div className="activity-detail-toolbar">
             <div className="flex gap-2 flex-wrap">
               {isOfficial ? (
-                <span className="activity-label">포인트 지급 활동</span>
+                <span className="activity-label">공식 활동</span>
               ) : (
                 <span className="activity-label">주민 활동</span>
               )}
@@ -270,9 +264,6 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             {(isAuthor || isAdmin) && (
               <div className="detail-owner-actions">
-                {isAdmin && !isOfficial && start > now && (
-                  <ActionButton onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button" type="button" variant="secondary" size="sm" label="지급 승인" />
-                )}
 
                 {isEditing ? (
                   <>
@@ -304,14 +295,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <AuthorProfile label="주최자" nickname={volunteer.author_nickname} photo={volunteer.author_profile_image_url} />
             {!isAuthor && <MessageButton target={{type:"volunteer", id:volunteer.id, name:volunteer.author_nickname || "동네 이웃"}} />}
           </div>
-          {isOfficial && volunteer.reward_policy === "TIME_V1" && <div className="activity-reward-plan ui-callout">
-            <p>30분 이상 50P · 2시간 이상 100P · 4시간 이상 150P</p>
-            <p className="ui-description">실제 참여 시간으로 심사하며, 사전 안내된 최대 {volunteer.reward_point}P 안에서 지급합니다. 포인트 지급에 최소 참여 인원 조건은 없습니다.</p>
-            {volunteer.reward_review_note && <p className="ui-description">공익성 확인 · {volunteer.reward_review_note}</p>}
-            {isAdmin && <p className="ui-description">승인 예산 {volunteer.reward_budget?.toLocaleString()}P · 지급 {volunteer.reward_spent?.toLocaleString()}P · {volunteer.reward_budget_summary?.settled ? `정산 잔여 ${volunteer.reward_budget_summary.released.toLocaleString()}P` : `지급 대기 예산 ${volunteer.reward_budget_summary?.reserved.toLocaleString()}P`}</p>}
-          </div>}
-          {isEditing && rewardLocked && <p className="ui-description mb-4">승인된 일정·장소·정원은 유지되며, 제목과 안내 내용만 수정할 수 있습니다.</p>}
-          {isEditing && !rewardLocked && <div className="space-y-5 mb-6">
+          {isEditing && <div className="space-y-5 mb-6">
             <ActivityCategorySelect value={editCategory} onChange={setEditCategory} />
             <ActivityPlacePicker value={editPlace} onChange={setEditPlace} />
           </div>}
@@ -319,7 +303,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           <div className="activity-info p-5 rounded-2xl mb-8 space-y-3 text-sm font-medium text-gray-700">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 gap-2">
               <span className="text-gray-400 font-bold"> 활동 기간</span>
-              {isEditing && !rewardLocked ? (
+              {isEditing ? (
                 <div className="flex gap-2 items-center">
                   <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-white font-bold" />
                   <span>~</span>
@@ -332,7 +316,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
               <span className="text-gray-400 font-bold"> 활동 장소</span>
-              {isEditing && !rewardLocked ? (
+              {isEditing ? (
                 <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-1/2 font-bold" />
               ) : (
                 <span className="font-semibold text-gray-900 text-right">{volunteer.location}{volunteer.location_address && <small className="block mt-1 text-gray-500 font-normal">{volunteer.location_address}</small>}</span>
@@ -353,8 +337,8 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
               <span className="text-gray-400 font-bold"> 모집 인원</span>
-              {isEditing && !rewardLocked ? (
-                <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-28 font-bold" />
+              {isEditing ? (
+                <input type="number" min={0} value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-28 font-bold" />
               ) : (
                 <span className="font-extrabold text-gray-900">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1 font-bold">(정원 마감)</span>}</span>
               )}
@@ -362,11 +346,13 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <div className="flex justify-between pt-1 items-center">
               <span className="text-gray-400 font-bold"> 참여 혜택</span>
               <span className={isOfficial ? "activity-reward" : "activity-label"}>
-                {isOfficial ? rewardLabel(volunteer) : '포인트 없음 (자율 참여)'}
+                자율 참여
               </span>
             </div>
           </div>
 
+          <p className="ui-description mb-4">실제 활동 시간에 따라 30분 이상 50P · 2시간 이상 100P · 4시간 이상 150P를 인증 승인 후 지급합니다.</p>
+          {volunteer.paid_points != null && <p className="activity-paid mb-4">총 {volunteer.paid_points.toLocaleString()}P 지급 완료</p>}
           <div className="text-gray-800 whitespace-pre-wrap leading-relaxed min-h-[150px] text-[15px]">
             {isEditing ? (
               <textarea rows={8} value={editForm.content} onChange={e => setEditForm({...editForm, content: e.target.value})} className="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-[#5299EB] outline-none resize-none" />

@@ -78,7 +78,7 @@ def render_document(document, generated_at, reviews=(), decision=None):
         if review and review.volunteer_id is not None:
             activity = activities[review.volunteer_id]
             lines.append(f"관련 봉사: #{activity['id']} {activity['title']} — 이 초안에서의 참조이며 참여 신청·모집 생성이 아닙니다.")
-            reward_label = f"실제 참여 시간에 따라 최대 {activity['reward_points']}P" if activity.get("reward_policy") == "TIME_V1" else f"{activity['reward_points']}P"
+            reward_label = f"실제 참여 시간에 따라 최대 {activity['reward_points']}P" if activity.get("reward_policy") in ("TIME_V1", "TIME_V2") else f"{activity['reward_points']}P"
             lines.append(f"활동 보상 조건: 활동 인증을 관리자가 승인하면 {reward_label} 지급" if activity["reward_points"] else "활동 보상 조건: 포인트 지급 대상이 아닌 활동")
         lines.append("행정기관에 요청할 일 (미제출 초안): " + (administration or "미정"))
         if resident or administration:

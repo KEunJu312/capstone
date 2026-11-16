@@ -66,5 +66,16 @@ it.each(['host','participant'])('승인·만료 건은 잠그고 반려 사유�
  expect(screen.queryByRole('button',{name:'보고서 수정'})).not.toBeInTheDocument();
  expect(screen.getByRole('button',{name:'보고서 보완'})).toBeVisible();
  expect(screen.getByText('반려 사유: 활동 사진을 보완해 주세요.')).toBeVisible();
+ fireEvent.click(screen.getByRole('button',{name:'보고서 보완'}));
+ expect(screen.getAllByText('반려 사유: 활동 사진을 보완해 주세요.')).toHaveLength(1);
  expect(screen.queryByRole('link',{name:/활동 인증 심사/})).not.toBeInTheDocument();
+});
+
+it("시간 없는 기존 보고서는 보완을 안내하고 승인을 막는다",async()=>{
+ jest.spyOn(globalThis,"fetch").mockResolvedValue(jsonResponse([{...row,reward_policy:"TIME_V2"}]));
+ renderWithToast(<CertificationReview/>);
+ expect(await screen.findByText("참여 시간이 없습니다. 반려 사유에 시간 보완 요청을 남겨 주세요.")).toBeVisible();
+ expect(screen.getByRole("button",{name:"승인하기"})).toBeDisabled();
+ expect(screen.getByRole("checkbox")).toBeDisabled();
+ expect(screen.getByRole("button",{name:"반려하기"})).toBeEnabled();
 });

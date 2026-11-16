@@ -335,17 +335,13 @@ export default function MyPage() {
     }
   };
 
-  const handleCompleteVolunteer = async (volunteerId: number, isOfficial: boolean) => {
-    const isAdminUser = can(myInfo, "activities.manage");
-    const msg = isOfficial && isAdminUser 
-      ? "이 활동을 마감하시겠습니까?\n참여 포인트는 개별 인증 승인 후 지급됩니다."
-      : "모집을 조기 마감하시겠습니까?";
-    if (!(await confirmAction(msg, { title: "활동 마감", confirmLabel: "마감하기" }))) return;
+  const handleCompleteVolunteer = async (volunteerId: number) => {
+    if (!(await confirmAction("새 참여자 모집을 마감합니다. 활동 일정과 보고서 제출 기한은 그대로 유지됩니다.", { title: "모집 마감", confirmLabel: "마감하기" }))) return;
 
     const token = localStorage.getItem("token");
     const res = await sendRequest(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     if (!res) return;
-    if (res.ok) { showToast("활동이 성공적으로 마감되었습니다!", "success"); fetchMyData(); } 
+    if (res.ok) { showToast("모집이 마감되었습니다.", "success"); fetchMyData(); }
   };
 
   const handleCancelApp = async (volunteerId: number) => {
@@ -424,7 +420,7 @@ export default function MyPage() {
       {previewImg && <Modal title="사진 미리보기" onClose={() => setPreviewImg(null)} wide><CertificationImage src={previewImg} alt="원본 사진" className="feedback-preview-image" /></Modal>}
       
       <main className="service-page-main max-w-[1120px] mx-auto p-4 sm:p-6 mt-6">
-        <header className="board-heading mb-8"><ServiceTitle icon="profile">마이페이지</ServiceTitle></header>
+        <header className="board-heading mypage-heading"><ServiceTitle icon="profile">마이페이지</ServiceTitle></header>
         <div className="mypage-layout">
           <aside className="mypage-sidebar" aria-label="내 계정 메뉴">
             <section className="mypage-menu-card">
@@ -517,8 +513,8 @@ export default function MyPage() {
                           <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(app.cert_deadline)}</p>
                           {app.cert_block_reason && <p className="ui-description mt-2">{app.cert_block_reason}</p>}
                           {app.awarded_points != null && <p className="ui-description mt-2">지급 완료 · {app.awarded_points}P</p>}
-                          {app.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {app.cert_reject_reason}</p>}
-                          {app.cert_status && (app.cert_image_url || app.cert_content?.trim()) && (
+                          {app.cert_reject_reason && !(canSubmit && certifyingVolId === app.volunteer_id) && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {app.cert_reject_reason}</p>}
+                          {!(canSubmit && certifyingVolId === app.volunteer_id) && app.cert_status && (app.cert_image_url || app.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
                               {app.cert_image_url && <ReportAttachment src={uploadUrl(app.cert_image_url)} onPreview={() => setPreviewImg(uploadUrl(app.cert_image_url))} />}
                               {app.cert_content?.trim() && <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{app.cert_content}&quot;</p></div>}
@@ -551,7 +547,7 @@ export default function MyPage() {
                         <div key={vol.id} className="bg-white p-6 rounded-2xl shadow-sm border border-blue-200 hover:shadow-md transition-all">
                           <div className="flex justify-between items-center mb-3">
                             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-md ${isEnded ? 'bg-gray-100 text-gray-600' : 'bg-green-100 text-green-700'}`}>
-                              {isEnded ? ' 모집/활동 종료' : ' 진행 중'}
+                              {isEnded ? '활동 종료' : vol.status === 'RECRUITMENT_CLOSED' ? '모집 마감' : '진행 중'}
                             </span>
                             <Link href={`/volunteers/${vol.id}`} className="text-xs text-blue-600 font-semibold hover:underline">게시물 보기 →</Link>
                           </div>
@@ -564,9 +560,9 @@ export default function MyPage() {
                             <div className="flex gap-2 w-full sm:w-auto">
                               {canSubmit && <button type="button" onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="ui-button ui-button-secondary">{vol.cert_status === 'PENDING' ? '보고서 수정' : vol.cert_status === 'REJECTED' ? '보고서 보완' : '주최자 결과 인증'}</button>}
                               
-                              {vol.status !== "COMPLETED" && isAdminUser && (
-                                <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#1742A4] transition shadow-sm">
-                                  마감 처리
+                              {!isEnded && vol.status !== "RECRUITMENT_CLOSED" && isAdminUser && (
+                                <button onClick={() => handleCompleteVolunteer(vol.id)} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#1742A4] transition shadow-sm">
+                                  모집 마감
                                 </button>
                               )}
                             </div>
@@ -575,8 +571,8 @@ export default function MyPage() {
                           <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(vol.cert_deadline)}</p>
                           {vol.cert_block_reason && <p className="ui-description mt-2">{vol.cert_block_reason}</p>}
                           {vol.awarded_points != null && <p className="ui-description mt-2">지급 완료 · {vol.awarded_points}P</p>}
-                          {vol.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {vol.cert_reject_reason}</p>}
-                          {vol.cert_status && (vol.cert_image_url || vol.cert_content?.trim()) && (
+                          {vol.cert_reject_reason && !(canSubmit && certifyingVolId === vol.id) && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {vol.cert_reject_reason}</p>}
+                          {!(canSubmit && certifyingVolId === vol.id) && vol.cert_status && (vol.cert_image_url || vol.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
                               {vol.cert_image_url && <ReportAttachment src={uploadUrl(vol.cert_image_url)} onPreview={() => setPreviewImg(uploadUrl(vol.cert_image_url))} />}
                               {vol.cert_content?.trim() && <div className="flex-1 min-w-0">

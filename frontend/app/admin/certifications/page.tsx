@@ -60,13 +60,13 @@ export default function CertificationReview() {
       <div className="flex flex-wrap items-start justify-between gap-3"><div><Link className="font-bold" href={`/volunteers/${row.volunteer_id}`}>{row.volunteer_title}</Link><div className="submission-author"><strong>{row.is_report ? "주최자" : "참여자"} · {row.user_nickname}</strong><span>{row.user_email || "이메일 미등록"}</span></div></div>{row.can_view_member && <MemberInfoButton userId={row.user_id} />}</div>
       {row.content?.trim() && <p className="whitespace-pre-wrap break-words">{row.content}</p>}
       {row.image_url && <ReportAttachment src={row.image_url} onPreview={() => setPreview(row.image_url)} />}
-      {row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0 && <div className="ui-callout space-y-2">
-        <p>{formatApiDateTime(row.activity_started_at)} ~ {formatApiDateTime(row.activity_ended_at)}</p>
+      {(row.reward_policy === "TIME_V2" || (row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0)) && <div className="ui-callout space-y-2">
+        <p>{row.activity_started_at && row.activity_ended_at ? `${formatApiDateTime(row.activity_started_at)} ~ ${formatApiDateTime(row.activity_ended_at)}` : "참여 시간이 없습니다. 반려 사유에 시간 보완 요청을 남겨 주세요."}</p>
         <p>휴게 {row.break_minutes || 0}분 제외 · 실제 활동 {row.activity_minutes ?? "미입력"}분 · 승인 시 {row.expected_reward || 0}P</p>
-        <label className="account-checkbox"><input type="checkbox" checked={Boolean(verified[row.cert_id])} disabled={busy !== null} onChange={event => setVerified({ ...verified, [row.cert_id]: event.target.checked })} /><span>참여 시간·증빙을 확인했으며 같은 활동의 중복 인증이 아닙니다.</span></label>
+        <label className="account-checkbox"><input type="checkbox" checked={Boolean(verified[row.cert_id])} disabled={busy !== null || !row.activity_started_at || !row.activity_ended_at} onChange={event => setVerified({ ...verified, [row.cert_id]: event.target.checked })} /><span>참여 시간·증빙을 확인했으며 같은 활동의 중복 인증이 아닙니다.</span></label>
       </div>}
       <p className="ui-description">{row.updated_at ? "최종 수정" : "제출"} · {formatApiDateTime(row.updated_at || row.created_at)}{row.revision > 1 && ` · 버전 ${row.revision}`}</p>
-      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => { setRejecting(row); setRejectChoice(""); setRejectText(""); }}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null || (row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0 && !verified[row.cert_id])} onClick={() => void review(row, true)}>승인하기</button></div>
+      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => { setRejecting(row); setRejectChoice(""); setRejectText(""); }}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null || ((row.reward_policy === "TIME_V2" || (row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0)) && (!verified[row.cert_id] || !row.activity_started_at || !row.activity_ended_at))} onClick={() => void review(row, true)}>승인하기</button></div>
     </article>)}</div>}
     {preview && <Modal title="인증 사진" onClose={() => setPreview(null)}><CertificationImage src={preview} className="w-full h-auto" /></Modal>}
     {rejecting && <Modal title="반려 사유" description="제출자에게 사유가 전달되며, 반려 시점부터 7일 동안 다시 제출할 수 있습니다." busy={busy !== null} onClose={() => setRejecting(null)}>

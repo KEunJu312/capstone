@@ -5,4 +5,4 @@ export type ActivityRewardReport = {
   break_minutes?: number; awarded_points?: number | null;
 };
 export const rewardLabel = (activity: { reward_policy?: string; reward_point: number }) =>
-  activity.reward_policy === "TIME_V1" ? `참여 시간에 따라 최대 ${activity.reward_point}P` : `${activity.reward_point}P 지급`;
+  activity.reward_policy === "TIME_V2" ? "실제 참여 시간에 따라 최대 150P" : activity.reward_policy === "TIME_V1" ? `참여 시간에 따라 최대 ${activity.reward_point}P` : `${activity.reward_point}P 지급`;

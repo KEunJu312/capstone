@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from app.dependencies import get_current_admin
 from app.services.withdrawals import WithdrawalInput, refresh_report
 from app.services.certification_policy import submission_window
-from app.services.participation_rewards import report_reward_fields, volunteer_reward_amount
+from app.services.participation_rewards import report_reward_fields, volunteer_reward_amount, requires_activity_time
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -163,7 +163,7 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
             # 🌟 [추가] 인증글 작성자(c.user_id)가 봉사 주최자(vol.user_id)와 같으면 True(보고서) 반환
             "is_report": (vol.user_id == c.user_id) if vol else False,
             **report_reward_fields(vol, c),
-            "expected_reward": volunteer_reward_amount(vol, c) if vol.reward_policy != "TIME_V1" or c.activity_started_at else 0,
+            "expected_reward": volunteer_reward_amount(vol, c) if not requires_activity_time(vol) or c.activity_started_at else 0,
             "reward_budget": vol.reward_budget, "reward_spent": vol.reward_spent,
         })
     return result

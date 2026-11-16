@@ -51,7 +51,7 @@ describe.each(failures)("활동 쓰기 %s", failure => {
     if(["cancel","complete","certify"].includes(action))fireEvent.click(screen.getByRole("button",{name:/나의 봉사/}));
     async function submit(){
       if(action==="cancel"){fireEvent.click(screen.getByRole("button",{name:"신청 취소"}));await confirm();}
-      if(action==="complete"){fireEvent.click(screen.getByRole("button",{name:"마감 처리"}));await confirm("마감하기");}
+      if(action==="complete"){fireEvent.click(screen.getByRole("button",{name:"모집 마감"}));await confirm("마감하기");}
       if(action==="certify"){
         if(!screen.queryByPlaceholderText("활동 내용과 결과를 적어 주세요. 보고서 파일에 작성했다면 비워둘 수 있습니다."))fireEvent.click(screen.getByRole("button",{name:"활동 인증하기"}));
         fireEvent.change(screen.getByPlaceholderText("활동 내용과 결과를 적어 주세요. 보고서 파일에 작성했다면 비워둘 수 있습니다."),{target:{value:"보존할 활동 소감"}});

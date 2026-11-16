@@ -248,35 +248,26 @@ class ActivityDates(BaseModel):
         return self
 
 
-class ActivityRewardApproval(BaseModel):
-    expected_minutes: int = Field(ge=30, le=480)
-    review_note: NonBlankText = Field(max_length=500)
-    public_benefit_confirmed: Literal[True]
-    safety_confirmed: Literal[True]
-    budget_confirmed: Literal[True]
-
-
 class VolunteerCreate(ActivityPlace, ActivityDates):
     service_category: ServiceCategory = "OTHER"
     title: NonBlankText
     content: NonBlankText
     location: NonBlankText
-    capacity: int = Field(gt=0, le=100000)
+    capacity: int = Field(ge=0, le=100000)
     activity_type: Literal["COMMUNITY", "OFFICIAL"] = "COMMUNITY"
-    expected_minutes: int = Field(default=60, ge=30, le=480)
-    reward_approval: Optional[ActivityRewardApproval] = None
+    expected_minutes: int = Field(ge=1, le=480)
     reward_point: int = Field(default=0, ge=0, le=1000000000)
     start_date: datetime # 👈 추가
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
 
 class VolunteerUpdate(ActivityPlace, ActivityDates):
-    expected_minutes: Optional[int] = Field(default=None, ge=30, le=480)
+    expected_minutes: Optional[int] = Field(default=None, ge=1, le=480)
     service_category: Optional[ServiceCategory] = None
     title: Optional[NonBlankText] = None
     content: Optional[NonBlankText] = None
     location: Optional[NonBlankText] = None
-    capacity: Optional[int] = Field(default=None, gt=0, le=100000)
+    capacity: Optional[int] = Field(default=None, ge=0, le=100000)
     start_date: Optional[datetime] = None # 👈 추가
     end_date: Optional[datetime] = None   # 👈 추가
 
@@ -288,7 +279,7 @@ class VolunteerResponse(ActivityPlace):
     title: str
     content: str
     location: str
-    capacity: int = Field(gt=0, le=100000)
+    capacity: int = Field(ge=0, le=100000)
     activity_type: str
     reward_point: int
     status: str
@@ -298,6 +289,7 @@ class VolunteerResponse(ActivityPlace):
     end_date: datetime   # 👈 추가
     created_at: datetime
     app_count: int = 0
+    paid_points: Optional[int] = None
     issue_id: Optional[int] = None
 
     class Config:

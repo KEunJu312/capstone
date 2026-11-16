@@ -15,7 +15,7 @@ def auth(user):
 def activity(**changes):
     now = datetime.utcnow()
     return {"title": "주민 활동", "content": "함께 공원을 정리합니다.", "location": "공원",
-            "capacity": 3, "start_date": (now - timedelta(days=1)).isoformat(),
+            "capacity": 3, "expected_minutes": 60, "start_date": (now - timedelta(days=1)).isoformat(),
             "end_date": (now + timedelta(days=1)).isoformat(), **changes}
 
 
