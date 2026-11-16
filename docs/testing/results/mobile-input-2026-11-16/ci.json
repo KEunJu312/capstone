@@ -1,0 +1,42 @@
+{
+  "run_id": 43885169180,
+  "sha": "69c8baed90e199d14a8cb95cc71694c0c7579810",
+  "backend": 760,
+  "jest": 439,
+  "sqlite": 10,
+  "operations": 23,
+  "total": 1232,
+  "jobs": [
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / service-images",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "package",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "conclusion": "success"
+}

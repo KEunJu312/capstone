@@ -1,0 +1,366 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=ISSUE",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=GENERAL",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/volunteers",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/missions",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/shop",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/daily-mission-guide",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/point-shop-guide",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/login",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/signup",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=ISSUE",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=GENERAL",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/volunteers",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/missions",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/shop",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/daily-mission-guide",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/point-shop-guide",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/login",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/signup",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=ISSUE",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=GENERAL",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/volunteers",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/missions",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/shop",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/daily-mission-guide",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/support/notices/point-shop-guide",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/login",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "path": "/signup",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    }
+  ],
+  "keyboard": [
+    {
+      "width": 320,
+      "height": 340,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 300,
+      "offsetTop": 72,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 260,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 340,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 300,
+      "offsetTop": 72,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 260,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "height": 340,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "height": 300,
+      "offsetTop": 72,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "height": 260,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "height": 844,
+      "offsetTop": 0,
+      "simulated": true,
+      "passed": true
+    }
+  ],
+  "api": [
+    {
+      "path": "/posts",
+      "input_kind": "sql-data",
+      "status": 200
+    },
+    {
+      "path": "/posts",
+      "input_kind": "NUL",
+      "status": 422
+    },
+    {
+      "path": "/posts",
+      "input_kind": "length101",
+      "status": 422
+    },
+    {
+      "path": "/volunteers",
+      "input_kind": "sql-data",
+      "status": 200
+    },
+    {
+      "path": "/volunteers",
+      "input_kind": "NUL",
+      "status": 422
+    },
+    {
+      "path": "/volunteers",
+      "input_kind": "length101",
+      "status": 422
+    },
+    {
+      "path": "/news/board",
+      "input_kind": "sql-data",
+      "status": 200
+    },
+    {
+      "path": "/news/board",
+      "input_kind": "NUL",
+      "status": 422
+    },
+    {
+      "path": "/news/board",
+      "input_kind": "length101",
+      "status": 422
+    }
+  ],
+  "chats": [
+    {
+      "question": "생활 의견에서 용인시에 전달할 내용을 어떻게 준비해요?",
+      "actual_http": true,
+      "passed": true
+    },
+    {
+      "question": "포인트 상점 쿠폰은 어디서 확인해요?",
+      "actual_http": true,
+      "passed": true
+    }
+  ],
+  "resident_data_modified": false
+}

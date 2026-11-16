@@ -1,7 +1,7 @@
 {
   "implementation_commit": "d5c08a41491c6f337e19dfb655ae702ac1df4339",
   "checked_at": "2026-11-16",
-  "deployment": "pending",
+  "deployment": "verified",
   "counts": {
     "postgresql": 760,
     "jest": 439,
@@ -52,5 +52,56 @@
     "path": "frontend/public/icons/moyeoyong/profile-borderless.png",
     "tool": "built-in image_gen; existing sharp optimized128x128",
     "prompt": "Remove the rounded square frame, blue border and pale square background. Preserve blue person, two yellow hearts, proportions and colors. Transparent background."
+  },
+  "deployment_commit": "69c8baed90e199d14a8cb95cc71694c0c7579810",
+  "ci": {
+    "run_id": 43885169180,
+    "sha": "69c8baed90e199d14a8cb95cc71694c0c7579810",
+    "backend": 760,
+    "jest": 439,
+    "sqlite": 10,
+    "operations": 23,
+    "total": 1232,
+    "jobs": [
+      {
+        "name": "backend",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "security / dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "frontend",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "security / service-images",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "package",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "conclusion": "success"
+  },
+  "operating": {
+    "pages": 36,
+    "simulated_keyboard": 12,
+    "public_input_checks": 9,
+    "real_gemini_http": 2,
+    "health_get": 3,
+    "resident_data_modified": false
   }
 }
