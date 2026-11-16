@@ -1,0 +1,3 @@
+{"model": "gemini-3.5-flash-lite", "deployed_code": true, "provider_status": [200, 200], "resident_data_sent": false, "database_writes": false, "cases": [{"id": "answer_situation", "expected": null, "actual": null, "mode": "ai", "seconds": 1.22, "passed": true, "original_preserved": true}, {"id": "answer_situation_repeat", "expected": null, "actual": null, "mode": "ai", "seconds": 1.17, "passed": true, "original_preserved": true}]}
+
+
