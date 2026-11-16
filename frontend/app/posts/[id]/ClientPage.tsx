@@ -299,7 +299,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                 </select>
               </div>
               <p className="text-sm text-gray-200">해결됨으로 변경하려면 개선 결과와 다른 참여자의 재확인이 필요합니다. <a className="underline" href="#issue-outcomes">활동 후 변화 확인하기</a></p>
-              <div className="flex items-start gap-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3">
                 <span className="text-sm font-bold text-gray-300 w-16 pt-3">안내 메모</span>
                 <textarea
                   className="flex-1 text-sm border border-gray-600 rounded-xl px-4 py-3 bg-gray-700 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"

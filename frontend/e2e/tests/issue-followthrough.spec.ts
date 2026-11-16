@@ -216,7 +216,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByLabel("의견 내용", {exact:true})).toHaveValue("");
     await expect(page.getByLabel("확인 날짜 (필수)")).toHaveValue("");
     await page.getByRole("button", {name:"의견 수정",exact:true}).click();
-    await expect(page.getByLabel("의견 내용", {exact:true})).toHaveValue("보행할 때 같은 불편을 겪었습니다.");
+    await expect(page.getByRole("textbox", {name:"의견 내용",exact:true})).toHaveValue("보행할 때 같은 불편을 겪었습니다.");
     await page.getByText("원문에 보탠 문제 정보", {exact:true}).click();
     const briefSection = page.locator(".issue-brief-section");
     expect(await briefSection.evaluate(node => parseFloat(getComputedStyle(node).paddingTop))).toBeGreaterThanOrEqual(24);
