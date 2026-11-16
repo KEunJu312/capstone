@@ -88,7 +88,7 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
     await expect(widget).toBeVisible();
     await page.getByRole("button", { name: "로그인", exact: true }).focus();
     await expect(widget).toBeVisible();
-    await page.getByRole("heading").first().click();
+    await page.getByRole("link", { name: "모여용 홈", exact: true }).focus();
     await expect(widget).toBeVisible();
   });
 }

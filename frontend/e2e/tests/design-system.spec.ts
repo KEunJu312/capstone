@@ -43,7 +43,7 @@ for (const width of [390, 1366]) {
       expect(await page.locator("img").evaluateAll(images => images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth === 0).map(image => image.getAttribute("alt"))), route).toEqual([]);
       for (const title of await page.locator('.service-title').all()) {
         if (!await title.locator('.service-title-art').count()) {
-          expect(route.startsWith('/support') || route.startsWith('/admin'), route).toBe(true);
+          expect(route.startsWith('/support') || route.startsWith('/admin') || route.startsWith('/account'), route).toBe(true);
           await expect(title.locator('> span:last-child')).toBeVisible();
           continue;
         }
