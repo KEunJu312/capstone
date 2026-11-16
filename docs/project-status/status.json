@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-16",
-  "reviewed_commit": "f55e6a0e19dedf21a32fd6e95fc3e46ec761cfc2",
+  "reviewed_commit": "52082966818577cd2f76065a828ca732c58ce75e",
   "tasks": [
     {
       "id": "ACC-01",
@@ -535,33 +535,33 @@
       "area": "지역 참여",
       "title": "활동 인증7일 기한·반려 보완·승인 잠금과 동시 처리",
       "code": "완료",
-      "test": "부분 확인",
+      "test": "검증 완료",
       "deploy": "배포 전",
       "criterion": "종료부터7일, 반려부터7일 고정 창. 승인 후 수정/재제출 차단, 최신 버전 및 활동→보고서→회원 잠금. 사유·마감 표시·공지 링크.",
       "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
-      "next": "최종 전체 테스트·마이그레이션·화면 회귀 후 배포. 기존 주민 자료를 쓰지 않는 운영 확인."
+      "next": "최종 코드 자동검사1014건·린트·타입·빌드·마이그레이션 통과. main 자동배포·운영 읽기 확인 예정. 실물기기/실제 주민 쓰기 제외."
     },
     {
       "id": "ADM-05",
       "area": "관리자·고객지원",
       "title": "관리자·고객지원 배치 정리",
       "code": "완료",
-      "test": "부분 확인",
+      "test": "검증 완료",
       "deploy": "배포 전",
       "criterion": "중복 이전 버튼·상점 이전 제거, 관리자/고객지원 마스코트 제거, 기본 프로필 외곽 정렬. #196",
       "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
-      "next": "최종 자동 테스트·화면 확인·배포 후 운영 검증 예정."
+      "next": "최종 코드 자동검사1014건·린트·타입·빌드·마이그레이션 통과. main 자동배포·운영 읽기 확인 예정. 실물기기/실제 주민 쓰기 제외."
     },
     {
       "id": "COM-04",
       "area": "커뮤니티",
       "title": "답글 부모별 표시",
       "code": "완료",
-      "test": "부분 확인",
+      "test": "검증 완료",
       "deploy": "배포 전",
       "criterion": "부모별 정렬, 작성 답글 페이지 찾기, 익명 체크칸 공통 배치. #197",
       "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
-      "next": "최종 자동 테스트·화면 확인·배포 후 운영 검증 예정."
+      "next": "최종 코드 자동검사1014건·린트·타입·빌드·마이그레이션 통과. main 자동배포·운영 읽기 확인 예정. 실물기기/실제 주민 쓰기 제외."
     },
     {
       "id": "UI-DETAIL-01",
@@ -779,5 +779,6 @@
     "Caddy: 패치 가능한 항목 제거. go-jose/v3 미패치 HIGH1·MEDIUM2 잔존.",
     "EC2: 설치 패키지 업데이트·커널1017 재부팅. 수정판 있는 항목0, 미패치 HIGH8종(패키지 중복64항목) 잔존. 사용하지 않는 모듈5종 차단·비관리자BPF 제한.",
     "deepmerge: Jest 개발 전용 LOW1종. 실행 시 __proto__ 접근을 막는 옵션을 적용하고 공격 입력으로 검증. 의존성 경고 자체는 남는다."
-  ]
+  ],
+  "updated_at": "2026-11-16"
 }

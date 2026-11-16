@@ -1,9 +1,34 @@
 {
   "date": "2026-11-16",
-  "issue": 194,
-  "source_base": "8382a73889b58ca0f6dcd87783f01ebfe7a7b9ca",
-  "implementation": "종료 후 7일, 반려 후 새 7일, 승인 후 수정 금지. 상태·보상·알림 트랜잭션과 버전 검증. 관리자 마이페이지 중복 심사 항목 제거 및 대시보드 제목 선형 아이콘.",
-  "verification": "중간 PostgreSQL 집중 검사 44건 통과. 참여 거절 테스트 추가 후 전체 검증 예정.",
-  "deployment": "미배포",
-  "limits": "실제 주민 인증 제출·승인·반려는 실행하지 않음. 외부 OAuth 및 실물 기기 미검증."
+  "source": {
+    "application_fingerprint": "b58685d6d632470ea52211bb1d3c5c3a01618933d6f195347e126f6d69756c4e",
+    "commit": "52082966818577cd2f76065a828ca732c58ce75e",
+    "captured_at": "2026-11-16T05:55:31.558365+00:00"
+  },
+  "issues": [
+    194,
+    196,
+    197
+  ],
+  "tests": {
+    "backend": 571,
+    "sqlite": 10,
+    "jest": 413,
+    "playwright": 20,
+    "total": 1014,
+    "failed": 0
+  },
+  "checks": {
+    "lint": "경고0",
+    "types": "기본·Cypress·빌드용 통과",
+    "build": "통과",
+    "migration": "최초/반복 업그레이드 및 모델 차이0"
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "52082966818577cd2f76065a828ca732c58ce75e",
+    "result": "제출·심사·첨부·포인트·기한·잠금 순서, 공통 댓글3경로·차단 필터·focus_id·익명, 관리자/고객지원 이동·프로필 호출부 및 테스트 검토. 본문 기록의 발견 사항 처리, 최종 필수 미해결 없음. 수동 사후 리뷰이며 별도 외부 분석기 아님."
+  },
+  "deployment": "배포 전",
+  "limits": "브라우저 API는 합성 응답. 실제 PostgreSQL API·동시성은 별도 임시DB. 실제 주민 제출/승인/댓글 쓰기 및 실물기기·외부OAuth 미실행."
 }
