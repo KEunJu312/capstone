@@ -9,10 +9,10 @@ import IssueSubmissionDraft, { type SubmissionDraft, type SubmissionDestination 
 import Image from "next/image";
 import Callout from "./Callout";
 
-type Answer = { field: "location" | "observed_on" | "request"; answer: string };
+type Answer = { field: "location" | "situation" | "observed_on" | "request"; answer: string };
 type Result = { fingerprint: string; mode: "ai" | "basic"; notice: string;
   question: { field: Answer["field"]; text: string } | null; draft: SubmissionDraft | null; destination: SubmissionDestination };
-const labels = { location: "장소", observed_on: "확인 시기", request: "요청 사항" };
+const labels = { location: "장소", situation: "불편 내용", observed_on: "확인 시기", request: "요청 사항" };
 
 export default function IssueDraftAssistant({ postId, sourceVersion, available, onRecordSubmission }: { postId: number; sourceVersion: number; available: boolean; onRecordSubmission?: () => void }) {
   const [result, setResult] = useState<Result | null>(null);
@@ -82,7 +82,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
       <p className="question-caption">{labels[result.question.field]}만 더 확인할게요</p>
       <TextArea label={result.question.text} description="원문에서 확인하지 못한 정보입니다. 모르면 건너뛸 수 있습니다." ref={answerInput} rows={3} maxLength={2000} value={answer} isDisabled={pending || stale} onChange={value => setAnswer(value)} />
       <div className="issue-actions"><ActionButton className="ui-button ui-button-primary" isDisabled={pending || stale || !answer.trim()} type="submit" variant="primary" label="계속" />
-        <button type="button" className="account-text-link" disabled={pending || stale} onClick={() => void generate(true)}>이 질문 건너뛰기</button></div>
+        <ActionButton type="button" variant="secondary" isDisabled={pending || stale} onClick={() => void generate(true)} label="건너뛰기" /></div>
     </form>}
     {pending && result && <p role="status">내용을 정리하고 있습니다…</p>}
     {error && <Callout tone="error">{error}</Callout>}

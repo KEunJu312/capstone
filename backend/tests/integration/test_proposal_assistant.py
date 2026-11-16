@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from datetime import date
 from unittest.mock import MagicMock
 
@@ -7,6 +8,44 @@ import requests
 from app import models
 from app.security import create_access_token
 from app.services import proposal_assistant as assistant
+
+OMISSIONS = json.loads((Path(__file__).parents[1] / "fixtures/proposal_omissions.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("sample", OMISSIONS, ids=lambda row: row["id"])
+def test_missing_information_contract_preserves_source(monkeypatch, sample):
+    result_plan = assistant.ModelPlan(destination=sample["kind"], **{field: sample["quotes"].get(field) for field in assistant.QUESTIONS})
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=result_plan))
+    source = facts() | {"title": sample["title"], "problem": sample["problem"], "location": "", "observed_on": ""}
+    result = assistant.generate(source, [], False, ("synthetic", "gemini-test"))
+    assert (result["question"]["field"] if result["question"] else None) == sample["question"]
+    assert result["destination"]["kind"] == sample["kind"]
+    draft = assistant.generate(source, [], True, ("synthetic", "gemini-test"))["draft"]
+    assert sample["problem"] in draft["body"] and draft["title"] == sample["title"]
+
+
+def test_missing_situation_answer_and_skip_keep_original_and_stop_reasking(monkeypatch):
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(situation=None)))
+    source = facts() | {"problem": "공원입니다."}
+    assert assistant.generate(source, [], False, ("key", "gemini-test"))["question"]["field"] == "situation"
+    result = assistant.generate(source, [assistant.Answer(field="situation", answer="길이 막혀 불편했습니다.")], False, ("key", "gemini-test"))
+    assert result["question"] is None
+    assert "공원입니다." in result["draft"]["body"] and "길이 막혀 불편했습니다." in result["draft"]["body"]
+    skipped = assistant.generate(source, [], False, ("key", "gemini-test"), skipped_fields=["situation"])
+    assert skipped["question"] is None and "구체적인 불편 내용: 확인 필요" in skipped["draft"]["body"]
+
+
+def test_situation_is_not_invented_in_basic_fallback():
+    source = facts() | {"problem": "공원입니다."}
+    assert assistant.generate(source, [], False)["question"]["field"] == "situation"
+
+
+def test_four_answers_contract_accepts_situation(client, case):
+    owner, _, _, path, auth = case
+    first = client.post(path + "/assistant", headers=auth(owner), json={}).json()
+    answers = [{"field": field, "answer": "직접 확인하지 못했습니다"} for field in assistant.QUESTIONS]
+    response = client.post(path + "/assistant", headers=auth(owner), json={"fingerprint": first["fingerprint"], "answers": answers})
+    assert response.status_code == 200 and response.json()["question"] is None
 
 
 @pytest.fixture
@@ -127,7 +166,7 @@ def test_session_revoked_during_generation_is_rejected(client, case, db_session,
     assert client.post(path + "/assistant", headers=auth(owner), json={}).status_code == 401
 
 
-def test_all_three_answers_finish_without_further_questions():
+def test_all_four_answers_finish_without_further_questions():
     source = facts() | {"location": "", "observed_on": ""}
     answers = [assistant.Answer(field=field, answer="확인 필요") for field in assistant.QUESTIONS]
     data = assistant.generate(source, answers, False)
@@ -139,7 +178,7 @@ def facts():
 
 
 def plan(**values):
-    return assistant.ModelPlan(**({"destination": "complaint", "location": None, "observed_on": None, "request": None} | values))
+    return assistant.ModelPlan(**({"destination": "complaint", "location": None, "situation": "공원 통행 불편", "observed_on": None, "request": None} | values))
 
 
 def test_reuses_labelled_facts_and_defaults_complaint_request():
@@ -198,7 +237,7 @@ def test_official_form_is_unchanged_source_file():
 def test_redacts_common_identifiers_and_never_reasks_known_answer(monkeypatch):
     call = MagicMock(return_value=plan())
     monkeypatch.setattr(assistant, "ask_gemini", call)
-    source = facts() | {"problem": "a@example.test 010-1234-5678 900101-1234567"}
+    source = facts() | {"problem": "공원 통행 불편 a@example.test 010-1234-5678 900101-1234567"}
     result = assistant.generate(source, [assistant.Answer(field="request", answer="모르겠습니다")], False, ("key", "gemini-test"))
     assert result["question"] is None
     sent = json.dumps(call.call_args.args[0])
@@ -261,8 +300,8 @@ def test_unsupported_model_quotes_are_ignored_without_rendering_new_facts(monkey
 
 
 def test_reformatted_model_quote_cannot_replace_author_answer_or_discard_other_evidence(monkeypatch, caplog):
-    source = facts() | {"location": "", "observed_on": "", "problem": "공원 앞입니다. 보수를 요청합니다."}
-    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(location="공원 앞", observed_on="2026-11-09", request="보수를 요청합니다.")))
+    source = facts() | {"location": "", "observed_on": "", "problem": "공원 앞입니다. 보도 파손이 있습니다. 보수를 요청합니다."}
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(situation="보도 파손이 있습니다.", location="공원 앞", observed_on="2026-11-09", request="보수를 요청합니다.")))
     data = assistant.generate(source, [assistant.Answer(field="observed_on", answer="2026년 11월 9일")], False, ("key", "gemini-test"))
     assert data["mode"] == "ai" and data["question"] is None
     assert "2026년 11월 9일" in data["draft"]["body"] and "2026-11-09" not in data["draft"]["body"]
@@ -272,10 +311,10 @@ def test_reformatted_model_quote_cannot_replace_author_answer_or_discard_other_e
 
 
 def test_model_quotes_only_suppress_repeated_questions_not_rewrite_context(monkeypatch):
-    original = "11월 9일 수지구청 앞을 지나갔습니다. 사고가 났다는 말은 확인하지 못했습니다. 현장 확인을 요청합니다."
+    original = "11월 9일 수지구청 앞의 파손된 보도를 지나갔습니다. 사고가 났다는 말은 확인하지 못했습니다. 현장 확인을 요청합니다."
     source = facts() | {"location": "", "observed_on": "", "problem": original}
     # Even misleading partial evidence cannot turn a denial into an asserted fact in the draft.
-    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(location="수지구청 앞", observed_on="11월 9일", request="사고가 났다")))
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(situation="파손된 보도", location="수지구청 앞", observed_on="11월 9일", request="사고가 났다")))
     data = assistant.generate(source, [], False, ("key", "gemini-test"))
     assert data["mode"] == "ai" and data["question"] is None
     assert data["draft"]["body"] == "현황 및 문제점\n" + original
@@ -297,8 +336,8 @@ def test_ai_missing_fields_ask_in_order_and_unknown_answer_is_preserved(monkeypa
 
 def test_policy_does_not_invent_effects_or_authority_and_keeps_uncertainty(monkeypatch):
     source = facts() | {"location": "", "observed_on": "", "title": "신청 절차 개선 제안",
-                        "problem": "하나의 창구로 합치는 방안을 제안합니다. 비용 절감 여부는 모르겠습니다."}
-    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(destination="proposal", request="하나의 창구로 합치는 방안을 제안합니다.")))
+                        "problem": "중복 신청이 불편합니다. 하나의 창구로 합치는 방안을 제안합니다. 비용 절감 여부는 모르겠습니다."}
+    monkeypatch.setattr(assistant, "ask_gemini", MagicMock(return_value=plan(destination="proposal", situation="중복 신청이 불편합니다.", request="하나의 창구로 합치는 방안을 제안합니다.")))
     data = assistant.generate(source, [], False, ("key", "gemini-test"))
     assert data["question"] is None
     assert source["problem"] in data["draft"]["body"]

@@ -262,6 +262,8 @@ export default function PostsPage() {
             : isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>}
         </header>
 
+        <p className="ui-description board-guide"><span>게시판별 이용 방법을 확인하세요.</span><Link href={`/support/notices/community-guide${activeTab === "ISSUE" ? "#issue" : activeTab === "NEWS" ? "#news" : activeTab === "GENERAL" ? "#story" : ""}`}>[필독] 동네 소식 안내 →</Link></p>
+
         <form 
           onSubmit={(e) => {
             e.preventDefault();

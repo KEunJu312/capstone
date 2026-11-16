@@ -8,8 +8,9 @@ import DragonPageNotice from "./DragonPageNotice";
 
 type Position = { x: number; y: number };
 export function boundedDragonPosition(position: Position, width: number, height: number, top = 8): Position {
+  // Leave the bottom corner free for the fixed help button, including saved pet positions.
   return { x: Math.max(8, Math.min(width - 152, Number.isFinite(position.x) ? position.x : width - 168)),
-    y: Math.max(Math.min(top, Math.max(8, height - 216)), Math.min(height - 216, Number.isFinite(position.y) ? position.y : height - 232)) };
+    y: Math.max(Math.min(top, Math.max(8, height - 280)), Math.min(height - 280, Number.isFinite(position.y) ? position.y : height - 296)) };
 }
 
 export default function FloatingDragon() {

@@ -7,6 +7,7 @@ import { DragonProvider } from "./components/DragonProvider";
 import FloatingDragon from "./components/FloatingDragon";
 import DesignProvider from "./components/DesignProvider";
 import SiteFooter from "./components/SiteFooter";
+import ServiceHelp from "./components/ServiceHelp";
 import localFont from "next/font/local";
 
 const brandFont = localFont({ src: "./fonts/PretendardVariable.woff2", variable: "--font-moyeoyong", display: "swap", preload: false, weight: "100 900" });
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <SiteFooter />
           <FloatingDragon />
+          <ServiceHelp />
         </DragonProvider>
         </ToastProvider>
         </DesignProvider>

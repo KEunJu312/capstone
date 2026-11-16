@@ -207,8 +207,8 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
 
 class AssistantInput(BaseModel):
     fingerprint: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
-    answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=3)
-    skipped_fields: list[proposal_assistant.FieldName] = Field(default_factory=list, max_length=3)
+    answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=4)
+    skipped_fields: list[proposal_assistant.FieldName] = Field(default_factory=list, max_length=4)
     draft_now: bool = False
     use_ai: bool = False
     kind: proposal_assistant.DraftKind = "auto"

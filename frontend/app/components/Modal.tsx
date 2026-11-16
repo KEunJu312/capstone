@@ -1,9 +1,9 @@
 "use client";
 import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 
-export default function Modal({ title, description, children, footer, onClose, wide = false, dismissOnBackdrop = true, alert = false, busy = false }: {
+export default function Modal({ title, description, children, footer, onClose, wide = false, dismissOnBackdrop = true, alert = false, busy = false, className = "" }: {
   title: string; description?: string; children?: ReactNode; footer?: ReactNode; onClose: () => void;
-  wide?: boolean; dismissOnBackdrop?: boolean; alert?: boolean; busy?: boolean;
+  wide?: boolean; dismissOnBackdrop?: boolean; alert?: boolean; busy?: boolean; className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -16,7 +16,7 @@ export default function Modal({ title, description, children, footer, onClose, w
     element?.querySelector<HTMLElement>("[data-dialog-focus]")?.focus();
     return () => { element?.close(); document.documentElement.style.overflow = previous; if (trigger?.isConnected) trigger.focus({ preventScroll: true }); };
   }, []);
-  return <dialog ref={dialog} className={`ui-dialog${wide ? " ui-dialog-wide" : ""}`} role={alert ? "alertdialog" : "dialog"}
+  return <dialog ref={dialog} className={`ui-dialog${wide ? " ui-dialog-wide" : ""} ${className}`} role={alert ? "alertdialog" : "dialog"}
     aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined}
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}
     onClick={event => {

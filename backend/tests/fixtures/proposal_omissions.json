@@ -1,0 +1,16 @@
+[
+  {"id":"complete","title":"보도 정비 요청","problem":"11월 16일 수지구청 정문 앞 보도블록이 들떠 있어 걷기 불편했습니다. 보수를 요청합니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 있어 걷기 불편했습니다.","observed_on":"11월 16일","request":"보수를 요청합니다."}},
+  {"id":"missing_location","title":"보도 정비 요청","problem":"11월 16일 보도블록이 들떠 있어 걷기 불편했습니다. 보수를 요청합니다.","question":"location","kind":"complaint","quotes":{"situation":"보도블록이 들떠 있어 걷기 불편했습니다.","observed_on":"11월 16일","request":"보수를 요청합니다."}},
+  {"id":"missing_time","title":"보도 정비 요청","problem":"수지구청 정문 앞 보도블록이 들떠 있어 걷기 불편했습니다. 보수를 요청합니다.","question":"observed_on","kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 있어 걷기 불편했습니다.","request":"보수를 요청합니다."}},
+  {"id":"location_only","title":"장소 확인","problem":"수지구청 정문 앞입니다.","question":"situation","kind":"complaint","quotes":{"location":"수지구청 정문 앞"}},
+  {"id":"location_time_only","title":"현장 기록","problem":"11월 16일 수지구청 정문 앞에 다녀왔습니다.","question":"situation","kind":"complaint","quotes":{"location":"수지구청 정문 앞","observed_on":"11월 16일"}},
+  {"id":"problem_in_title","title":"보도블록이 들떠 걷기 불편함","problem":"11월 16일 수지구청 정문 앞에서 확인했습니다. 보수를 요청합니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 걷기 불편함","observed_on":"11월 16일","request":"보수를 요청합니다."}},
+  {"id":"location_in_title","title":"수지구청 정문 앞 보도 정비","problem":"11월 16일 보도블록이 들떠 있어 걷기 불편했습니다. 보수를 요청합니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 있어 걷기 불편했습니다.","observed_on":"11월 16일","request":"보수를 요청합니다."}},
+  {"id":"time_in_title","title":"11월 16일 보도블록 파손 확인","problem":"수지구청 정문 앞 보도블록이 들떠 있어 걷기 불편했습니다. 보수를 요청합니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 있어 걷기 불편했습니다.","observed_on":"11월 16일","request":"보수를 요청합니다."}},
+  {"id":"unknown_location","title":"길이 불편합니다","problem":"11월 16일 길에 쓰레기가 쌓여 통행이 불편했습니다. 정확한 장소는 기억나지 않습니다.","question":"location","kind":"complaint","quotes":{"situation":"길에 쓰레기가 쌓여 통행이 불편했습니다.","observed_on":"11월 16일"}},
+  {"id":"unknown_time","title":"길이 불편합니다","problem":"수지구청 정문 앞 보도블록이 들떠 걷기 불편했습니다. 확인한 시기는 기억나지 않습니다.","question":"observed_on","kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 걷기 불편했습니다."}},
+  {"id":"complaint_no_request","title":"길이 불편합니다","problem":"11월 16일 수지구청 정문 앞 보도블록이 들떠 걷기 불편했습니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 걷기 불편했습니다.","observed_on":"11월 16일"}},
+  {"id":"policy_complete","title":"행정 절차 개선 제안","problem":"서류를 여러 창구에 중복 제출해야 해 불편합니다. 한 번만 제출하는 통합 접수 제도 도입을 제안합니다. 비용 절감 여부는 모르겠습니다.","question":null,"kind":"proposal","quotes":{"situation":"서류를 여러 창구에 중복 제출해야 해 불편합니다.","request":"한 번만 제출하는 통합 접수 제도 도입을 제안합니다."}},
+  {"id":"policy_no_request","title":"행정 절차 개선 제안","problem":"서류를 여러 창구에 중복 제출해야 해 불편합니다. 구체적인 개선 방법은 아직 정하지 못했습니다.","question":"request","kind":"proposal","quotes":{"situation":"서류를 여러 창구에 중복 제출해야 해 불편합니다."}},
+  {"id":"uncertainty_preserved","title":"보도 정비 요청","problem":"11월 16일 수지구청 정문 앞 보도블록이 들떠 걷기 불편했습니다. 사고가 났는지는 모릅니다. 현장 확인을 요청합니다.","question":null,"kind":"complaint","quotes":{"location":"수지구청 정문 앞","situation":"보도블록이 들떠 걷기 불편했습니다.","observed_on":"11월 16일","request":"현장 확인을 요청합니다."}}
+]

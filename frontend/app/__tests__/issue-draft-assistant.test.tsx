@@ -73,7 +73,7 @@ it("현재 질문만 건너뛰고 다음 질문을 보여 주며 생략한 내�
   render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
   fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "확인하지 않은 내용" } });
-  fireEvent.click(screen.getByRole("button", { name: "이 질문 건너뛰기" }));
+  fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
   expect(await screen.findByLabelText("언제 확인했나요?")).toHaveValue("");
   expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ skipped_fields: ["request"], answers: [] });
   expect(JSON.parse(request.mock.calls[1][1]!.body as string)).not.toHaveProperty("draft_now");
