@@ -1,0 +1,50 @@
+{
+  "code_commit": "02ba98945e2eec1a69ec8196f7014170560c6076",
+  "issue": 201,
+  "local_tests": {
+    "postgresql": 597,
+    "sqlite": 10,
+    "jest": 423,
+    "browser": 20,
+    "total": 1050
+  },
+  "checks": {
+    "lint": "pass, 0 warnings",
+    "types": "3 configurations passed",
+    "build": "pass",
+    "migration": "x124 → z126, repeat; schema differences 0; old paid amount, balance, report, attachment preserved; resident origin reclassified"
+  },
+  "initial_failures": [
+    "16 backend failures: required expected_minutes missing in old fixtures; aggregate SELECT count grew. Updated fixtures and put aggregate in original SELECT; query bounds tests now pass.",
+    "6 Jest failures: changed labels/placeholders; expectations updated.",
+    "SQLite initial collection failed because PYTHONPATH was absent. Used same backend path as CI and passed 10 tests."
+  ],
+  "review": {
+    "guide": "https://raw.githubusercontent.com/dietrichgebert/ponytail/main/skills/ponytail-review/SKILL.md",
+    "commit": "02ba98945e2eec1a69ec8196f7014170560c6076",
+    "method": "Manual review of diff, callers, tests, migration and deployment; not an external analyzer",
+    "resolved": [
+      "Keep unpaid historical awards unknown instead of partial totals",
+      "Keep list/detail SELECT counts bounded",
+      "Block approval of historical reports missing time and guide rejection for supplementation",
+      "Server determines official/resident origin; remove promotion endpoint and component",
+      "Same user row lock for overlapping payouts, same transaction for award/status/balance",
+      "Recruitment closure leaves activity and report deadline unchanged",
+      "Preserve teammate Astryx buttons; delete obsolete promotion styles"
+    ],
+    "remaining": [
+      "Rollback to old reward code also requires deliberate pre-release policy/database recovery; automatic container rollback does not downgrade DB",
+      "No automated proof of actual public benefit or truthful reported hours; reviewer verifies evidence"
+    ]
+  },
+  "deployment": {
+    "state": "pending"
+  },
+  "data_changes": "Only activity reward_policy and activity_type migrated; existing balances, approved award amounts, report content and photos preserved",
+  "limits": [
+    "No production resident writes or real external OAuth/Gemini tests",
+    "Browser synthetic APIs; desktop/mobile viewport emulation, not physical devices",
+    "Windows fcntl operations suite not run; Linux CI pending",
+    "Historical presentation-video suite not rerun"
+  ]
+}
