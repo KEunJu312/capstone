@@ -29,16 +29,17 @@ def get_members(response: Response, db: Session = Depends(get_db), current_user:
     response.headers["Cache-Control"] = "no-store"
     query = db.query(User)
     if term := search.strip():
-        query = query.filter(or_(User.nickname.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True)))
+        query = query.filter(or_(User.nickname.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True),
+                                 User.social_email.icontains(term, autoescape=True)))
     total = query.count()
     rows = query.options(joinedload(User.region)).order_by(User.id.desc()).offset((page - 1) * limit).limit(limit).all()
     from app.security import residence_valid
     return {"total": total, "page": page, "items": [{
-        "id": user.id, "nickname": user.nickname, "email": user.email,
+        "id": user.id, "nickname": user.nickname, "email": user.display_email, "email_from_social": user.email_from_social,
         "profile_image_url": user.profile_image_url, "phone_number": user.phone_number,
         "country": user.country, "region_name": user.region.name if user.region else None,
         "login_provider": user.login_provider, "role": role_of(user), "created_at": user.created_at,
-        "total_point": user.total_point, "email_verified": bool(user.email_verified_at),
+        "total_point": user.total_point, "email_verified": bool(user.email_verified_at) and not user.email_from_social,
         "phone_verified": bool(user.phone_verified_at), "residence_valid": residence_valid(user),
     } for user in rows]}
 
@@ -48,14 +49,15 @@ def get_my_info(current_user: User = Depends(get_current_user)):
     from app.security import residence_valid
     return {
         "id": current_user.id,
-        "email": current_user.email,
+        "email": current_user.display_email,
+        "email_from_social": current_user.email_from_social,
         "nickname": current_user.nickname, # 🌟 드디어 닉네임 추가!
         "profile_image_url": current_user.profile_image_url,
         "nickname_updated_at": current_user.nickname_updated_at,
         "phone_number": current_user.phone_number,
         "country": current_user.country,
         "phone_verified_at": current_user.phone_verified_at,
-        "email_verified_at": current_user.email_verified_at,
+        "email_verified_at": None if current_user.email_from_social else current_user.email_verified_at,
         "login_provider": current_user.login_provider,
         "has_password": bool(current_user.password),
         "region_id": current_user.region_id,
@@ -128,7 +130,7 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
             "cert_id": c.id, 
             "volunteer_id": vol.id if vol else 0, 
             "volunteer_title": vol.title if vol else "삭제된 활동입니다.",
-            "user_email": user.email if user else None,
+            "user_email": user.display_email if user else None,
             "user_nickname": user.nickname if user and user.nickname else "동네 이웃",
             "content": c.content, 
             "image_url": c.image_url, 

@@ -79,6 +79,8 @@ class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=True)
+    # Provider addresses identify a contact, never an account to merge or recover.
+    social_email = Column(String(254), nullable=True)
     password = Column(String, nullable=True)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -117,6 +119,14 @@ class User(Base):
 
     region = relationship("Region", back_populates="users")
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
+
+    @property
+    def email_from_social(self):
+        return self.login_provider in ("KAKAO", "NAVER") and bool(self.social_email)
+
+    @property
+    def display_email(self):
+        return self.social_email if self.email_from_social else self.email
     
 class Region(Base):
     __tablename__ = "regions"

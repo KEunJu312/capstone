@@ -5,6 +5,18 @@ import { configureNavigation, renderWithToast } from "../testUtils";
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
+it.each(["KAKAO", "NAVER"])("%s에서 제공한 이메일은 별도 이메일 인증을 요구하지 않는다", async provider => {
+  renderWithToast(<AccountSettings info={{ email: "social@example.test", email_from_social: true, login_provider: provider }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
+  expect(await screen.findByText("소셜 계정에서 제공한 이메일")).toBeInTheDocument();
+  expect(screen.getByText("social@example.test")).toBeInTheDocument();
+  expect(screen.queryByRole("group", { name: "이메일 인증" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "소셜 이메일 연결하기" })).not.toBeInTheDocument();
+});
+it.each(["KAKAO", "NAVER"])("%s 이메일이 없으면 해당 제공자의 추가 동의로 안내한다", async provider => {
+  renderWithToast(<AccountSettings info={{ email: null, login_provider: provider }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
+  expect(await screen.findByRole("link", { name: "소셜 이메일 연결하기" })).toHaveAttribute("href", `${process.env.NEXT_PUBLIC_API_URL}/auth/${provider.toLowerCase()}/login?email_consent=true`);
+  expect(screen.getByText("소셜 계정의 이메일 제공 동의를 확인해 주세요.")).toBeInTheDocument();
+});
 it("저장된 본인인증 상태는 계정 관리에서 완료로 표시한다", async () => {
   renderWithToast(<AccountSettings info={{ email: "resident@example.test", phone_verified_at: "2026-11-02T00:00:00Z", phone_number: "01000000000" }} onUpdate={jest.fn()} onLogout={jest.fn()} />);
   expect(await screen.findByText("본인인증 완료")).toBeInTheDocument();

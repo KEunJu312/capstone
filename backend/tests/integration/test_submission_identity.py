@@ -12,6 +12,8 @@ def headers(user):
 def test_submission_lists_keep_nickname_and_email_separate(client, db_session, user_factory, provider, has_email):
     user = user_factory(email="submitter@example.test" if has_email else None, nickname="제출한 주민")
     user.login_provider = provider
+    if provider != "LOCAL" and has_email:
+        user.social_email = "provider@example.test"
     admin = user_factory(email="reviewer@example.test", is_admin=True)
     mission = models.DailyMission(title="테스트", description="테스트", mission_date="2026-11-13")
     activity = models.Volunteer(title="테스트", content="테스트", location="용인시", capacity=2,
@@ -24,7 +26,7 @@ def test_submission_lists_keep_nickname_and_email_separate(client, db_session, u
         result = client.get(path, headers=headers(admin))
         assert result.status_code == 200
         assert result.json()[0]["user_nickname"] == "제출한 주민"
-        assert result.json()[0]["user_email"] == user.email
+        assert result.json()[0]["user_email"] == ("provider@example.test" if provider != "LOCAL" and has_email else user.email)
         assert client.get(path, headers=headers(user)).status_code == 403
 
 

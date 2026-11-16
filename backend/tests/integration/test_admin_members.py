@@ -26,7 +26,7 @@ def test_member_directory_search_pagination_and_safe_fields(client, db_session, 
     assert data["items"][0]["phone_number"] == "+821012345678"
     assert data["items"][1]["email"] is None
     assert data["items"][1]["nickname"] == "목록점검1"
-    expected = {"id", "nickname", "email", "profile_image_url", "phone_number", "country", "region_name", "login_provider", "role", "created_at", "total_point", "email_verified", "phone_verified", "residence_valid"}
+    expected = {"id", "nickname", "email", "email_from_social", "profile_image_url", "phone_number", "country", "region_name", "login_provider", "role", "created_at", "total_point", "email_verified", "phone_verified", "residence_valid"}
     assert set(data["items"][0]) == expected
     second = client.get("/users/admin/members?search=목록점검&limit=2&page=2", headers=headers(admin)).json()
     assert [x["id"] for x in second["items"]] == [residents[0].id]
@@ -40,3 +40,17 @@ def test_member_directory_search_pagination_and_safe_fields(client, db_session, 
 def test_member_directory_validates_query(client, user_factory, params):
     admin = user_factory(is_admin=True)
     assert client.get("/users/admin/members", params=params, headers=headers(admin)).status_code == 422
+
+
+def test_admin_search_uses_actual_social_email_without_exposing_it_publicly(client, db_session, user_factory):
+    admin = user_factory(is_admin=True)
+    social = user_factory(email=None, nickname="소셜 주민")
+    social.login_provider = "NAVER"; social.social_email = "provider@example.test"
+    db_session.commit()
+    result = client.get('/users/admin/members?search=PROVIDER@EXAMPLE.TEST', headers=headers(admin)).json()
+    assert result['total'] == 1
+    member = result['items'][0]
+    assert member['id'] == social.id and member['email'] == 'provider@example.test'
+    assert member['email_from_social'] and not member['email_verified']
+    assert client.get('/users/admin/members?search=provider@example.test', headers=headers(social)).status_code == 403
+    assert client.get('/users/admin/members?search=provider@example.test').status_code == 401

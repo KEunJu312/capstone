@@ -156,14 +156,16 @@ def cookie(response, name, value, seconds):
         secure=urlsplit(FRONTEND_URL).scheme == 'https', samesite='lax', path='/auth')
 
 
-def start_oauth(provider, db, intent='login'):
+def start_oauth(provider, db, intent='login', email_consent=False):
     client_id, _, redirect_uri = config(provider)
     browser = secrets.token_urlsafe(32)
     state = issue_grant(db, 'state', browser, {'provider':provider, 'intent':intent})
     db.commit()
     host = 'https://kauth.kakao.com/oauth/authorize' if provider == 'kakao' else 'https://nid.naver.com/oauth2.0/authorize'
-    response = RedirectResponse(host+'?'+urlencode({'client_id':client_id,
-        'redirect_uri':redirect_uri, 'response_type':'code', 'state':state}))
+    params = {'client_id':client_id, 'redirect_uri':redirect_uri, 'response_type':'code', 'state':state}
+    if email_consent:
+        params.update({'scope':'account_email'} if provider == 'kakao' else {'auth_type':'reprompt'})
+    response = RedirectResponse(host+'?'+urlencode(params))
     cookie(response, BROWSER_COOKIE, browser, 600)
     response.headers['Cache-Control'] = 'no-store'
     response.headers['Referrer-Policy'] = 'no-referrer'
@@ -171,13 +173,13 @@ def start_oauth(provider, db, intent='login'):
 
 
 @router.get('/kakao/login')
-def kakao_login(intent: Literal['login', 'signup'] = 'login', db: Session = Depends(get_db)):
-    return start_oauth('kakao', db, intent)
+def kakao_login(intent: Literal['login', 'signup'] = 'login', email_consent: bool = False, db: Session = Depends(get_db)):
+    return start_oauth('kakao', db, intent, email_consent)
 
 
 @router.get('/naver/login')
-def naver_login(intent: Literal['login', 'signup'] = 'login', db: Session = Depends(get_db)):
-    return start_oauth('naver', db, intent)
+def naver_login(intent: Literal['login', 'signup'] = 'login', email_consent: bool = False, db: Session = Depends(get_db)):
+    return start_oauth('naver', db, intent, email_consent)
 
 
 def provider_identity(provider, code, state):
@@ -211,8 +213,17 @@ def provider_identity(provider, code, state):
         social_id = str(social_id)
         if len(social_id) > 255:
             raise ValueError('Invalid provider identity')
-        nickname = (body.get('properties') or {}).get('nickname') if kakao else body.get('nickname')
-        return social_id, nickname if isinstance(nickname,str) else '동네이웃'
+        account = (body.get('kakao_account') or {}) if kakao else body
+        nickname = ((account.get('profile') or {}).get('nickname') or (body.get('properties') or {}).get('nickname')) if kakao else body.get('nickname')
+        email = account.get('email')
+        if kakao and (account.get('is_email_valid') is not True or account.get('is_email_verified') is not True
+                      or account.get('email_needs_agreement') is True):
+            email = None
+        try:
+            email = ResetRequest(email=email).email if isinstance(email, str) else None
+        except ValueError:
+            email = None
+        return social_id, nickname if isinstance(nickname,str) else '동네이웃', email
     except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(502, '소셜 인증 제공자의 응답을 확인할 수 없습니다. 다시 로그인해 주세요.')
 
@@ -221,15 +232,17 @@ def finish_oauth(provider, request, code, state, db):
     browser = request.cookies.get(BROWSER_COOKIE)
     flow = consume_grant(db, state, 'state', browser, expected={'provider': provider})
     db.commit()
-    social_id, nickname = provider_identity(provider, code, state)
+    social_id, nickname, email = provider_identity(provider, code, state)
     user = db.query(User).filter_by(login_provider=provider.upper(), social_id=social_id).first()
     if user:
+        # Refresh only the provider contact; never replace local credentials or link by email.
+        user.social_email = email
         intent = flow.get('intent', 'login')
         ticket = issue_grant(db, 'login', browser, {'user_id': user.id, 'session_version': user.session_version, 'intent':intent})
         destination = ('/signup#' + urlencode({'existing':ticket}) if intent == 'signup'
             else '/login#' + urlencode({'code': ticket}))
     else:
-        ticket = issue_grant(db, 'signup', browser, {'provider': provider.upper(), 'social_id': social_id, 'nickname': nickname[:15]})
+        ticket = issue_grant(db, 'signup', browser, {'provider': provider.upper(), 'social_id': social_id, 'nickname': nickname[:15], 'email':email})
         destination = '/signup?' + urlencode({'ticket': ticket})
     db.commit()
     response = RedirectResponse(FRONTEND_URL + destination)
@@ -319,7 +332,7 @@ def social_signup(user_in: SocialUserCreate, request: Request, response: Respons
     ensure_rejoin_allowed(db, provider=proof['provider'], social_id=proof['social_id'])
     identity = verified_signup_identity(db, user_in.identity_ticket, user_in.ticket)
     db.delete(grant)
-    user = save_signup(db, User(login_provider=proof['provider'], social_id=proof['social_id'],
+    user = save_signup(db, User(login_provider=proof['provider'], social_id=proof['social_id'], social_email=proof.get('email'),
         region_id=user_in.region_id, nickname=user_in.nickname.strip(), consented_at=datetime.utcnow(), consent_version=POLICY_VERSION, **identity))
     response.delete_cookie(BROWSER_COOKIE, path='/auth')
     response.delete_cookie(SIGNUP_COOKIE, path='/auth')

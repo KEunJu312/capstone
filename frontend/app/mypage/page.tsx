@@ -27,6 +27,7 @@ const uploadUrl = (path?: string | null) => !path ? "" : /^https?:\/\//.test(pat
 interface MyInfo { 
   id: number; 
   email: string | null; 
+  email_from_social?: boolean;
   nickname: string | null; 
   profile_image_url?: string | null;
   total_point: number; 

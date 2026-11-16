@@ -35,7 +35,7 @@ def begin(client, monkeypatch, provider):
     return state
 
 
-def mock_provider(monkeypatch, provider, identity='12345'):
+def mock_provider(monkeypatch, provider, identity='12345', email='Social@Example.Test', **email_flags):
     def post(url, **kwargs):
         assert kwargs['timeout']==(3,10)
         assert kwargs['data']['client_secret']=='test-provider-secret'
@@ -44,8 +44,9 @@ def mock_provider(monkeypatch, provider, identity='12345'):
     def get(url, **kwargs):
         assert kwargs['timeout']==(3,10)
         assert kwargs['headers']['Authorization']=='Bearer provider-only-token'
-        return ProviderResponse({'id':identity,'properties':{'nickname':'소셜주민'}} if provider=='kakao'
-            else {'resultcode':'00','response':{'id':identity,'nickname':'소셜주민'}})
+        return ProviderResponse({'id':identity,'properties':{'nickname':'소셜주민'},
+            'kakao_account': {'email':email,'is_email_valid':True,'is_email_verified':True, **email_flags}} if provider=='kakao'
+            else {'resultcode':'00','response':{'id':identity,'nickname':'소셜주민','email':email}})
     monkeypatch.setattr(requests,'post',post)
     monkeypatch.setattr(requests,'get',get)
 
@@ -72,6 +73,7 @@ def test_social_signup_requires_verified_browser_proof(client, db_session, regio
     assert created.status_code==200 and created.json()['access_token']
     saved=db_session.query(models.User).filter_by(login_provider=provider.upper(),social_id='12345').one()
     assert saved.is_admin is False and saved.password is None
+    assert saved.social_email == 'social@example.test'
     assert client.post('/auth/social/signup',json=payload).status_code==401
 
 
@@ -88,6 +90,10 @@ def test_existing_social_login_exchanges_browser_bound_code_once(client, db_sess
     code=parse_qs(url.fragment)['code'][0]
     exchange=client.post('/auth/social/exchange',json={'code':code})
     assert exchange.status_code==200 and 'access_token' in exchange.json()
+    db_session.refresh(user)
+    assert user.social_email == 'social@example.test'
+    me = client.get('/users/me', headers={'Authorization':'Bearer '+exchange.json()['access_token']}).json()
+    assert me['email'] == 'social@example.test' and me['email_from_social'] is True
     assert exchange.headers['cache-control']=='no-store'
     assert client.post('/auth/social/exchange',json={'code':code}).status_code==401
     assert_oauth_failure(client.get(f'/auth/{provider}/callback',params={'code':'provider-code','state':state},follow_redirects=False))
@@ -272,4 +278,53 @@ def test_social_deletion_always_records_thirty_day_cooldown(client, db_session, 
     result=client.post('/auth/social/signup',json={'ticket':ticket,'region_id':region.id,'nickname':'새소셜주민',
         'terms_accepted':True,'privacy_accepted':True,'policy_version':'2026-10-27'})
     assert result.status_code==403 and '30' in result.text
+
+
+@pytest.mark.parametrize('provider', ['kakao', 'naver'])
+def test_provider_email_collision_never_links_accounts_and_refreshes_contact(client, db_session, user_factory, monkeypatch, provider):
+    local = user_factory(email='shared@example.test')
+    social = user_factory(email='manual@example.test')
+    social.login_provider = provider.upper(); social.social_id = '12345'; social.password = None
+    db_session.commit()
+    for email in ['shared@example.test', 'updated@example.test', None]:
+        state = begin(client, monkeypatch, provider)
+        mock_provider(monkeypatch, provider, email=email)
+        callback = client.get(f'/auth/{provider}/callback', params={'code':'x','state':state}, follow_redirects=False)
+        code = parse_qs(urlsplit(callback.headers['location']).fragment)['code'][0]
+        token = client.post('/auth/social/exchange', json={'code':code}).json()['access_token']
+        me = client.get('/users/me', headers={'Authorization':'Bearer '+token}).json()
+        assert me['id'] == social.id and me['email'] == (email or 'manual@example.test')
+        assert me['email_from_social'] is bool(email)
+        db_session.refresh(social); db_session.refresh(local)
+        assert social.email == 'manual@example.test' and local.email == 'shared@example.test'
+        assert social.social_email == email and local.social_email is None
+
+
+@pytest.mark.parametrize('provider', ['kakao', 'naver'])
+@pytest.mark.parametrize('email', [None, '', 'not-an-email', ['x@example.test'], 'x'*255+'@example.test'])
+def test_unavailable_provider_email_does_not_invent_an_address_or_block_login(monkeypatch, provider, email):
+    configure(monkeypatch, provider); mock_provider(monkeypatch, provider, email=email)
+    from app.routers.auth import provider_identity
+    assert provider_identity(provider, 'code', 'state')[2] is None
+
+
+@pytest.mark.parametrize('flags', [{'is_email_verified':False}, {'is_email_valid':False}, {'email_needs_agreement':True}, {'is_email_verified':None}])
+def test_kakao_email_requires_current_valid_verified_consent(monkeypatch, flags):
+    configure(monkeypatch, 'kakao'); mock_provider(monkeypatch, 'kakao', **flags)
+    from app.routers.auth import provider_identity
+    assert provider_identity('kakao', 'code', 'state')[2] is None
+
+
+@pytest.mark.parametrize('provider,param,value', [('kakao','scope','account_email'), ('naver','auth_type','reprompt')])
+def test_email_reconsent_is_opt_in_and_keeps_browser_bound_state(client, monkeypatch, provider, param, value):
+    configure(monkeypatch, provider)
+    default = client.get(f'/auth/{provider}/login', follow_redirects=False)
+    assert param not in parse_qs(urlsplit(default.headers['location']).query)
+    response = client.get(f'/auth/{provider}/login?email_consent=true', follow_redirects=False)
+    query = parse_qs(urlsplit(response.headers['location']).query)
+    assert query[param] == [value] and query['state']
+    assert 'httponly' in response.headers['set-cookie'].lower()
+    mock_provider(monkeypatch, provider)
+    client.cookies.clear()
+    assert_oauth_failure(client.get(f'/auth/{provider}/callback', params={'code':'x','state':query['state'][0]}, follow_redirects=False))
 

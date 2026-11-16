@@ -10,12 +10,13 @@ import { useToast } from "./ToastContext";
 import IdentityVerification from "./IdentityVerification";
 import ResidenceVerification, { type ResidenceInfo } from "./ResidenceVerification";
 
-type Info = ResidenceInfo & { is_admin?: boolean; email: string | null; phone_number?: string | null; country?: string; phone_verified_at?: string | null; email_verified_at?: string | null; created_at?: string; login_provider?: string; has_password?: boolean };
+type Info = ResidenceInfo & { is_admin?: boolean; email: string | null; email_from_social?: boolean; phone_number?: string | null; country?: string; phone_verified_at?: string | null; email_verified_at?: string | null; created_at?: string; login_provider?: string; has_password?: boolean };
 type Options = { email_enabled: boolean; phone_enabled: boolean; phone_message: string };
 
 export default function AccountSettings({ info, onUpdate, onLogout }: { info: Info; onUpdate: () => void; onLogout: () => void }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const socialProvider = info.login_provider === "KAKAO" ? "kakao" : info.login_provider === "NAVER" ? "naver" : null;
   const [options, setOptions] = useState<Options | null>(null);
   const [challenge, setChallenge] = useState("");
   const [code, setCode] = useState("");
@@ -40,7 +41,7 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
     <section className="ui-panel account-form">
       <h2>계정 정보</h2>
       <dl className="account-info-list">
-        <div><dt>이메일</dt><dd>{info.email || "이메일 미등록"}<small>{info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : "아래에서 이메일을 등록할 수 있습니다."}</small></dd></div>
+        <div><dt>이메일</dt><dd>{info.email || "이메일 미등록"}<small>{info.email_from_social ? "소셜 계정에서 제공한 이메일" : info.is_admin ? "관리자 인증 면제" : info.email ? info.email_verified_at ? "인증 완료" : "미인증" : socialProvider ? "소셜 계정의 이메일 제공 동의를 확인해 주세요." : "아래에서 이메일을 등록할 수 있습니다."}</small></dd></div>
         <div><dt>가입일</dt><dd>{info.created_at ? new Date(info.created_at).toLocaleDateString("ko-KR") : "확인할 수 없음"}</dd></div>
         <div><dt>로그인 방식</dt><dd>{info.login_provider === "KAKAO" ? "카카오" : info.login_provider === "NAVER" ? "네이버" : "이메일"}</dd></div>
         <div><dt>본인인증</dt><dd>{info.is_admin ? "관리자 인증 면제" : info.phone_verified_at ? "본인인증 완료" : "미인증"}</dd></div>
@@ -54,7 +55,11 @@ export default function AccountSettings({ info, onUpdate, onLogout }: { info: In
         {options?.phone_enabled && <p className="ui-description">{options.phone_message}</p>}
         {!options?.phone_enabled && <p className="ui-description">휴대폰 본인확인 서비스 준비 중입니다. 소셜 로그인만으로 본인확인 완료 처리하지 않습니다.</p>}
       </div>}
-      {!info.is_admin && <div className="account-separator" role="group" aria-label="이메일 인증">
+      {socialProvider && !info.email_from_social && <div className="account-separator">
+        <p className="ui-description mb-3">활동 인증의 제출자 확인에 소셜 계정 이메일을 사용합니다. 같은 소셜 계정으로 다시 로그인하고 이메일 제공에 동의해 주세요.</p>
+        <a className="ui-button ui-button-secondary" href={`${process.env.NEXT_PUBLIC_API_URL}/auth/${socialProvider}/login?email_consent=true`}>소셜 이메일 연결하기</a>
+      </div>}
+      {!info.is_admin && !info.email_from_social && <div className="account-separator" role="group" aria-label="이메일 인증">
         <h3>이메일 인증</h3>
         {!info.email && <label>등록할 이메일<input type="email" autoComplete="email" maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); setChallenge(""); setCode(""); }} placeholder="name@example.com" /></label>}
         <ActionButton type="button" isDisabled={busy || (!info.email && !email.trim()) || !!info.email_verified_at} className="ui-button ui-button-secondary" onClick={() => void perform(async () => {

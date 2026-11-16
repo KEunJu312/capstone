@@ -167,7 +167,7 @@ class AccountSupportFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_oauth_state_new_signup_and_existing_login_use_single_use_tickets(self):
         from urllib.parse import parse_qs
-        with patch.dict(os.environ, {"KAKAO_CLIENT_ID": "test-client"}), patch("app.routers.auth.provider_identity", return_value=("isolated-social-id", "소셜이웃")) as provider:
+        with patch.dict(os.environ, {"KAKAO_CLIENT_ID": "test-client"}), patch("app.routers.auth.provider_identity", return_value=("isolated-social-id", "소셜이웃", "social@example.test")) as provider:
             self.assertEqual((await self.call("POST", "/auth/social/signup", payload={"login_provider": "KAKAO", "social_id": "forged", "region_id": 1, "nickname": "사칭"}))[0], 422)
             await self.call("GET", "/auth/kakao/login")
             state = parse_qs(urlsplit(self.response_headers[b"location"].decode()).query)["state"][0]
