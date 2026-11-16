@@ -1,0 +1,56 @@
+{
+  "implementation_commit": "d5c08a41491c6f337e19dfb655ae702ac1df4339",
+  "checked_at": "2026-11-16",
+  "deployment": "pending",
+  "counts": {
+    "postgresql": 760,
+    "jest": 439,
+    "chromium": 27,
+    "sqlite": 10,
+    "total": 1236
+  },
+  "checks": [
+    "eslint zero warnings",
+    "TypeScript main/build/jest passed",
+    "webpack production build passed"
+  ],
+  "scope": [
+    "25 public/admin pages at 390/1366px with synthetic API; no resident data",
+    "320/390/768/1440 board actions, original guide text and footer alignment",
+    "VisualViewport heights 260/300/340/844 and offsets 0/72; widths 320/390/844, not physical keyboards",
+    "comments and replies, certification rejection/approval conflict, proposal restart, shared feedback and profile fallback",
+    "59 input tests: SQL/command-shaped strings remain bound data; NUL/control/surrogate validation, JSON/query/form/file boundary"
+  ],
+  "early_failures": [
+    "NUL: seven paths/fields returned500; search>100: two paths returned200. Fixed.",
+    "Two initial SQL tests missed LIKE escaping; raw multipart test needed to bypass client filename escaping. Corrected test setup.",
+    "SQLite initially lacked PYTHONPATH; corrected and10passed. Windows fcntl unavailable: Linux operations tests deferred to CI.",
+    "Exporter rejected backend-final because its start preceded capture; reran unchanged committed code to produce backend-recorded."
+  ],
+  "review": {
+    "guideline": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "d5c08a41491c6f337e19dfb655ae702ac1df4339",
+    "method": "Manual review of diff, callers, request parsing, SQL sinks, UI effects and tests. No external analyzer.",
+    "resolved": [
+      "close parsed multipart files after requests, including validation failures",
+      "mobile footer padding16/home desktop1120 alignment",
+      "landscape keyboard keeps full composer visible"
+    ],
+    "remaining_required": []
+  },
+  "limits": [
+    "no physical mobile keyboard",
+    "no long-duration load",
+    "no live external OAuth"
+  ],
+  "references": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    "https://developer.chrome.com/blog/viewport-resize-behavior",
+    "https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport"
+  ],
+  "asset": {
+    "path": "frontend/public/icons/moyeoyong/profile-borderless.png",
+    "tool": "built-in image_gen; existing sharp optimized128x128",
+    "prompt": "Remove the rounded square frame, blue border and pale square background. Preserve blue person, two yellow hearts, proportions and colors. Transparent background."
+  }
+}
