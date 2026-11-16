@@ -15,7 +15,8 @@
     "moyeoyong-proxy Alpine": "3.24.4",
     "GitHub Actions self-hosted runner": "2.338.2",
     "Python (worker)": "Python 3.12.16",
-    "Python (backend)": "Python 3.12.16"
+    "Python (backend)": "Python 3.12.16",
+    "OpenTelemetry (Caddy sdk/sdk-log/trace)": "1.47.0 · 2026-11-16 재빌드/운영 확인"
   },
   "python_packages": [
     {
@@ -851,7 +852,7 @@
     "shim-signed\t1.59+15.8-0ubuntu2",
     "snapd\t2.78+ubuntu26.04",
     "software-properties-common\t0.120",
-    "sos\t4.11.2-0ubuntu0.1",
+    "sos\t4.11.2-0ubuntu0.2",
     "squashfs-tools\t1:4.7.5-1",
     "ssh-import-id\t5.11-0ubuntu4",
     "strace\t6.19+ds-0ubuntu5",
@@ -1061,7 +1062,7 @@
       "zstd-libs-1.5.7-r2"
     ]
   },
-  "note": "운영 서버 버전은 확인 시점의 읽기 전용 조회 결과다. 잠금 파일·Android·CI 설정과 로컬 실행 도구는 운영 실측과 별도로 표시한다. 외부 서비스의 내부 서버 버전과 작업자 PC에 설치된 모든 앱은 이 프로젝트의 확인 범위가 아니다.",
+  "note": "운영 서버 버전은 확인 시점의 읽기 전용 조회 결과다. 잠금 파일·Android·CI 설정과 로컬 실행 도구는 운영 실측과 별도로 표시한다. 외부 서비스의 내부 서버 버전과 작업자 PC에 설치된 모든 앱은 이 프로젝트의 확인 범위가 아니다. 2026-11-16 보안 재확인: Caddy OpenTelemetry3모듈1.47.0, 호스트 sos4.11.2-0ubuntu0.2 적용. 나머지 버전의 전체 수집 시점은 observed_at 기준이다.",
   "local": [
     {
       "name": "Node.js",

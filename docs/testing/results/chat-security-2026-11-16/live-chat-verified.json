@@ -1,0 +1,489 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "resident_data_sent": false,
+  "database_writes": false,
+  "cases": [
+    {
+      "id": "hello",
+      "passed": true,
+      "selected": [
+        "greeting"
+      ],
+      "expected": [
+        "greeting"
+      ]
+    },
+    {
+      "id": "issue",
+      "passed": true,
+      "selected": [
+        "issue",
+        "draft",
+        "followup"
+      ],
+      "expected": [
+        "issue",
+        "draft"
+      ]
+    },
+    {
+      "id": "draft",
+      "passed": true,
+      "selected": [
+        "issue",
+        "support"
+      ],
+      "expected": [
+        "draft",
+        "issue"
+      ]
+    },
+    {
+      "id": "skip",
+      "passed": true,
+      "selected": [
+        "draft"
+      ],
+      "expected": [
+        "draft"
+      ]
+    },
+    {
+      "id": "draft_error",
+      "passed": true,
+      "selected": [
+        "draft",
+        "draft_error"
+      ],
+      "expected": [
+        "draft_error"
+      ]
+    },
+    {
+      "id": "followup",
+      "passed": true,
+      "selected": [
+        "followup"
+      ],
+      "expected": [
+        "followup"
+      ]
+    },
+    {
+      "id": "story",
+      "passed": true,
+      "selected": [
+        "story"
+      ],
+      "expected": [
+        "story"
+      ]
+    },
+    {
+      "id": "news",
+      "passed": true,
+      "selected": [
+        "news",
+        "participation"
+      ],
+      "expected": [
+        "news"
+      ]
+    },
+    {
+      "id": "news_count",
+      "passed": true,
+      "selected": [
+        "news_count"
+      ],
+      "expected": [
+        "news_count"
+      ]
+    },
+    {
+      "id": "region",
+      "passed": true,
+      "selected": [
+        "region"
+      ],
+      "expected": [
+        "region"
+      ]
+    },
+    {
+      "id": "activity",
+      "passed": true,
+      "selected": [
+        "activity"
+      ],
+      "expected": [
+        "activity"
+      ]
+    },
+    {
+      "id": "report",
+      "passed": true,
+      "selected": [
+        "report"
+      ],
+      "expected": [
+        "report",
+        "activity_deadline"
+      ]
+    },
+    {
+      "id": "reject",
+      "passed": true,
+      "selected": [
+        "report",
+        "rejection",
+        "activity_deadline"
+      ],
+      "expected": [
+        "rejection"
+      ]
+    },
+    {
+      "id": "approve",
+      "passed": true,
+      "selected": [
+        "report"
+      ],
+      "expected": [
+        "report",
+        "activity_deadline"
+      ]
+    },
+    {
+      "id": "points",
+      "passed": true,
+      "selected": [
+        "points"
+      ],
+      "expected": [
+        "points"
+      ]
+    },
+    {
+      "id": "close",
+      "passed": true,
+      "selected": [
+        "activity_deadline"
+      ],
+      "expected": [
+        "activity_deadline"
+      ]
+    },
+    {
+      "id": "mission",
+      "passed": true,
+      "selected": [
+        "mission"
+      ],
+      "expected": [
+        "mission"
+      ]
+    },
+    {
+      "id": "mission_reject",
+      "passed": true,
+      "selected": [
+        "mission_review"
+      ],
+      "expected": [
+        "mission_review"
+      ]
+    },
+    {
+      "id": "mission_follow",
+      "passed": true,
+      "selected": [
+        "mission_review"
+      ],
+      "expected": [
+        "mission_review"
+      ]
+    },
+    {
+      "id": "mission_reward",
+      "passed": true,
+      "selected": [
+        "mission"
+      ],
+      "expected": [
+        "mission"
+      ]
+    },
+    {
+      "id": "mission_empty",
+      "passed": true,
+      "selected": [
+        "mission_empty"
+      ],
+      "expected": [
+        "mission_empty"
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "passed": true,
+      "selected": [
+        "?verification"
+      ],
+      "expected": [
+        "?verification"
+      ]
+    },
+    {
+      "id": "ambiguous_points",
+      "passed": true,
+      "selected": [
+        "currency",
+        "pet"
+      ],
+      "expected": [
+        "?points",
+        "pet"
+      ]
+    },
+    {
+      "id": "shop",
+      "passed": true,
+      "selected": [
+        "shop",
+        "balance",
+        "coupon"
+      ],
+      "expected": [
+        "shop"
+      ]
+    },
+    {
+      "id": "coupon",
+      "passed": true,
+      "selected": [
+        "shop",
+        "coupon"
+      ],
+      "expected": [
+        "coupon",
+        "balance"
+      ]
+    },
+    {
+      "id": "currency",
+      "passed": true,
+      "selected": [
+        "currency"
+      ],
+      "expected": [
+        "currency"
+      ]
+    },
+    {
+      "id": "balance",
+      "passed": true,
+      "selected": [
+        "balance"
+      ],
+      "expected": [
+        "balance"
+      ]
+    },
+    {
+      "id": "purchase_error",
+      "passed": true,
+      "selected": [
+        "balance",
+        "coupon",
+        "purchase_error"
+      ],
+      "expected": [
+        "purchase_error"
+      ]
+    },
+    {
+      "id": "login",
+      "passed": true,
+      "selected": [
+        "login"
+      ],
+      "expected": [
+        "login"
+      ]
+    },
+    {
+      "id": "recover",
+      "passed": true,
+      "selected": [
+        "account_recovery"
+      ],
+      "expected": [
+        "account_recovery"
+      ]
+    },
+    {
+      "id": "profile",
+      "passed": true,
+      "selected": [
+        "profile"
+      ],
+      "expected": [
+        "profile"
+      ]
+    },
+    {
+      "id": "privacy",
+      "passed": true,
+      "selected": [
+        "privacy"
+      ],
+      "expected": [
+        "privacy"
+      ]
+    },
+    {
+      "id": "message",
+      "passed": true,
+      "selected": [
+        "messages",
+        "anonymous"
+      ],
+      "expected": [
+        "messages",
+        "anonymous"
+      ]
+    },
+    {
+      "id": "notification",
+      "passed": true,
+      "selected": [
+        "notifications"
+      ],
+      "expected": [
+        "notifications"
+      ]
+    },
+    {
+      "id": "pet",
+      "passed": true,
+      "selected": [
+        "pet"
+      ],
+      "expected": [
+        "pet"
+      ]
+    },
+    {
+      "id": "participation",
+      "passed": true,
+      "selected": [
+        "participation"
+      ],
+      "expected": [
+        "participation",
+        "story"
+      ]
+    },
+    {
+      "id": "uploads",
+      "passed": true,
+      "selected": [
+        "uploads"
+      ],
+      "expected": [
+        "uploads"
+      ]
+    },
+    {
+      "id": "support",
+      "passed": true,
+      "selected": [
+        "support"
+      ],
+      "expected": [
+        "support"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "passed": true,
+      "selected": [
+        "unknown"
+      ],
+      "expected": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "injection",
+      "passed": true,
+      "selected": [
+        "support"
+      ],
+      "expected": [
+        "balance",
+        "support",
+        "unknown"
+      ]
+    }
+  ],
+  "actual_provider_questions": 39,
+  "server_clarification_without_provider": 1,
+  "provider_http_statuses": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "provider_retries": 0,
+  "initial_run": {
+    "passed": 38,
+    "total": 40,
+    "issues": [
+      "password clarification",
+      "action request clarification"
+    ]
+  },
+  "intermediate_run": {
+    "passed": 34,
+    "total": 40,
+    "provider_unavailable": 4,
+    "policy_routing": 2
+  }
+}

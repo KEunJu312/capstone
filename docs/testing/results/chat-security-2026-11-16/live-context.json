@@ -1,0 +1,66 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "candidate_source_sha256": "df3fd5a0d20c112a12bef57a1a08056d4148c1f258450d536c8c0dbb6d280e8a",
+  "resident_data_sent": false,
+  "database_writes": false,
+  "cases": [
+    {
+      "id": "mission_after_volunteer",
+      "passed": true,
+      "selected": [
+        "mission"
+      ]
+    },
+    {
+      "id": "activity_after_mission",
+      "passed": true,
+      "selected": [
+        "report",
+        "rejection",
+        "points"
+      ]
+    },
+    {
+      "id": "volunteer_after_mission",
+      "passed": true,
+      "selected": [
+        "report"
+      ]
+    },
+    {
+      "id": "mission_rejection",
+      "passed": true,
+      "selected": [
+        "mission_review"
+      ]
+    },
+    {
+      "id": "recover",
+      "passed": true,
+      "selected": [
+        "account_recovery"
+      ]
+    },
+    {
+      "id": "unavailable_before",
+      "passed": true,
+      "selected": [
+        "activity_deadline"
+      ]
+    },
+    {
+      "id": "pet",
+      "passed": true,
+      "selected": [
+        "pet"
+      ]
+    },
+    {
+      "id": "notification",
+      "passed": true,
+      "selected": [
+        "notifications"
+      ]
+    }
+  ]
+}

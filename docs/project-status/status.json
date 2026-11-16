@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-16",
-  "reviewed_commit": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+  "reviewed_commit": "34d333dc0aa021c909a905d5706b86a192c9d7ad",
   "tasks": [
     {
       "id": "ACC-01",
@@ -395,8 +395,8 @@
       "test": "확인",
       "deploy": "운영 확인",
       "criterion": "npm·pip-audit·Trivy 검사와 보고서 보관; 수정 가능한 높은 위험도는 배포 차단",
-      "evidence": "docs/testing/results/final-polish-2026-11-13/security.json",
-      "next": "앱·DB 이미지0건. Caddy 미패치3건, 호스트 미패치HIGH8종, 개발 deepmerge LOW1종 추적."
+      "evidence": "docs/testing/results/chat-security-2026-11-16/security.json",
+      "next": "11/16 Caddy OpenTelemetry1.47.0과 sos4.11.2-0ubuntu0.2 운영 반영. Caddy 미패치3종·호스트 HIGH8종·Jest 개발 deepmerge LOW1종은 공식 수정판 대기."
     },
     {
       "id": "ACC-05",
@@ -610,18 +610,30 @@
     {
       "id": "HELP-01",
       "area": "이용 안내",
-      "title": "이용 도우미·Gemini 질문 안내·필독 공지",
+      "title": "대화형 이용 도우미·33종 안내·미션/상점 공지",
       "code": "완료",
       "test": "확인",
-      "deploy": "운영 확인",
-      "criterion": "고정4항목+질문500자, 최근질문3개 맥락, 검토한8종 안내/내부링크만 응답, IP·공유일일 호출제한",
-      "evidence": "docs/testing/results/gemini-recovery-2026-11-16/evidence.json",
-      "next": "로컬1,176건·CI1,117건(중복) 통과. 운영 실제 Gemini22사례·챗봇HTTP4회·공개화면12회·GET3건 확인. 외부 본인인증·실기기·장기부하 제외."
+      "deploy": "배포 대기",
+      "criterion": "고정 안내6종, Gemini 의미 분류33종, 대상 확인·후속 질문, 고정 입력창·20문답 메모리 유지, 서버 허용 답변/링크만 사용",
+      "evidence": "docs/testing/results/chat-security-2026-11-16/evidence.json",
+      "next": "로컬1,135건, 실제39+8질문 및 서버 확인1건 통과. main CI/CD 운영 확인 남음."
+    },
+    {
+      "id": "UI-07",
+      "area": "화면",
+      "title": "게시판 필독 링크 축소·모바일 작성 버튼 정렬",
+      "code": "완료",
+      "test": "확인",
+      "deploy": "배포 대기",
+      "criterion": "동네 소식·지역 참여 안내 너비210px 미만, 제목/작성 버튼 중심 정렬, 320/390/1280px 가로 넘침 없음",
+      "evidence": "docs/testing/results/chat-security-2026-11-16/evidence.json",
+      "next": "운영 반영 후 동일 공개 화면 확인"
     }
   ],
   "note": "11월16일 이번 변경과 검증 근거를 확인했다. 나머지 항목의 기존 확인 범위는 각 근거를 따른다. 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "00d5af091f69b5afdd1cb991952574729fc7aae74bd4b7c6f9b5d978b12124c8",
+  "reviewed_fingerprint": "8a218b6e7dc7f638451937faafff35edaa258f5ffe0aee3a12d4355a94f2c1fe",
   "recent": [
+    "11월16일 #207 도우미 대화·필독 링크·모바일 작성 버튼 수정. 로컬1,135건·실제Gemini39+8질문 통과. #184 새 패치 운영 적용, 앱 자동배포 대기.",
     "11월16일 #204~206 수정·회귀 완료. #6f1254b Actions43862091619 배포 성공; 실제 Gemini22사례·운영 챗봇4회·화면12회 정상. 기존 주민 데이터 보존.",
     "11월16일 #203 초안 정보 확인·정렬과 고정 이용 도우미/공지 배포6746b70, Actions43851853659 성공. 로컬512건·운영 Gemini16사례(1건 재시도)·공개화면12회 확인. 주민 데이터 변경 없음.",
     "11월16일 #194 활동 보고서 승인 후 수정 차단·종료/반려7일 기한 구현. 관리자 사유 선택/직접 입력과 공지, 마이페이지 중복 심사 메뉴 제거·대시보드 선형 아이콘 적용. 전체 검증·배포 전.",
@@ -821,9 +833,9 @@
     }
   ],
   "security_followup": [
-    "앱 이미지2개·PostgreSQL 이미지: 발견 사항0건.",
-    "Caddy: 패치 가능한 항목 제거. go-jose/v3 미패치 HIGH1·MEDIUM2 잔존.",
-    "EC2: 설치 패키지 업데이트·커널1017 재부팅. 수정판 있는 항목0, 미패치 HIGH8종(패키지 중복64항목) 잔존. 사용하지 않는 모듈5종 차단·비관리자BPF 제한.",
-    "deepmerge: Jest 개발 전용 LOW1종. 실행 시 __proto__ 접근을 막는 옵션을 적용하고 공격 입력으로 검증. 의존성 경고 자체는 남는다."
+    "11/16 재점검: PostgreSQL 실행 이미지 발견0건. 앱 이미지는 이번 CI 패키지 검사 결과로 확인한다.",
+    "Caddy OpenTelemetry3모듈을1.47.0으로 패치: MEDIUM5→2. go-jose/v3 미패치HIGH1·MEDIUM2 잔존.",
+    "EC2 sos4.11.2-0ubuntu0.2 적용·재부팅 불필요. 미패치HIGH8종(패키지-CVE64항목), MEDIUM1598·LOW336항목. 현재 수정판 있는 항목0. 기존 모듈차단·BPF 제한 유지.",
+    "deepmerge4.3.1: 고유LOW1종이 npm 의존 경로5개에 반복. Jest 개발 전용, --disable-proto=throw 완화 유지. 수정판 없음."
   ]
 }
