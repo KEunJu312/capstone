@@ -416,12 +416,11 @@ export default function VolunteerPage() {
                       <div className="flex gap-2 items-center">
                         <span className="activity-reward">자율 참여</span>
                         {isAdmin && !badge.closed && activityDate(vol.start_date) > new Date() && (
-                          <button 
+                          <ActionButton
                             onClick={() => setPromoteActivity(vol)}
                             className="activity-reward activity-promote-button"
-                          >
-                            지급 승인
-                          </button>
+                            type="button" variant="secondary" size="sm" label="지급 승인"
+                          />
                         )}
                       </div>
                     )}
