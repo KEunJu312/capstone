@@ -274,6 +274,9 @@ class VolunteerCertification(Base):
     status = Column(String, default="PENDING") # PENDING(대기중), APPROVED(승인됨), REJECTED(반려)
     created_at = Column(DateTime, default=datetime.utcnow)
     reject_reason = Column(String, nullable=True)
+    revision = Column(Integer, nullable=False, default=1, server_default="1")
+    updated_at = Column(DateTime, nullable=True)
+    reward_processed = Column(Boolean, nullable=False, default=False, server_default="false")
 
     volunteer = relationship("Volunteer")
     user = relationship("User")

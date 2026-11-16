@@ -5,9 +5,9 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
-from typing import List, Optional, Literal
+from typing import Annotated, List, Optional, Literal
 from pydantic import BaseModel, Field
-from app.uploads import read_image, commit_submission
+from app.uploads import read_report, commit_submission
 
 from fastapi import File, UploadFile, Form # 👈 파일 상단에 import 추가
 import uuid
@@ -225,7 +225,7 @@ def cancel_volunteer_application(volunteer_id: int, db: Session = Depends(get_db
     if not app: raise HTTPException(status_code=400, detail="신청 내역이 없습니다.")
 
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).populate_existing().with_for_update().first()
-    if cert and cert.status == "APPROVED":
+    if cert and (cert.status == "APPROVED" or cert.reward_processed):
         raise HTTPException(400, "승인된 활동은 신청을 취소할 수 없습니다.")
     old_image = cert.image_url if cert else None
     if cert: db.delete(cert)
@@ -348,9 +348,21 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
 # 9. 활동 인증글 작성 (기간 무관, 주최자/신청자 모두 가능)
 @router.post("/{volunteer_id}/certifications")
 def create_certification_with_file(
-    volunteer_id: int, content: str = Form(...), file: UploadFile = File(None),
+    volunteer_id: int, content: str = Form(""), file: UploadFile = File(None),
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
+    return save_certification(volunteer_id, content, file, None, db, current_user)
+
+
+@router.put("/{volunteer_id}/certifications")
+def update_certification(
+    volunteer_id: int, revision: int = Form(..., ge=1), content: str = Form(""), file: UploadFile = File(None),
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    return save_certification(volunteer_id, content, file, revision, db, current_user)
+
+
+def save_certification(volunteer_id, content, file, revision, db, current_user):
     require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
@@ -364,28 +376,50 @@ def create_certification_with_file(
 
     existing = db.query(VolunteerCertification).filter(VolunteerCertification.volunteer_id == volunteer_id, VolunteerCertification.user_id == current_user.id).populate_existing().with_for_update().first()
     old_image = existing.image_url if existing else None
+    if revision is not None and not existing:
+        raise HTTPException(404, "수정할 인증 내역이 없습니다.")
     if existing:
-        if existing.status == "REJECTED": db.delete(existing); db.flush()
-        else: raise HTTPException(status_code=400, detail="이미 인증글을 작성하셨습니다.")
+        if revision is None and existing.status != "REJECTED":
+            raise HTTPException(400, "이미 인증글을 작성하셨습니다. 수정 기능을 이용해 주세요.")
+        if revision is not None and revision != existing.revision:
+            raise HTTPException(409, "보고서가 변경되었습니다. 새로 불러온 뒤 수정해 주세요.")
+    content = content.strip()
+    if len(content) > 5000:
+        raise HTTPException(400, "보고 내용은 5,000자 이하로 작성해 주세요.")
+    if not content and not file and not old_image:
+        raise HTTPException(400, "보고 내용을 작성하거나 파일을 첨부해 주세요.")
 
-    image_url = None
+    image_url = old_image
     file_location = None
     if file:
-        image_bytes, extension = read_image(file)
-        file_name = f"{uuid.uuid4()}.{extension}"
-        file_location = f"uploads/{file_name}"
-        with open(file_location, "wb") as file_object: file_object.write(image_bytes)
+        from pathlib import Path
+        file_bytes, extension = read_report(file)
+        directory = Path("uploads/reports" if extension in ("pdf", "docx", "hwp", "hwpx") else "uploads")
+        directory.mkdir(parents=True, exist_ok=True)
+        file_location = directory / f"{uuid.uuid4()}.{extension}"
+        try:
+            file_location.write_bytes(file_bytes)
+        except OSError:
+            file_location.unlink(missing_ok=True)
+            raise
+        file_location = file_location.as_posix()
         image_url = f"/{file_location}"
 
-    db.add(VolunteerCertification(
-        volunteer_id=volunteer_id,
-        user_id=current_user.id,
-        content=content,
-        image_url=image_url,
-        status="PENDING" # 🌟 DB에서 누락되지 않도록 명시적으로 상태값 추가!
-    ))
-    commit_submission(db, file_location, old_image)
-    return {"message": "인증 제출이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다."}
+    cert = existing or VolunteerCertification(volunteer_id=volunteer_id, user_id=current_user.id)
+    if existing:
+        # Older approved rows predate the reward marker; editing must not pay them again.
+        cert.reward_processed = cert.reward_processed or cert.status == "APPROVED"
+        cert.revision += 1
+        cert.updated_at = datetime.utcnow()
+    cert.content, cert.image_url, cert.status, cert.reject_reason = content, image_url, "PENDING", None
+    db.add(cert)
+    commit_submission(db, file_location, old_image if file else None)
+    return {"message": "보고서를 제출했습니다. 수정본은 다시 심사하며, 이미 받은 포인트는 중복 지급하지 않습니다.", "revision": cert.revision}
+
+
+def require_current_revision(cert, expected_revision):
+    if (expected_revision is None and cert.revision > 1) or (expected_revision is not None and expected_revision != cert.revision):
+        raise HTTPException(409, "새 수정본이 있습니다. 최신 보고서를 확인한 뒤 심사해 주세요.")
 
 
 # 10. 활동 인증 목록 조회 (🌟 id==1 제거)
@@ -398,13 +432,14 @@ def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current
 
 # 11. 관리자 전용 개별 인증 승인
 @router.post("/certifications/{cert_id}/approve")
-def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user), revision: Annotated[int | None, Query(ge=1)] = None):
     # 🌟 관리자 계정(이메일)도 통과하도록 예외 처리 추가
     if not (has_permission(current_user, "activities.manage")):
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     # (내용 기존 동일)
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()
     if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
+    require_current_revision(cert, revision)
     if cert.user_id == current_user.id:
         raise HTTPException(403, "본인의 활동 인증은 다른 운영자가 승인해야 합니다.")
     if cert.status != "PENDING": raise HTTPException(status_code=400, detail="대기 중인 인증만 승인할 수 있습니다.")
@@ -412,10 +447,12 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
     require_community_access(u)
     try:
-        reward = volunteer_reward_amount(vol)
+        reward = 0 if cert.reward_processed else volunteer_reward_amount(vol)
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
     cert.status = "APPROVED"
+    already_processed = cert.reward_processed
+    cert.reward_processed = True
     if reward > 0:
         u.total_point += reward
         reason = f"[활동 #{vol.id} · 인증 #{cert.id}] '{vol.title}' 인증 승인 보상"
@@ -423,7 +460,7 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
         # 🌟 용 캐릭터 에너지를 위한 PointLog 추가!
         db.add(PointLog(user_id=u.id, amount=reward, description=reason))
     db.commit()
-    return {"message": f"인증 승인 완료 ({reward}P 지급)" if reward else "인증 승인 완료 (포인트 지급 대상이 아닌 활동)", "awarded_points": reward}
+    return {"message": f"인증 승인 완료 ({reward}P 지급)" if reward else "수정본 승인 완료 (포인트 중복 지급 없음)" if already_processed else "인증 승인 완료 (포인트 지급 대상이 아닌 활동)", "awarded_points": reward}
 
 # 11-2. 활동 인증 반려
 @router.post("/certifications/{cert_id}/reject")
@@ -431,13 +468,15 @@ def reject_certification(
     cert_id: int,
     reason: str = "", # 🌟 프론트에서 보낸 사유 받기
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    revision: Annotated[int | None, Query(ge=1)] = None
 ):
     if not has_permission(current_user, "activities.manage"):
         raise HTTPException(status_code=403, detail="권한이 없습니다.")
 
     cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()
     if not cert: raise HTTPException(status_code=404, detail="인증 내역이 없습니다.")
+    require_current_revision(cert, revision)
 
     if cert.status != "PENDING":
         raise HTTPException(status_code=400, detail="대기 중인 인증만 반려할 수 있습니다.")

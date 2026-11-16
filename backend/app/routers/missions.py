@@ -358,6 +358,7 @@ def get_pending_verifications(
             "id": v.id,
             "mission_title": mission.title,
             "user_email": user.display_email,
+            "user_id": user.id, "can_view_member": admin.is_admin,
             "user_nickname": user.nickname or "동네 이웃",
             "photo_url": v.photo_url,
             "submitted_at": v.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if v.submitted_at else "",

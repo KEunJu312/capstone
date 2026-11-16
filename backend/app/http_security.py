@@ -2,6 +2,7 @@
 import asyncio
 import os
 import uuid
+import re
 from starlette.responses import JSONResponse
 from app.docs_execution import docs_execution_enabled, TEST_API_ORIGIN
 
@@ -57,6 +58,8 @@ class SecurityBoundary:
 
         lengths = [v for k,v in headers if k.lower() == b'content-length']
         limit = UPLOAD_LIMIT if values.get(b'content-type', b'').lower().startswith(b'multipart/form-data') else JSON_LIMIT
+        if limit == UPLOAD_LIMIT and scope['method'] in ('POST', 'PUT') and re.fullmatch(r'/volunteers/\d+/certifications', scope.get('path', '')):
+            limit = 11 * 1024 * 1024
         if lengths:
             if len(lengths) != 1 or not lengths[0].isdigit():
                 return await reject(400, '잘못된 요청 길이입니다.')

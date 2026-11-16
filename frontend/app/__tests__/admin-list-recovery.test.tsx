@@ -19,7 +19,6 @@ const tabs = [
   ["/users/me/followed-issues", "스크랩한 게시물", "스크랩", "아직 스크랩한 게시물이 없습니다."],
   ["/users/me/applications", "나의 봉사", "신청 활동", "신청한 활동이 없습니다."],
   ["/users/me/hosted-volunteers", "나의 봉사", "주최 활동", "주최 중인 활동이 없습니다."],
-  ["/users/admin/certifications", "전체 인증 승인 관리", "인증 심사", "대기 중인 보고서가 없습니다."],
 ] as const;
 
 describe.each(failures)("마이페이지 %s", failure => {

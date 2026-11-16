@@ -16,7 +16,7 @@ router = APIRouter()
 def get_image(name: str, db: Session = Depends(get_db), viewer: User | None = Depends(get_optional_user)):
     public = re.fullmatch(r"(?:post|profile)_[a-f0-9]{32}\.(?:jpg|png)", name)
     if not public:
-        if not re.fullmatch(r"(?:missions/)?[a-f0-9-]{32,36}\.(?:jpg|png|webp)", name):
+        if not re.fullmatch(r"(?:(?:missions/)?[a-f0-9-]{32,36}\.(?:jpg|png|webp)|reports/[a-f0-9-]{32,36}\.(?:pdf|docx|hwp|hwpx))", name):
             raise HTTPException(404, "이미지를 찾을 수 없습니다.")
         if viewer is None:
             raise HTTPException(401, "로그인이 필요합니다.")
@@ -32,4 +32,5 @@ def get_image(name: str, db: Session = Depends(get_db), viewer: User | None = De
     path = (root / name).resolve()
     if not path.is_relative_to(root) or not path.is_file():
         raise HTTPException(404, "이미지를 찾을 수 없습니다.")
-    return FileResponse(path, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+    return FileResponse(path, filename=f"활동보고서{path.suffix}" if name.startswith("reports/") else None,
+                        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})

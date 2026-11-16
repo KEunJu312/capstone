@@ -2,21 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import AuthorProfile from "../../components/AuthorProfile";
+import { MemberDetails, Member, providerName } from "../../components/MemberInfoButton";
 import ActionButton from "../../components/ActionButton";
-import Modal from "../../components/Modal";
 import { accountRequest } from "../../lib/api";
-import { roleNames } from "../../lib/permissions";
-import { formatApiDateTime } from "../../lib/date-time";
 
-type Member = {
-  id: number; nickname: string | null; email: string | null; phone_number: string | null;
-  profile_image_url: string | null; country: string; region_name: string | null;
-  login_provider: string; role: string; created_at: string | null; total_point: number;
-  email_verified: boolean; email_from_social?: boolean; phone_verified: boolean; residence_valid: boolean;
-};
 type Members = { items: Member[]; total: number; page: number };
-const providerName: Record<string, string> = { LOCAL: "이메일 가입", KAKAO: "카카오", NAVER: "네이버" };
 
 export default function AdminUsers() {
   const [search, setSearch] = useState("");
@@ -58,17 +48,6 @@ export default function AdminUsers() {
         <button className="ui-button ui-button-secondary" disabled={query.page * 20 >= data.total} onClick={() => load(query.search, query.page + 1)}>다음</button>
       </nav>
     </>}
-    {selected && <Modal title="회원 상세 정보" onClose={() => setSelected(null)}>
-      <div className="mb-5"><AuthorProfile nickname={selected.nickname} photo={selected.profile_image_url} label="회원" /></div>
-      <dl className="admin-member-details">{[
-        ["회원 번호", String(selected.id)], ["닉네임", selected.nickname || "미등록"], ["이메일", selected.email || "미등록"],
-        ["전화번호", selected.phone_number || "미등록"], ["국가", selected.country === "KR" ? "대한민국" : selected.country],
-        ["가입 지역", selected.region_name || "미등록"], ["가입 방식", providerName[selected.login_provider] || selected.login_provider],
-        ["권한", roleNames[selected.role] || selected.role], ["보유 포인트", `${selected.total_point.toLocaleString()}P`],
-        ["가입일", selected.created_at ? formatApiDateTime(selected.created_at) : "미등록"],
-        ["이메일 확인", selected.email_from_social ? "소셜 계정에서 제공" : selected.email_verified ? "인증 완료" : "미인증"], ["휴대폰 인증", selected.phone_verified ? "완료" : "미인증"],
-        ["거주 인증", selected.residence_valid ? "유효" : "미인증 또는 만료"],
-      ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    </Modal>}
+    {selected && <MemberDetails selected={selected} onClose={() => setSelected(null)} />}
   </main>;
 }

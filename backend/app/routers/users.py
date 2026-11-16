@@ -33,15 +33,28 @@ def get_members(response: Response, db: Session = Depends(get_db), current_user:
                                  User.social_email.icontains(term, autoescape=True)))
     total = query.count()
     rows = query.options(joinedload(User.region)).order_by(User.id.desc()).offset((page - 1) * limit).limit(limit).all()
+    return {"total": total, "page": page, "items": [member_data(user) for user in rows]}
+
+
+def member_data(user):
     from app.security import residence_valid
-    return {"total": total, "page": page, "items": [{
+    return {
         "id": user.id, "nickname": user.nickname, "email": user.display_email, "email_from_social": user.email_from_social,
         "profile_image_url": user.profile_image_url, "phone_number": user.phone_number,
         "country": user.country, "region_name": user.region.name if user.region else None,
         "login_provider": user.login_provider, "role": role_of(user), "created_at": user.created_at,
         "total_point": user.total_point, "email_verified": bool(user.email_verified_at) and not user.email_from_social,
         "phone_verified": bool(user.phone_verified_at), "residence_valid": residence_valid(user),
-    } for user in rows]}
+    }
+
+
+@router.get("/admin/members/{member_id}")
+def get_member(member_id: int, response: Response, db: Session = Depends(get_db), current_user: User = Depends(get_current_admin)):
+    response.headers["Cache-Control"] = "no-store"
+    user = db.query(User).options(joinedload(User.region)).filter(User.id == member_id).first()
+    if not user:
+        raise HTTPException(404, "회원 정보를 찾을 수 없습니다.")
+    return member_data(user)
 
 # 1. 내 정보 조회
 @router.get("/me")
@@ -97,6 +110,8 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "title": vol.title,
             "status": app.status,
             "cert_status": cert.status if cert else None,
+            "cert_revision": cert.revision if cert else None,
+            "cert_updated_at": cert.updated_at if cert else None,
             "cert_id": cert.id if cert else None,
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
@@ -115,19 +130,21 @@ def get_my_points(db: Session = Depends(get_db), current_user: User = Depends(ge
 
 # 5. 관리자 전용: 전체 대기 중인 인증 내역 조회
 @router.get("/admin/certifications")
-def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(permission_dependency("activities.manage"))):
+def get_pending_certifications(db: Session = Depends(get_db), current_user: User = Depends(permission_dependency("activities.manage")),
+                               page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=100)):
     
     # 🌟 2. 핵심 로직: 상태가 "PENDING"이거나, 상태값이 누락된(None) 보고서까지 모두 가져오도록 |(OR) 조건 추가
     certs = db.query(VolunteerCertification).options(joinedload(VolunteerCertification.volunteer), joinedload(VolunteerCertification.user)).filter(
         (VolunteerCertification.status == "PENDING") | (VolunteerCertification.status == None)
-    ).order_by(VolunteerCertification.created_at.desc()).all()
+    ).order_by(VolunteerCertification.updated_at.desc().nullslast(), VolunteerCertification.created_at.desc(), VolunteerCertification.id.desc()).offset((page - 1) * limit).limit(limit).all()
     
     result = []
     for c in certs:
         vol, user = c.volunteer, c.user
         
         result.append({
-            "cert_id": c.id, 
+            "cert_id": c.id, "revision": c.revision, "updated_at": c.updated_at,
+            "user_id": c.user_id, "can_view_member": current_user.is_admin,
             "volunteer_id": vol.id if vol else 0, 
             "volunteer_title": vol.title if vol else "삭제된 활동입니다.",
             "user_email": user.display_email if user else None,
@@ -190,11 +207,10 @@ def get_my_hosted_volunteers(
             "end_date": vol.end_date,
             "created_at": vol.created_at,
             "app_count": db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == vol.id).count(),
-            # 👇 아래 4줄이 핵심 추가 데이터입니다
+            "cert_id": cert.id if cert else None,
             "cert_status": cert.status if cert else None,
-            "cert_image_url": cert.image_url if cert else None,
-            "cert_content": cert.content if cert else None,
-            "cert_status": cert.status if cert else None,
+            "cert_revision": cert.revision if cert else None,
+            "cert_updated_at": cert.updated_at if cert else None,
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
             "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가

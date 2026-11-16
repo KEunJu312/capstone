@@ -35,7 +35,7 @@ export default function StaffTools() {
       {user?.is_admin && <Link className="ui-button ui-button-secondary" href="/admin/users">회원 정보</Link>}
       {can(user, "posts.moderate") && <Link className="ui-button ui-button-secondary" href="/admin">생활 의견·신고</Link>}
       {can(user, "missions.manage") && <Link className="ui-button ui-button-secondary" href="/admin/missions">미션 운영</Link>}
-      {can(user, "activities.manage") && <Link className="ui-button ui-button-secondary" href="/mypage">활동 인증 심사</Link>}
+      {can(user, "activities.manage") && <Link className="ui-button ui-button-secondary" href="/admin/certifications">활동 인증 심사</Link>}
       {(can(user, "support.manage") || can(user, "notices.manage")) && <Link className="ui-button ui-button-secondary" href="/admin/support">고객지원·공지</Link>}
       {can(user, "shop.manage") && <Link className="ui-button ui-button-secondary" href="/shop">상점 관리</Link>}
       <ActionButton className="ui-button ui-button-secondary" isDisabled={busy} onClick={load} type="submit" variant="secondary" label="상태 새로고침" />

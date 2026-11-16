@@ -158,6 +158,9 @@ export default function AdminDashboardPage() {
 
         {/* 2. 관리자 퀵 메뉴 (입체적인 카드형 UI 적용) */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Link href="/admin/certifications" className="ui-panel ui-admin-shortcut">
+            <div><h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2"><ServiceIcon name="certification" /> 활동 인증 심사</h2><p className="text-sm font-medium text-gray-500 ml-1">주최자 결과 보고서와 참여자 인증 검토</p></div>
+          </Link>
           <Link href="/admin/missions" className="ui-panel ui-admin-shortcut">
 
             <div>

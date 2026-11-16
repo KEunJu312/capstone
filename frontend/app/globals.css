@@ -637,6 +637,11 @@ body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:
 .post-compose .issue-callout { margin: 0; }
 .admin-member-search { display: flex; align-items: end; gap: 12px; }
 .admin-member-search label { flex: 1; min-width: 0; }
+.admin-member-search input, .report-form input, .report-form textarea { background: #fff; color: #172b4d; border: 1px solid #94a3b8; border-radius: 10px; padding: 10px 12px; width: 100%; }
+.admin-member-search input:focus-visible, .report-form input:focus-visible, .report-form textarea:focus-visible { outline: 2px solid #1d52c9; outline-offset: 2px; }
+.report-form label { display: grid; gap: 8px; }
+.report-download { white-space: normal; overflow-wrap: anywhere; }
+.submission-author .ui-button { align-self: flex-start; margin-top: 4px; }
 .admin-member-list { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); }
 .admin-member-list li + li { border-top: 1px solid var(--color-border); }
 .admin-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 16px; text-align: left; }

@@ -1,4 +1,5 @@
 "use client";
+import MemberInfoButton from "../../components/MemberInfoButton";
 import ActionButton from "@/app/components/ActionButton";
 
 import { todayInKorea } from "../../components/IssueBriefFields";
@@ -22,6 +23,8 @@ interface Mission {
 }
 
 interface Verification {
+  user_id: number;
+  can_view_member?: boolean;
   id: number;
   mission_id: number;
   user_email: string | null;
@@ -281,7 +284,7 @@ export default function AdminMissionPage() {
                     <div key={v.id} className="ui-review-card group">
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <div className="submission-author"><strong>{v.user_nickname || "동네 이웃"}</strong><span>{v.user_email || "이메일 미등록"}</span></div>
+                          <div className="submission-author"><strong>{v.user_nickname || "동네 이웃"}</strong><span>{v.user_email || "이메일 미등록"}</span>{v.can_view_member && <MemberInfoButton userId={v.user_id} />}</div>
                           <h4 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{v.mission_title}</h4>
                         </div>
                         <span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-700 shadow-sm shrink-0">대기 중</span>

@@ -28,7 +28,9 @@ export default function Navbar() {
   const [showNoti, setShowNoti] = useState(false);
   const [notificationError, setNotificationError] = useState("");
   const notificationRequest = useRef(0);
-  const updateDragonNotice = useContext(DragonContext)?.updateNotice;
+  const accountId = useRef<number | undefined>(undefined);
+  const dragon = useContext(DragonContext);
+  const updateDragonNotice = dragon?.updateNotice;
 
   const clearAuthState = useCallback(() => {
     localStorage.removeItem("token");
@@ -54,7 +56,7 @@ export default function Navbar() {
         const data = await res.json();
         if (localStorage.getItem("token") !== token || sequence !== notificationRequest.current) return;
         setNotifications(Array.isArray(data) ? data : []); setNotificationError("");
-        updateDragonNotice?.(data);
+        updateDragonNotice?.(data, accountId.current);
       } else {
         setNotificationError("알림을 불러오지 못했습니다.");
         updateDragonNotice?.(null);
@@ -90,6 +92,7 @@ export default function Navbar() {
           const data = await res.json();
           if (localStorage.getItem("token") !== token) return;
           setIsLoggedIn(true);
+          accountId.current = data.id;
           setIsAdmin(data?.is_admin === true || Boolean(data?.permissions?.length));
           setAdminHref(data?.is_admin ? "/admin" : "/admin/tools");
           await fetchNotifications(token);
@@ -124,6 +127,7 @@ export default function Navbar() {
   const handleNotificationClick = async (noti: Notification) => {
     const token = localStorage.getItem("token");
     if (!token) return;
+    dragon?.acknowledgeNotice(noti.link?.startsWith("/messages?") ? "messages" : "notifications");
     
     if (!noti.is_read) {
       try {

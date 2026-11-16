@@ -318,6 +318,8 @@ class VolunteerCertificationResponse(BaseModel):
     image_url: str | None
     status: str
     created_at: datetime
+    revision: int = 1
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

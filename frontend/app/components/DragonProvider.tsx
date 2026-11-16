@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { browserFetch as fetch } from "../lib/browser-request";
 
 export const dragonStages = [
@@ -37,7 +38,8 @@ export function latestDragonNotice(rows: unknown): DragonNotice | null {
 export const DragonContext = createContext<{
   points: number | null; failed: boolean; visible: boolean; retry: () => void; show: () => void; hide: () => void;
   paused: boolean; motionClass: string; setPaused: (paused: boolean) => void;
-  notice: DragonNotice | null; updateNotice: (rows: unknown) => void;
+  notice: DragonNotice | null; updateNotice: (rows: unknown, userId?: number) => void;
+  acknowledgeNotice: (category: "notifications" | "messages") => void;
 } | null>(null);
 
 export function useDragon() {
@@ -47,6 +49,8 @@ export function useDragon() {
 }
 
 export function DragonProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const noticeState = useRef({ userId: undefined as number | undefined, rows: [] as { id: number; link?: string; is_read: boolean; message: string }[], notifications: 0, messages: 0 });
   const [points, setPoints] = useState<number | null>(null), [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(false), [attempt, setAttempt] = useState(0);
   const [motion, setMotion] = useState<"auto" | "play" | "pause">("auto");
@@ -54,10 +58,35 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
   const [notice, setNotice] = useState<DragonNotice | null>(null);
   const paused = motion === "pause" || (motion === "auto" && reducedMotion);
   const setPaused = useCallback((value: boolean) => { setMotion(value ? "pause" : "play"); saveDragonPreference("paused", String(value)); }, []);
-  const updateNotice = useCallback((rows: unknown) => {
-    const next = latestDragonNotice(rows);
+  const refreshNotice = useCallback(() => {
+    const state = noticeState.current;
+    const next = latestDragonNotice(state.rows.filter(row => row.id > (row.link?.startsWith("/messages?") ? state.messages : state.notifications)));
     setNotice(previous => previous?.id === next?.id && previous?.kind === next?.kind ? previous : next);
   }, []);
+  const acknowledgeNotice = useCallback((category: "notifications" | "messages") => {
+    const state = noticeState.current;
+    const ids = state.rows.filter(row => Boolean(row.link?.startsWith("/messages?")) === (category === "messages")).map(row => row.id);
+    state[category] = Math.max(state[category], ...ids);
+    if (state.userId) saveDragonPreference(`notice:${state.userId}:${category}`, String(state[category]));
+    refreshNotice();
+  }, [refreshNotice]);
+  const updateNotice = useCallback((rows: unknown, userId?: number) => {
+    const state = noticeState.current;
+    if (Array.isArray(rows) && state.userId !== userId) {
+      state.userId = userId;
+      for (const category of ["notifications", "messages"] as const) {
+        const saved = userId ? Number(readDragonPreference(`notice:${userId}:${category}`)) : 0;
+        state[category] = Number.isSafeInteger(saved) && saved > 0 ? saved : 0;
+      }
+    }
+    state.rows = Array.isArray(rows) ? rows.filter(row => row && Number.isSafeInteger(row.id) && typeof row.message === "string" && (row.link == null || typeof row.link === "string")) : [];
+    if (pathname === "/notifications" || pathname === "/messages") acknowledgeNotice(pathname.slice(1) as "notifications" | "messages");
+    else refreshNotice();
+  }, [pathname, acknowledgeNotice, refreshNotice]);
+
+  useEffect(() => {
+    if (pathname === "/notifications" || pathname === "/messages") acknowledgeNotice(pathname.slice(1) as "notifications" | "messages");
+  }, [pathname, acknowledgeNotice]);
   const show = useCallback(() => { setVisible(true); saveDragonPreference("hidden", "false"); }, []);
   const hide = useCallback(() => { setVisible(false); saveDragonPreference("hidden", "true"); }, []);
 
@@ -98,6 +127,6 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
   }, [attempt]);
 
   return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused,
-    motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice,
+    motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice, acknowledgeNotice,
     retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
 }

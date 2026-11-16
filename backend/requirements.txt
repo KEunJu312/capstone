@@ -34,3 +34,4 @@ watchfiles==1.2.0
 websockets==17.1
 
 Pillow==13.0.0
+olefile==0.47
