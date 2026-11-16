@@ -149,8 +149,12 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .service-title-art img, .board-region-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .board-region-art { display: none; pointer-events: none; }
 .service-title-art .ui-icon { width: 32px; height: 32px; }
+.mypage-avatar .ui-icon-brand { width: 100%; height: 100%; }
+.mypage-avatar .ui-icon-brand img { object-fit: contain; }
 .service-title > span:last-child { line-height: 1.4; }
 @media (min-width: 1360px) {
+  :is(.mission-page > .ui-page-heading, .shop-page > .board-heading) { position: relative; min-height: 48px; }
+  :is(.mission-page > .ui-page-heading, .shop-page > .board-heading) .service-title-art { position: absolute; right: calc(100% + 32px); top: 0; width: 168px; height: 168px; }
   :is(.posts-page, .activities-page) > .board-heading { min-height: 48px; }
   :is(.posts-page, .activities-page) > .board-heading .service-title-art { display: none; }
   .board-region-art { display: block; width: 168px; height: 168px; flex: 0 0 168px; margin-top: 14px; }

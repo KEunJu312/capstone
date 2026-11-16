@@ -247,7 +247,7 @@ export default function PostsPage() {
         <VerificationNotice />
         
         <header className="board-heading">
-          <ServiceTitle icon={activeTab === "ISSUE" ? "note" : "article"}>{regionLabel} 동네 소식</ServiceTitle>
+          <ServiceTitle icon="article">{regionLabel} 동네 소식</ServiceTitle>
           <aside className="board-region" aria-label="조회 지역 설정">
           <p className="board-region-label">조회 지역</p>
           <p className="board-region-current">{regionLabel}</p>
@@ -256,7 +256,7 @@ export default function PostsPage() {
             onClick={() => handleRegionChange(selectedRegion === "all" ? previousRegion : "all")}>
             {selectedRegion === "all" ? `${previousRegion.district}만 보기` : "용인시 전체 보기"}
           </button>
-          <ServiceMascot className="board-region-art" icon={activeTab === "ISSUE" ? "note" : "article"} />
+          <ServiceMascot className="board-region-art" icon="article" />
           </aside>
           {activeTab === "NEWS" ? <span className="ui-button ui-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
             : isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>}
@@ -412,7 +412,7 @@ export default function PostsPage() {
             </div>
           ) : posts.length === 0 ? (
             <div className="mascot-empty">
-              <Image src="/mascot/discover.webp" alt="" width={120} height={120} sizes="120px" />
+              <Image src="/mascot/adult-discover.webp" alt="" width={120} height={120} sizes="120px" />
               <p className="mascot-empty-title">{searchQuery ? "검색한 소식이 없습니다." : "아직 올라온 소식이 없습니다."}</p>
               <p>{searchQuery ? "다른 검색어로 찾아보세요." : "첫 소식을 이웃에게 들려주세요."}</p>
             </div>

@@ -12,6 +12,7 @@ it("사진과 닉네임을 표시하고 이미지 실패 시 모여용 기본 �
   fireEvent.error(image);
   expect(screen.queryByRole('img', {name:'프로필 사진'})).not.toBeInTheDocument();
   expect(group.querySelector('.ui-icon-brand')).toHaveAttribute('aria-hidden', 'true');
+  expect(group.querySelector('.ui-icon-brand img')).toHaveAttribute('src', expect.stringContaining('profile-rounded.png'));
   rerender(<AuthorProfile nickname="프로필이웃" photo={"/uploads/profile_"+"b".repeat(32)+".jpg"} />);
   expect(screen.getByRole('img',{name:'프로필 사진'})).toBeInTheDocument();
 });
