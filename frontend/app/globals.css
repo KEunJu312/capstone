@@ -789,12 +789,22 @@ button.comment-body { cursor: pointer; }
 .detail-navigation-layout { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px; max-width: 1120px; margin: 0 auto; padding-left: 8px; }
 .detail-navigation-layout > main { width: 100%; min-width: 0; }
 .detail-return-rail { align-self: start; position: sticky; top: 104px; margin-top: 40px; }
-.detail-return-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border: 1px solid #dce4eb; border-radius: 12px; background: white; color: #52657a; font-size: 13px; font-weight: 700; text-decoration: none; }
-.detail-return-link:hover { background: #e8f3ff; color: #183045; }
-.detail-return-link:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.detail-return-link, .detail-action-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border: 1px solid #dce4eb; border-radius: 12px; background: white; color: #52657a; font-size: 13px; font-weight: 700; text-decoration: none; }
+.detail-return-link:hover, .detail-action-button:hover { background: #e8f3ff; color: #183045; }
+.detail-return-link:focus-visible, .detail-action-button:focus-visible, .activity-promote-button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .detail-return-label { display: none; }
 @media (min-width: 1100px) {
   .detail-navigation-layout { grid-template-columns: 152px minmax(0, 800px) 152px; gap: 8px; padding-left: 0; }
   .detail-return-link { padding: 10px 12px; }
   .detail-return-label { display: inline; }
 }
+
+/* Compact detail controls share the list-return button's dimensions. */
+.detail-action-button { padding: 10px 12px; line-height: 20px; cursor: pointer; }
+.detail-action-button.detail-action-danger { color: #dc2626; border-color: #fecaca; }
+.detail-action-button.detail-action-danger:hover { background: #fff1f2; }
+.activity-detail-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.activity-detail-panel .activity-type-heading { margin-bottom: 12px; }
+.activity-detail-panel .activity-type-heading h1 { overflow-wrap: anywhere; }
+.activity-promote-button { border: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
+.activity-promote-button:hover { filter: brightness(.95); }
