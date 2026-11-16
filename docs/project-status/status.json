@@ -1,6 +1,6 @@
 {
-  "reviewed_at": "2026-11-13",
-  "reviewed_commit": "65818aefdc8f1b0979425b0fe99a34d016d1c4ed",
+  "reviewed_at": "2026-11-16",
+  "reviewed_commit": "8f4383cfaf9f441c4bb5f13c7df5d66b2b8d7cc4",
   "tasks": [
     {
       "id": "ACC-01",
@@ -217,10 +217,10 @@
       "title": "조회 지역 아래 마스코트·작은 제목 그림",
       "code": "완료",
       "test": "확인",
-      "deploy": "운영 확인",
-      "criterion": "1360px 이상 좌측 조회 지역 아래168px; 모바일48px·중간56px; 홈은 기존 모여용 용 사용",
-      "evidence": "docs/testing/results/proposal-restart-2026-11-13/production.json",
-      "next": "운영 390/1366px 조회 지역 아래168px·모바일48px 확인. 실물 기기와 주민 사용성 평가는 별도."
+      "deploy": "확인 필요",
+      "criterion": "1360px 이상 좌측 조회 지역 아래168px; 모바일48px·중간56px; 홈은 기존 위치 핀 사용",
+      "evidence": "docs/testing/results/home-pin-2026-11-16/evidence.json",
+      "next": "홈 이미지 경로만 복원, 48px·상단 로고·지역 사이드바 배치 유지. 운영 반영 예정."
     },
     {
       "id": "BRAND-02",
@@ -455,8 +455,9 @@
     }
   ],
   "note": "11월13일 변경 코드와 검증 근거를 확인했다. 구현·검증·배포 상태는 구분하며 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "cce570df1fa7329b9d7a81cd67f19ea339b679a06110995742434a2e6884958b",
+  "reviewed_fingerprint": "52663689dea234293fe57acce48ecb93b629172f2090d9d348c1af4eb4b7ce4f",
   "recent": [
+    "11월16일 홈 제목 옆 그림을 기존 위치 핀으로 복원. 관련12테스트·타입·린트·빌드 통과. 배포 전.",
     "마스코트를 좌측 조회 지역 아래로 옮기고 #187 재작성을 수정했다. 배포65818ae·Actions43397638611 성공. 로컬403건·운영20회와 실제 Gemini2회 통과. QA글/계정 정리 후 기존11테이블 행 변경0.",
     "마스코트 여백 배치·모바일 크기·하단 안내·정책 바로가기를 배포364c566으로 반영했다. 자동408건·타입3종·lint·빌드와 실제 사이트20회 읽기 전용 확인을 통과했다.",
     "성장 펫 구현과 사용자별 AI 이미지 생성 미구현을 분리했다. 운영 버전 실측과 전체 npm 잠금 목록·Python·호스트·컨테이너 패키지·Android·CI·로컬 도구를 버전 표에 수록했다.",
