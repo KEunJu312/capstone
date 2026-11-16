@@ -15,5 +15,10 @@
     "findings": [],
     "verdict": "Ship"
   },
-  "deployment": "pending"
+  "deployment": {
+    "commit": "fe8a5ead1fe95b0e041d4cc29b5217abfd2eea4a",
+    "run": 43779398044,
+    "status": "success",
+    "verification": "production.json"
+  }
 }

@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-16T00:29:10.065Z",
+  "mode": "guest read-only",
+  "results": [
+    {
+      "width": 390,
+      "status": "passed",
+      "asset": "/mascot/location.webp",
+      "size": 48
+    },
+    {
+      "width": 1366,
+      "status": "passed",
+      "asset": "/mascot/location.webp",
+      "size": 48
+    }
+  ],
+  "data_writes": 0
+}

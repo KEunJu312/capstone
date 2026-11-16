@@ -1,0 +1,194 @@
+[
+  {
+    "width": 390,
+    "nodes": [
+      {
+        "tag": "HEADER",
+        "class": "ui-dialog-header",
+        "text": "로그아웃",
+        "x": 20,
+        "y": 338.375,
+        "w": 335,
+        "h": 73,
+        "padding": "14px 14px 14px 20px",
+        "align": "start",
+        "display": "flex",
+        "lineHeight": "24px"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "로그아웃",
+        "x": 40,
+        "y": 359.375,
+        "w": 67.140625,
+        "h": 30,
+        "padding": "0px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "30px"
+      },
+      {
+        "tag": "DIV",
+        "class": "ui-dialog-body",
+        "text": "로그아웃하시겠습니까?",
+        "x": 20,
+        "y": 411.375,
+        "w": 335,
+        "h": 66.25,
+        "padding": "0px 20px 20px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "23.8px"
+      },
+      {
+        "tag": "P",
+        "class": "ui-dialog-description",
+        "text": "로그아웃하시겠습니까?",
+        "x": 40,
+        "y": 411.375,
+        "w": 295,
+        "h": 26.25,
+        "padding": "0px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "26.25px"
+      },
+      {
+        "tag": "FOOTER",
+        "class": "ui-dialog-footer",
+        "text": "취소로그아웃",
+        "x": 20,
+        "y": 477.625,
+        "w": 335,
+        "h": 84,
+        "padding": "16px 20px 20px",
+        "align": "start",
+        "display": "flex",
+        "lineHeight": "24px"
+      },
+      {
+        "tag": "BUTTON",
+        "class": "astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod xc342km xng3xce x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xuedmi6 x12w9bfk xlr8y92 x11l75t8 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x7uyq82 x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv xetgvay x1mrddfy x3oybdh x8ppqj x1249l8d xbht4k1 x1ex9uxt x3y5scg xg3abmg xoigjuk x1gnnqk1 x17x4s8c x1tgivj0 ui-button ui-button-secondary",
+        "text": "취소",
+        "x": 40,
+        "y": 494.625,
+        "w": 143.5,
+        "h": 47,
+        "padding": "10px 20px",
+        "align": "center",
+        "display": "flex",
+        "lineHeight": "22px"
+      },
+      {
+        "tag": "BUTTON",
+        "class": "ui-button ui-button-primary",
+        "text": "로그아웃",
+        "x": 191.5,
+        "y": 494.625,
+        "w": 143.5,
+        "h": 47,
+        "padding": "12px 20px",
+        "align": "center",
+        "display": "flex",
+        "lineHeight": "21px"
+      }
+    ]
+  },
+  {
+    "width": 1366,
+    "nodes": [
+      {
+        "tag": "HEADER",
+        "class": "ui-dialog-header",
+        "text": "로그아웃",
+        "x": 436.5,
+        "y": 334.375,
+        "w": 478,
+        "h": 73,
+        "padding": "14px 14px 14px 24px",
+        "align": "start",
+        "display": "flex",
+        "lineHeight": "24px"
+      },
+      {
+        "tag": "H2",
+        "class": "",
+        "text": "로그아웃",
+        "x": 460.5,
+        "y": 355.375,
+        "w": 67.140625,
+        "h": 30,
+        "padding": "0px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "30px"
+      },
+      {
+        "tag": "DIV",
+        "class": "ui-dialog-body",
+        "text": "로그아웃하시겠습니까?",
+        "x": 436.5,
+        "y": 407.375,
+        "w": 478,
+        "h": 70.25,
+        "padding": "0px 24px 24px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "23.8px"
+      },
+      {
+        "tag": "P",
+        "class": "ui-dialog-description",
+        "text": "로그아웃하시겠습니까?",
+        "x": 460.5,
+        "y": 407.375,
+        "w": 430,
+        "h": 26.25,
+        "padding": "0px",
+        "align": "start",
+        "display": "block",
+        "lineHeight": "26.25px"
+      },
+      {
+        "tag": "FOOTER",
+        "class": "ui-dialog-footer",
+        "text": "취소로그아웃",
+        "x": 436.5,
+        "y": 477.625,
+        "w": 478,
+        "h": 88,
+        "padding": "16px 24px 24px",
+        "align": "start",
+        "display": "flex",
+        "lineHeight": "24px"
+      },
+      {
+        "tag": "BUTTON",
+        "class": "astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod xc342km xng3xce x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xuedmi6 x12w9bfk xlr8y92 x11l75t8 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x7uyq82 x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv xetgvay x1mrddfy x3oybdh x8ppqj x1249l8d xbht4k1 x1ex9uxt x3y5scg xg3abmg xoigjuk x1gnnqk1 x17x4s8c x1tgivj0 ui-button ui-button-secondary",
+        "text": "취소",
+        "x": 460.5,
+        "y": 494.625,
+        "w": 211,
+        "h": 47,
+        "padding": "10px 20px",
+        "align": "center",
+        "display": "flex",
+        "lineHeight": "22px"
+      },
+      {
+        "tag": "BUTTON",
+        "class": "ui-button ui-button-primary",
+        "text": "로그아웃",
+        "x": 679.5,
+        "y": 494.625,
+        "w": 211,
+        "h": 47,
+        "padding": "12px 20px",
+        "align": "center",
+        "display": "flex",
+        "lineHeight": "21px"
+      }
+    ]
+  }
+]

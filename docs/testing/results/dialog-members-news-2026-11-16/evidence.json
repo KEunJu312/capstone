@@ -1,0 +1,42 @@
+{
+  "reviewed_commit": "85f352cf347baeba8e151830ce8bdf16a195f6a5",
+  "implementation_commit": "2e80e1f",
+  "date": "2026-11-16",
+  "tests": {
+    "pytest": 520,
+    "jest": 392,
+    "playwright": 19
+  },
+  "source": {
+    "application_fingerprint": "1a8f66aaf03cada3b386be5f7bd504e3db1aaf824d13b95ae0b42ee587454e87",
+    "commit": "85f352cf347baeba8e151830ce8bdf16a195f6a5",
+    "captured_at": "2026-11-16T00:55:07.097879+00:00"
+  },
+  "type_checks": "3 passed",
+  "lint": "0 warnings",
+  "next_production_build": "passed",
+  "local_api": "synthetic browser/provider responses; isolated real PostgreSQL",
+  "submission_identity": "LOCAL/KAKAO/NAVER with email, KAKAO/NAVER without email: display and access checks passed; live provider login not repeated",
+  "ponytail": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "method": "manual review after implementation of changes, callers and tests",
+    "reviewed_commits": [
+      "2e80e1f",
+      "85f352cf347baeba8e151830ce8bdf16a195f6a5"
+    ],
+    "findings": "No remaining must-fix; narrow admin response whitelist, no-store, full-admin check, 20-row pagination, literal search, existing dialogue handlers retained, news supplementation does not delete existing rows.",
+    "verdict": "Ship"
+  },
+  "news_actual_api": "Existing verbose queries gave recent24h counts 0/1/1; region-only queries 34/19/65. Credentials withheld.",
+  "initial_failures": "Initial browser network sandbox denied; retry permitted. New test accidentally included two assertions from prior case; moved back, then reran. No product bug attributed to test harness.",
+  "deployment": "pending",
+  "disk_cleanup": {
+    "before_free": 3506286592,
+    "after_free": 5349367808,
+    "removed_stopped_containers": 3,
+    "removed_old_images": 2,
+    "current_containers_unchanged": true,
+    "latest_two_rollback_groups_preserved": true,
+    "volumes_and_bind_files_unchanged": true
+  }
+}
