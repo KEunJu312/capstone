@@ -1,0 +1,52 @@
+{
+  "containers": [
+    {
+      "Name": "frontend",
+      "CPUPerc": "0.00%",
+      "MemUsage": "102.9MiB / 1.86GiB",
+      "MemPerc": "5.40%",
+      "PIDs": "11"
+    },
+    {
+      "Name": "worker",
+      "CPUPerc": "51.39%",
+      "MemUsage": "78.25MiB / 1.86GiB",
+      "MemPerc": "4.11%",
+      "PIDs": "4"
+    },
+    {
+      "Name": "backend",
+      "CPUPerc": "0.21%",
+      "MemUsage": "94.82MiB / 1.86GiB",
+      "MemPerc": "4.98%",
+      "PIDs": "3"
+    },
+    {
+      "Name": "moyeoyong-proxy",
+      "CPUPerc": "0.00%",
+      "MemUsage": "13.92MiB / 1.86GiB",
+      "MemPerc": "0.73%",
+      "PIDs": "9"
+    },
+    {
+      "Name": "db",
+      "CPUPerc": "0.14%",
+      "MemUsage": "51.07MiB / 1.86GiB",
+      "MemPerc": "2.68%",
+      "PIDs": "12"
+    }
+  ],
+  "memory": {
+    "MemTotal": "1950848 kB",
+    "MemAvailable": "1065376 kB",
+    "SwapTotal": "2097148 kB",
+    "SwapFree": "1923284 kB"
+  },
+  "free_bytes": 3220475904,
+  "load_average": [
+    0.14208984375,
+    0.1708984375,
+    0.171875
+  ],
+  "resident_files_modified": false
+}

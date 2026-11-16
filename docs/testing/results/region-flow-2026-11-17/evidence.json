@@ -1,0 +1,50 @@
+{
+  "implementation_commit": "a0479ec5",
+  "verified_commit": "581e2503e63c75eb93cd60e77358d3ec76148440",
+  "checked_at": "2026-11-17",
+  "deployment": "pending",
+  "counts": {
+    "postgresql": 760,
+    "jest": 462,
+    "chromium": 31,
+    "sqlite": 10,
+    "total": 1263
+  },
+  "checks": [
+    "ESLint0warnings",
+    "TypeScript build/jest/all passed",
+    "production webpack build passed"
+  ],
+  "scope": [
+    "Saved all/district across boards, home and reload; reset only after successful local/social login/signup",
+    "Corrupt/blocked browser storage; late init response cannot overwrite user-selected tab",
+    "Footer matches home width on all tested routes; default profile scaled90percent",
+    "Four viewports320/390/768/1440; 25 public/admin routes390/1366; simulated keyboard; proposals/replies/certifications",
+    "Parallel region/member reads and shared in-flight identity fetch; linked-issue fetch only when activity form is open; abort obsolete list/home requests"
+  ],
+  "review": {
+    "guideline": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "581e2503e63c75eb93cd60e77358d3ec76148440",
+    "method": "Manual diff/callers/login and signup branches/storage validation/async races/tests review; not an external analyzer",
+    "resolved": [
+      "strict district string validation",
+      "late initialization must preserve early user filter",
+      "visible route selectors during streamed navigation; correct Testing Library role options"
+    ],
+    "remaining_required": []
+  },
+  "early_failures": [
+    "First browser preview was isolated from host browser",
+    "Old local HTTP API build was rejected by production CSP; used explicit HTTPS API for final build",
+    "Browser locator matched hidden streamed route; scoped to visible home",
+    "Testing Library role exact option removed after type check"
+  ],
+  "naver": "Server OAuth307 and HTTPS callback/state/no-store confirmed; management tool failed to initialize; app review status and actual provider login remain unverified. #211 stays open.",
+  "limits": [
+    "physical mobile keyboard not tested",
+    "external OAuth consent/login not tested",
+    "long-duration load and legacy Cypress suite not run",
+    "No resident data or photos changed; no DB migration; no credentials recorded"
+  ],
+  "resources": "Before deployment: 3.22GB available disk, about1GB available memory; no resident/backups cleanup needed."
+}
