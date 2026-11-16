@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-16",
+  "implementation_commit": "264ac4bd5c8d67e85e612b7122f175a20001981a",
+  "tested_commit": "264ac4b 앱 / 880f702 전체 / 648587f 펫4건",
+  "issues": [
+    204,
+    205,
+    206
+  ],
+  "counts": {
+    "postgresql": 655,
+    "sqlite": 10,
+    "deployment_linux": 23,
+    "jest": 429,
+    "browser": 59,
+    "total": 1176
+  },
+  "validation": {
+    "lint": "0 warnings",
+    "types": "3 configurations passed",
+    "build": "webpack production passed; separate local cookie build passed",
+    "migrations": "upgrade twice; schema differences 0"
+  },
+  "external": {
+    "model": "gemini-3.5-flash-lite",
+    "synthetic_cases": 22,
+    "all_passed": true,
+    "real_connection_timeouts_recovered": 2,
+    "injected_503_then_actual_provider": [
+      503,
+      200
+    ],
+    "resident_data_sent": false
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "read": true,
+    "commits": [
+      "264ac4b",
+      "03dbbd8",
+      "880f702",
+      "648587f"
+    ],
+    "method": "manual diff, callers, contracts and tests; not an external analyzer",
+    "fixed_findings": [
+      "Failure status now retained in safe logs",
+      "Missing Gemini configuration returns 503 instead of silently changing helper",
+      "Known information signed and source-bound; changed answers/expiry rejected",
+      "Older UI tests aligned to approved mascot/account layout and reply-page refresh"
+    ],
+    "remaining_findings": []
+  },
+  "deployment": {
+    "status": "pending"
+  },
+  "limitations": [
+    "External OAuth/identity providers and physical devices not exercised",
+    "Long-duration load and real agency submission not exercised",
+    "Resident posts, photos, balances and reports not edited",
+    "Live signup/post creation recording suites not run; isolated integration and mocked browser scenarios cover application logic"
+  ]
+}
