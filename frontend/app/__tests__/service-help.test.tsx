@@ -45,15 +45,16 @@ it("비로그인 상태에서도 항목을 선택하고 해당 공지로 이동�
   expect(trigger).toHaveAttribute("aria-expanded", "true");
   for (const topic of serviceHelp) {
     fireEvent.click(screen.getByRole("button", { name: topic.title }));
-    expect(screen.getByRole("button", { name: topic.title })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(topic.summary)).toBeVisible();
-    expect(screen.getByRole("link", { name: "자세한 안내 보기 →" })).toHaveAttribute("href", topic.href);
+    expect(screen.getAllByRole("link", { name: "자세한 안내 보기 →" }).at(-1)).toHaveAttribute("href", topic.href);
+    fireEvent.click(screen.getByRole("button", { name: "자주 묻는 질문" }));
   }
-  fireEvent.click(screen.getByRole("link", { name: "자세한 안내 보기 →" }));
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getAllByRole("link", { name: "자세한 안내 보기 →" }).at(-1)!);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
-it("닫으면 선택을 비우고 초점을 돌려주며 새로 열어도 이전 답변이 남지 않는다", () => {
+it("닫으면 초점을 돌려주고 대화는 유지하며 새 대화에서만 비운다", () => {
   render(<ServiceHelp />);
   const trigger = screen.getByRole("button", { name: "이용 안내 열기" });
   trigger.focus(); fireEvent.click(trigger);
@@ -62,7 +63,42 @@ it("닫으면 선택을 비우고 초점을 돌려주며 새로 열어도 이전
   expect(trigger).toHaveFocus();
   expect(document.documentElement.style.overflow).not.toBe("hidden");
   fireEvent.click(trigger);
+  expect(screen.getByText(serviceHelp[0].summary)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "새 대화" }));
   expect(screen.queryByRole("link", { name: "자세한 안내 보기 →" })).not.toBeInTheDocument();
   fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("실패한 질문 재시도는 같은 대화를 갱신하고 추천 질문은 앞선 맥락을 보낸다", async () => {
+  request.mockRejectedValueOnce(new Error("일시적인 오류"));
+  render(<ServiceHelp />); fireEvent.click(screen.getByRole("button", {name:"이용 안내 열기"}));
+  fireEvent.change(screen.getByLabelText("이용 방법 물어보기"), {target:{value:"미션 어떻게 해요?"}});
+  fireEvent.keyDown(screen.getByLabelText("이용 방법 물어보기"), {key:"Enter"});
+  await screen.findByRole("alert");
+  request.mockResolvedValueOnce({answer:"당일 인증합니다.", links:[], suggestions:["반려되면요?"]});
+  fireEvent.click(screen.getByRole("button", {name:"다시 시도"}));
+  await screen.findByText("당일 인증합니다.");
+  expect(screen.getAllByText("미션 어떻게 해요?")).toHaveLength(1);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  request.mockResolvedValueOnce({answer:"오늘 진행 중이면 다시 제출할 수 있습니다.",links:[]});
+  fireEvent.click(screen.getByRole("button", {name:"반려되면요?"}));
+  await screen.findByText("오늘 진행 중이면 다시 제출할 수 있습니다.");
+  expect(JSON.parse(request.mock.calls[2][1]!.body as string)).toEqual({question:"반려되면요?",history:["미션 어떻게 해요?"]});
+});
+
+it("한글 조합 중 Enter와 Shift Enter는 전송하지 않고 새 대화는 대기 요청을 취소한다", async () => {
+  request.mockImplementationOnce(() => new Promise(() => {}));
+  render(<ServiceHelp />); fireEvent.click(screen.getByRole("button", {name:"이용 안내 열기"}));
+  const input = screen.getByLabelText("이용 방법 물어보기");
+  fireEvent.change(input, {target:{value:"생활 의견"}});
+  fireEvent.keyDown(input, {key:"Enter",isComposing:true});
+  fireEvent.keyDown(input, {key:"Enter",shiftKey:true});
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, {key:"Enter"});
+  expect(screen.getByText(/답변을 확인하고 있어요/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", {name:"새 대화"}));
+  expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true);
+  expect(screen.queryByText(/답변을 확인하고 있어요/)).not.toBeInTheDocument();
+  expect(input).toHaveValue("");
 });

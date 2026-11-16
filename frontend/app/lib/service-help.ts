@@ -1,6 +1,6 @@
 export const serviceHelp = [
   {
-    id: "issue", title: "생활 의견 사용 방법", heading: "생활 의견 · 불편에서 해결까지",
+    id: "issue", title: "생활 의견 이용 방법", heading: "생활 의견 · 불편에서 해결까지",
     summary: "동네의 불편을 글로 남기고 이웃의 의견을 모읍니다. ‘제출 준비’에서 초안을 만든 뒤 안내된 용인시 접수처에 직접 제출할 수 있습니다.",
     href: "/support/notices/community-guide#issue",
     steps: [
@@ -14,7 +14,7 @@ export const serviceHelp = [
     note: "모여용 게시글은 공개됩니다. 이름·전화번호 등 개인정보는 쓰지 마세요. Gemini는 입력한 글의 정보 유무와 접수 유형을 판단하며, 모여용에서 용인시로 자동 접수하지 않습니다.",
   },
   {
-    id: "story", title: "동네 이야기 사용 방법", heading: "동네 이야기 · 이웃과 나누는 일상",
+    id: "story", title: "동네 이야기 이용 방법", heading: "동네 이야기 · 이웃과 나누는 일상",
     summary: "동네의 일상, 궁금한 점, 유용한 소식을 나누는 게시판입니다. 글을 쓰거나 댓글과 공감으로 이웃과 이야기해 보세요.",
     href: "/support/notices/community-guide#story",
     steps: [
@@ -25,7 +25,7 @@ export const serviceHelp = [
     note: "시설 고장이나 개선이 필요한 문제라면 ‘생활 의견’을 이용하면 제출 준비와 변화 확인까지 이어갈 수 있습니다.",
   },
   {
-    id: "news", title: "오늘의 뉴스 사용 방법", heading: "오늘의 뉴스 · 우리 지역 소식 모아 보기",
+    id: "news", title: "오늘의 뉴스 이용 방법", heading: "오늘의 뉴스 · 우리 지역 소식 모아 보기",
     summary: "용인시와 각 구의 뉴스를 모아 보는 곳입니다. 지역과 검색어로 뉴스를 찾고, 자세한 내용은 원문에서 확인합니다.",
     href: "/support/notices/community-guide#news",
     steps: [
@@ -36,9 +36,19 @@ export const serviceHelp = [
     note: "매일 오전 8시(한국 시간)에 새로운 뉴스를 수집합니다. 해당 지역의 최근 기사 수와 수집 상태에 따라 표시되는 개수가 달라질 수 있습니다.",
   },
   {
-    id: "activity", title: "지역 참여 사용 방법", heading: "지역 참여 · 함께하는 동네 활동",
+    id: "activity", title: "지역 참여 이용 방법", heading: "지역 참여 · 함께하는 동네 활동",
     summary: "일정과 장소를 확인해 활동에 신청하거나 직접 주최합니다. 활동 후 마이페이지 → 나의 봉사에서 7일 안에 보고서를 제출하고 심사를 받습니다.",
     href: "/support/notices/activity-certification",
     steps: [], note: "승인된 실제 활동 시간에 따라 포인트가 지급됩니다. 반려되면 사유를 확인하고 반려 시각부터 7일 안에 보완합니다.",
+  },
+  {
+    id: "mission", title: "데일리 미션 이용 방법", heading: "데일리 미션 · 작은 실천을 매일",
+    summary: "오늘의 미션과 보상을 확인하고 직접 활동한 사진을 제출합니다. 관리자가 승인하면 포인트를 받습니다. 반려되면 해당 미션 당일에 보완할 수 있습니다.",
+    href: "/support/notices/daily-mission-guide", steps: [], note: "활동 보고서의 7일 기한과는 다릅니다.",
+  },
+  {
+    id: "shop", title: "포인트 상점 이용 방법", heading: "포인트 상점 · 참여의 가치를 다시 동네로",
+    summary: "모은 포인트로 상점의 상품을 교환하고 마이페이지 → 내 쿠폰함에서 확인합니다. 모여용 포인트는 지역 화폐로 가정한 서비스 포인트이며, 실제 지역화폐 결제망과 연결되어 있지 않습니다.",
+    href: "/support/notices/point-shop-guide", steps: [], note: "교환 전에 상품 조건과 필요한 포인트를 확인해 주세요.",
   },
 ] as const;

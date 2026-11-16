@@ -247,7 +247,7 @@ export default function VolunteerPage() {
           {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>
 
-        <p className="ui-description board-guide"><span>참여부터 인증·포인트까지 확인하세요.</span><Link href="/support/notices/activity-certification">[필독] 지역 참여 안내 →</Link></p>
+        <p className="ui-description board-guide"><Link href="/support/notices/activity-certification">[필독] 지역 참여 안내 →</Link></p>
         <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 

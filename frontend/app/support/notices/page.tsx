@@ -20,6 +20,8 @@ export default function NoticesPage() {
     <section className="ui-panel account-form">{selected ? <article className="support-article"><h2>{noticeTitle(selected)}</h2><time>{new Date(selected.updated_at).toLocaleDateString("ko-KR")}</time><p>{selected.content}</p></article> : <>
       <Link href="/support/notices/activity-certification" className="support-menu-row"><strong>[필독] 지역 참여·포인트·활동 인증 안내</strong><span aria-hidden="true">›</span></Link>
       <Link href="/support/notices/community-guide" className="support-menu-row"><strong>[필독] 동네 소식 이용 안내</strong><span aria-hidden="true">›</span></Link>
+      <Link href="/support/notices/daily-mission-guide" className="support-menu-row"><strong>[필독] 데일리 미션 이용 안내</strong><span aria-hidden="true">›</span></Link>
+      <Link href="/support/notices/point-shop-guide" className="support-menu-row"><strong>[필독] 포인트 상점 이용 안내</strong><span aria-hidden="true">›</span></Link>
       {loading && <p role="status">공지를 불러오는 중입니다...</p>}
       {rows.map(row => <button type="button" key={row.id} className="support-menu-row" onClick={() => setSelected(row)}><strong>{noticeTitle(row)}</strong><span aria-hidden="true">›</span></button>)}
     </>}</section>
