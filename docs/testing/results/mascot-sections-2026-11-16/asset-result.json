@@ -1,0 +1,42 @@
+[
+  {
+    "key": "discover",
+    "source": "output/mascot-sections-20261116/discover.png",
+    "output": "frontend/public/mascot/adult-discover.webp",
+    "width": 384,
+    "height": 384,
+    "bytes": 23130
+  },
+  {
+    "key": "participate",
+    "source": "output/mascot-sections-20261116/participate.png",
+    "output": "frontend/public/mascot/adult-participate.webp",
+    "width": 384,
+    "height": 384,
+    "bytes": 25226
+  },
+  {
+    "key": "mission",
+    "source": "output/mascot-sections-20261116/mission.png",
+    "output": "frontend/public/mascot/adult-mission.webp",
+    "width": 384,
+    "height": 384,
+    "bytes": 24870
+  },
+  {
+    "key": "shop",
+    "source": "output/mascot-sections-20261116/shop.png",
+    "output": "frontend/public/mascot/adult-shop.webp",
+    "width": 384,
+    "height": 384,
+    "bytes": 24050
+  },
+  {
+    "key": "profile",
+    "source": "output/mascot-sections-20261116/profile.png",
+    "output": "frontend/public/icons/moyeoyong/profile-rounded.png",
+    "width": 256,
+    "height": 256,
+    "bytes": 55323
+  }
+]

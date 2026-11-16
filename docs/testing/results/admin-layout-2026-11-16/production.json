@@ -1,0 +1,48 @@
+{
+  "observed_at": "2026-11-16T04:54:52.148Z",
+  "scope": "운영 읽기 전용, 로그인 없는 접근과 구주소 리다이렉트. 주민 계정 쓰기/승인 없음.",
+  "results": [
+    {
+      "path": "/admin",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/admin/missions",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/admin/certifications",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/admin/users",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/admin/support",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/admin/tools",
+      "anonymous_destination": "/login"
+    },
+    {
+      "path": "/users/admin/members",
+      "anonymous_status": 401
+    },
+    {
+      "path": "/users/admin/certifications",
+      "anonymous_status": 401
+    },
+    {
+      "path": "/admin/operations",
+      "anonymous_status": 401
+    },
+    {
+      "path": "/admin/tools",
+      "redirect_status": 200,
+      "location": "/admin",
+      "streamed_redirect": true
+    }
+  ]
+}

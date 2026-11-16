@@ -30,7 +30,11 @@
     "verdict": "Ship"
   },
   "deployment": {
-    "state": "배포 전"
+    "state": "운영 확인",
+    "commit": "3e965e90d7039c45e3f8e1aee92fc11f75b5ddd9",
+    "actions_run": 43804766454,
+    "checks": "프런트·백엔드·워커 동일 리비전, HTTPS/live/ready200, 비로그인 페이지6개 로그인 이동·보호API3개401·구주소 /admin 스트리밍 이동",
+    "write_flow": "운영 주민 계정으로 승인/수정하지 않음. 관리자 내부 화면은 로컬 합성 API 검증."
   },
   "limitations": [
     "운영 관리자 쓰기/승인 미실행",
