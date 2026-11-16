@@ -87,7 +87,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('button', {name:'오늘의 뉴스', exact:true}).click();
     await expect(page.locator('.board-write')).toHaveCount(0);
     await page.goto('/');
-    const homeBox = (await page.locator('.home-shell').boundingBox())!;
+    const homeBox = (await page.locator('.home-shell:visible').boundingBox())!;
     for (const route of ['/', '/posts', '/volunteers']) {
       await page.goto(route);
       const footerName = (await page.locator('.site-footer-name').boundingBox())!;

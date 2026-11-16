@@ -94,7 +94,7 @@ it("초기 회원 응답보다 먼저 선택한 탭의 목록을 기본 탭으�
     return url.pathname === '/users/me' ? new Promise(done=>{resolve=done;}) : jsonResponse(url.pathname === '/regions' ? regions : {items:[],total_pages:1,current_page:1});
   });
   renderWithToast(<PostsPage />);
-  fireEvent.click(screen.getByRole('button',{name:'생활 의견',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'생활 의견'}));
   await act(async()=>resolve(jsonResponse({id:7,region_id:2})));
   const posts = calls.filter(url=>url.pathname==='/posts');
   expect(posts).toHaveLength(1); expect(posts[0].searchParams.get('post_type')).toBe('ISSUE');

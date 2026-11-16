@@ -40,8 +40,8 @@ for (const width of [320, 390, 768, 1440]) {
     await expect.poll(()=>calls.filter(url=>url.pathname==='/news/board').length).toBe(1);
     expect(calls.find(url=>url.pathname==='/news/board')!.searchParams.get('district')).toBe('처인구');
     await page.goto('/');
-    await expect(page.locator('.home-shell > .home-intro > .home-badge')).toContainText('처인구');
-    const home=(await page.locator('.home-shell').boundingBox())!;
+    await expect(page.locator('.home-shell:visible > .home-intro > .home-badge')).toContainText('처인구');
+    const home=(await page.locator('.home-shell:visible').boundingBox())!;
     for(const path of ['/','/posts','/volunteers','/support','/login']) {
       await page.goto(path);
       const footer=(await page.locator('.site-footer-name').boundingBox())!;
