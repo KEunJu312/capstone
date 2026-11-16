@@ -19,7 +19,8 @@
     "lint": "0 warnings",
     "types": "3 configurations passed",
     "build": "webpack production passed; separate local cookie build passed",
-    "migrations": "upgrade twice; schema differences 0"
+    "migrations": "upgrade twice; schema differences 0",
+    "backend_warnings": "8,932 deprecation warnings, no test failures; not treated as lint warnings"
   },
   "external": {
     "model": "gemini-3.5-flash-lite",
@@ -51,12 +52,29 @@
     "remaining_findings": []
   },
   "deployment": {
-    "status": "pending"
+    "status": "verified",
+    "commit": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+    "actions_run": 43862091619,
+    "ci_checks": 1117,
+    "ci_is_duplicate_of_local": true,
+    "services": "frontend HTTP200; backend/worker healthy",
+    "public_checks": 12,
+    "real_chat_http": 4,
+    "read_only_api": 3,
+    "real_gemini_deployed_cases": 22,
+    "additional_failure_probe": {
+      "injected_initial_status": 503,
+      "actual_retry_status": 503,
+      "result": "Unavailable after bounded retry; expected safe failure",
+      "first_probe_interrupted": true,
+      "remaining_8_cases_retested": true
+    }
   },
   "limitations": [
     "External OAuth/identity providers and physical devices not exercised",
     "Long-duration load and real agency submission not exercised",
     "Resident posts, photos, balances and reports not edited",
-    "Live signup/post creation recording suites not run; isolated integration and mocked browser scenarios cover application logic"
+    "Live signup/post creation recording suites not run; isolated integration and mocked browser scenarios cover application logic",
+    "Existing security issue #184 remains open; host/Caddy patch availability not rescanned in this task"
   ]
 }

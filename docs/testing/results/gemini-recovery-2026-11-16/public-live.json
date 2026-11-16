@@ -1,0 +1,108 @@
+{
+  "resident_writes": false,
+  "real_gemini_http": true,
+  "cases": [
+    {
+      "width": 390,
+      "path": "/",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 390,
+      "path": "/posts?tab=ISSUE",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 390,
+      "path": "/posts?tab=GENERAL",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 390,
+      "path": "/posts?tab=NEWS",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 390,
+      "path": "/volunteers",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 390,
+      "path": "/support/notices/community-guide",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/posts?tab=ISSUE",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/posts?tab=GENERAL",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/posts?tab=NEWS",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/volunteers",
+      "http": 200,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1280,
+      "path": "/support/notices/community-guide",
+      "http": 200,
+      "no_horizontal_overflow": true
+    }
+  ],
+  "chats": [
+    {
+      "width": 390,
+      "question": "봉사 보고서는 언제까지 올려요?",
+      "http": 200,
+      "expected_answer": true
+    },
+    {
+      "width": 390,
+      "question": "반려되면요?",
+      "http": 200,
+      "expected_answer": true
+    },
+    {
+      "width": 1280,
+      "question": "봉사 보고서는 언제까지 올려요?",
+      "http": 200,
+      "expected_answer": true
+    },
+    {
+      "width": 1280,
+      "question": "반려되면요?",
+      "http": 200,
+      "expected_answer": true
+    }
+  ],
+  "faq_topics": 4,
+  "keyboard_escape_focus": true,
+  "cleared_on_close": true,
+  "notice_navigation": true
+}

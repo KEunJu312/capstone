@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "tested_commit": "264ac4b 앱 / 880f702 전체 / 648587f 펫4건",
+  "tested_commit": "264ac4b 앱 / 880f702 전체 / 648587f 펫 / 6f1254b 운영",
   "application_fingerprint": "5932c89483711623dcaf4dd7d9dab9c4442d599e661d913db92624e115add84e",
   "run_started_at": "2026-11-16T11:44:57.426974+00:00",
-  "observed_at": "2026-11-16 20:54:29",
+  "observed_at": "2026-11-16 21:10:41",
   "runs": [
     {
       "runner": "pytest",
@@ -1266,6 +1266,14 @@
       "commit": "648587f087bcc504a6bef3331185c3109b32e752",
       "observed_at": "2026-11-16 20:54:29",
       "note": "실행 커밋 648587f; 앱 구현 264ac4b. 정제된 결과만 기록."
+    },
+    {
+      "runner": "pytest",
+      "report": "api-live.xml",
+      "count": 3,
+      "commit": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+      "observed_at": "2026-11-16 21:10:41",
+      "note": "운영 GET 3건 통과; 키·개인정보 미포함"
     }
   ],
   "cases": [
@@ -14942,11 +14950,11 @@
       "level": "실행 서버 스모크",
       "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
       "status": "통과",
-      "at": "2026-11-04 21:21:40",
-      "seconds": 0.02,
+      "at": "2026-11-16 21:10:09",
+      "seconds": 0.952,
       "line": 10,
       "checks": "response.status_code == 200\nisinstance(data, dict)\n'message' in data",
-      "note": "과거 버전 실행 이력(이번 재실행 아님). 과거 실행 기록(실행 시각 참조). 이전 실행 근거 유지(이번 재실행 아님). pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음. 최종 코드 지문 일치."
+      "note": "운영 GET 스모크, 주민 데이터 변경 없음. 실행/배포 커밋 6f1254b. pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
     },
     {
       "id": "IT-145BF77B31",
@@ -14956,11 +14964,11 @@
       "level": "실행 서버 스모크",
       "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
       "status": "통과",
-      "at": "2026-11-04 21:21:40",
-      "seconds": 0.014,
+      "at": "2026-11-16 21:10:09",
+      "seconds": 0.82,
       "line": 21,
       "checks": "response.status_code == 200\nisinstance(data, list)",
-      "note": "과거 버전 실행 이력(이번 재실행 아님). 과거 실행 기록(실행 시각 참조). 이전 실행 근거 유지(이번 재실행 아님). pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음. 최종 코드 지문 일치."
+      "note": "운영 GET 스모크, 주민 데이터 변경 없음. 실행/배포 커밋 6f1254b. pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
     },
     {
       "id": "IT-BBD30783CF",
@@ -14970,11 +14978,11 @@
       "level": "실행 서버 스모크",
       "command": "cd backend && TEST_API_BASE_URL=http://127.0.0.1:8000 venv/bin/python -m pytest tests/test_api_smoke.py -q",
       "status": "통과",
-      "at": "2026-11-04 21:21:40",
-      "seconds": 0.004,
+      "at": "2026-11-16 21:10:09",
+      "seconds": 0.862,
       "line": 31,
       "checks": "response.status_code == 200\nany(('기흥구' in region.get('name', '') for region in data))",
-      "note": "과거 버전 실행 이력(이번 재실행 아님). 과거 실행 기록(실행 시각 참조). 이전 실행 근거 유지(이번 재실행 아님). pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음. 최종 코드 지문 일치."
+      "note": "운영 GET 스모크, 주민 데이터 변경 없음. 실행/배포 커밋 6f1254b. pytest 실행 근거. 실패 로그·입력 원문은 저장하지 않음."
     },
     {
       "id": "SY-112BBA65D0",

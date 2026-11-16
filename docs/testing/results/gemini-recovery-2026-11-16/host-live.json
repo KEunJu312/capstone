@@ -1,0 +1,41 @@
+{
+  "expected": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+  "containers": [
+    {
+      "name": "frontend",
+      "status": "running",
+      "health": null,
+      "revision": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+      "image": "sha256:70520bf598754b4a7f1cd6455050d01d4e079e3831a10955bf09db1036c01d3e"
+    },
+    {
+      "name": "backend",
+      "status": "running",
+      "health": "healthy",
+      "revision": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+      "image": "sha256:32ee4c43b978112057129569746c7ca10350766c3d80ba1a5887b27ac50d2b12"
+    },
+    {
+      "name": "worker",
+      "status": "running",
+      "health": "healthy",
+      "revision": "6f1254b6161ceeb12afd2ec8b3c7fbd4abb49112",
+      "image": "sha256:32ee4c43b978112057129569746c7ca10350766c3d80ba1a5887b27ac50d2b12"
+    }
+  ],
+  "http": [
+    {
+      "url": "https://moyeoyong.me/",
+      "status": 200
+    },
+    {
+      "url": "https://api.moyeoyong.me/health/live",
+      "status": 200
+    },
+    {
+      "url": "https://api.moyeoyong.me/health/ready",
+      "status": 200
+    }
+  ],
+  "free_bytes": 4039528448
+}
