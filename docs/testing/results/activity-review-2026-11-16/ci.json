@@ -1,0 +1,45 @@
+{
+  "run": 43794073263,
+  "commit": "7874b57f058bb4253d58642c74f69cd1bcd89af0",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "frontend",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / dependencies",
+      "conclusion": "success"
+    },
+    {
+      "name": "backend",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / service-images",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "package",
+      "conclusion": "success"
+    },
+    {
+      "name": "deploy",
+      "conclusion": "success"
+    }
+  ],
+  "backend_results": {
+    "postgres": 551,
+    "sqlite": 10,
+    "operations": 23,
+    "operations_subtests": 23
+  },
+  "frontend": 398,
+  "package": "success",
+  "security": {
+    "python": "No known vulnerabilities found",
+    "npm_low_packages": 5,
+    "service_images": "skipped by changed paths",
+    "note": "CI threshold success is not zero vulnerabilities"
+  }
+}

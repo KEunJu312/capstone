@@ -24,7 +24,9 @@
       "commit": "050455e9f1a7ed4569f33d5e968d37c8ba752fdb",
       "captured_at": "2026-11-16T02:35:51.375684+00:00"
     },
-    "scope": "실제 로컬 PostgreSQL. 브라우저 320/390/1366px와 외부 API는 합성 응답. 기존 주민 자료 사용 안 함."
+    "scope": "실제 로컬 PostgreSQL. 브라우저 320/390/1366px와 외부 API는 합성 응답. 기존 주민 자료 사용 안 함.",
+    "supplemental_browser_checks": 6,
+    "supplemental_scope": "추가 요청: 주최자/참가자×320/390/1366px. 제출자 정보 없음·빈 본문 파일 제출 성공. 기존955건과 별도 화면 시나리오 집계."
   },
   "review": {
     "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
@@ -53,6 +55,17 @@
     "hwp": "센터의 공개 빈 HWP 60928bytes 실제 형식 검사 통과. 주민 문서를 사용하지 않음."
   },
   "deployment": {
-    "state": "배포 전"
+    "state": "운영 확인",
+    "commit": "7874b57f058bb4253d58642c74f69cd1bcd89af0",
+    "actions_run": 43794073263,
+    "ci": "success",
+    "checks": "프런트/백엔드/워커 리비전 일치·HTTPS/live/ready200·w123 열3개·문서다운로드 SHA256 일치·비로그인 보호 API401",
+    "write_flow": "운영 주민 계정 작성/승인은 실행하지 않음. 격리 DB·브라우저 모의 검사와 구분."
+  },
+  "security_ci": {
+    "backend_dependencies": "known vulnerabilities 0",
+    "frontend_dependencies": "5 LOW package findings; moderate threshold passed",
+    "service_images": "path-filter skipped; not rerun",
+    "package_images": "CI image checks passed; see ci.json"
   }
 }

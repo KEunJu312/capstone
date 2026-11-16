@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-11-13T08:29:36.416074+00:00",
+  "observed_at": "2026-11-16T02:58:15.739380+00:00",
   "runtime": {
     "Ubuntu": "Ubuntu 26.04.1 LTS",
     "Linux kernel": "7.0.0-1017-aws",
@@ -85,6 +85,10 @@
     {
       "name": "MarkupSafe",
       "version": "3.0.4"
+    },
+    {
+      "name": "olefile",
+      "version": "0.47"
     },
     {
       "name": "pillow",
@@ -937,7 +941,7 @@
       "zlib-1.4-r0"
     ],
     "backend": [
-      ".app-rundeps-20261113.082157",
+      ".app-rundeps-20261116.025002",
       "alpine-baselayout-3.7.2-r1",
       "alpine-baselayout-data-3.7.2-r1",
       "alpine-keys-2.6-r0",
