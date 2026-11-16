@@ -29,6 +29,35 @@
     "commit": "52082966818577cd2f76065a828ca732c58ce75e",
     "result": "제출·심사·첨부·포인트·기한·잠금 순서, 공통 댓글3경로·차단 필터·focus_id·익명, 관리자/고객지원 이동·프로필 호출부 및 테스트 검토. 본문 기록의 발견 사항 처리, 최종 필수 미해결 없음. 수동 사후 리뷰이며 별도 외부 분석기 아님."
   },
-  "deployment": "배포 전",
-  "limits": "브라우저 API는 합성 응답. 실제 PostgreSQL API·동시성은 별도 임시DB. 실제 주민 제출/승인/댓글 쓰기 및 실물기기·외부OAuth 미실행."
+  "deployment": {
+    "state": "운영 확인",
+    "commit": "a4f2e662b7c0b69e4d2b705026f62252cf890a61",
+    "run": 43814020818,
+    "http": {
+      "https://moyeoyong.me/": 200,
+      "https://api.moyeoyong.me/health/live": 200,
+      "https://api.moyeoyong.me/health/ready": 200,
+      "https://moyeoyong.me/support/notices/activity-certification": 200
+    },
+    "schema": {
+      "head": "x124_certification_deadlines",
+      "deadline_columns": true
+    },
+    "public_ui_checks": 4
+  },
+  "limits": "브라우저 API는 합성 응답. 실제 PostgreSQL API·동시성은 별도 임시DB. 실제 주민 제출/승인/댓글 쓰기 및 실물기기·외부OAuth 미실행.",
+  "latest_main": {
+    "source": {
+      "application_fingerprint": "7b6910b4ab4912978f8aa6719db4a0682368dbb942b85bbee0ddc3b58f9fec31",
+      "commit": "a4f2e662b7c0b69e4d2b705026f62252cf890a61",
+      "captured_at": "2026-11-16T06:09:37.892367+00:00"
+    },
+    "frontend": 413,
+    "browser": 20,
+    "ci_backend": 571,
+    "ci_sqlite": 10,
+    "ci_operations": 23,
+    "proof": "latest-ci-tests.json",
+    "note": "추가 병합은 공식 전환 버튼 색상. 백엔드/마이그레이션/테스트는5208296과 동일하며 최신 main CI에서 재검증. 기존 로컬1014건과 최신 실행을 중복 합산하지 않음."
+  }
 }

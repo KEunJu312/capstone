@@ -1,0 +1,32 @@
+{
+  "run": 43814020818,
+  "commit": "a4f2e662b7c0b69e4d2b705026f62252cf890a61",
+  "conclusion": "success",
+  "url": "https://github.com/KEunJu312/capstone/actions/runs/43814020818",
+  "jobs": [
+    {
+      "name": "frontend",
+      "conclusion": "success"
+    },
+    {
+      "name": "backend",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / dependencies",
+      "conclusion": "success"
+    },
+    {
+      "name": "security / service-images",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "package",
+      "conclusion": "success"
+    },
+    {
+      "name": "deploy",
+      "conclusion": "success"
+    }
+  ]
+}

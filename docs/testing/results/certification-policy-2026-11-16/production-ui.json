@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "width": 390,
+      "path": "/volunteers → /support/notices/activity-certification",
+      "result": "passed"
+    },
+    {
+      "width": 390,
+      "path": "/support",
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "path": "/volunteers → /support/notices/activity-certification",
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "path": "/support",
+      "result": "passed"
+    }
+  ],
+  "resident_writes": false,
+  "scope": "공개 페이지 읽기 전용. 관리자/댓글 쓰기는 로컬 합성API·별도DB로 검증."
+}
