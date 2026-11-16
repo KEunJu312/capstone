@@ -11,6 +11,7 @@ for (const width of [320, 390, 1366, 1920]) {
       if (url.origin === new URL(baseURL).origin) return route.continue();
       const headers = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'content-type,x-browser-session,authorization', 'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS' };
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      if (url.pathname === '/uploads/test.png') return route.fulfill({ headers, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#d9e9ef"/><path d="M0 240 120 70 230 160 300 100 400 240" fill="#85ac9a"/><text x="200" y="220" text-anchor="middle" fill="#18394a" font-size="18">TEST IMAGE</text></svg>' });
       let json: unknown = [];
       if (url.pathname === '/users/me') json = { ...member, is_admin: true };
       if (url.pathname === '/community/dragon-status') json = { current_dragon_point: 0 };
@@ -30,6 +31,7 @@ for (const width of [320, 390, 1366, 1920]) {
     await expect(memberButtons).toHaveCount(2);
     const sizes = await memberButtons.evaluateAll(buttons => buttons.map(button => ({ width: button.getBoundingClientRect().width, height: button.getBoundingClientRect().height })));
     expect(sizes[0]).toEqual(sizes[1]); expect(sizes[0].width).toBe(112);
+    await expect(page.getByRole('img', { name: '인증사진', exact: true }).first()).toHaveJSProperty('naturalWidth', 400);
     const missionHeader = await page.locator('.ui-hero').boundingBox();
     await expect(page.getByRole('link', { name: '관리자 메인', exact: true })).toHaveAttribute('href', '/admin');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
