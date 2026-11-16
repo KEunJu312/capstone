@@ -1,8 +1,9 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within, waitFor } from "@testing-library/react";
 import LoginPage from "../login/page";
 import SignupPage from "../signup/page";
 import { accountRequest } from "../lib/api";
 import { configureNavigation, jsonResponse, renderWithToast } from "../testUtils";
+import { readBrowseRegion, saveBrowseRegion } from "../lib/region";
 
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
@@ -20,6 +21,37 @@ describe("인증 페이지", () => {
       if (path === "/auth/signup/email/confirm") return { email_ticket: "verified-ticket", message: "이메일을 확인했습니다." };
       return { id: 1 };
     });
+  });
+
+  it.each(["?ticket=test-only-ticket", "#code=test-only-code"])("소셜 세션 교환 %s 성공 후 조회 선택을 초기화한다", async suffix => {
+    saveBrowseRegion("all", {district:"수지구"});
+    window.history.replaceState({}, "", `/login${suffix}`);
+    request.mockResolvedValue({access_token:"browser-session"});
+    renderWithToast(<LoginPage />);
+    await waitFor(()=>expect(localStorage.getItem("token")).toBe("browser-session"));
+    expect(readBrowseRegion({district:"수지구"}).selected).toEqual({district:"수지구"});
+  });
+
+  it("소셜 세션 교환 실패 시 기존 조회 선택을 보존한다", async () => {
+    saveBrowseRegion("all", {district:"수지구"});
+    window.history.replaceState({}, "", "/login#code=test-only-code");
+    request.mockRejectedValue(new Error("세션 교환 실패"));
+    renderWithToast(<LoginPage />); await screen.findByText("세션 교환 실패");
+    expect(readBrowseRegion({district:"수지구"}).selected).toBe("all");
+  });
+
+  it("소셜 신규 가입으로 로그인하면 조회 선택을 초기화한다", async () => {
+    saveBrowseRegion("all", {district:"수지구"});
+    window.history.replaceState({}, "", "/signup?ticket=test-only-ticket");
+    request.mockImplementation(async path => path === "/regions" ? [{id:3,name:"경기도 용인시 기흥구"}] : path === "/auth/social/info" ? {provider:"NAVER",nickname:"테스트 주민"} : path === "/auth/social/signup" ? {access_token:"browser-session"} : {signup_enabled:true});
+    renderWithToast(<SignupPage />); await screen.findByLabelText("닉네임");
+    expect(screen.queryByLabelText("비밀번호",{exact:true})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("서비스 이용약관 동의")); fireEvent.click(screen.getByLabelText("개인정보 수집·이용 동의"));
+    fireEvent.change(screen.getByRole("combobox"),{target:{value:"3"}});
+    fireEvent.click(screen.getByRole("button",{name:"휴대폰 본인확인"}));
+    fireEvent.click(screen.getByRole("button",{name:"가입 완료"}));
+    await screen.findByRole("heading",{name:"가입을 완료했습니다"});
+    expect(readBrowseRegion({district:"기흥구"}).selected).toEqual({district:"기흥구"});
   });
   afterEach(() => { jest.restoreAllMocks(); });
 

@@ -9,6 +9,7 @@ import { useToast } from "../components/ToastContext";
 import { accountRequest } from "../lib/api";
 import { PASSWORD_HELP, PASSWORD_PATTERN } from "../lib/password";
 import { POLICY_VERSION } from "../lib/policies";
+import { resetBrowseRegion } from "../lib/region";
 import SignupConsent from "../components/SignupConsent";
 import IdentityVerification from "../components/IdentityVerification";
 
@@ -57,7 +58,7 @@ export default function SignupPage() {
           return;
         }
         const session = await accountRequest<{ access_token: string }>("/auth/social/exchange", { method: "POST", credentials: "include", body: JSON.stringify({ code: existing }) });
-        localStorage.setItem("token", session.access_token); window.dispatchEvent(new Event("auth-changed"));
+        localStorage.setItem("token", session.access_token); resetBrowseRegion(); window.dispatchEvent(new Event("auth-changed"));
         router.replace("/");
       }) : Promise.resolve(),
     ]).catch(error => setError(error.message)).finally(() => setLoading(false));
@@ -77,7 +78,7 @@ export default function SignupPage() {
     if (!social && password !== confirmation) throw new Error("비밀번호 확인이 일치하지 않습니다.");
     const common = { nickname: nickname.trim(), region_id: Number(region), terms_accepted: terms, privacy_accepted: privacy, policy_version: POLICY_VERSION, identity_ticket: identityTicket };
     const data = await accountRequest<{ access_token?: string }>(social ? "/auth/social/signup" : "/auth/signup", { method: "POST", ...(social ? { credentials: "include" as const } : {}), body: JSON.stringify(social ? { ...common, ticket: social.ticket } : { ...common, email, password, email_ticket: emailTicket }) });
-    if (data.access_token) { localStorage.setItem("token", data.access_token); window.dispatchEvent(new Event("auth-changed")); }
+    if (data.access_token) { localStorage.setItem("token", data.access_token); resetBrowseRegion(); window.dispatchEvent(new Event("auth-changed")); }
     setDone(true);
     sessionStorage.removeItem("signup-draft"); sessionStorage.removeItem("signup-identity-result");
   }

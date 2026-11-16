@@ -5,6 +5,7 @@ import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { useState, useEffect, useRef } from "react";
 import { accountRequest } from "../lib/api";
 import { prepareLoginHistory } from "../lib/loginHistory";
+import { resetBrowseRegion } from "../lib/region";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastContext";
@@ -32,6 +33,7 @@ export default function LoginPage() {
       if (res.ok) {
         const data = await res.json();
         localStorage.setItem("token", data.access_token);
+        resetBrowseRegion();
         showToast("로그인되었습니다.", "success");
         window.dispatchEvent(new Event("auth-changed"));
         router.replace("/");
@@ -70,7 +72,7 @@ export default function LoginPage() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- A one-time provider redirect starts session exchange after mount.
       setLoading(true);
       accountRequest<{ access_token: string }>(code ? "/auth/social/exchange" : "/auth/social/session", { method: "POST", credentials: "include", body: JSON.stringify(code ? { code } : { ticket }) })
-        .then(data => { localStorage.setItem("token", data.access_token); window.dispatchEvent(new Event("auth-changed")); window.location.replace("/"); })
+        .then(data => { localStorage.setItem("token", data.access_token); resetBrowseRegion(); window.dispatchEvent(new Event("auth-changed")); window.location.replace("/"); })
         .catch(error => showToast(error.message, "error")).finally(() => setLoading(false));
     }
   }, [showToast]);

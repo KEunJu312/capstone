@@ -3,7 +3,8 @@ import ActionButton from "@/app/components/ActionButton";
 
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
-import { readApiError } from "@/app/lib/api";
+import { readApiError, fetchCurrentUser } from "@/app/lib/api";
+import ContentLoading from "../components/ContentLoading";
 import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -14,7 +15,7 @@ import ServiceTitle, { ServiceMascot } from "../components/ServiceTitle";
 import { ActivityCategorySelect, ActivityTypeIcon } from "../components/ActivityCategory";
 import ActivityPlacePicker from "../components/ActivityPlacePicker";
 import { activityCategory, emptyPlace, type ServiceCategory, type ActivityPlace } from "../lib/activity";
-import { type RegionFilter } from "../lib/region";
+import { readBrowseRegion, saveBrowseRegion, type RegionFilter } from "../lib/region";
 import { useToast } from "@/app/components/ToastContext"; 
 
 interface Volunteer { paid_points?: number | null; expected_minutes?: number | null; reward_policy?: string; id: number; title: string; content: string; location: string; service_category?: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
@@ -65,6 +66,7 @@ export default function VolunteerPage() {
 
 
   useEffect(() => {
+    if (!isFormOpen) return;
     const controller = new AbortController();
     const fetchIssues = async () => {
       setIssueLoading(true); setIssueError("");
@@ -84,7 +86,7 @@ export default function VolunteerPage() {
     };
     const timer = setTimeout(fetchIssues, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [issueSearch, issuePage]);
+  }, [issueSearch, issuePage, isFormOpen]);
 
   const fetchVolunteers = useCallback(async (regionId: RegionFilter, type: string, page: number = 1, search: string = "") => {
     request.current?.abort();
@@ -104,6 +106,7 @@ export default function VolunteerPage() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers?${params.toString()}`, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) });
       if (res.ok) {
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setVolunteers(data.items || []); 
         setTotalPages(data.total_pages || 1);
         setCurrentPage(page);
@@ -124,43 +127,52 @@ export default function VolunteerPage() {
       const token = localStorage.getItem("token");
       setIsLoggedIn(!!token);
       let availableRegions: Region[] = [];
+      const [regionResult, userResult] = await Promise.allSettled([
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`, { signal: AbortSignal.timeout(5000) }),
+        token ? fetchCurrentUser(token) : Promise.resolve(null),
+      ]);
+      if (!active) return;
       try {
-        const regRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`, { signal: AbortSignal.timeout(5000) });
-        if (regRes.ok) availableRegions = await regRes.json();
+        const regRes = regionResult.status === "fulfilled" ? regionResult.value : null;
+        if (regRes?.ok) availableRegions = await regRes.json();
       } catch (err) { console.error(err); }
+      if (!active) return;
 
       let defaultRegion: RegionFilter = "all";
       if (token) {
         try {
-          const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-            headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5000)
-          });
+          const userRes = userResult.status === "fulfilled" ? userResult.value : null;
+          if (!userRes) throw new Error("회원 정보를 불러오지 못했습니다.");
           if (userRes.status === 401) {
             localStorage.removeItem("token");
             setIsLoggedIn(false);
             window.dispatchEvent(new Event("auth-changed"));
           } else if (userRes.ok) {
             const userData = await userRes.json();
+            if (!active) return;
             //  하드코딩 이메일 검사 제거
             setIsAdmin(can(userData, "activities.manage"));
             setCurrentUserId(userData.id);
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {
               defaultRegion = { district };
-              setPreviousRegion({ district });
             }
           }
         } catch (e) { console.error(e); }
       }
       if (!active) return;
-      setSelectedRegion(defaultRegion);
-      fetchVolunteers(defaultRegion, "ALL", 1, "");
+      const saved = readBrowseRegion(defaultRegion);
+      setPreviousRegion(saved.previous);
+      if (request.current) return;
+      setSelectedRegion(saved.selected);
+      fetchVolunteers(saved.selected, "ALL", 1, "");
     };
     initData();
     return () => { active = false; request.current?.abort(); };
   }, [fetchVolunteers]);
 
   const handleRegionChange = (area: RegionFilter) => {
+    saveBrowseRegion(area, previousRegion);
     if (area !== "all") setPreviousRegion(area);
     setSelectedRegion(area);
     setCurrentPage(1);
@@ -358,10 +370,7 @@ export default function VolunteerPage() {
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="지역 활동 목록">
           {isFetching ? (
-            <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1D52C9] mb-4"></div>
-              <p className="text-gray-500 font-bold">활동을 불러오는 중입니다...</p>
-            </div>
+            <ContentLoading label="활동을 불러오는 중입니다..." />
           ) : error ? (
             <div className="col-span-full py-20 text-center bg-red-50 rounded-2xl border border-red-100 flex flex-col items-center justify-center">
 

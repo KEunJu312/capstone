@@ -7,6 +7,7 @@ import type { RegionFilter } from "../lib/region";
 import NewsPreview, { NewsArticle } from "./NewsPreview";
 import CommentThread from "./CommentThread";
 import ServiceIcon from "./ServiceIcon";
+import ContentLoading from "./ContentLoading";
 
 type Edition = { items: NewsArticle[]; edition_date: string | null; delayed: boolean };
 export default function NewsBoard({ region, search = "" }: { region: RegionFilter; search?: string }) {
@@ -64,7 +65,7 @@ export default function NewsBoard({ region, search = "" }: { region: RegionFilte
       {edition?.delayed && <p role="status">뉴스 수집이 지연되고 있습니다.</p>}
     </div>
     {error && <p role="alert">{error} <button className="account-text-link" onClick={() => { setLoading(true); setError(""); void load(); }}>목록 새로고침</button></p>}
-    {loading && <p role="status">뉴스를 불러오는 중입니다.</p>}
+    {loading && <ContentLoading label="뉴스를 불러오는 중입니다." />}
     {edition?.items.map(article => <article key={article.id} className="news-card block p-6 rounded-2xl shadow-sm border border-gray-100 bg-white transition-all hover:border-blue-300">
       <button type="button" className="news-open" aria-expanded={open === article.id} aria-controls={`news-${article.id}`} onClick={() => setOpen(open === article.id ? null : article.id)}><NewsPreview article={article} expanded={open === article.id} /></button>
       {open === article.id && <div id={`news-${article.id}`} className="news-detail">

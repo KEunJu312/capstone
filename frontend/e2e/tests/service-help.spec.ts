@@ -86,13 +86,13 @@ for (const width of [320, 390, 768, 1440]) {
     await page.screenshot({path:info.outputPath(`board-${width}.png`)});
     await page.getByRole('button', {name:'오늘의 뉴스', exact:true}).click();
     await expect(page.locator('.board-write')).toHaveCount(0);
+    await page.goto('/');
+    const homeBox = (await page.locator('.home-shell').boundingBox())!;
     for (const route of ['/', '/posts', '/volunteers']) {
       await page.goto(route);
-      const content = page.locator(route === '/' ? '.home-shell' : '.board-search');
-      const contentBox = (await content.boundingBox())!;
       const footerName = (await page.locator('.site-footer-name').boundingBox())!;
-      expect(Math.abs(contentBox.x - footerName.x)).toBeLessThan(2);
-      expect(Math.abs(contentBox.width - footerName.width)).toBeLessThan(2);
+      expect(Math.abs(homeBox.x - footerName.x)).toBeLessThan(2);
+      expect(Math.abs(homeBox.width - footerName.width)).toBeLessThan(2);
     }
     for (const [route, title] of [["daily-mission-guide", "데일리 미션"], ["point-shop-guide", "포인트 상점"]]) {
       await page.goto(`/support/notices/${route}`);

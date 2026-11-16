@@ -4,7 +4,8 @@ import ActionButton from "@/app/components/ActionButton";
 import Image from "next/image";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
-import { readApiError } from "@/app/lib/api";
+import { readApiError, fetchCurrentUser } from "@/app/lib/api";
+import ContentLoading from "../components/ContentLoading";
 import VerificationNotice from "../components/VerificationNotice";
 import IssueBriefFields, { emptyIssueBrief } from "../components/IssueBriefFields";
 
@@ -16,7 +17,7 @@ import PostPreview from "../components/PostPreview";
 import RegionPicker from "../components/RegionPicker";
 import ServiceTitle, { ServiceMascot } from "../components/ServiceTitle";
 import Modal from "../components/Modal";
-import { shortRegion, type RegionFilter } from "../lib/region";
+import { shortRegion, readBrowseRegion, saveBrowseRegion, type RegionFilter } from "../lib/region";
 
 interface Post {
   id: number;
@@ -46,6 +47,7 @@ export default function PostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
+  const [regionReady, setRegionReady] = useState(false);
   const [previousRegion, setPreviousRegion] = useState({ district: "기흥구" });
   
   const [activeTab, setActiveTab] = useState<"ALL" | "GENERAL" | "ISSUE" | "NEWS">("ALL");
@@ -85,9 +87,9 @@ export default function PostsPage() {
 
   const fetchPosts = useCallback(async (regionId: RegionFilter, tab: "ALL" | "GENERAL" | "ISSUE" | "NEWS", query: string = "", page: number = 1) => {
     request.current?.abort();
-    if (tab === "NEWS") { setIsFetching(false); return; }
     const controller = new AbortController();
     request.current = controller;
+    if (tab === "NEWS") { setIsFetching(false); return; }
     setIsFetching(true);
     setError(null);
     
@@ -111,6 +113,7 @@ export default function PostsPage() {
       const res = await fetch(url, { headers: localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) });
       if (res.ok) {
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setPosts(data.items);
         setTotalPages(data.total_pages);
         setCurrentPage(data.current_page);
@@ -126,6 +129,7 @@ export default function PostsPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     const initData = async () => {
       const requestedTab = new URLSearchParams(window.location.search).get("tab");
       const initialTab = requestedTab === "GENERAL" || requestedTab === "ISSUE" || requestedTab === "NEWS" ? requestedTab : "ALL";
@@ -135,10 +139,16 @@ export default function PostsPage() {
       setIsLoggedIn(!!token);
       let availableRegions: Region[] = [];
 
+      const [regionResult, userResult] = await Promise.allSettled([
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`, { signal: AbortSignal.timeout(5000) }),
+        token ? fetchCurrentUser(token) : Promise.resolve(null),
+      ]);
+      if (!active) return;
       try {
-        const regRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/regions`, { signal: AbortSignal.timeout(5000) });
-        if (regRes.ok) {
+        const regRes = regionResult.status === "fulfilled" ? regionResult.value : null;
+        if (regRes?.ok) {
           const regData = await regRes.json();
+          if (!active) return;
           setRegions(regData);
           availableRegions = regData;
         }
@@ -149,32 +159,39 @@ export default function PostsPage() {
       let defaultRegion: RegionFilter = "all";
       if (token) {
         try {
-          const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
-            headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5000)
-          });
+          const userRes = userResult.status === "fulfilled" ? userResult.value : null;
+          if (!userRes) throw new Error("회원 정보를 불러오지 못했습니다.");
           if (userRes.status === 401) {
             localStorage.removeItem("token");
             setIsLoggedIn(false);
             window.dispatchEvent(new Event("auth-changed"));
           } else if (userRes.ok) {
             const userData = await userRes.json();
+            if (!active) return;
             setIsAdmin(can(userData, "posts.moderate"));
             setCurrentUserId(userData.id);
             const district = availableRegions.find(region => region.id === userData.region_id)?.name.match(/기흥구|수지구|처인구/)?.[0];
             if (district) {
               defaultRegion = { district };
-              setPreviousRegion({ district });
             }
           }
         } catch { setIsLoggedIn(false); }
       }
-      setSelectedRegion(defaultRegion);
-      fetchPosts(defaultRegion, initialTab, "", 1);
+      if (!active) return;
+      const saved = readBrowseRegion(defaultRegion);
+      setPreviousRegion(saved.previous);
+      setRegionReady(true);
+      // A filter chosen while account data loads takes precedence over initialization.
+      if (request.current) return;
+      setSelectedRegion(saved.selected);
+      fetchPosts(saved.selected, initialTab, "", 1);
     };
     initData();
+    return () => { active = false; request.current?.abort(); };
   }, [fetchPosts]);
 
   const handleRegionChange = (area: RegionFilter) => {
+    saveBrowseRegion(area, previousRegion);
     if (area !== "all") setPreviousRegion(area);
     setSelectedRegion(area);
     fetchPosts(area, activeTab, searchQuery, 1);
@@ -300,7 +317,7 @@ export default function PostsPage() {
         {activeTab !== "NEWS" && (isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>)}
         </div>
 
-        {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} search={newsSearch} /> : <>
+        {activeTab === "NEWS" ? (regionReady ? <NewsBoard region={selectedRegion} search={newsSearch} /> : <ContentLoading label="뉴스를 불러오는 중입니다." />) : <>
         {isLoggedIn && isFormOpen && (
           <Modal title="글쓰기" wide busy={loading} dismissOnBackdrop={false} onClose={() => setIsFormOpen(false)}>
         <form onSubmit={handleCreatePost} className="post-compose space-y-5">
@@ -398,10 +415,7 @@ export default function PostsPage() {
 
         <section className="board-posts" aria-label="게시물 목록">
           {isFetching ? (
-            <div className="py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
-              <p className="text-gray-500 font-bold">동네 소식을 불러오는 중입니다...</p>
-            </div>
+            <ContentLoading label="동네 소식을 불러오는 중입니다..." />
           ) : error ? (
             <div className="py-20 text-center bg-red-50 rounded-2xl border border-red-100 flex flex-col items-center justify-center">
 

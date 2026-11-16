@@ -11,6 +11,9 @@ import ServiceIcon from "./components/ServiceIcon";
 import { shortRegion } from "./lib/region";
 import HomeMissionWidget from './components/HomeMissionWidget'; 
 import CommunityDragon from "./components/CommunityDragon";
+import ContentLoading from "./components/ContentLoading";
+import { fetchCurrentUser } from "./lib/api";
+import { readBrowseRegion } from "./lib/region";
 
 interface Post {
   id: number;
@@ -62,10 +65,11 @@ export default function HomePage() {
 
   useEffect(() => {
     let isActive = true;
+    const controller = new AbortController();
 
     const fetchJson = async <T,>(url: string): Promise<T> => {
       const token = localStorage.getItem("token");
-      const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) });
       if (!response.ok) {
         throw new Error(`요청 실패 (${response.status}): ${url}`);
       }
@@ -76,31 +80,26 @@ export default function HomePage() {
       setLoadState({hot: "loading", posts: "loading", volunteers: "loading"});
       const token = localStorage.getItem("token");
       let regionId: number | null = null;
-      if (token) {
-        try { regionId = (await fetchJson<{region_id: number}>(`${process.env.NEXT_PUBLIC_API_URL}/users/me`)).region_id; }
-        catch { /* Public home remains available without a session. */ }
-      }
+      const [regionResult, userResult] = await Promise.allSettled([
+        fetchJson<Region[]>(`${process.env.NEXT_PUBLIC_API_URL}/regions`),
+        token ? fetchCurrentUser(token).then(async response => response.ok ? response.json() as Promise<{region_id: number}> : null) : Promise.resolve(null),
+      ]);
+      if (!isActive) return;
+      if (userResult.status === "fulfilled") regionId = userResult.value?.region_id ?? null;
       let selectedRegionName = "용인시";
-
-      {
-        try {
-          const regions = await fetchJson<Region[]>(
-            `${process.env.NEXT_PUBLIC_API_URL}/regions`,
-          );
-          if (isActive && Array.isArray(regions)) setRegionNames(Object.fromEntries(regions.map(region => [region.id, region.name])));
-          const selectedRegion = Array.isArray(regions)
-            ? regions.find((region) => region.id === regionId)
-            : undefined;
-          if (selectedRegion) selectedRegionName = selectedRegion.name;
-        } catch (error) {
-          console.error("지역 정보 불러오기 실패:", error);
-        }
-      }
+      const regions = regionResult.status === "fulfilled" && Array.isArray(regionResult.value) ? regionResult.value : [];
+      setRegionNames(Object.fromEntries(regions.map(region => [region.id, region.name])));
+      const home = regions.find(region => region.id === regionId);
+      const homeDistrict = home?.name.match(/기흥구|수지구|처인구/)?.[0];
+      const browse = readBrowseRegion(homeDistrict ? { district: homeDistrict } : "all").selected;
+      const selected = browse === "all" ? undefined : regions.find(region => region.name.endsWith(browse.district));
+      regionId = selected?.id ?? null;
+      if (browse !== "all") selectedRegionName = selected?.name || browse.district;
 
       if (!isActive) return;
       setRegionName(selectedRegionName);
 
-      const regionQuery = regionId === null ? "" : `?region_id=${regionId}`;
+      const regionQuery = regionId !== null ? `?region_id=${regionId}` : browse === "all" ? "" : `?city=용인시&district=${encodeURIComponent(browse.district)}`;
       const requests = [
         fetchJson<unknown>(`${process.env.NEXT_PUBLIC_API_URL}/posts/hot`)
           .then((data) => {
@@ -133,6 +132,7 @@ export default function HomePage() {
     void loadHomeData();
     return () => {
       isActive = false;
+      controller.abort();
     };
   }, [revision]);
 
@@ -171,7 +171,7 @@ export default function HomePage() {
                 <h2>{title}</h2>
                 <Link href={href} aria-label={`${title} 더 보기`}>더 보기 →</Link>
               </header>
-              {state === "loading" ? <p className="home-empty" role="status">게시물을 불러오는 중입니다.</p> : state === "error" ? <p className="home-empty" role="alert">게시물을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : items.length ? (
+              {state === "loading" ? <ContentLoading compact label="게시물을 불러오는 중입니다." /> : state === "error" ? <p className="home-empty" role="alert">게시물을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : items.length ? (
                 <ul>
                   {items.map((post) => (
                     <li key={post.id}>
@@ -205,7 +205,7 @@ export default function HomePage() {
               <h2>지역 참여</h2>
               <Link href="/volunteers">전체 보기 →</Link>
             </header>
-            {loadState.volunteers === "loading" ? <p className="home-empty" role="status">참여 활동을 불러오는 중입니다.</p> : loadState.volunteers === "error" ? <p className="home-empty" role="alert">참여 활동을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : <>
+            {loadState.volunteers === "loading" ? <ContentLoading compact label="참여 활동을 불러오는 중입니다." /> : loadState.volunteers === "error" ? <p className="home-empty" role="alert">참여 활동을 불러오지 못했습니다. <button type="button" className="account-text-link" onClick={() => setRevision(value => value + 1)}>다시 불러오기</button></p> : <>
             <ul>
               {recentVolunteers.map((activity) => (
                 <li key={activity.id}>
