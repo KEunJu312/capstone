@@ -244,6 +244,7 @@ def test_hourly_expiry_archives_once_and_preserves_current_conversations(db_sess
     assert db_session.query(models.NewsComment).filter_by(article_id=current.id).count() == 1
     assert db_session.query(models.NewsComment).filter_by(article_id=old.id).count() == 0
     assert db_session.query(models.NewsDailyStat).filter_by(link_hash=old.link_hash,participant_region='전체').one().comments == 1
+    assert db_session.query(models.NewsDailyStat).filter_by(link_hash=current.link_hash).count() == 0
 
 
 def test_missing_regional_news_can_be_filled_without_replacing_conversations(db_session, user_factory, monkeypatch):
@@ -280,7 +281,6 @@ def test_missing_regional_news_can_be_filled_without_replacing_conversations(db_
     assert {c['query'] for c in calls} == {'용인시', '용인 기흥구', '용인 수지구', '용인 처인구'}
     assert all(c['display'] == 100 for c in calls)
     assert news.collect_news(fill_missing=True)['upserted'] == 0
-    assert db_session.query(models.NewsDailyStat).filter_by(link_hash=current.link_hash).count() == 0
 
 
 def test_collection_starts_at_eight_kst_and_cleanup_runs_hourly(db_session):
