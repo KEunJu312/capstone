@@ -606,5 +606,10 @@
     "https://github.com/advisories/GHSA-gcqx-w48m-w2h4",
     "https://ubuntu.com/security/CVE-2026-98376"
   ],
-  "resident_data_changes": false
+  "resident_data_changes": false,
+  "application_release_gate": {
+    "run": 43875746127,
+    "result": "passed",
+    "scope": "fixable HIGH/CRITICAL; complete scanner reports are in release-security-results artifact"
+  }
 }

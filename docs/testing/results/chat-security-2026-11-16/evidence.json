@@ -1,7 +1,7 @@
 {
   "implementation_commit": "34d333dc0aa021c909a905d5706b86a192c9d7ad",
   "checked_at": "2026-11-16",
-  "deployment": "pending",
+  "deployment": "verified",
   "counts": {
     "postgresql": 701,
     "jest": 431,
@@ -44,5 +44,23 @@
     "dimensions": "320x320",
     "tool": "built-in image_gen; resized/encoded with existing sharp",
     "prompt": "Reference existing adult-discover and adult-look-framed. Preserve sky blue adult dragon, dark blue bumps and spots, white belly and muzzle, pink cheeks, yellow heart antlers and heart tail tip. Curious hand at chin, looking up at blue question mark. No props or text, transparent background."
+  },
+  "ci": {
+    "run_id": 43875746127,
+    "commit": "5a8cb6a289cd0ea47b544da0f275db64c3cbfa9e",
+    "backend": 701,
+    "sqlite": 10,
+    "operations": 23,
+    "jest": 431,
+    "total": 1165,
+    "note": "CI success; counts overlap local tests. Reusable scheduled service-images job skipped; package job scanned both release images and passed the fixable HIGH/CRITICAL gate."
+  },
+  "deployment_commit": "5a8cb6a289cd0ea47b544da0f275db64c3cbfa9e",
+  "operating": {
+    "pages": 24,
+    "real_gemini_http": 6,
+    "health_get": 3,
+    "resident_data_modified": false,
+    "free_bytes_after_cleanup": 5448675328
   }
 }
