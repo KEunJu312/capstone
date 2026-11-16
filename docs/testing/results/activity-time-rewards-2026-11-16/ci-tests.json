@@ -1,0 +1,26 @@
+{
+  "commit": "9bd65b08c446108c063bce3872bb20ebc84ac7bd",
+  "run": 43822400373,
+  "counts": {
+    "postgresql": 602,
+    "sqlite": 10,
+    "operations": 23,
+    "jest": 423
+  },
+  "logs": {
+    "backend": [
+      "2026-11-16T07:18:24.6759269Z 602 passed, 8884 warnings in 191.35s (0:03:11)",
+      "2026-11-16T07:18:27.2958762Z 10 passed, 60 warnings in 1.06s",
+      "2026-11-16T07:18:27.7669587Z 23 passed, 23 subtests passed in 0.07s",
+      "2026-11-16T07:18:28.7854602Z Legacy rewards, balances, reports and attachment paths preserved",
+      "2026-11-16T07:18:28.7886044Z Remaining schema differences: 0"
+    ],
+    "frontend": [
+      "2026-11-16T07:15:37.8799888Z Test Suites: 49 passed, 49 total",
+      "2026-11-16T07:15:37.8800969Z Tests:       423 passed, 423 total",
+      "2026-11-16T07:16:15.1616822Z ✓ Compiled successfully in 17.2s"
+    ]
+  },
+  "scope": "GitHub Linux runners; external services and deployment CLI mocked; repeated checks are not added to local totals",
+  "warnings": "Existing datetime.utcnow deprecation warnings remain; no failed tests"
+}
