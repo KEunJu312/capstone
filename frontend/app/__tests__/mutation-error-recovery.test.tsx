@@ -5,6 +5,7 @@ import MyPage from "../mypage/page";
 import { configureNavigation, jsonResponse, renderWithToast, setUserToken } from "../testUtils";
 
 jest.mock("next/navigation", () => ({useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn()}));
+jest.mock("../components/AdminOperations", () => ({ __esModule: true, default: () => null }));
 beforeEach(() => {localStorage.clear();jest.clearAllMocks();configureNavigation();setUserToken();});
 afterEach(() => jest.restoreAllMocks());
 const failures = ["network", "html", "validation"] as const;
@@ -19,6 +20,7 @@ it.each(failures)("신고 처리 %s 오류를 안내하고 목록을 유지하�
   let recovered = false;
   let mutations = 0;
   jest.spyOn(globalThis,"fetch").mockImplementation(async (input,init) => {
+    if (String(input).endsWith("/users/me")) return jsonResponse({is_admin:true});
     if (init?.method === "PATCH") { mutations++; return recovered ? jsonResponse({}) : failed(failure); }
     return jsonResponse(String(input).endsWith("/stats") ? {stats:{total_posts:1},recent_issues:[]} : [{report_id:1,reason:"검토",created_at:"2026-11-04T00:00:00Z",post:{id:1,title:"신고 대상",content:"본문"}}]);
   });
