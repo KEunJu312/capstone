@@ -47,7 +47,7 @@ for (const width of [320, 390, 1366, 1920]) {
     expect(await page.getByRole('button', { name: '회원 정보', exact: true }).evaluate(button => button.getBoundingClientRect().width)).toBe(112);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`certifications-${width}.png`), fullPage: true });
-    for (const path of ['/admin/users', '/admin/support']) {
+    for (const path of ['/admin/users', '/admin/support', '/shop']) {
       await page.goto(path); await expect(page.getByRole('link', { name: '관리자 메인', exact: true })).toBeVisible();
       await page.getByRole('link', { name: '관리자 메인', exact: true }).click(); await expect(page).toHaveURL(/\/admin$/);
       await expect(page.getByRole('heading', { name: '관리자 통합 대시보드' })).toBeVisible();
