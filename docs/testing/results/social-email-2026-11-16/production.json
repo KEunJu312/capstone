@@ -1,0 +1,16 @@
+{
+  "kakao": {
+    "status": 307,
+    "email_reconsent": false,
+    "state_present": true
+  },
+  "naver": {
+    "status": 307,
+    "email_reconsent": true,
+    "state_present": true
+  },
+  "anonymous_admin_members": 401,
+  "migration": "v122_social_email",
+  "social_email_column": true,
+  "external_oauth_login": "not executed; redirect and local mock regression only"
+}

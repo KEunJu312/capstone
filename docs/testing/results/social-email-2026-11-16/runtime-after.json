@@ -1,0 +1,50 @@
+{
+  "containers": [
+    {
+      "name": "frontend",
+      "image_id": "sha256:ccb0798e5628f99e1bf1871136083e850d401198acbc34baf95c28eba29c470b",
+      "status": "running",
+      "health": null,
+      "revision": "94964bcb69061849d194e255d4870c1bbf7e4d41"
+    },
+    {
+      "name": "backend",
+      "image_id": "sha256:02d355a346d7dad5f7211b2477ad7e0a4ce0384e783016e7faa1b93d912c31cc",
+      "status": "running",
+      "health": "healthy",
+      "revision": "94964bcb69061849d194e255d4870c1bbf7e4d41"
+    },
+    {
+      "name": "worker",
+      "image_id": "sha256:02d355a346d7dad5f7211b2477ad7e0a4ce0384e783016e7faa1b93d912c31cc",
+      "status": "running",
+      "health": "healthy",
+      "revision": "94964bcb69061849d194e255d4870c1bbf7e4d41"
+    },
+    {
+      "name": "db",
+      "image_id": "sha256:770acf9ab4a4b47e12ace40d7bca5a7c8584c5a3990647c89f8369ac1dae0ccf",
+      "status": "running",
+      "health": null,
+      "revision": null
+    },
+    {
+      "name": "moyeoyong-proxy",
+      "image_id": "sha256:61c469a41ec3af46c9426f2f266834aae2186790b6fd52e112a2a81898a6602f",
+      "status": "running",
+      "health": null,
+      "revision": null
+    }
+  ],
+  "http": {
+    "https://moyeoyong.me/": 200,
+    "https://moyeoyong.me/posts?tab=ISSUE": 200,
+    "https://api.moyeoyong.me/health/live": 200,
+    "https://api.moyeoyong.me/health/ready": 200
+  },
+  "disk_free": 2981621760,
+  "kernel": "7.0.0-1017-aws",
+  "reboot_required": false,
+  "runner": "active",
+  "smtp_configured": true
+}

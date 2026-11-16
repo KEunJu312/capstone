@@ -37,7 +37,14 @@
     "Actual external OAuth consent/login",
     "Existing Naver account refresh on next social login"
   ],
-  "deployment": "pending",
+  "deployment": {
+    "commit": "94964bcb69061849d194e255d4870c1bbf7e4d41",
+    "workflow": 43788536718,
+    "result": "success",
+    "runtime_revisions_match": true,
+    "http_health": "200",
+    "migration": "v122_social_email"
+  },
   "provider_policy": {
     "NAVER": "Sync contact email returned by provider, including non-naver domains",
     "KAKAO": "ID/nickname only; no email collection or email scope request; optional local email registration preserved"
@@ -45,5 +52,6 @@
   "superseded_workflow": {
     "id": 43787887342,
     "state": "cancelled before deploy on user request change"
-  }
+  },
+  "existing_data_check": "10 content tables unchanged. 2 user rows changed during the observation window; pre-snapshot has row hashes only, so cause cannot be attributed. No resident records were edited by verification; migration only adds a nullable column."
 }
