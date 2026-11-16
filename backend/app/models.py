@@ -228,13 +228,20 @@ class Volunteer(Base):
     activity_type = Column(String, default="COMMUNITY") 
     
     reward_point = Column(Integer, default=0)
+    reward_policy = Column(String(16), nullable=False, default="LEGACY", server_default="LEGACY")
+    expected_minutes = Column(Integer, nullable=True)
+    reward_budget = Column(Integer, nullable=False, default=0, server_default="0")
+    reward_spent = Column(Integer, nullable=False, default=0, server_default="0")
+    reward_review_note = Column(String(500), nullable=True)
+    reward_approved_at = Column(DateTime, nullable=True)
+    reward_approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     status = Column(String, default="RECRUITING")
     
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     region_id = Column(Integer, ForeignKey("regions.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    author = relationship("User")
+    author = relationship("User", foreign_keys=[user_id])
     region = relationship("Region")
     applications = relationship("VolunteerApplication", back_populates="volunteer", cascade="all, delete-orphan")
     issue_id = Column(Integer, nullable=True)
@@ -279,12 +286,17 @@ class VolunteerCertification(Base):
     reward_processed = Column(Boolean, nullable=False, default=False, server_default="false")
     reviewed_at = Column(DateTime, nullable=True)
     resubmission_deadline = Column(DateTime, nullable=True)
+    activity_started_at = Column(DateTime, nullable=True)
+    activity_ended_at = Column(DateTime, nullable=True)
+    break_minutes = Column(Integer, nullable=False, default=0, server_default="0")
+    awarded_points = Column(Integer, nullable=True)
 
     volunteer = relationship("Volunteer")
     user = relationship("User")
 
     # 한 명이 한 봉사에 한 번만 인증 가능하도록 제한
-    __table_args__ = (UniqueConstraint("volunteer_id", "user_id", name="uix_vol_user_cert"),)
+    __table_args__ = (UniqueConstraint("volunteer_id", "user_id", name="uix_vol_user_cert"),
+                     Index("ix_certification_user_time", "user_id", "activity_started_at", "activity_ended_at"))
 
 # 상점 상품 테이블
 class Product(Base):

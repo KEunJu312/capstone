@@ -1,5 +1,4 @@
 "use client";
-import ActionButton from "@/app/components/ActionButton";
 
 import type {} from "../../lib/kakao-map";
 import CommentThread from "../../components/CommentThread";
@@ -7,7 +6,8 @@ import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
 import { kstDateInput, activityDateUpdate } from "../../lib/activity";
-import Modal from "../../components/Modal";
+import ActivityRewardApproval from "../../components/ActivityRewardApproval";
+import { rewardLabel } from "../../lib/activity-rewards";
 import VerificationNotice from "../../components/VerificationNotice";
 
 import { useEffect, useState, useCallback } from "react";
@@ -32,7 +32,7 @@ interface Volunteer {
   longitude?: number | null;
   capacity: number;
   activity_type: string;
-  reward_point: number;
+  reward_point: number; reward_policy?: string; expected_minutes?: number | null; reward_budget?: number; reward_spent?: number; reward_review_note?: string | null; reward_budget_summary?: { reserved: number; released: number; settled: boolean } | null;
   status: string;
   start_date: string;
   end_date: string;
@@ -62,7 +62,6 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const [editPlace, setEditPlace] = useState<ActivityPlace>(emptyPlace);
 
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
-  const [promotePoint, setPromotePoint] = useState<number>(30);
 
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -186,20 +185,12 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
       if ((editPlace.latitude === null) !== (editPlace.longitude === null)) return showToast("위도와 경도를 함께 지정해 주세요.", "error");
       if (new Date(editForm.start_date) > new Date(editForm.end_date)) return showToast("종료일이 시작일보다 빠를 수 없습니다.", 'error');
       const token = localStorage.getItem("token");
-      const payload = { ...editForm, ...editPlace, service_category: editCategory, start_date: activityDateUpdate(editForm.start_date, volunteer!.start_date), end_date: activityDateUpdate(editForm.end_date, volunteer!.end_date, true) };
+      const payload = volunteer?.reward_policy === "TIME_V1" && volunteer.activity_type === "OFFICIAL"
+        ? { title: editForm.title, content: editForm.content }
+        : { ...editForm, ...editPlace, service_category: editCategory, start_date: activityDateUpdate(editForm.start_date, volunteer!.start_date), end_date: activityDateUpdate(editForm.end_date, volunteer!.end_date, true) };
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
       if (res.ok) { showToast("수정되었습니다.", 'success'); setIsEditing(false); fetchData(currentUserId); }
       else { showToast(await readApiError(res, "활동을 수정하지 못했습니다."), 'error'); }
-    } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
-  };
-
-  const executePromote = async () => {
-    try {
-      if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${volunteerId}/promote`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reward_point: promotePoint }) });
-      if (res.ok) { showToast("공식 활동으로 전환되었습니다!", 'success'); setIsPromoteModalOpen(false); fetchData(currentUserId); }
-      else { showToast(await readApiError(res, "공식 활동으로 전환하지 못했습니다."), 'error'); }
     } catch { showToast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.", "error"); }
   };
 
@@ -221,6 +212,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
   const isAuthor = currentUserId === volunteer.user_id;
   const isFull = appCount >= volunteer.capacity;
   const isOfficial = volunteer.activity_type === "OFFICIAL";
+  const rewardLocked = isOfficial && volunteer.reward_policy === "TIME_V1";
   const now = new Date();
   const activityDate = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z");
   const start = activityDate(volunteer.start_date);
@@ -250,36 +242,15 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
         />
       )}
 
-      {isPromoteModalOpen && (
-        <Modal title="공식 활동으로 전환" onClose={() => setIsPromoteModalOpen(false)}>
-            <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              이 주민 활동을 지역 사회에 기여하는 <strong className="text-[#1D52C9] font-extrabold">공식 활동</strong>으로 전환하시겠습니까?
-            </p>
+      {isPromoteModalOpen && <ActivityRewardApproval activity={volunteer} onClose={() => setIsPromoteModalOpen(false)} onApproved={() => { setIsPromoteModalOpen(false); showToast("포인트 지급 활동으로 승인했습니다.", "success"); void fetchData(currentUserId); }} />}
 
-            <div className="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">보상 포인트 설정</label>
-                <div className="relative">
-                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-200 rounded-xl pl-4 pr-10 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none font-bold bg-white" />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="ui-dialog-inline-actions">
-              <ActionButton onClick={() => setIsPromoteModalOpen(false)} className="ui-button ui-button-secondary" type="submit" variant="secondary" label="취소" />
-              <ActionButton onClick={executePromote} className="ui-button ui-button-primary" type="submit" variant="primary" label="전환하기" />
-            </div>
-        </Modal>
-      )}
-
-      <div className="detail-navigation-layout">
+      <div className="detail-navigation-layout activity-detail-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
           <Link href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
           </Link>
         </nav>
-      <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-6">
+      <main className="activity-detail-main max-w-[800px] mx-auto p-4 sm:p-6 space-y-4">
         <VerificationNotice />
 
 
@@ -287,7 +258,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           <div className="activity-detail-toolbar">
             <div className="flex gap-2 flex-wrap">
               {isOfficial ? (
-                <span className="activity-label">공식 활동</span>
+                <span className="activity-label">포인트 지급 활동</span>
               ) : (
                 <span className="activity-label">주민 활동</span>
               )}
@@ -298,8 +269,8 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             {(isAuthor || isAdmin) && (
               <div className="detail-owner-actions">
-                {isAdmin && !isOfficial && (
-                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button"> 공식 전환</button>
+                {isAdmin && !isOfficial && start > now && (
+                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button"> 지급 승인</button>
                 )}
 
                 {isEditing ? (
@@ -319,28 +290,35 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
           <div className="activity-type-heading">
             <div className="min-w-0 flex-1">
-              <p className="activity-category-name">{activityCategory(volunteer.service_category).label}</p>
+              <p className="activity-category-name"><ActivityTypeIcon value={volunteer.service_category} />{activityCategory(volunteer.service_category).label}</p>
           {isEditing ? (
             <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full text-2xl font-black border border-gray-200 rounded-xl px-4 py-3 mb-6 focus:ring-2 focus:ring-[#5299EB] outline-none" />
           ) : (
             <h1 className="text-2xl sm:text-3xl font-bold mt-2 leading-snug">{volunteer.title}</h1>
           )}
             </div>
-            <ActivityTypeIcon value={volunteer.service_category} />
+
           </div>
           <div className="activity-detail-author author-line">
             <AuthorProfile label="주최자" nickname={volunteer.author_nickname} photo={volunteer.author_profile_image_url} />
             {!isAuthor && <MessageButton target={{type:"volunteer", id:volunteer.id, name:volunteer.author_nickname || "동네 이웃"}} />}
           </div>
-          {isEditing && <div className="space-y-5 mb-6">
+          {isOfficial && volunteer.reward_policy === "TIME_V1" && <div className="activity-reward-plan ui-callout">
+            <p>30분 이상 50P · 2시간 이상 100P · 4시간 이상 150P</p>
+            <p className="ui-description">실제 참여 시간으로 심사하며, 사전 안내된 최대 {volunteer.reward_point}P 안에서 지급합니다. 포인트 지급에 최소 참여 인원 조건은 없습니다.</p>
+            {volunteer.reward_review_note && <p className="ui-description">공익성 확인 · {volunteer.reward_review_note}</p>}
+            {isAdmin && <p className="ui-description">승인 예산 {volunteer.reward_budget?.toLocaleString()}P · 지급 {volunteer.reward_spent?.toLocaleString()}P · {volunteer.reward_budget_summary?.settled ? `정산 잔여 ${volunteer.reward_budget_summary.released.toLocaleString()}P` : `지급 대기 예산 ${volunteer.reward_budget_summary?.reserved.toLocaleString()}P`}</p>}
+          </div>}
+          {isEditing && rewardLocked && <p className="ui-description mb-4">승인된 일정·장소·정원은 유지되며, 제목과 안내 내용만 수정할 수 있습니다.</p>}
+          {isEditing && !rewardLocked && <div className="space-y-5 mb-6">
             <ActivityCategorySelect value={editCategory} onChange={setEditCategory} />
             <ActivityPlacePicker value={editPlace} onChange={setEditPlace} />
           </div>}
 
           <div className="activity-info p-5 rounded-2xl mb-8 space-y-3 text-sm font-medium text-gray-700">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 gap-2">
-              <span className="text-gray-400 font-bold"> 모집 기간</span>
-              {isEditing ? (
+              <span className="text-gray-400 font-bold"> 활동 기간</span>
+              {isEditing && !rewardLocked ? (
                 <div className="flex gap-2 items-center">
                   <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})} className="border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-white font-bold" />
                   <span>~</span>
@@ -353,7 +331,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
               <span className="text-gray-400 font-bold"> 활동 장소</span>
-              {isEditing ? (
+              {isEditing && !rewardLocked ? (
                 <input type="text" value={editForm.location} onChange={e => setEditForm({...editForm, location: e.target.value})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-1/2 font-bold" />
               ) : (
                 <span className="font-semibold text-gray-900 text-right">{volunteer.location}{volunteer.location_address && <small className="block mt-1 text-gray-500 font-normal">{volunteer.location_address}</small>}</span>
@@ -374,7 +352,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-200/60 pb-3 pt-1 gap-2">
               <span className="text-gray-400 font-bold"> 모집 인원</span>
-              {isEditing ? (
+              {isEditing && !rewardLocked ? (
                 <input type="number" value={editForm.capacity} onChange={e => setEditForm({...editForm, capacity: Number(e.target.value)})} className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white w-28 font-bold" />
               ) : (
                 <span className="font-extrabold text-gray-900">{appCount}명 / {volunteer.capacity}명 {isFull && <span className="text-red-500 text-xs ml-1 font-bold">(정원 마감)</span>}</span>
@@ -383,7 +361,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <div className="flex justify-between pt-1 items-center">
               <span className="text-gray-400 font-bold"> 참여 혜택</span>
               <span className={isOfficial ? "activity-reward" : "activity-label"}>
-                {isOfficial ? `${volunteer.reward_point} P 지급` : '포인트 없음 (자율 참여)'}
+                {isOfficial ? rewardLabel(volunteer) : '포인트 없음 (자율 참여)'}
               </span>
             </div>
           </div>

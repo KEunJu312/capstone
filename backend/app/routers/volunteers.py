@@ -3,10 +3,9 @@ from app.security import require_community_access
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy import func
+from sqlalchemy import func, and_, or_
 from sqlalchemy.orm import Session, joinedload
 from typing import Annotated, List, Optional, Literal
-from pydantic import BaseModel, Field
 from app.uploads import read_report, commit_submission
 
 from fastapi import File, UploadFile, Form # 👈 파일 상단에 import 추가
@@ -20,7 +19,9 @@ from app.security import get_current_user, get_optional_user, visible_authors, e
 from app.dependencies import get_current_admin
 from app.models import PointHistory, PointLog
 from app.models import Notification
-from app.services.participation_rewards import volunteer_reward_amount
+from app.services.participation_rewards import (volunteer_reward_amount, approve_reward_plan,
+    validate_activity_time, budget_summary)
+from app.schemas import ActivityRewardApproval
 from app.services.certification_policy import REPORT_WINDOW, require_submission_window, utc_now
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
@@ -62,8 +63,8 @@ def delete_activity_comment(volunteer_id: int, comment_id: int, db: Session = De
     db.commit()
 
 # 공식 활동 승격을 위한 요청 스키마
-class PromoteRequest(BaseModel):
-    reward_point: int = Field(ge=0, le=1000000000)
+class PromoteRequest(ActivityRewardApproval):
+    pass
 
 # 1. 참여/봉사 목록 조회 (🌟 issue_id 누락 복구)
 @router.get("", response_model=VolunteerListResponse)
@@ -103,6 +104,7 @@ def get_volunteers(
         vol_dict = {
             "id": vol.id, "title": vol.title, "content": vol.content, "location": vol.location,
             "capacity": vol.capacity, "activity_type": vol.activity_type, "reward_point": vol.reward_point,
+            "reward_policy": vol.reward_policy, "expected_minutes": vol.expected_minutes,
             "status": vol.status, "start_date": vol.start_date, "end_date": vol.end_date,
             "user_id": vol.user_id, "region_id": vol.region_id, "created_at": vol.created_at,
             "app_count": count,
@@ -137,9 +139,16 @@ def create_volunteer(
         title=vol_in.title, content=vol_in.content, location=vol_in.location, capacity=vol_in.capacity,
         service_category=vol_in.service_category, location_address=vol_in.location_address,
         latitude=vol_in.latitude, longitude=vol_in.longitude,
-        activity_type=vol_in.activity_type, reward_point=vol_in.reward_point, start_date=vol_in.start_date,
+        activity_type="COMMUNITY", reward_point=0, reward_policy="TIME_V1",
+        expected_minutes=vol_in.expected_minutes, start_date=vol_in.start_date,
         end_date=vol_in.end_date, user_id=current_user.id, region_id=current_user.region_id, issue_id=vol_in.issue_id
     )
+    if vol_in.expected_minutes > (vol_in.end_date - vol_in.start_date).total_seconds() // 60:
+        raise HTTPException(422, "예상 활동 시간은 활동 기간을 넘을 수 없습니다.")
+    if vol_in.activity_type == "OFFICIAL":
+        if not vol_in.reward_approval:
+            raise HTTPException(422, "포인트 지급에는 공익성·안전·예산 사전 확인이 필요합니다.")
+        approve_reward_plan(new_vol, vol_in.reward_approval, current_user.id)
     db.add(new_vol)
     db.commit()
     db.refresh(new_vol)
@@ -158,15 +167,9 @@ def promote_volunteer(
     if not vol:
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     if vol.activity_type == "OFFICIAL":
-        raise HTTPException(status_code=400, detail="이미 공식 활동입니다.")
+        raise HTTPException(status_code=400, detail="이미 포인트 지급 활동입니다.")
 
-    # 추가된 방어 로직: 모집 인원(capacity)이 10명 미만이면 차단
-    if vol.capacity < 10:
-        raise HTTPException(status_code=400, detail="모집 인원이 10명 이상인 활동만 공식으로 전환할 수 있습니다.")
-
-    # 공식 활동으로 변경하고 포인트 부여
-    vol.activity_type = "OFFICIAL"
-    vol.reward_point = req.reward_point
+    approve_reward_plan(vol, req, admin.id)
     db.commit()
     db.refresh(vol)
     return vol
@@ -247,6 +250,11 @@ def get_volunteer(volunteer_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     vol.author_nickname = vol.author.nickname if vol.author and vol.author.nickname else "동네 이웃"
     vol.author_profile_image_url = vol.author.profile_image_url if vol.author else None
+    if vol.reward_policy == "TIME_V1" and vol.activity_type == "OFFICIAL":
+        open_review = db.query(VolunteerCertification.id).filter(VolunteerCertification.volunteer_id == vol.id,
+            or_(VolunteerCertification.status == "PENDING", and_(VolunteerCertification.status == "REJECTED",
+                VolunteerCertification.resubmission_deadline > utc_now()))).first() is not None
+        vol.reward_budget_summary = budget_summary(vol, open_review)
     return vol
 
 # 6. 현재 신청 현황 및 내 신청 여부 조회
@@ -296,6 +304,14 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if start >= end:
         raise HTTPException(422, '종료일은 시작일 이후여야 합니다.')
 
+    if vol.reward_policy == "TIME_V1" and vol.activity_type == "OFFICIAL":
+        frozen = {"start_date", "end_date", "capacity", "expected_minutes", "location", "service_category", "location_address", "latitude", "longitude"}
+        if any(getattr(vol_in, name) != getattr(vol, name) for name in frozen.intersection(vol_in.model_fields_set)):
+            raise HTTPException(409, "포인트 지급 승인 후에는 일정·정원·장소·활동 시간과 유형을 변경할 수 없습니다.")
+    expected = vol_in.expected_minutes if vol_in.expected_minutes is not None else vol.expected_minutes
+    if expected and expected > (end - start).total_seconds() // 60:
+        raise HTTPException(422, "예상 활동 시간은 활동 기간을 넘을 수 없습니다.")
+
     if (start != vol.start_date or end != vol.end_date) and (
         vol.end_date <= utc_now() or db.query(VolunteerCertification.id).filter_by(volunteer_id=vol.id).first()
     ):
@@ -312,6 +328,7 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if vol_in.capacity is not None: vol.capacity = vol_in.capacity
     if vol_in.start_date is not None: vol.start_date = vol_in.start_date
     if vol_in.end_date is not None: vol.end_date = vol_in.end_date
+    if vol_in.expected_minutes is not None: vol.expected_minutes = vol_in.expected_minutes
     if vol_in.service_category is not None: vol.service_category = vol_in.service_category
     place_fields = {"location_address", "latitude", "longitude"}
     if vol_in.location is not None and not place_fields.intersection(vol_in.model_fields_set):
@@ -339,7 +356,7 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
         raise HTTPException(status_code=400, detail="이미 마감된 활동입니다.")
 
     if vol.activity_type == "OFFICIAL" and not has_permission(current_user, "activities.manage"):
-        raise HTTPException(status_code=403, detail="공식 활동의 마감은 관리자만 가능합니다.")
+        raise HTTPException(status_code=403, detail="포인트 지급 활동의 마감은 관리자만 가능합니다.")
 
     # 🌟 활동 상태를 '마감(COMPLETED)'으로만 변경합니다.
     vol.status = "COMPLETED"
@@ -355,20 +372,24 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
 @router.post("/{volunteer_id}/certifications")
 def create_certification_with_file(
     volunteer_id: int, content: str = Form(""), file: UploadFile = File(None),
-    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+    activity_started_at: datetime | None = Form(None), activity_ended_at: datetime | None = Form(None),
+    break_minutes: int = Form(0, ge=0, le=1440),
 ):
-    return save_certification(volunteer_id, content, file, None, db, current_user)
+    return save_certification(volunteer_id, content, file, None, db, current_user, activity_started_at, activity_ended_at, break_minutes)
 
 
 @router.put("/{volunteer_id}/certifications")
 def update_certification(
     volunteer_id: int, revision: int = Form(..., ge=1), content: str = Form(""), file: UploadFile = File(None),
-    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+    activity_started_at: datetime | None = Form(None), activity_ended_at: datetime | None = Form(None),
+    break_minutes: int = Form(0, ge=0, le=1440),
 ):
-    return save_certification(volunteer_id, content, file, revision, db, current_user)
+    return save_certification(volunteer_id, content, file, revision, db, current_user, activity_started_at, activity_ended_at, break_minutes)
 
 
-def save_certification(volunteer_id, content, file, revision, db, current_user):
+def save_certification(volunteer_id, content, file, revision, db, current_user, activity_started_at=None, activity_ended_at=None, break_minutes=0):
     require_community_access(current_user)
     vol = db.query(Volunteer).filter(Volunteer.id == volunteer_id).populate_existing().with_for_update().first()
     if not vol: raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
@@ -392,6 +413,8 @@ def save_certification(volunteer_id, content, file, revision, db, current_user):
         if revision is not None and revision != existing.revision:
             raise HTTPException(409, "보고서가 변경되었습니다. 새로 불러온 뒤 수정해 주세요.")
     require_submission_window(vol, existing)
+    if vol.reward_policy == "TIME_V1" and vol.activity_type == "OFFICIAL":
+        activity_started_at, activity_ended_at = validate_activity_time(vol, activity_started_at, activity_ended_at, break_minutes)
     content = content.strip()
     if len(content) > 5000:
         raise HTTPException(400, "보고 내용은 5,000자 이하로 작성해 주세요.")
@@ -419,6 +442,8 @@ def save_certification(volunteer_id, content, file, revision, db, current_user):
         cert.revision += 1
         cert.updated_at = utc_now()
     cert.content, cert.image_url, cert.status, cert.reject_reason = content, image_url, "PENDING", None
+    if vol.reward_policy == "TIME_V1" and vol.activity_type == "OFFICIAL":
+        cert.activity_started_at, cert.activity_ended_at, cert.break_minutes = activity_started_at, activity_ended_at, break_minutes
     db.add(cert)
     commit_submission(db, file_location, old_image if file else None)
     return {"message": "보고서를 제출했습니다.", "revision": cert.revision}
@@ -451,7 +476,7 @@ def get_certifications(volunteer_id: int, db: Session = Depends(get_db), current
 
 # 11. 관리자 전용 개별 인증 승인
 @router.post("/certifications/{cert_id}/approve")
-def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user), revision: Annotated[int | None, Query(ge=1)] = None):
+def approve_certification(cert_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user), revision: Annotated[int | None, Query(ge=1)] = None, time_verified: bool = False):
     # 🌟 관리자 계정(이메일)도 통과하도록 예외 처리 추가
     if not (has_permission(current_user, "activities.manage")):
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
@@ -463,14 +488,31 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     if cert.status != "PENDING": raise HTTPException(status_code=400, detail="대기 중인 인증만 승인할 수 있습니다.")
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
     require_community_access(u)
+    if vol.reward_policy == "TIME_V1" and vol.activity_type == "OFFICIAL":
+        if not time_verified:
+            raise HTTPException(422, "실제 참여 시간·증빙과 동일 활동의 중복 신청 여부를 확인해 주세요.")
+        if not cert.activity_started_at or not cert.activity_ended_at:
+            raise HTTPException(422, "실제 참여 시간이 없어 보고서 보완이 필요합니다.")
+        overlap = db.query(VolunteerCertification.id).filter(
+            VolunteerCertification.user_id == cert.user_id, VolunteerCertification.id != cert.id,
+            VolunteerCertification.status == "APPROVED", VolunteerCertification.awarded_points > 0,
+            VolunteerCertification.activity_started_at < cert.activity_ended_at,
+            VolunteerCertification.activity_ended_at > cert.activity_started_at).first()
+        if overlap:
+            raise HTTPException(409, "이미 포인트를 받은 다른 활동과 참여 시간이 겹칩니다. 시간을 확인해 보완 요청해 주세요.")
     try:
-        reward = 0 if cert.reward_processed else volunteer_reward_amount(vol)
+        reward = 0 if cert.reward_processed else volunteer_reward_amount(vol, cert)
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
     cert.status = "APPROVED"
     cert.reviewed_at = utc_now()
     already_processed = cert.reward_processed
     cert.reward_processed = True
+    cert.awarded_points = reward
+    if vol.reward_policy == "TIME_V1":
+        if vol.reward_spent + reward > vol.reward_budget:
+            raise HTTPException(409, "승인된 활동 예산을 초과합니다. 지급 내역을 확인해 주세요.")
+        vol.reward_spent += reward
     if reward > 0:
         u.total_point += reward
         reason = f"[활동 #{vol.id} · 인증 #{cert.id}] '{vol.title}' 인증 승인 보상"
@@ -478,7 +520,10 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
         # 🌟 용 캐릭터 에너지를 위한 PointLog 추가!
         db.add(PointLog(user_id=u.id, amount=reward, description=reason))
     db.commit()
-    return {"message": f"인증 승인 완료 ({reward}P 지급)" if reward else "수정본 승인 완료 (포인트 중복 지급 없음)" if already_processed else "인증 승인 완료 (포인트 지급 대상이 아닌 활동)", "awarded_points": reward}
+    message = f"인증 승인 완료 ({reward}P 지급)" if reward else "수정본 승인 완료 (포인트 중복 지급 없음)" if already_processed else "인증 승인 완료 (포인트 지급 대상이 아닌 활동)"
+    if not reward and vol.reward_policy == "TIME_V1" and vol.reward_point > 0:
+        message = "인증 승인 완료 (실제 활동 30분 미만으로 지급 포인트 0P)"
+    return {"message": message, "awarded_points": reward}
 
 # 11-2. 활동 인증 반려
 @router.post("/certifications/{cert_id}/reject")

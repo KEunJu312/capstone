@@ -10,11 +10,11 @@ beforeEach(()=>{jest.mocked(accountRequest).mockReset();configureNavigation();})
 it('공지 목록에는 제목만 표시하고 클릭하면 상세 본문을 표시한다',async()=>{
  jest.mocked(accountRequest).mockResolvedValue([{id:1,title:'모여용 안내',content:'용인시 공식 서비스가 아닙니다.',pinned:true,created_at:'2026-11-02T00:00:00Z',updated_at:'2026-11-02T00:00:00Z'}]);
  renderWithToast(<NoticesPage/>);
- const row=await screen.findByRole('button',{name:'모여용 안내'});
+ const row=await screen.findByRole('button',{name:'[필독] 모여용 안내'});
  expect(screen.queryByText('용인시 공식 서비스가 아닙니다.')).not.toBeInTheDocument();
  expect(screen.queryByText('중요 공지')).not.toBeInTheDocument();
  fireEvent.click(row);
- expect(screen.getByRole('heading',{name:'모여용 안내'})).toBeInTheDocument();
+ expect(screen.getByRole('heading',{name:'[필독] 모여용 안내'})).toBeInTheDocument();
  expect(screen.getByText('용인시 공식 서비스가 아닙니다.')).toBeInTheDocument();
 });
 
@@ -25,7 +25,7 @@ it('조회 중에는 공지 없음으로 단정하지 않고 정상 빈 응답 �
  expect(screen.getByRole('status')).toHaveTextContent('공지를 불러오는 중입니다...');
  expect(screen.queryByText('등록된 공지사항이 없습니다.')).not.toBeInTheDocument();
  await act(async()=>resolve([]));
- expect(await screen.findByRole('link',{name:/필독 · 지역 참여/})).toBeVisible();
+ expect(await screen.findByRole('link',{name:/\[필독\] 지역 참여/})).toBeVisible();
  expect(screen.queryByRole('status')).not.toBeInTheDocument();
  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
@@ -41,7 +41,7 @@ it.each([true,false])('조회 실패 후 재시도하면 정상 결과를 표시
  if(hasNotice){
   fireEvent.click(await screen.findByRole('button',{name:'복구된 공지'}));
   expect(screen.getByText('정상 본문')).toBeInTheDocument();
- }else expect(await screen.findByRole('link',{name:/필독 · 지역 참여/})).toBeVisible();
+ }else expect(await screen.findByRole('link',{name:/\[필독\] 지역 참여/})).toBeVisible();
  await waitFor(()=>expect(screen.queryByRole('alert')).not.toBeInTheDocument());
  expect(accountRequest).toHaveBeenCalledTimes(2);
 });

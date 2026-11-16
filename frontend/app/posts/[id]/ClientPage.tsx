@@ -7,6 +7,7 @@ import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError, apiErrorMessage } from "@/app/lib/api";
 import { formatApiDateTime } from "@/app/lib/date-time";
 import CommentThread from "../../components/CommentThread";
+import { rewardLabel } from "../../lib/activity-rewards";
 import Modal from "../../components/Modal";
 import VerificationNotice from "../../components/VerificationNotice";
 import IssueWorkspace from "../../components/IssueWorkspace";
@@ -21,7 +22,7 @@ import { postImageUrl } from "../../components/PostPreview";
 import { useToast } from '@/app/components/ToastContext';
 
 type History = { status: string; created_at: string | null; admin_memo?: string | null };
-type RelatedVolunteer = { id: number; title: string; capacity: number; reward_point: number };
+type RelatedVolunteer = { id: number; title: string; capacity: number; reward_point: number; reward_policy?: string };
 interface Post {
   id: number;
   title: string;
@@ -491,7 +492,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                     <h4 className="font-extrabold text-gray-900 mb-1 group-hover:text-green-600 transition-colors">{vol.title}</h4>
                     <p className="text-xs font-bold text-gray-500">
                       모집 인원: {vol.capacity}명 <span className="mx-2 text-gray-300">|</span>
-                      보상: <span className="text-green-600 font-black">{vol.reward_point}P</span>
+                      보상: <span className="text-green-600 font-black">{rewardLabel(vol)}</span>
                     </p>
                   </div>
                   <Link

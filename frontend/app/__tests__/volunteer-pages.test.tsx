@@ -40,17 +40,17 @@ describe("지역 참여", () => {
     fireEvent.click(await screen.findByRole("button", { name: "활동 등록" }));
     await screen.findByRole("option", { name: /공원 정리 문제/ });
     fireEvent.change(screen.getByLabelText(/관련 생활 의견 연결/), { target: { value: "42" } });
-    fireEvent.change(screen.getByPlaceholderText("공식 활동 제목을 입력해 주세요."), { target: { value: "공원 정리 활동" } });
+    fireEvent.change(screen.getByPlaceholderText("활동 제목을 입력해 주세요."), { target: { value: "공원 정리 활동" } });
     fireEvent.change(screen.getByPlaceholderText("예: 기흥 호수공원"), { target: { value: "공원" } });
     fireEvent.change(screen.getByPlaceholderText("예: 5"), { target: { value: "5" } });
-    fireEvent.change(screen.getByPlaceholderText("예: 50"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("1인 예상 활동 시간 (분)"), { target: { value: "60" } });
     fireEvent.change(container.querySelectorAll('input[type="date"]')[0], { target: { value: "2026-11-02" } });
     fireEvent.change(container.querySelectorAll('input[type="date"]')[1], { target: { value: "2026-11-03" } });
     fireEvent.change(screen.getByPlaceholderText("활동 일시, 준비물 등 상세 내용을 적어주세요."), { target: { value: "주변 정리" } });
-    fireEvent.click(screen.getByRole("button", { name: "공식 활동 등록" }));
+    fireEvent.click(screen.getByRole("button", { name: "주민 활동 등록" }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/volunteers") && init?.method === "POST");
-      expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ issue_id: 42, activity_type: "OFFICIAL", reward_point: 30 });
+      expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ issue_id: 42, activity_type: "COMMUNITY", expected_minutes: 60 });
     });
   });
 
@@ -99,7 +99,7 @@ describe("지역 참여", () => {
     renderWithToast(<VolunteerPage />);
 
     expect(await screen.findByText("공원 정화 활동")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /공식 활동/ }));
+    fireEvent.click(screen.getByRole("button", { name: /포인트 지급 활동/ }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining("activity_type=OFFICIAL"), expect.objectContaining({ signal: expect.anything() }),
@@ -160,7 +160,7 @@ describe("지역 참여", () => {
     expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({
       title: "공원 정화 모임",
       activity_type: "COMMUNITY",
-      reward_point: 0,
+      expected_minutes: 60,
     });
   });
 

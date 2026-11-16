@@ -248,19 +248,30 @@ class ActivityDates(BaseModel):
         return self
 
 
+class ActivityRewardApproval(BaseModel):
+    expected_minutes: int = Field(ge=30, le=480)
+    review_note: NonBlankText = Field(max_length=500)
+    public_benefit_confirmed: Literal[True]
+    safety_confirmed: Literal[True]
+    budget_confirmed: Literal[True]
+
+
 class VolunteerCreate(ActivityPlace, ActivityDates):
     service_category: ServiceCategory = "OTHER"
     title: NonBlankText
     content: NonBlankText
     location: NonBlankText
     capacity: int = Field(gt=0, le=100000)
-    activity_type: str = "COMMUNITY" # 기본값은 주민 활동
+    activity_type: Literal["COMMUNITY", "OFFICIAL"] = "COMMUNITY"
+    expected_minutes: int = Field(default=60, ge=30, le=480)
+    reward_approval: Optional[ActivityRewardApproval] = None
     reward_point: int = Field(default=0, ge=0, le=1000000000)
     start_date: datetime # 👈 추가
     end_date: datetime   # 👈 추가
     issue_id: Optional[int] = None
 
 class VolunteerUpdate(ActivityPlace, ActivityDates):
+    expected_minutes: Optional[int] = Field(default=None, ge=30, le=480)
     service_category: Optional[ServiceCategory] = None
     title: Optional[NonBlankText] = None
     content: Optional[NonBlankText] = None
@@ -270,6 +281,8 @@ class VolunteerUpdate(ActivityPlace, ActivityDates):
     end_date: Optional[datetime] = None   # 👈 추가
 
 class VolunteerResponse(ActivityPlace):
+    reward_policy: str = "LEGACY"
+    expected_minutes: Optional[int] = None
     service_category: ServiceCategory = "OTHER"
     id: int
     title: str
@@ -291,6 +304,10 @@ class VolunteerResponse(ActivityPlace):
         from_attributes = True
 
 class VolunteerDetailResponse(VolunteerResponse):
+    reward_budget: int = 0
+    reward_spent: int = 0
+    reward_review_note: Optional[str] = None
+    reward_budget_summary: Optional[dict] = None
     author_nickname: str = "동네 이웃"
     author_profile_image_url: Optional[str] = None
 
@@ -311,6 +328,10 @@ class VolunteerCertificationCreate(BaseModel):
     image_url: str | None = None
 
 class VolunteerCertificationResponse(BaseModel):
+    activity_started_at: Optional[datetime] = None
+    activity_ended_at: Optional[datetime] = None
+    break_minutes: int = 0
+    awarded_points: Optional[int] = None
     id: int
     volunteer_id: int
     user_id: int

@@ -4,7 +4,8 @@ import ActionButton from "@/app/components/ActionButton";
 import { can } from "@/app/lib/permissions";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import { readApiError } from "@/app/lib/api";
-import Modal from "../components/Modal";
+import ActivityRewardApproval from "../components/ActivityRewardApproval";
+import { rewardLabel } from "../lib/activity-rewards";
 import VerificationNotice from "../components/VerificationNotice";
 
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -18,7 +19,7 @@ import { activityCategory, emptyPlace, type ServiceCategory, type ActivityPlace 
 import { type RegionFilter } from "../lib/region";
 import { useToast } from "@/app/components/ToastContext"; 
 
-interface Volunteer { id: number; title: string; content: string; location: string; service_category?: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
+interface Volunteer { expected_minutes?: number | null; reward_policy?: string; id: number; title: string; content: string; location: string; service_category?: string; capacity: number; activity_type: string; reward_point: number; status: string; start_date: string; end_date: string; created_at: string; app_count: number; }
 type Issue = { id: number; title: string; issue_status: string; post_type: string; is_notice: boolean };
 interface Region { id: number; name: string; }
 
@@ -43,7 +44,7 @@ export default function VolunteerPage() {
   const [serviceCategory, setServiceCategory] = useState<ServiceCategory>("OTHER");
   const [place, setPlace] = useState<ActivityPlace>(emptyPlace);
   const [capacity, setCapacity] = useState<number | "">("");
-  const [rewardPoint, setRewardPoint] = useState<number | "">("");
+  const [expectedMinutes, setExpectedMinutes] = useState(60);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   
@@ -64,8 +65,7 @@ export default function VolunteerPage() {
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [promoteModal, setPromoteModal] = useState({ isOpen: false, volunteerId: 0, title: "" });
-  const [promotePoint, setPromotePoint] = useState<number>(30);
+  const [promoteActivity, setPromoteActivity] = useState<Volunteer | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -199,53 +199,24 @@ export default function VolunteerPage() {
         service_category: serviceCategory,
         ...place,
         capacity: Number(capacity),
-        activity_type: isAdmin ? "OFFICIAL" : "COMMUNITY", 
-        reward_point: isAdmin ? Number(rewardPoint) : 0,
+        activity_type: "COMMUNITY",
+        expected_minutes: expectedMinutes,
         start_date: new Date(`${startDate}T00:00:00+09:00`).toISOString(),
         end_date: new Date(`${endDate}T23:59:59+09:00`).toISOString(),
         issue_id: selectedIssueId ? Number(selectedIssueId) : null
       };
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
       if (res.ok) {
-        setTitle(""); setContent(""); setLocation(""); setCapacity(""); setRewardPoint(""); setStartDate(""); setEndDate(""); setSelectedIssueId("");
+        setTitle(""); setContent(""); setLocation(""); setCapacity(""); setExpectedMinutes(60); setStartDate(""); setEndDate(""); setSelectedIssueId("");
         setPlace(emptyPlace); setServiceCategory("OTHER");
         setIsFormOpen(false); 
         fetchVolunteers(selectedRegion, filterType, 1, searchQuery);
-        showToast(isAdmin ? "공식 활동이 등록되었습니다." : "주민 활동 모집이 시작되었습니다!", 'success'); 
+        showToast("활동이 등록되었습니다. 포인트 지급은 시작 전 관리자 승인이 필요합니다.", 'success');
       } else {
         showToast(await readApiError(res, "활동을 등록하지 못했습니다. 입력 내용을 확인해주세요."), "error");
       }
     } catch { showToast("서버에 연결하지 못했습니다. 입력 내용은 유지됩니다.", "error"); }
     finally { setLoading(false); }
-  };
-
-  const openPromoteModal = (id: number, title: string) => {
-    setPromoteModal({ isOpen: true, volunteerId: id, title });
-    setPromotePoint(30); 
-  };
-
-const executePromote = async () => {
-    if (promotePoint < 0) return showToast("올바른 포인트를 입력해주세요.", 'error');
-    
-    const token = localStorage.getItem("token");
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/volunteers/${promoteModal.volunteerId}/promote`, {
-        method: "PATCH", 
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, 
-        body: JSON.stringify({ reward_point: promotePoint })
-      });
-      
-      if (res.ok) { 
-        showToast("공식 활동으로 전환되었습니다!", 'success'); 
-        setPromoteModal({ isOpen: false, volunteerId: 0, title: "" });
-        fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); 
-      } else {
-        //  백엔드에서 보낸 상세 에러 메시지(detail)를 추출하여 토스트로 출력
-        showToast(await readApiError(res, "공식 활동으로 전환하지 못했습니다."), 'error');
-      }
-    } catch {
-      showToast("서버와 통신하는 중 오류가 발생했습니다.", 'error');
-    }
   };
 
   const activityDate = (value: string) => new Date(/Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : value + "Z");
@@ -259,28 +230,7 @@ const executePromote = async () => {
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-20 font-sans relative">
       
-      {promoteModal.isOpen && (
-        <Modal title="공식 활동 전환" onClose={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })}>
-            <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              &apos;<strong className="text-[#1D52C9]">{promoteModal.title}</strong>&apos; 활동을 지역 사회에 기여하는 공식 활동으로 전환하시겠습니까?
-            </p>
-            
-            <div className="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">지급할 보상 포인트</label>
-                <div className="relative">
-                  <input type="number" value={promotePoint} onChange={e => setPromotePoint(Number(e.target.value))} className="w-full border border-gray-200 rounded-xl pl-4 pr-10 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] outline-none font-bold bg-white" />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">P</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="ui-dialog-inline-actions">
-              <ActionButton onClick={() => setPromoteModal({ isOpen: false, volunteerId: 0, title: "" })} className="ui-button ui-button-secondary" type="submit" variant="secondary" label="취소" />
-              <ActionButton onClick={executePromote} className="ui-button ui-button-primary" type="submit" variant="primary" label="전환하기" />
-            </div>
-        </Modal>
-      )}
+      {promoteActivity && <ActivityRewardApproval activity={promoteActivity} onClose={() => setPromoteActivity(null)} onApproved={() => { setPromoteActivity(null); showToast("포인트 지급 활동으로 승인했습니다.", "success"); void fetchVolunteers(selectedRegion, filterType, currentPage, searchQuery); }} />}
 
       <main className="service-page-main service-list-page activities-page">
         <VerificationNotice />
@@ -300,7 +250,7 @@ const executePromote = async () => {
           {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>
 
-        <p className="ui-description mb-4">참여부터 인증·포인트까지 확인하세요. <Link href="/support/notices/activity-certification" className="account-text-link">지역 참여 안내 →</Link></p>
+        <p className="ui-description mb-4">참여부터 인증·포인트까지 확인하세요. <Link href="/support/notices/activity-certification" className="account-text-link">[필독] 지역 참여 안내 →</Link></p>
         <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 
@@ -310,7 +260,7 @@ const executePromote = async () => {
         </form>
 
         <div className="board-tabs" role="group" aria-label="활동 종류">
-          {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 활동" }, { id: "OFFICIAL", label: " 공식 활동" }].map(tab => (
+          {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 활동" }, { id: "OFFICIAL", label: " 포인트 지급 활동" }].map(tab => (
             <button key={tab.id} onClick={() => { setFilterType(tab.id as typeof filterType); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
             aria-pressed={filterType === tab.id}>
               {tab.label}
@@ -323,7 +273,7 @@ const executePromote = async () => {
               <div className="flex justify-between items-start border-b border-gray-100 pb-4">
                 <div>
                   <h3 className={`text-lg font-extrabold flex items-center gap-2 ${isAdmin ? 'text-blue-800' : 'text-blue-800'}`}>
-                    {isAdmin ? " 공식 활동 등록" : " 주민 활동 모집하기"}
+                    주민 활동 모집하기
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">이웃들과 함께할 의미 있는 활동을 제안해 주세요.</p>
                 </div>
@@ -334,7 +284,7 @@ const executePromote = async () => {
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-extrabold text-gray-700 ml-1">활동 제목</label>
-                <input type="text" required placeholder={isAdmin ? "공식 활동 제목을 입력해 주세요." : "같이 할 활동의 제목을 적어주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors font-semibold" />
+                <input type="text" required placeholder={isAdmin ? "활동 제목을 입력해 주세요." : "같이 할 활동의 제목을 적어주세요."} value={title} onChange={e => setTitle(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors font-semibold" />
               </div>
 
               <ActivityCategorySelect value={serviceCategory} onChange={setServiceCategory} />
@@ -361,32 +311,29 @@ const executePromote = async () => {
                   {issuePages > 1 && <div className="issue-actions"><ActionButton type="button" className="ui-button ui-button-secondary" isDisabled={issueLoading || issuePage === 1} onClick={() => setIssuePage(issuePage - 1)} variant="secondary" label="이전 의견" /><span>{issuePage} / {issuePages}</span><ActionButton type="button" className="ui-button ui-button-secondary" isDisabled={issueLoading || issuePage >= issuePages} onClick={() => setIssuePage(issuePage + 1)} variant="secondary" label="다음 의견" /></div>}
               </div>
 
-              <div className={`grid gap-5 ${isAdmin ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
+              <div className="grid gap-5 grid-cols-1 sm:grid-cols-3">
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-extrabold text-gray-700 ml-1">활동 장소</label>
                   <input type="text" required placeholder="예: 기흥 호수공원" value={location} onChange={e => setLocation(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors" />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-extrabold text-gray-700 ml-1">모집 인원 (명)</label>
+                  <label className="text-sm font-extrabold text-gray-700 ml-1">참여자 모집 정원 (주최자 제외)</label>
                   <input type="number" required min="1" placeholder="예: 5" value={capacity} onChange={e => setCapacity(Number(e.target.value))} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors" />
                 </div>
-                {isAdmin && (
-                  <div className="flex flex-col gap-2">
-                    <label className="text-sm font-extrabold text-blue-700 ml-1">지급 포인트 (P)</label>
-                    <input type="number" required min="0" placeholder="예: 50" value={rewardPoint} onChange={e => setRewardPoint(Number(e.target.value))} className="w-full border border-blue-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-[#E8F3FF] font-bold" />
-                  </div>
-                )}
+                <label className="flex flex-col gap-2 text-sm font-semibold">1인 예상 활동 시간 (분)
+                  <input type="number" required min={30} max={480} value={expectedMinutes} onChange={e => setExpectedMinutes(Number(e.target.value))} className="board-input" />
+                </label>
               </div>
 
               <ActivityPlacePicker value={place} onChange={setPlace} />
 
               <div className="grid gap-5 grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-extrabold text-gray-700 ml-1">모집 시작일</label>
+                  <label className="text-sm font-extrabold text-gray-700 ml-1">활동 시작일</label>
                   <input type="date" required value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors" />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-extrabold text-gray-700 ml-1">모집 종료일</label>
+                  <label className="text-sm font-extrabold text-gray-700 ml-1">활동 종료일</label>
                   <input type="date" required value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors" />
                 </div>
               </div>
@@ -398,12 +345,12 @@ const executePromote = async () => {
 
               <div className="flex justify-between items-center pt-4 border-t border-gray-100">
                 <span className="text-xs text-gray-500 hidden md:block">
-                  {isAdmin ? "등록 시 지정한 날짜에 맞춰 공식 모집이 진행됩니다." : "※ 관리자 검토를 통해 공식 포인트 활동으로 승격될 수 있습니다."}
+                  활동 시작 전 관리자 검토를 통해 포인트 지급 대상으로 승인될 수 있습니다.
                 </span>
                 <div className="flex gap-3 w-full md:w-auto">
                   <button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 md:flex-none px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">취소</button>
                   <button type="submit" disabled={loading} className={`flex-1 md:flex-none text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:shadow-lg transition-all ${isAdmin ? 'bg-[#5299EB] hover:bg-[#1D52C9]' : 'bg-[#1D52C9] hover:bg-blue-700'}`}>
-                    {loading ? "등록 중..." : (isAdmin ? "공식 활동 등록" : "주민 활동 등록")}
+                    {loading ? "등록 중..." : "주민 활동 등록"}
                   </button>
                 </div>
               </div>
@@ -442,7 +389,7 @@ const executePromote = async () => {
                     <div className="flex justify-between items-start mb-4">
                       <div className="flex gap-1.5 flex-wrap">
                         {vol.activity_type === "OFFICIAL" ? (
-                          <span className="activity-label"> 공식 활동</span>
+                          <span className="activity-label"> 포인트 지급 활동</span>
                         ) : (
                           <span className="activity-label"> 주민 활동</span>
                         )}
@@ -464,16 +411,16 @@ const executePromote = async () => {
                   </div>
                   <div className="activity-footer">
                     {vol.activity_type === "OFFICIAL" ? (
-                      <span className="activity-reward"> {vol.reward_point}P 지급</span>
+                      <span className="activity-reward"> {rewardLabel(vol)}</span>
                     ) : (
                       <div className="flex gap-2 items-center">
                         <span className="activity-reward">자율 참여</span>
-                        {isAdmin && !badge.closed && (
+                        {isAdmin && !badge.closed && activityDate(vol.start_date) > new Date() && (
                           <button 
-                            onClick={() => openPromoteModal(vol.id, vol.title)} 
+                            onClick={() => setPromoteActivity(vol)}
                             className="activity-reward activity-promote-button"
                           >
-                            공식 전환
+                            지급 승인
                           </button>
                         )}
                       </div>

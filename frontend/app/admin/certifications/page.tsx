@@ -12,7 +12,9 @@ import ServiceTitle from "../../components/ServiceTitle";
 
 type Certification = { cert_id: number; volunteer_id: number; volunteer_title: string; user_id: number;
   user_nickname: string; user_email: string | null; can_view_member: boolean; is_report: boolean;
-  content: string; image_url: string | null; created_at: string; updated_at: string | null; revision: number };
+  content: string; image_url: string | null; created_at: string; updated_at: string | null; revision: number;
+  reward_policy?: string; reward_point?: number; expected_reward?: number; activity_minutes?: number | null;
+  activity_started_at?: string | null; activity_ended_at?: string | null; break_minutes?: number };
 
 export default function CertificationReview() {
   const [rows, setRows] = useState<Certification[]>([]);
@@ -23,6 +25,7 @@ export default function CertificationReview() {
   const [rejectChoice, setRejectChoice] = useState(""), [rejectText, setRejectText] = useState("");
   const { showToast, confirmAction } = useToast();
   const [refresh, setRefresh] = useState(0);
+  const [verified, setVerified] = useState<Record<number, boolean>>({});
   useEffect(() => {
     let active = true;
     readAllPages<Certification>(async page => {
@@ -34,14 +37,14 @@ export default function CertificationReview() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [refresh]);
-  function reload() { setLoading(true); setError(""); setRefresh(value => value + 1); }
+  function reload() { setLoading(true); setError(""); setVerified({}); setRefresh(value => value + 1); }
   async function review(row: Certification, approve: boolean, reason = "") {
     if (busy !== null) return;
     if (!approve && !reason.trim()) return;
     if (approve && !await confirmAction("승인하면 제출자가 보고서를 수정할 수 없습니다. 승인하시겠습니까?")) return;
     setBusy(row.cert_id);
     try {
-      const query = new URLSearchParams({ revision: String(row.revision), reason });
+      const query = new URLSearchParams({ revision: String(row.revision), reason, time_verified: String(Boolean(verified[row.cert_id])) });
       const result = await accountRequest<{ message: string }>(`/volunteers/certifications/${row.cert_id}/${approve ? "approve" : "reject"}?${query}`, { method: "POST" });
       showToast(result.message, "success");
       setRejecting(null);
@@ -57,8 +60,13 @@ export default function CertificationReview() {
       <div className="flex flex-wrap items-start justify-between gap-3"><div><Link className="font-bold" href={`/volunteers/${row.volunteer_id}`}>{row.volunteer_title}</Link><div className="submission-author"><strong>{row.is_report ? "주최자" : "참여자"} · {row.user_nickname}</strong><span>{row.user_email || "이메일 미등록"}</span></div></div>{row.can_view_member && <MemberInfoButton userId={row.user_id} />}</div>
       {row.content?.trim() && <p className="whitespace-pre-wrap break-words">{row.content}</p>}
       {row.image_url && <ReportAttachment src={row.image_url} onPreview={() => setPreview(row.image_url)} />}
+      {row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0 && <div className="ui-callout space-y-2">
+        <p>{formatApiDateTime(row.activity_started_at)} ~ {formatApiDateTime(row.activity_ended_at)}</p>
+        <p>휴게 {row.break_minutes || 0}분 제외 · 실제 활동 {row.activity_minutes ?? "미입력"}분 · 승인 시 {row.expected_reward || 0}P</p>
+        <label className="account-checkbox"><input type="checkbox" checked={Boolean(verified[row.cert_id])} disabled={busy !== null} onChange={event => setVerified({ ...verified, [row.cert_id]: event.target.checked })} /><span>참여 시간·증빙을 확인했으며 같은 활동의 중복 인증이 아닙니다.</span></label>
+      </div>}
       <p className="ui-description">{row.updated_at ? "최종 수정" : "제출"} · {formatApiDateTime(row.updated_at || row.created_at)}{row.revision > 1 && ` · 버전 ${row.revision}`}</p>
-      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => { setRejecting(row); setRejectChoice(""); setRejectText(""); }}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null} onClick={() => void review(row, true)}>승인하기</button></div>
+      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => { setRejecting(row); setRejectChoice(""); setRejectText(""); }}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null || (row.reward_policy === "TIME_V1" && (row.reward_point || 0) > 0 && !verified[row.cert_id])} onClick={() => void review(row, true)}>승인하기</button></div>
     </article>)}</div>}
     {preview && <Modal title="인증 사진" onClose={() => setPreview(null)}><CertificationImage src={preview} className="w-full h-auto" /></Modal>}
     {rejecting && <Modal title="반려 사유" description="제출자에게 사유가 전달되며, 반려 시점부터 7일 동안 다시 제출할 수 있습니다." busy={busy !== null} onClose={() => setRejecting(null)}>

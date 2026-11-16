@@ -14,6 +14,7 @@ import { useToast } from '@/app/components/ToastContext';
 import Barcode from "react-barcode";
 import ServiceTitle from "../components/ServiceTitle";
 import ActivityCertificationForm from "../components/ActivityCertificationForm";
+import { ActivityRewardReport } from "../lib/activity-rewards";
 import ReportAttachment from "../components/ReportAttachment";
 import AccountSettings from "../components/AccountSettings";
 import BackButton from "../components/BackButton";
@@ -49,7 +50,7 @@ interface MyInfo {
   nickname_updated_at?: string | null; 
 }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
-interface CertificationWindow { cert_deadline: string | null; cert_can_submit: boolean; cert_block_reason: string | null; }
+interface CertificationWindow extends ActivityRewardReport { cert_deadline: string | null; cert_can_submit: boolean; cert_block_reason: string | null; }
 interface MyApp extends CertificationWindow { cert_revision?: number | null; cert_updated_at?: string | null; application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
@@ -515,6 +516,7 @@ export default function MyPage() {
 
                           <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(app.cert_deadline)}</p>
                           {app.cert_block_reason && <p className="ui-description mt-2">{app.cert_block_reason}</p>}
+                          {app.awarded_points != null && <p className="ui-description mt-2">지급 완료 · {app.awarded_points}P</p>}
                           {app.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {app.cert_reject_reason}</p>}
                           {app.cert_status && (app.cert_image_url || app.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
@@ -525,7 +527,7 @@ export default function MyPage() {
 
                           {canSubmit && certifyingVolId === app.volunteer_id && (
                             <ActivityCertificationForm key={`${app.volunteer_id}:${app.cert_revision || 0}`} volunteerId={app.volunteer_id} revision={app.cert_revision}
-                              content={app.cert_content} attachment={app.cert_image_url} reason={app.cert_reject_reason}
+                              content={app.cert_content} attachment={app.cert_image_url} reason={app.cert_reject_reason} reward={app}
                               onCancel={() => setCertifyingVolId(null)} onSaved={() => { setCertifyingVolId(null); void fetchMyData(); }} />
                           )}
                         </div>
@@ -572,6 +574,7 @@ export default function MyPage() {
 
                           <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(vol.cert_deadline)}</p>
                           {vol.cert_block_reason && <p className="ui-description mt-2">{vol.cert_block_reason}</p>}
+                          {vol.awarded_points != null && <p className="ui-description mt-2">지급 완료 · {vol.awarded_points}P</p>}
                           {vol.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {vol.cert_reject_reason}</p>}
                           {vol.cert_status && (vol.cert_image_url || vol.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
@@ -585,7 +588,7 @@ export default function MyPage() {
 
                           {canSubmit && certifyingVolId === vol.id && (
                             <ActivityCertificationForm key={`${vol.id}:${vol.cert_revision || 0}`} volunteerId={vol.id} revision={vol.cert_revision}
-                              content={vol.cert_content} attachment={vol.cert_image_url} reason={vol.cert_reject_reason}
+                              content={vol.cert_content} attachment={vol.cert_image_url} reason={vol.cert_reject_reason} reward={vol}
                               onCancel={() => setCertifyingVolId(null)} onSaved={() => { setCertifyingVolId(null); void fetchMyData(); }} />
                           )}
                         </div>

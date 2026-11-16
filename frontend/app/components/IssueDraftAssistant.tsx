@@ -63,7 +63,7 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
 
   return <div className="proposal-assistant" aria-label="제출 초안 작성 도우미" aria-busy={pending}>
     {result && <ol className="proposal-progress" aria-label="초안 준비 단계">{["정보 확인", "초안 검토", "접수처 이동"].map((label, index) => <li key={label} aria-current={index === (prepared ? 2 : result?.draft ? 1 : 0) ? "step" : undefined}><span className="proposal-step-number" aria-hidden="true">{index + 1}</span>{label}</li>)}</ol>}
-    {!result && <div className="proposal-intro"><div className="proposal-intro-heading"><Image className="proposal-guide-mascot" src="/mascot/proposal.webp" alt="" width={88} height={88} sizes="88px" /><div><h3 ref={introHeading} tabIndex={-1}>내 의견을 용인시에 전달하기</h3><p>작성한 글로 초안을 만들고, 맞는 접수처를 안내합니다.</p></div></div>
+    {!result && <div className="proposal-intro"><div className="proposal-intro-heading"><Image className="proposal-guide-mascot" src="/mascot/adult-mission.webp" alt="" width={88} height={88} sizes="88px" /><div><h3 ref={introHeading} tabIndex={-1}>내 의견을 용인시에 전달하기</h3><p>작성한 글로 초안을 만들고, 맞는 접수처를 안내합니다.</p></div></div>
       {generation > 0 && <p role="status">다시 시작합니다. 원문을 바꾸려면 게시글이나 문제 정보를 먼저 수정하세요.</p>}
       {available ? <p className="ui-description">글과 답변은 Google Gemini로 전달됩니다. 개인정보는 제외하세요.</p>
         : <p className="ui-description">입력한 내용을 기본 서식으로 정리합니다.</p>}

@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 from app.dependencies import get_current_admin
 from app.services.withdrawals import WithdrawalInput, refresh_report
 from app.services.certification_policy import submission_window
+from app.services.participation_rewards import report_reward_fields, volunteer_reward_amount
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -121,6 +122,7 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "cert_content": cert.content if cert else None,
             "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
             **window,
+            **report_reward_fields(vol, cert),
             "start_date": vol.start_date,
             "end_date": vol.end_date,
             "activity_type": vol.activity_type
@@ -159,7 +161,10 @@ def get_pending_certifications(db: Session = Depends(get_db), current_user: User
             "created_at": c.created_at.isoformat() + "Z" if c.created_at else "",
             
             # 🌟 [추가] 인증글 작성자(c.user_id)가 봉사 주최자(vol.user_id)와 같으면 True(보고서) 반환
-            "is_report": (vol.user_id == c.user_id) if vol else False
+            "is_report": (vol.user_id == c.user_id) if vol else False,
+            **report_reward_fields(vol, c),
+            "expected_reward": volunteer_reward_amount(vol, c) if vol.reward_policy != "TIME_V1" or c.activity_started_at else 0,
+            "reward_budget": vol.reward_budget, "reward_spent": vol.reward_spent,
         })
     return result
 
@@ -220,6 +225,7 @@ def get_my_hosted_volunteers(
             "cert_content": cert.content if cert else None,
             "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
             **submission_window(vol, cert),
+            **report_reward_fields(vol, cert),
         })
     return result
 

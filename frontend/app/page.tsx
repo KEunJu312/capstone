@@ -1,4 +1,5 @@
 "use client";
+import { rewardLabel } from "./lib/activity-rewards";
 import { browserFetch as fetch } from "@/app/lib/browser-request";
 import LocalNews from "./components/LocalNews";
 
@@ -33,7 +34,7 @@ interface Volunteer {
   id: number;
   title: string;
   capacity: number;
-  reward_point: number;
+  reward_point: number; reward_policy?: string;
 }
 
 interface Region {
@@ -211,7 +212,7 @@ export default function HomePage() {
                   <Link className="home-row" href={`/volunteers/${activity.id}`}>
                     <div className="home-item">
                       <h3>{activity.title}</h3>
-                      <p>{activity.capacity}명 모집 · <b>{activity.reward_point}P</b></p>
+                      <p>{activity.capacity}명 모집 · <b>{rewardLabel(activity)}</b></p>
                     </div>
                     <span aria-hidden="true">→</span>
                   </Link>

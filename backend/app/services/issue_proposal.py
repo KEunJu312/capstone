@@ -32,7 +32,7 @@ def build_document(post, brief, rows, activities):
                 "post_updated_at": (post.updated_at or post.created_at).isoformat(),
                 "sources": sources, "candidates": candidates, "checks": checks,
                 "participant_count": len({row.user_id for row in rows}),
-                "activities": [{"id": v.id, "title": v.title, "reward_points": volunteer_reward_amount(v)} for v in activities]}
+                "activities": [{"id": v.id, "title": v.title, "reward_points": volunteer_reward_amount(v), "reward_policy": v.reward_policy} for v in activities]}
     fingerprint = hashlib.sha256(json.dumps(document, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return document, fingerprint
 
@@ -78,7 +78,8 @@ def render_document(document, generated_at, reviews=(), decision=None):
         if review and review.volunteer_id is not None:
             activity = activities[review.volunteer_id]
             lines.append(f"관련 봉사: #{activity['id']} {activity['title']} — 이 초안에서의 참조이며 참여 신청·모집 생성이 아닙니다.")
-            lines.append(f"활동 보상 조건: 활동 인증을 관리자가 승인하면 {activity['reward_points']}P 지급" if activity["reward_points"] else "활동 보상 조건: 포인트 지급 대상이 아닌 활동")
+            reward_label = f"실제 참여 시간에 따라 최대 {activity['reward_points']}P" if activity.get("reward_policy") == "TIME_V1" else f"{activity['reward_points']}P"
+            lines.append(f"활동 보상 조건: 활동 인증을 관리자가 승인하면 {reward_label} 지급" if activity["reward_points"] else "활동 보상 조건: 포인트 지급 대상이 아닌 활동")
         lines.append("행정기관에 요청할 일 (미제출 초안): " + (administration or "미정"))
         if resident or administration:
             lines.append("실행 전 확인: 담당·일정·필요한 허가와 안전 조건을 확인하세요. 기재만으로 실행 가능성·기관 권한·협조가 확인된 것은 아닙니다.")
