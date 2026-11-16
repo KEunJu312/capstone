@@ -469,12 +469,11 @@ const executePromote = async () => {
                       <div className="flex gap-2 items-center">
                         <span className="activity-reward">자율 참여</span>
                         {isAdmin && !badge.closed && (
-                          <button 
+                          <ActionButton
                             onClick={() => openPromoteModal(vol.id, vol.title)} 
                             className="activity-reward activity-promote-button"
-                          >
-                            공식 전환
-                          </button>
+                            type="button" variant="secondary" size="sm" label="공식 전환"
+                          />
                         )}
                       </div>
                     )}
