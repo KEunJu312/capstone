@@ -236,3 +236,11 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
   .proposal-intro-heading h3 { font-size: 19px; }
   .proposal-intro .astryx-button { width: 100%; }
 }
+
+/* Detail navigation/actions use Astryx Button; only brand and compact layout vary. */
+.astryx-button.detail-return-link, .astryx-button.detail-action-button { min-width: 44px; min-height: 44px; padding: 10px 12px; font-size: 13px; line-height: 20px; border-radius: var(--radius-element); }
+.astryx-button.detail-promote-button { color: var(--color-accent); }
+.astryx-button.activity-promote-button { min-height: 0; padding: 6px 10px; font-size: 13px; line-height: inherit; border: 0; border-radius: var(--radius-container); background: var(--color-background-surface); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.astryx-button.activity-promote-button:hover { background: var(--color-accent-muted); }
+
+.detail-page-title { font-family: var(--font-family-heading); font-size: var(--text-heading-1-size); line-height: var(--text-heading-1-leading); font-weight: 700; color: var(--color-text-primary); }

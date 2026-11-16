@@ -275,9 +275,9 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
       <div className="detail-navigation-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
-          <Link href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
-          </Link>
+          </ActionButton>
         </nav>
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-6">
         <VerificationNotice />
@@ -299,18 +299,18 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             {(isAuthor || isAdmin) && (
               <div className="detail-owner-actions">
                 {isAdmin && !isOfficial && (
-                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button"> 공식 전환</button>
+                  <ActionButton onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button" type="button" variant="secondary" size="sm" label="공식 전환" />
                 )}
 
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdate} className="detail-action-button">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="detail-action-button">취소</button>
+                    <ActionButton onClick={handleUpdate} className="detail-action-button" type="button" variant="secondary" size="sm" label="저장" />
+                    <ActionButton onClick={() => setIsEditing(false)} className="detail-action-button" type="button" variant="secondary" size="sm" label="취소" />
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="detail-action-button">수정</button>
-                    <button onClick={handleDelete} className="detail-action-button detail-action-danger">삭제</button>
+                    <ActionButton onClick={() => setIsEditing(true)} className="detail-action-button" type="button" variant="secondary" size="sm" label="수정" />
+                    <ActionButton onClick={handleDelete} className="detail-action-button detail-action-danger" type="button" variant="destructive" size="sm" label="삭제" />
                   </>
                 )}
               </div>
@@ -323,7 +323,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           {isEditing ? (
             <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full text-2xl font-black border border-gray-200 rounded-xl px-4 py-3 mb-6 focus:ring-2 focus:ring-[#5299EB] outline-none" />
           ) : (
-            <h1 className="text-2xl sm:text-3xl font-bold mt-2 leading-snug">{volunteer.title}</h1>
+            <h1 className="detail-page-title mt-2">{volunteer.title}</h1>
           )}
             </div>
             <ActivityTypeIcon value={volunteer.service_category} />

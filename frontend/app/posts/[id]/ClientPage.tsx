@@ -273,9 +273,9 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <div className="detail-navigation-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
-          <Link href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
-          </Link>
+          </ActionButton>
         </nav>
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         <VerificationNotice />
@@ -356,7 +356,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
                   className="w-full text-2xl font-black text-gray-900 mb-2 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               ) : (
-                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-snug">{post.title}</h1>
+                <h1 className="detail-page-title mb-3">{post.title}</h1>
               )}
 
             </div>
@@ -365,13 +365,13 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
               <div className="detail-owner-actions">
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdatePost} className="detail-action-button">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="detail-action-button">취소</button>
+                    <ActionButton onClick={handleUpdatePost} className="detail-action-button" type="button" variant="secondary" size="sm" label="저장" />
+                    <ActionButton onClick={() => setIsEditing(false)} className="detail-action-button" type="button" variant="secondary" size="sm" label="취소" />
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="detail-action-button">수정</button>
-                    <button onClick={handleDeletePost} className="detail-action-button detail-action-danger">삭제</button>
+                    <ActionButton onClick={() => setIsEditing(true)} className="detail-action-button" type="button" variant="secondary" size="sm" label="수정" />
+                    <ActionButton onClick={handleDeletePost} className="detail-action-button detail-action-danger" type="button" variant="destructive" size="sm" label="삭제" />
                   </>
                 )}
               </div>
