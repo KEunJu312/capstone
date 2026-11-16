@@ -299,7 +299,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             {(isAuthor || isAdmin) && (
               <div className="detail-owner-actions">
                 {isAdmin && !isOfficial && (
-                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button"> 공식 전환</button>
+                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button detail-promote-button"> 공식 전환</button>
                 )}
 
                 {isEditing ? (
