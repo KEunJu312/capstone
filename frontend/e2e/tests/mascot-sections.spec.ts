@@ -44,6 +44,9 @@ for (const width of [320, 390, 1366, 1920]) {
     await expect(heading.locator('svg.lucide-user-round')).toHaveCount(1); await expect(heading.locator('img')).toHaveCount(0);
     const avatar = page.locator('.mypage-avatar img[src*="profile-rounded.png"]').first();
     await expect(avatar).toBeVisible(); await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    const frame=avatar.locator('..'), outer=frame.locator('..');
+    expect((await frame.boundingBox())!.width).toBe((await outer.boundingBox())!.width);
+    expect(await frame.evaluate(el=>getComputedStyle(el).overflow)).toBe('hidden');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`profile-${width}.png`) });
     expect(errors).toEqual([]);

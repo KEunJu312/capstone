@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
             { href: "/shop", title: "상점 재고 관리", detail: "등록 상품 확인 및 교환 내역 관리", icon: "market_check", allowed: can(staff, "shop.manage") },
             { href: "/admin/users", title: "회원 정보", detail: "가입 정보와 연락처, 지역·인증 상태 조회", icon: "profile", allowed: staff?.is_admin },
             { href: "/admin/support", title: "고객지원 관리", detail: "플랫폼 공지사항과 고객센터 문의 관리", icon: "note", allowed: can(staff, "support.manage") || can(staff, "notices.manage") },
-          ] as const).filter(item => item.allowed).map(item => <Link key={item.href} href={item.href} className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2"><ServiceIcon name={item.icon} />{item.title}</h2><p className="text-sm font-medium text-gray-500 ml-1">{item.detail}</p></div></Link>)}
+          ] as const).filter(item => item.allowed).map(item => <Link key={item.href} href={item.href} className="ui-panel ui-admin-shortcut"><div><h2 className="text-lg font-bold text-[#1C2D42] mb-1 flex items-center gap-2"><ServiceIcon brand={false} name={item.icon} />{item.title}</h2><p className="text-sm font-medium text-gray-500 ml-1">{item.detail}</p></div></Link>)}
         </section>
 
         {can(staff, "posts.moderate") && <>

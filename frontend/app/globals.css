@@ -295,7 +295,7 @@ body:has(.site-header-page) { background: var(--color-background-body); }
 .mypage-content .ui-tabs { width: 100%; }
 .mypage-content .ui-tabs button { flex: 1; padding-left: 10px; padding-right: 10px; white-space: normal; }
 .support-page { max-width: 960px; min-height: 70vh; margin: auto; padding: 16px 16px 64px; }
-.account-back { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); color: var(--color-text-secondary); font-size: 13px; font-weight: 600; }
+.account-back { display: inline-flex; align-items: center; justify-content: center; align-self: start; justify-self: start; flex: none; width: fit-content; gap: 4px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); color: var(--color-text-secondary); font-size: 13px; font-weight: 600; }
 .account-form { display: grid; gap: 20px; }
 .account-form h2 { font-size: 20px; }
 .account-form h3 { font-size: 16px; }
@@ -305,6 +305,10 @@ body:has(.site-header-page) { background: var(--color-background-body); }
 .account-form textarea { resize: vertical; line-height: 1.7; }
 .account-form .ui-button { width: fit-content; }
 .account-form .account-checkbox { display: flex; align-items: center; gap: 8px; }
+.account-checkbox { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; line-height: 1.5; cursor: pointer; }
+.account-checkbox input[type="checkbox"] { appearance: auto; width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; padding: 0; margin: 0; accent-color: var(--color-accent); }
+.comment-composer > .issue-actions:last-child { justify-content: flex-end; }
+.comment-composer > .issue-actions:last-child > .account-checkbox { margin-right: auto; }
 .staff-tools .issue-actions .ui-button { flex: 0 0 auto; white-space: nowrap; }
 .staff-tools table { min-width: 620px; width: 100%; text-align: left; }
 .staff-tools caption { text-align: left; }
@@ -646,7 +650,8 @@ body:has([aria-modal="true"], dialog[open], input:focus, textarea:focus, select:
 .admin-review-tabs > button { min-width: 0; padding: 10px 12px; white-space: normal; line-height: 20px; }
 .admin-return { max-width: 1000px; margin: auto; padding: 16px 16px 0; }
 .admin-area .support-page { max-width: 1000px; }
-@media (min-width: 640px) { .admin-return { padding-inline: 24px; } }
+@media (min-width: 640px) { .admin-return, .admin-area .support-page { padding-inline: 24px; } }
+.support-page .ui-tabs button { min-width: 0; white-space: normal; }
 .admin-member-list { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); }
 .admin-member-list li + li { border-top: 1px solid var(--color-border); }
 .admin-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 16px; text-align: left; }

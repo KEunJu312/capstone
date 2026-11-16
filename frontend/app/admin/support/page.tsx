@@ -35,7 +35,7 @@ export default function AdminSupportPage() {
   const perform = async (action: () => Promise<void>) => {
     setError(""); setBusy(true); try { await action(); } catch (error) { setError((error as Error).message); } finally { setBusy(false); }
   };
-  return <main className="ui-page support-page">{selected && <BackButton onBack={() => setSelected(null)} />}<header className="board-heading my-6"><ServiceTitle icon="note">고객지원 관리</ServiceTitle></header>
+  return <main className="ui-page support-page"><BackButton onBack={() => selected ? setSelected(null) : router.push("/admin")} /><header className="board-heading my-6"><ServiceTitle icon="note" mascot={false}>고객지원 관리</ServiceTitle></header>
     {error && <p role="alert" className="ui-callout ui-callout-danger mb-6">{error}</p>}
     {listError && <div role="alert" className="ui-callout ui-callout-danger mb-6">목록을 불러오지 못했습니다. {listError}<ActionButton type="button" className="ui-button ui-button-secondary ml-3" isDisabled={busy || loading} onClick={() => void load(staff)} variant="secondary" label="다시 불러오기" /></div>}
     {!ready ? <p role="status">관리자 권한을 확인하고 있습니다...</p> : <>

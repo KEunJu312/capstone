@@ -76,14 +76,22 @@ def test_one_level_replies_cross_region_pagination_and_deletion(client, db_sessi
     first = client.get(path+'/comment-page?page=1', headers=auth(other)).json()
     second = client.get(path+'/comment-page?page=2', headers=auth(other)).json()
     assert first['total'] == 8 and first['total_pages'] == 2 and len(first['items']) == 6
-    assert len(second['items']) == 2 and second['items'][-1]['reply_to'] == '작성 이웃'
+    assert len(second['items']) == 2
+    assert [r['id'] for r in first['items'][:3]] == [root, reply['id'], roots[1]['id']]
+    focused=client.get(path+'/comment-page',headers=auth(other),params={'page':2,'focus_id':reply['id']}).json()
+    assert focused['current_page']==1 and focused['items'][1]['parent_id']==root
     assert not ({r['id'] for r in first['items']} & {r['id'] for r in second['items']})
+    for i in range(5):
+        latest=client.post(path+'/comments',headers=auth(other),json={'content':f'경계 답글 {i}','parent_id':root}).json()
+    focused=client.get(path+'/comment-page',headers=auth(other),params={'focus_id':latest['id']}).json()
+    assert focused['current_page']==2 and focused['items'][0]['id']==latest['id']
+    assert client.get(path+'/comment-page',params={'focus_id':0}).status_code==422
     delete = f'/posts/comments/{root}' if kind == 'posts' else path+f'/comments/{root}'
     assert client.delete(delete, headers=auth(other)).status_code == 403
     assert client.delete(delete, headers=auth(author)).status_code == 204
     deleted = client.get(path+'/comment-page', headers=auth(other)).json()['items'][0]
     assert deleted['deleted'] and deleted['author_profile_image_url'] is None
-    assert client.get(path+'/comment-page?page=2', headers=auth(other)).json()['items'][-1]['reply_to'] == '삭제된 댓글'
+    assert client.get(path+'/comment-page', headers=auth(other)).json()['items'][1]['reply_to'] == '삭제된 댓글'
     assert client.post(path+'/comments', headers=auth(other), json={'content':'삭제 후 답글', 'parent_id':root}).status_code == 404
     if kind == 'posts':
         assert client.post(path+'/like', headers=auth(other)).status_code == 200
@@ -103,6 +111,7 @@ def test_anonymous_reply_does_not_disclose_parent_account(client, db_session, us
     elsewhere = models.Post(title='다른 글', content='내용', user_id=user.id, region_id=user.region_id, post_type='GENERAL')
     db_session.add(elsewhere); db_session.flush()
     assert client.post(f'/posts/{elsewhere.id}/comments', headers=auth(user), json={'content':'다른 글에 연결 시도', 'parent_id':root['id']}).status_code == 404
+    assert client.get(f'/posts/{elsewhere.id}/comment-page',params={'focus_id':root['id']}).json()['items']==[]
 
 
 def test_rotation_archives_totals_erases_individuals_and_preserves_failed_edition(db_session, user_factory, monkeypatch):

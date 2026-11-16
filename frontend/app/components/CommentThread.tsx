@@ -19,11 +19,11 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
   const active = useRef<AbortController | null>(null);
   const scope = useRef(0);
   const { confirmAction, requestText } = useToast();
-  const load = useCallback(async (target: number) => {
+  const load = useCallback(async (target: number, focusId?: number) => {
     active.current?.abort(); const controller = new AbortController(); active.current = controller;
     setLoading(true); setError(""); setSignedIn(Boolean(localStorage.getItem("token")));
     try {
-      const next = await accountRequest<Page>(`/${kind}/${id}/comment-page?page=${target}`, { signal: controller.signal });
+      const next = await accountRequest<Page>(`/${kind}/${id}/comment-page?page=${target}${focusId ? `&focus_id=${focusId}` : ""}`, { signal: controller.signal });
       if (!Array.isArray(next.items) || !Number.isInteger(next.total_pages) || next.total_pages < 1) throw new Error("댓글 응답을 확인하지 못했습니다.");
       if (!controller.signal.aborted) { setData(next); setPage(next.current_page); }
     } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); }
@@ -45,9 +45,9 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
       if (generation !== scope.current) return;
       if (target) { setReplyContent(""); setReply(null); } else setContent("");
       onChange?.(1);
-      if (data && page === data.total_pages && data.items.length < data.page_size) {
+      if (!target && data && page === data.total_pages && data.items.length < data.page_size) {
         setData({ ...data, items: [...data.items, created], total: data.total + 1 });
-      } else await load(Math.ceil(((data?.total ?? 0) + 1) / (data?.page_size ?? 6)));
+      } else await load(page, created.id);
     } catch (e) { if (generation === scope.current) setError((e as Error).message); }
     finally { if (generation === scope.current) setBusy(false); }
   }
@@ -68,7 +68,7 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
     finally { if (generation === scope.current) setBusy(false); }
   }
   function composer(target: Comment | null) {
-    const fieldId = `comment-${kind}-${id}${target ? "-reply" : ""}`;
+    const fieldId = `comment-${kind}-${id}${target ? `-reply-${target.id}` : ""}`;
     const draft = target ? replyContent : content;
     return <form className="comment-composer" onSubmit={e => submit(e, target)}>
       {target && <div className="issue-actions"><span className="comment-mention">@{target.author_nickname}</span><button type="button" disabled={busy} className="account-text-link" onClick={() => setReply(null)}>답글 취소</button></div>}
@@ -90,7 +90,7 @@ export default function CommentThread({ kind = "posts", id, onChange }: { kind?:
         {signedIn && !comment.is_owner && !comment.deleted && <MessageButton target={{type:kind === "posts" ? "post_comment" : kind === "news" ? "news_comment" : "volunteer_comment", id:comment.id, name:comment.author_nickname}} />}
         {comment.can_delete && !comment.deleted && <button className="account-text-link" disabled={busy} onClick={() => remove(comment)}>삭제</button>}</div></div>
       {comment.reply_to && <span className="comment-mention">@{comment.reply_to}</span>}
-      {signedIn && !comment.parent_id && !comment.deleted ? <button type="button" className="comment-body" disabled={busy} aria-label={`${comment.author_nickname} 댓글에 답글 달기`} onClick={() => setReply(comment)}>{comment.content}<span className="comment-reply-label">답글 달기</span></button> : <p className="comment-body">{comment.content}</p>}
+      {signedIn && !comment.parent_id && !comment.deleted ? <button type="button" className="comment-body" disabled={busy} aria-label={`${comment.author_nickname} 댓글에 답글 달기`} onClick={() => { if(reply?.id !== comment.id) { setReplyContent(""); setReplyAnonymous(false); } setReply(comment); }}>{comment.content}<span className="comment-reply-label">답글 달기</span></button> : <p className="comment-body">{comment.content}</p>}
       {reply?.id === comment.id && composer(comment)}
     </article>)}
     {!loading && data?.total === 0 && <p className="ui-description">등록된 댓글이 없습니다.</p>}

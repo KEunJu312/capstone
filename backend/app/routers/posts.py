@@ -276,10 +276,10 @@ def delete_post(
 
 # 1. 특정 게시글의 댓글 목록 조회
 @router.get("/{post_id}/comment-page")
-def get_comment_page(post_id: int, page: int = Query(1, ge=1, le=100000), db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+def get_comment_page(post_id: int, page: int = Query(1, ge=1, le=100000), focus_id: int | None = Query(None, ge=1), db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
     if not db.get(Post, post_id):
         raise HTTPException(404, "게시글을 찾을 수 없습니다.")
-    return comment_page(db, Comment, Comment.post_id, post_id, viewer, page)
+    return comment_page(db, Comment, Comment.post_id, post_id, viewer, page, focus_id)
 
 
 @router.get("/{post_id}/comments", response_model=List[CommentResponse])

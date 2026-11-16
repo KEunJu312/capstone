@@ -1,6 +1,7 @@
 """Shared one-level replies; page changes never reload the containing post."""
 from fastapi import HTTPException
 from sqlalchemy.orm import joinedload
+from sqlalchemy import and_, func, or_
 from app.security import visible_authors, ensure_not_blocked
 from app.permissions import has_permission
 
@@ -27,12 +28,18 @@ def comment_data(comment, viewer, parent=None):
         reply_to=nickname(parent) if parent else None, deleted=comment.deleted)
 
 
-def comment_page(db, model, owner_column, owner_id, viewer, page):
+def comment_page(db, model, owner_column, owner_id, viewer, page, focus_id=None):
     query = visible_authors(db.query(model), model, viewer, db).filter(owner_column == owner_id)
     total = query.count()
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    thread = func.coalesce(model.parent_id, model.id)
+    focus = query.filter(model.id == focus_id).first() if focus_id is not None else None
+    if focus:
+        thread_id = focus.parent_id or focus.id
+        before = query.filter(or_(thread < thread_id, and_(thread == thread_id, model.id < focus.id))).count()
+        page = before // PAGE_SIZE + 1
     page = min(page, total_pages)
-    comments = query.options(joinedload(model.author)).order_by(model.created_at, model.id).offset((page-1)*PAGE_SIZE).limit(PAGE_SIZE).all()
+    comments = query.options(joinedload(model.author)).order_by(thread, model.id).offset((page-1)*PAGE_SIZE).limit(PAGE_SIZE).all()
     parents = {c.id: c for c in visible_authors(db.query(model), model, viewer, db).options(joinedload(model.author)).filter(
         model.id.in_([c.parent_id for c in comments if c.parent_id])).all()}
     return dict(items=[comment_data(c, viewer, parents.get(c.parent_id)) for c in comments],

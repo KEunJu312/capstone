@@ -25,7 +25,7 @@ it('조회 중에는 공지 없음으로 단정하지 않고 정상 빈 응답 �
  expect(screen.getByRole('status')).toHaveTextContent('공지를 불러오는 중입니다...');
  expect(screen.queryByText('등록된 공지사항이 없습니다.')).not.toBeInTheDocument();
  await act(async()=>resolve([]));
- expect(await screen.findByRole('link',{name:/필독 · 활동 인증 방법/})).toBeVisible();
+ expect(await screen.findByRole('link',{name:/필독 · 지역 참여/})).toBeVisible();
  expect(screen.queryByRole('status')).not.toBeInTheDocument();
  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
@@ -41,7 +41,7 @@ it.each([true,false])('조회 실패 후 재시도하면 정상 결과를 표시
  if(hasNotice){
   fireEvent.click(await screen.findByRole('button',{name:'복구된 공지'}));
   expect(screen.getByText('정상 본문')).toBeInTheDocument();
- }else expect(await screen.findByRole('link',{name:/필독 · 활동 인증 방법/})).toBeVisible();
+ }else expect(await screen.findByRole('link',{name:/필독 · 지역 참여/})).toBeVisible();
  await waitFor(()=>expect(screen.queryByRole('alert')).not.toBeInTheDocument());
  expect(accountRequest).toHaveBeenCalledTimes(2);
 });

@@ -80,7 +80,8 @@ it("좋아요 저장 실패 시 즉시 반영한 숫자를 원복한다", async 
 });
 
 it("선택 댓글 아래 답글 입력에 닉네임을 표시하고 부모 번호만 전달한다", async () => {
-  localStorage.setItem("token","session"); request.mockImplementation(async (path, options) => options?.method === 'POST' ? {...comment,id:2,parent_id:1,reply_to:'이웃',content:'저도 함께해요'} : page);
+  localStorage.setItem("token","session"); const created={...comment,id:2,parent_id:1,reply_to:'이웃',content:'저도 함께해요'};
+  request.mockImplementation(async (path, options) => options?.method === 'POST' ? created : path.includes('focus_id=2') ? {...page,items:[comment,created],total:2} : page);
   renderWithToast(<CommentThread id={9} />);
   const replyButton = await screen.findByRole('button',{name:'이웃 댓글에 답글 달기'});
   const mainField = screen.getByLabelText('댓글 내용');
@@ -96,7 +97,7 @@ it("선택 댓글 아래 답글 입력에 닉네임을 표시하고 부모 번�
   expect(await screen.findByText('저도 함께해요')).toBeInTheDocument();
   expect(mainField).toHaveValue('아직 작성 중인 댓글');
   expect(screen.queryByLabelText('답글 내용')).not.toBeInTheDocument();
-  expect(request.mock.calls.filter(([path]) => path.includes('comment-page'))).toHaveLength(1);
+  expect(request.mock.calls.filter(([path]) => path.includes('comment-page'))).toHaveLength(2);
   expect(screen.queryByText(/한 페이지에/)).not.toBeInTheDocument();
 });
 
@@ -109,6 +110,23 @@ it("댓글 페이지만 갱신하고 답글에는 추가 답글 버튼을 표시
   expect(screen.getByRole('heading',{name:'변하지 않는 본문'})).toBeInTheDocument();
   expect(screen.queryByRole('button',{name:'이웃 댓글에 답글 달기'})).not.toBeInTheDocument();
   expect(request.mock.calls.every(([path]) => path.includes('/comment-page?page='))).toBe(true);
+});
+
+it.each(['posts','news','volunteers'] as const)('%s에서 첫 댓글 답글을 정확한 부모 아래 표시하고 다른 답글 초안을 섞지 않는다',async kind=>{
+  localStorage.setItem('token','session');
+  const first={...comment,id:11,author_nickname:'첫 이웃',content:'첫 댓글'},second={...comment,id:22,author_nickname:'둘째 이웃',content:'둘째 댓글'};
+  const created={...comment,id:33,parent_id:11,reply_to:'첫 이웃',content:'첫 댓글의 답글'};
+  request.mockImplementation(async(path,options)=>options?.method==='POST'?created:{...page,total:3,items:path.includes('focus_id=33')?[first,created,second]:[first,second]});
+  renderWithToast(<CommentThread kind={kind} id={9}/>);
+  fireEvent.click(await screen.findByRole('button',{name:'둘째 이웃 댓글에 답글 달기'}));
+  fireEvent.change(screen.getByLabelText('답글 내용'),{target:{value:'둘째의 임시 글'}});
+  fireEvent.click(screen.getByRole('button',{name:'첫 이웃 댓글에 답글 달기'}));
+  expect(screen.getByLabelText('답글 내용')).toHaveValue('');
+  fireEvent.change(screen.getByLabelText('답글 내용'),{target:{value:'첫 댓글의 답글'}});
+  fireEvent.click(screen.getByRole('button',{name:'답글 등록'}));
+  await waitFor(()=>expect(request).toHaveBeenCalledWith(`/${kind}/9/comments`,expect.objectContaining({body:JSON.stringify({content:'첫 댓글의 답글',parent_id:11,is_anonymous:false})})));
+  await screen.findByText('첫 댓글의 답글');
+  const rows=screen.getAllByRole('article');expect(rows[0]).toHaveTextContent('첫 댓글');expect(rows[1]).toHaveTextContent('첫 댓글의 답글');expect(rows[2]).toHaveTextContent('둘째 댓글');
 });
 
 it("로그아웃 뒤 도착한 이전 계정의 댓글 응답을 버린다", async () => {

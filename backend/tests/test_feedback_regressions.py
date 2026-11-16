@@ -70,6 +70,7 @@ def test_approved_activity_cannot_cancel_reapply_or_reward_twice(isolated):
     db, (user, host, admin), client = isolated
     vol = activity(db, host)
     volunteers.apply_volunteer(vol.id, db, user)
+    vol.end_date=datetime.utcnow()-timedelta(hours=1);db.commit()
     volunteers.create_certification_with_file(vol.id, "완료", None, db, user)
     cert = db.query(m.VolunteerCertification).one()
     volunteers.approve_certification(cert.id, db, admin)
@@ -150,6 +151,13 @@ def test_cancel_pending_and_rejected_resubmit_clean_files(isolated):
     db, (owner, host, admin), client = isolated
     vol = activity(db, host)
     volunteers.apply_volunteer(vol.id, db, owner)
+    # Preserve cancellation cleanup for legacy reports created before the activity ended.
+    legacy=Path('uploads')/('a'*32+'.png');legacy.write_bytes(valid_png())
+    db.add(m.VolunteerCertification(volunteer_id=vol.id,user_id=owner.id,content='legacy',image_url='/'+legacy.as_posix()));db.commit()
+    volunteers.cancel_volunteer_application(vol.id,db,owner)
+    assert not legacy.exists()
+    volunteers.apply_volunteer(vol.id,db,owner)
+    vol.end_date=datetime.utcnow()-timedelta(hours=1);db.commit()
     def submit():
         volunteers.create_certification_with_file(vol.id, "내용",
             UploadFile(filename="photo.png", file=BytesIO(valid_png())), db, owner)
@@ -157,11 +165,11 @@ def test_cancel_pending_and_rejected_resubmit_clean_files(isolated):
     cert = db.query(m.VolunteerCertification).one()
     old = Path(cert.image_url.lstrip("/"))
     volunteers.reject_certification(cert.id, "다시 제출", db, admin)
-    submit()
+    volunteers.update_certification(vol.id,cert.revision,"보완",UploadFile(filename='new.png',file=BytesIO(valid_png())),db,owner)
     assert not old.exists()
     new = Path(db.query(m.VolunteerCertification).one().image_url.lstrip("/"))
-    volunteers.cancel_volunteer_application(vol.id, db, owner)
-    assert not new.exists()
+    with pytest.raises(HTTPException): volunteers.cancel_volunteer_application(vol.id, db, owner)
+    assert new.exists()
 
 
 def test_mission_resubmission_cleans_old_file(isolated):

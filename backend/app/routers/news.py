@@ -75,10 +75,10 @@ def clear_feedback(article_id: int, db: Session = Depends(get_db), user: User = 
 
 
 @router.get('/news/{article_id}/comment-page')
-def comments(article_id: int, page: int = Query(1, ge=1, le=100000), db: Session = Depends(get_db),
+def comments(article_id: int, page: int = Query(1, ge=1, le=100000), focus_id: int | None = Query(None, ge=1), db: Session = Depends(get_db),
              user: User | None = Depends(get_optional_user)):
     locked_article(db, article_id)
-    return comment_page(db, NewsComment, NewsComment.article_id, article_id, user, page)
+    return comment_page(db, NewsComment, NewsComment.article_id, article_id, user, page, focus_id)
 
 
 @router.post('/news/{article_id}/comments')

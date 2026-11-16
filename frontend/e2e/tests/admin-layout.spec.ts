@@ -23,6 +23,8 @@ for (const width of [320, 390, 1366, 1920]) {
       if (url.pathname === '/users/admin/certifications') json = [cert, { ...cert, cert_id: 2, is_report: false }];
       if (url.pathname === '/users/admin/members') json = { items: [member], total: 1, page: 1 };
       if (url.pathname.startsWith('/users/admin/members/')) json = member;
+      if (url.pathname === '/support/admin/tickets') json = [{id:1,title:'화면 정렬 문의',category:'BUG',status:'OPEN',nickname:'테스트 회원'}];
+      if (url.pathname === '/support/tickets/1') json = {id:1,title:'화면 정렬 문의',content:'상세 확인',category:'BUG',status:'OPEN',nickname:'테스트 회원',replies:[]};
       return route.fulfill({ headers, json });
     });
     await page.goto('/login'); await page.evaluate(() => localStorage.setItem('token', 'synthetic-admin'));
@@ -49,10 +51,28 @@ for (const width of [320, 390, 1366, 1920]) {
     expect(await page.getByRole('button', { name: '회원 정보', exact: true }).evaluate(button => button.getBoundingClientRect().width)).toBe(112);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`certifications-${width}.png`), fullPage: true });
-    for (const path of ['/admin/users', '/admin/support', '/shop']) {
+    for (const path of ['/admin/users']) {
       await page.goto(path); await expect(page.getByRole('link', { name: '이전', exact: true })).toBeVisible();
       await page.getByRole('link', { name: '이전', exact: true }).click(); await expect(page).toHaveURL(/\/admin$/);
       await expect(page.getByRole('heading', { name: '관리자 통합 대시보드' })).toBeVisible();
+    }
+    await page.goto('/shop'); await expect(page.getByRole('heading',{name:'포인트 상점'})).toBeVisible();
+    await expect(page.locator('main .account-back')).toHaveCount(0);
+    await page.goto('/admin/support');
+    await page.getByRole('button',{name:/화면 정렬 문의/}).click();
+    await expect(page.getByRole('heading',{name:'화면 정렬 문의'})).toBeVisible();
+    const back=page.locator('.account-back');await expect(back).toHaveCount(1);
+    expect((await back.boundingBox())!.width).toBeLessThan(120);
+    await expect(page.locator('main .service-title img')).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:info.outputPath(`support-detail-${width}.png`),fullPage:true});
+    await back.click();await expect(page.getByRole('button',{name:/화면 정렬 문의/})).toBeVisible();
+    await back.click();await expect(page).toHaveURL(/\/admin$/);
+    for(const path of ['/support','/support/notices','/support/contact']){
+      await page.goto(path);await expect(page.locator('main h1')).toBeVisible();
+      await expect(page.locator('main .service-title img')).toHaveCount(0);
+      expect((await page.locator('.account-back').boundingBox())!.width).toBeLessThan(120);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     await page.goto('/admin/tools'); await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('heading', { name: '업무 권한 배정' })).toBeVisible();

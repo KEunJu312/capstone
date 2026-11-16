@@ -237,7 +237,7 @@ export default function AdminMissionPage() {
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
 
-              <ServiceTitle icon="list_check">데일리 미션 관리</ServiceTitle>
+              <ServiceTitle icon="list_check" mascot={false}>데일리 미션 관리</ServiceTitle>
             </div>
             <p className="text-sm font-medium text-gray-500 ml-1">데일리 미션을 등록하고 유저들의 참여 사진을 심사합니다.</p>
           </div>

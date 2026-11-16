@@ -30,10 +30,10 @@ from app.services.comments import comment_page, comment_data, reply_parent, remo
 
 
 @router.get("/{volunteer_id}/comment-page")
-def activity_comments(volunteer_id: int, page: int = Query(1, ge=1, le=100000), db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
+def activity_comments(volunteer_id: int, page: int = Query(1, ge=1, le=100000), focus_id: int | None = Query(None, ge=1), db: Session = Depends(get_db), viewer: Optional[User] = Depends(get_optional_user)):
     if not db.get(Volunteer, volunteer_id):
         raise HTTPException(404, "활동을 찾을 수 없습니다.")
-    return comment_page(db, VolunteerComment, VolunteerComment.volunteer_id, volunteer_id, viewer, page)
+    return comment_page(db, VolunteerComment, VolunteerComment.volunteer_id, volunteer_id, viewer, page, focus_id)
 
 
 @router.post("/{volunteer_id}/comments")

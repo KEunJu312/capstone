@@ -13,9 +13,9 @@ const brandIcons: Partial<Record<keyof typeof icons, string>> = {
   profile: "profile-rounded", star: "scrab",
 };
 
-export default function ServiceIcon({ name }: { name: keyof typeof icons }) {
-  const asset = brandIcons[name];
-  if (asset) return <span className="ui-icon ui-icon-brand" aria-hidden="true"><Image src={`/icons/moyeoyong/${asset}.png`} alt="" width={64} height={64} sizes="64px" /></span>;
+export default function ServiceIcon({ name, brand = true }: { name: keyof typeof icons; brand?: boolean }) {
+  const asset = brand && brandIcons[name];
+  if (asset) return <span className={`ui-icon ui-icon-brand${name === "profile" ? " ui-icon-profile" : ""}`} aria-hidden="true"><Image src={`/icons/moyeoyong/${asset}.png`} alt="" width={64} height={64} sizes="64px" /></span>;
   const Icon = icons[name];
   return <Icon className="ui-icon" aria-hidden="true" strokeWidth={1.75} />;
 }

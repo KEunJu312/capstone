@@ -151,6 +151,9 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .service-title-art .ui-icon { width: 32px; height: 32px; }
 .mypage-avatar .ui-icon-brand { width: 100%; height: 100%; }
 .mypage-avatar .ui-icon-brand img { object-fit: contain; }
+.mypage-avatar .ui-icon-profile { position: relative; overflow: hidden; border: 1.5px solid #5299eb; border-radius: inherit; }
+/* The source has an inset frame; crop it and use the avatar's own outline. */
+.mypage-avatar .ui-icon-profile img { position: absolute; width: 140%; height: 140%; max-width: none; left: -20%; top: -20%; object-fit: cover; border-radius: 0; }
 .service-title > span:last-child { line-height: 1.4; }
 @media (min-width: 1360px) {
   :is(.mission-page > .ui-page-heading, .shop-page > .board-heading) { position: relative; min-height: 48px; }

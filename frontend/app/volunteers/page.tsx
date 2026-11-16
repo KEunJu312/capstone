@@ -300,7 +300,7 @@ const executePromote = async () => {
           {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>
 
-        <p className="mb-4"><Link href="/support/notices/activity-certification" className="account-text-link">활동 인증 방법 및 기한 필독 →</Link></p>
+        <p className="ui-description mb-4">참여부터 인증·포인트까지 확인하세요. <Link href="/support/notices/activity-certification" className="account-text-link">지역 참여 안내 →</Link></p>
         <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 

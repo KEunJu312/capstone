@@ -369,7 +369,7 @@ export default function PostsPage() {
                 {photo && photoPreview && <div><Image unoptimized width={800} height={450} src={photoPreview} alt="첨부 사진 미리보기" className="post-full-image" /><button type="button" className="nav-auth mt-3" onClick={() => setPhoto(null)}>사진 제거</button></div>}
               </div>
 
-              <label className="flex items-center gap-2 cursor-pointer w-fit p-3 bg-gray-50 rounded-xl border border-gray-200 transition-colors hover:bg-gray-100 mt-2">
+              <label className="account-checkbox p-3 bg-gray-50 rounded-xl border border-gray-200 mt-2">
                 <input 
                   type="checkbox" 
                   checked={isAnonymous}

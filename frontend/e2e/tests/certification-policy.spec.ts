@@ -46,7 +46,7 @@ for (const width of [320, 390, 1366]) {
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     await page.screenshot({path:info.outputPath(`rejection-${width}.png`)});
     await dialog.getByRole('button',{name:'반려 확정'}).click();await expect(dialog).not.toBeVisible();
-    await page.goto('/support/notices');await page.getByRole('link',{name:/필독 · 활동 인증 방법/}).click();
+    await page.goto('/support/notices');await page.getByRole('link',{name:/필독 · 지역 참여/}).click();
     await expect(page).toHaveURL(/\/support\/notices\/activity-certification$/);
     await expect(page.getByRole('heading',{name:'활동 종료 후 7일 안에 제출'})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-16",
-  "reviewed_commit": "8382a73889b58ca0f6dcd87783f01ebfe7a7b9ca",
+  "reviewed_commit": "3f40994112abd1b621651deac75829fb6c7a99da",
   "tasks": [
     {
       "id": "ACC-01",
@@ -540,10 +540,34 @@
       "criterion": "종료부터7일, 반려부터7일 고정 창. 승인 후 수정/재제출 차단, 최신 버전 및 활동→보고서→회원 잠금. 사유·마감 표시·공지 링크.",
       "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
       "next": "최종 전체 테스트·마이그레이션·화면 회귀 후 배포. 기존 주민 자료를 쓰지 않는 운영 확인."
+    },
+    {
+      "id": "ADM-05",
+      "area": "지역 참여",
+      "title": "관리자·고객지원 배치 정리",
+      "code": "완료",
+      "test": "부분 확인",
+      "deploy": "배포 전",
+      "criterion": "종료부터7일, 반려부터7일 고정 창. 승인 후 수정/재제출 차단, 최신 버전 및 활동→보고서→회원 잠금. 사유·마감 표시·공지 링크.",
+      "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
+      "next": "최종 자동 테스트·화면 확인·배포 후 운영 검증 예정.",
+      "detail": "중복 이전 버튼·상점 이전 제거, 관리자/고객지원 마스코트 제거, 기본 프로필 외곽 정렬. #196"
+    },
+    {
+      "id": "COM-04",
+      "area": "지역 참여",
+      "title": "답글 부모별 표시",
+      "code": "완료",
+      "test": "부분 확인",
+      "deploy": "배포 전",
+      "criterion": "종료부터7일, 반려부터7일 고정 창. 승인 후 수정/재제출 차단, 최신 버전 및 활동→보고서→회원 잠금. 사유·마감 표시·공지 링크.",
+      "evidence": "docs/testing/results/certification-policy-2026-11-16/evidence.json",
+      "next": "최종 자동 테스트·화면 확인·배포 후 운영 검증 예정.",
+      "detail": "부모별 정렬, 작성 답글 페이지 찾기, 익명 체크칸 공통 배치. #197"
     }
   ],
   "note": "11월16일 이번 변경과 검증 근거를 확인했다. 나머지 항목의 기존 확인 범위는 각 근거를 따른다. 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "f3e683983e31a3fa2148d5a6d1c869c509a142da4e38f332c4efcf5dc320d563",
+  "reviewed_fingerprint": "7b5bea0b9f6308b8b94a0bfb633338ccf9fba77a0e2da6804ab9e0708bf7ddcb",
   "recent": [
     "11월16일 #194 활동 보고서 승인 후 수정 차단·종료/반려7일 기한 구현. 관리자 사유 선택/직접 입력과 공지, 마이페이지 중복 심사 메뉴 제거·대시보드 선형 아이콘 적용. 전체 검증·배포 전.",
     "11월16일 성체 마스코트4종·프로필 통일 및 관리자 이전 문구 배포8382a73, Actions43808122165 성공. 로컬420건과 운영 이미지5개·공개화면10회 확인. 실제 관리자 승인/주민 쓰기 없음.",
