@@ -1,0 +1,2 @@
+{"before_free": 3311808512, "keep": ["/frontend-rollback-a2857e402778-43829586651-1", "/frontend-rollback-9bd65b08c446-43822400373-1", "/backend-rollback-a2857e402778-43829586651-1", "/backend-rollback-9bd65b08c446-43822400373-1", "/worker-rollback-a2857e402778-43829586651-1", "/worker-rollback-9bd65b08c446-43822400373-1"], "remove_containers": 6, "remove_images": 4, "volumes_untouched": true}
+

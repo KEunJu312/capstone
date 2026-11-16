@@ -38,7 +38,20 @@
     ]
   },
   "deployment": {
-    "state": "pending"
+    "state": "운영 확인",
+    "commit": "a2857e4027782ad0a0076ba371be4a30fc5fbfef",
+    "run": 43829586651,
+    "http": {
+      "https://moyeoyong.me/": 200,
+      "https://api.moyeoyong.me/health/live": 200,
+      "https://api.moyeoyong.me/health/ready": 200,
+      "https://moyeoyong.me/support/notices/activity-certification": 200
+    },
+    "schema": {
+      "head": "z126_unified_activity_rewards",
+      "reward_columns": true
+    },
+    "public_ui_checks": 4
   },
   "data_changes": "Only activity reward_policy and activity_type migrated; existing balances, approved award amounts, report content and photos preserved",
   "limits": [
@@ -46,5 +59,29 @@
     "Browser synthetic APIs; desktop/mobile viewport emulation, not physical devices",
     "Windows fcntl operations suite not run; Linux CI pending",
     "Historical presentation-video suite not rerun"
-  ]
+  ],
+  "ci": {
+    "commit": "a2857e4027782ad0a0076ba371be4a30fc5fbfef",
+    "run": 43829586651,
+    "backend": [
+      "597 passed, 8764 warnings in 187.65s (0:03:07)",
+      "10 passed, 60 warnings in 1.04s",
+      "23 passed, 23 subtests passed in 0.07s",
+      "Legacy rewards, balances, reports and attachment paths preserved",
+      "Remaining schema differences: 0"
+    ],
+    "frontend": [
+      "> eslint --max-warnings 0",
+      "Test Suites: 49 passed, 49 total",
+      "Tests:       423 passed, 423 total",
+      "##[group]Run npx tsc --noEmit",
+      "npx tsc --noEmit",
+      "##[group]Run npx tsc --noEmit -p cypress/tsconfig.json",
+      "npx tsc --noEmit -p cypress/tsconfig.json",
+      "##[group]Run npx tsc --noEmit -p tsconfig.build.json",
+      "npx tsc --noEmit -p tsconfig.build.json",
+      "✓ Compiled successfully in 14.3s"
+    ],
+    "note": "Linux CI rechecks same source; do not add overlapping local and CI counts. Operations CLI is mocked."
+  }
 }

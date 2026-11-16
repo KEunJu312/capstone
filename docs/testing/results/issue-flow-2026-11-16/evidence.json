@@ -1,0 +1,48 @@
+{
+  "code_commit": "397a9b40da4bbb8bb76c7bdb3d3cb8349cd7baf7",
+  "implementation_commits": [
+    "8612a1e0f99b9375c59497347bbd9f80dd498b5f",
+    "397a9b40da4bbb8bb76c7bdb3d3cb8349cd7baf7"
+  ],
+  "issue": 202,
+  "local_tests": {
+    "postgresql": 63,
+    "jest": 424,
+    "browser": 3,
+    "total": 490
+  },
+  "checks": {
+    "lint": "pass, 0 warnings",
+    "types": "3 configurations passed",
+    "build": "pass",
+    "browser": "320/390/1280px; question-specific skip, save reset and edit, fixed width, lower empty state, same-day date, reminder below checkbox, 200% font"
+  },
+  "initial_failures": [
+    "Jest synthetic workspace response was also returned to outcomes; separated mock routes. No production code workaround.",
+    "390/1280px opinion edit locator included textarea text; used accessible textbox role.",
+    "320px at 200% font: admin memo row overflow. Stack label/input on small screens, regression now passes."
+  ],
+  "review": {
+    "guide": "https://raw.githubusercontent.com/dietrichgebert/ponytail/main/skills/ponytail-review/SKILL.md",
+    "commit": "397a9b40da4bbb8bb76c7bdb3d3cb8349cd7baf7",
+    "method": "Manual review of changes, callers, tests and existing reminder worker; no external analyzer",
+    "checked": [
+      "Skip list bounded to three known fields, no duplicates/overlap, fingerprint required",
+      "Skip does not invent an answer or remove subsequent questions",
+      "Legacy draft_now API kept for callers; UI no longer exposes it",
+      "Reset only after successful save, failure preserves input; own contribution remains editable",
+      "Same-day next date allowed, earlier date rejected; independent checks/admin evidence preserved",
+      "AI prose never becomes unverified fact; provider fallback and source/version checks retained",
+      "No new dependency, DB migration, resident-data rewrite or new external integration"
+    ],
+    "remaining": []
+  },
+  "deployment": {
+    "state": "pending"
+  },
+  "limits": [
+    "Browser APIs are synthetic, not actual Gemini",
+    "No resident writes, physical device/OAuth/official submission or long load test",
+    "Existing Pydantic/datetime deprecation warnings remain; no test failures"
+  ]
+}
