@@ -29,7 +29,14 @@
   },
   "news_actual_api": "Existing verbose queries gave recent24h counts 0/1/1; region-only queries 34/19/65. Credentials withheld.",
   "initial_failures": "Initial browser network sandbox denied; retry permitted. New test accidentally included two assertions from prior case; moved back, then reran. No product bug attributed to test harness.",
-  "deployment": "pending",
+  "deployment": {
+    "status": "success",
+    "commit": "1e1b792bbccc3e25d608b7abf175396d5b57f69d",
+    "run": 43783512602,
+    "production": "production.json",
+    "existing_resident_rows_changed": 0,
+    "temporary_account_removed": true
+  },
   "disk_cleanup": {
     "before_free": 3506286592,
     "after_free": 5349367808,
@@ -38,5 +45,10 @@
     "current_containers_unchanged": true,
     "latest_two_rollback_groups_preserved": true,
     "volumes_and_bind_files_unchanged": true
-  }
+  },
+  "limitations": [
+    "Physical mobile devices and screen readers not tested",
+    "Live external OAuth/email not repeated; provider-specific account data covered with fixtures",
+    "Fewer than 3 news per region remain possible when recent24h supply is insufficient or articles expire"
+  ]
 }

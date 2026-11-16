@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-11-16T01:10:57.355Z",
+  "checks": [
+    {
+      "width": 390,
+      "member_lookup": "real API restricted to temporary QA account",
+      "logout_top_gap": 20,
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "member_lookup": "real API restricted to temporary QA account",
+      "logout_top_gap": 24,
+      "overflow": false
+    }
+  ],
+  "actual_login_logout": "passed",
+  "anonymous_admin_api": 401,
+  "news_counts": {
+    "용인시": 3,
+    "기흥구": 3,
+    "수지구": 3,
+    "처인구": 3
+  },
+  "news_links_unique": true,
+  "existing_resident_writes": 0
+}
