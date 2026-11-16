@@ -80,7 +80,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByLabel('댓글 내용',{exact:true})).toHaveValue('작성 중인 기본 댓글');
     expect(postReads).toBe(before);
     expect(newsReads).toBe(initialNewsReads);
-    expect(commentReads).toBe(beforeReplyReads);
+    // The server resolves the reply's parent/page; refresh only that comment page once.
+    expect(commentReads).toBe(beforeReplyReads + 1);
     await expect(page.getByRole('button',{name:/스크랩/})).toHaveCount(0);
     await board.locator('.news-detail').scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
