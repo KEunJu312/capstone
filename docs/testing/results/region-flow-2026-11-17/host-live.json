@@ -1,0 +1,47 @@
+{
+  "expected": "af2341cc2697d0ad0807039ca27caafa6811a137",
+  "containers": [
+    {
+      "name": "frontend",
+      "status": "running",
+      "health": null,
+      "revision": "af2341cc2697d0ad0807039ca27caafa6811a137",
+      "image": "sha256:118013d8e4f66ae52fe390ab15cf2a3d27b53190b9d74f6cc1ebb5355fecdaab"
+    },
+    {
+      "name": "backend",
+      "status": "running",
+      "health": "healthy",
+      "revision": "af2341cc2697d0ad0807039ca27caafa6811a137",
+      "image": "sha256:d8a4905d8853baf3e9bb2a055d1724991e9fe8a53c58df6e8a0a7a847ef174c2"
+    },
+    {
+      "name": "worker",
+      "status": "running",
+      "health": "healthy",
+      "revision": "af2341cc2697d0ad0807039ca27caafa6811a137",
+      "image": "sha256:d8a4905d8853baf3e9bb2a055d1724991e9fe8a53c58df6e8a0a7a847ef174c2"
+    }
+  ],
+  "http": [
+    {
+      "url": "https://moyeoyong.me/",
+      "status": 200
+    },
+    {
+      "url": "https://api.moyeoyong.me/health/live",
+      "status": 200
+    },
+    {
+      "url": "https://api.moyeoyong.me/health/ready",
+      "status": 200
+    }
+  ],
+  "infra": {
+    "moyeoyong-proxy": "sha256:b9346ac2c49045527a501ee93bbe33d417ff5c86ad22e09ea0e714accb34023b",
+    "db": "sha256:770acf9ab4a4b47e12ace40d7bca5a7c8584c5a3990647c89f8369ac1dae0ccf"
+  },
+  "bpf": "2",
+  "sos": "4.11.2-0ubuntu0.2",
+  "free_bytes": 4700061696
+}

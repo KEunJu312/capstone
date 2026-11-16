@@ -2,7 +2,7 @@
   "implementation_commit": "a0479ec5",
   "verified_commit": "581e2503e63c75eb93cd60e77358d3ec76148440",
   "checked_at": "2026-11-17",
-  "deployment": "pending",
+  "deployment": "verified",
   "counts": {
     "postgresql": 760,
     "jest": 462,
@@ -46,5 +46,59 @@
     "long-duration load and legacy Cypress suite not run",
     "No resident data or photos changed; no DB migration; no credentials recorded"
   ],
-  "resources": "Before deployment: 3.22GB available disk, about1GB available memory; no resident/backups cleanup needed."
+  "resources": "Attempt1 stopped before any service change due to insufficient disk. #212: oldest stopped rollback set (3 containers / 2 images) removed while retaining latest2; 2.86GB to4.72GB free. Resident data/photos/volumes untouched. Attempt2 deployment verified.",
+  "deployment_commit": "af2341cc2697d0ad0807039ca27caafa6811a137",
+  "ci": {
+    "run_id": 43896409622,
+    "sha": "af2341cc2697d0ad0807039ca27caafa6811a137",
+    "attempt": 2,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "package",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "frontend",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "backend",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "security / dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "security / service-images",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "counts": {
+      "postgresql": 760,
+      "jest": 462,
+      "sqlite": 10,
+      "linux_operations": 23,
+      "total": 1255
+    },
+    "counts_note": "Unit/integration results retained from successful prerequisite jobs; package and deploy rerun in attempt2. Overlaps local1263; do not add."
+  },
+  "operating": {
+    "public_pages": 48,
+    "region_flows": 4,
+    "health_get": 3,
+    "resident_data_modified": false,
+    "external_naver_login": "unverified"
+  }
 }

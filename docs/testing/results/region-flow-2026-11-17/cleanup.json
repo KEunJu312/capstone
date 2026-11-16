@@ -1,0 +1,16 @@
+{
+  "issue": 212,
+  "failed_run": 43896409622,
+  "failed_attempt": 1,
+  "failure": "Insufficient space for images and rollback; nothing stopped",
+  "before_free": 2863144960,
+  "after_free": 4717342720,
+  "removed_stopped_containers": 3,
+  "removed_unused_app_images": 2,
+  "retained_rollback_sets": 2,
+  "running_containers_unchanged": true,
+  "volumes_untouched": true,
+  "resident_data_and_photos_untouched": true,
+  "failed_transfer_archive_removed_bytes": 357059442,
+  "failed_transfer_manifest_retained": true
+}
