@@ -273,7 +273,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
       <div className="detail-navigation-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
-          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="detail-return-link" aria-label="목록으로 돌아가기" tooltip="목록으로 돌아가기">
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
           </ActionButton>
         </nav>

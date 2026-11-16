@@ -275,7 +275,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
       <div className="detail-navigation-layout">
         <nav className="detail-return-rail" aria-label="목록 이동">
-          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+          <ActionButton variant="secondary" size="sm" label="목록으로 돌아가기" href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" tooltip="목록으로 돌아가기">
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
           </ActionButton>
         </nav>
