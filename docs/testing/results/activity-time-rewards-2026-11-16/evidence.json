@@ -1,0 +1,52 @@
+{
+  "code_commit": "9eb92ecc48cc8aea422b8d15014664940282eafc",
+  "implementation_commit": "2c05761d76953f78e8d1f829427267cf1072ff9f",
+  "backend_same_after_merge": true,
+  "local_tests": {
+    "postgresql": 602,
+    "sqlite": 10,
+    "jest": 423,
+    "browser": 17,
+    "total": 1052
+  },
+  "checks": {
+    "lint": "pass, 0 warnings",
+    "types": "3 configs passed",
+    "build": "pass",
+    "migration": "upgrade x124 → y125, repeat, schema differences 0; legacy points/balance/report/path preserved"
+  },
+  "limits": [
+    "External APIs mocked; no live OAuth/Gemini submission",
+    "No production resident writes or physical-device tests",
+    "Windows operations tests cannot collect fcntl; Linux CI pending",
+    "Historical presentation-video suite not executed"
+  ],
+  "initial_failures": [
+    "Old labels/messages: updated expectations; restored zero-point legacy wording",
+    "Initial browser preview API origin differed from build; same explicit API origin fixed test environment",
+    "Sandbox TCP/build permissions: authorized isolated test and build rerun"
+  ],
+  "review": {
+    "guide": "https://raw.githubusercontent.com/dietrichgebert/ponytail/main/skills/ponytail-review/SKILL.md",
+    "commit": "9eb92ecc48cc8aea422b8d15014664940282eafc",
+    "method": "Manual diff, callers, models, routes, migration and tests review; not an external analyzer",
+    "resolved": [
+      "Preserve LEGACY promised points",
+      "Budget+status+points transaction and overlap user-row lock",
+      "Index overlapping participation lookup",
+      "Keep report direct-call signatures",
+      "Show maximum reward consistently in home, details and proposals",
+      "Do not offer editing frozen fields",
+      "Preserve teammate Astryx buttons while merging"
+    ],
+    "remaining": [
+      "Per-activity point budget, not a central financial ledger; administrator confirms funds and evidence",
+      "Legacy certificates without actual times cannot be automatically cross-checked for overlap"
+    ]
+  },
+  "deployment": {
+    "state": "pending"
+  },
+  "issue": 200,
+  "resident_data_changed": false
+}
