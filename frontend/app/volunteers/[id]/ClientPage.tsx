@@ -284,7 +284,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
 
 
         <article className={`activity-detail-panel ${theme}`}>
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 border-b border-gray-100 pb-6">
+          <div className="activity-detail-toolbar">
             <div className="flex gap-2 flex-wrap">
               {isOfficial ? (
                 <span className="activity-label">공식 활동</span>
@@ -299,18 +299,18 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             {(isAuthor || isAdmin) && (
               <div className="detail-owner-actions">
                 {isAdmin && !isOfficial && (
-                  <button onClick={() => setIsPromoteModalOpen(true)} className="text-xs bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition shadow-sm"> 공식 전환</button>
+                  <button onClick={() => setIsPromoteModalOpen(true)} className="detail-action-button"> 공식 전환</button>
                 )}
 
                 {isEditing ? (
                   <>
-                    <button onClick={handleUpdate} className="activity-primary-action text-xs bg-[#1D52C9] text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition">저장</button>
-                    <button onClick={() => setIsEditing(false)} className="text-xs bg-gray-100 text-gray-600 font-bold px-4 py-2 rounded-xl hover:bg-gray-200 transition">취소</button>
+                    <button onClick={handleUpdate} className="detail-action-button">저장</button>
+                    <button onClick={() => setIsEditing(false)} className="detail-action-button">취소</button>
                   </>
                 ) : (
                   <>
-                    <button onClick={() => setIsEditing(true)} className="text-xs bg-gray-50 text-gray-600 font-bold border border-gray-200 px-4 py-2 rounded-xl hover:bg-gray-100 transition">수정</button>
-                    <button onClick={handleDelete} className="text-xs bg-white text-red-600 font-bold border border-red-200 px-4 py-2 rounded-xl hover:bg-red-50 transition">삭제</button>
+                    <button onClick={() => setIsEditing(true)} className="detail-action-button">수정</button>
+                    <button onClick={handleDelete} className="detail-action-button detail-action-danger">삭제</button>
                   </>
                 )}
               </div>

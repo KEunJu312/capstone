@@ -470,7 +470,7 @@ const executePromote = async () => {
                         {isAdmin && !badge.closed && (
                           <button 
                             onClick={() => openPromoteModal(vol.id, vol.title)} 
-                            className="text-[11px] bg-[#E8F3FF] text-blue-700 font-extrabold border border-blue-200 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition shadow-sm"
+                            className="activity-reward activity-promote-button"
                           >
                             공식 전환
                           </button>
