@@ -1,0 +1,42 @@
+{
+  "reviewed_commit": "d78d27565b2c44aed639596ab01f787078757692",
+  "date": "2026-11-16",
+  "issue": 190,
+  "tests": {
+    "backend": 539,
+    "frontend": 396,
+    "browser": 3,
+    "total": 938
+  },
+  "checks": {
+    "lint": "pass",
+    "types_3": "pass",
+    "production_build": "pass",
+    "migration_schema_diff": 0,
+    "browser_widths": [
+      320,
+      390,
+      1366
+    ]
+  },
+  "provider_responses": "synthetic; external OAuth not verified",
+  "production_before": {
+    "naver_accounts": 1,
+    "naver_accounts_with_stored_email": 0,
+    "naver_client_id_configured": true,
+    "naver_client_secret_configured": true
+  },
+  "review": {
+    "guide": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "method": "manual review of code, callers and tests",
+    "findings": "Updated the old 2-value provider mock to the new 3-value contract. No remaining mandatory findings.",
+    "verdict": "Ship"
+  },
+  "scope": "Add provider contact column. Preserve local credentials, user identity, resident content and photos. UI changes limited to provider-email labels and consent link.",
+  "remaining": [
+    "Actual external OAuth consent/login",
+    "Existing account refresh on next social login",
+    "Kakao email permission configuration"
+  ],
+  "deployment": "pending"
+}
