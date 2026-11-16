@@ -36,5 +36,5 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => { active = false; sequence++; window.removeEventListener("auth-changed", verify); window.removeEventListener("storage", storage); window.removeEventListener("focus", verify); };
   }, [path, router]);
   if (allowedPath !== path) return <main className="support-page"><section className="ui-panel"><p role={error ? "alert" : "status"}>{error || "접근 권한을 확인하고 있습니다."}</p><Link href="/">홈으로</Link></section></main>;
-  return <div className="admin-area">{path !== "/admin" && path !== "/admin/tools" && <nav className="admin-return" aria-label="관리자 화면 이동"><BackButton href="/admin" label="관리자 메인" /></nav>}{children}</div>;
+  return <div className="admin-area">{path !== "/admin" && path !== "/admin/tools" && <nav className="admin-return" aria-label="관리자 화면 이동"><BackButton href="/admin" /></nav>}{children}</div>;
 }
