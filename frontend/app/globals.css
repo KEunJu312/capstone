@@ -779,3 +779,17 @@ button.comment-body { cursor: pointer; }
 .submission-destination > .account-text-link { justify-self: start; }
 
 /* Original Moyeoyong artwork: preserve full color and existing button hit areas. */
+
+/* A separate left rail keeps list navigation out of the article's vertical flow. */
+.detail-navigation-layout { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px; max-width: 1120px; margin: 0 auto; padding-left: 8px; }
+.detail-navigation-layout > main { width: 100%; min-width: 0; }
+.detail-return-rail { align-self: start; position: sticky; top: 104px; margin-top: 40px; }
+.detail-return-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border: 1px solid #dce4eb; border-radius: 12px; background: white; color: #52657a; font-size: 13px; font-weight: 700; text-decoration: none; }
+.detail-return-link:hover { background: #e8f3ff; color: #183045; }
+.detail-return-link:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.detail-return-label { display: none; }
+@media (min-width: 1100px) {
+  .detail-navigation-layout { grid-template-columns: 152px minmax(0, 800px) 152px; gap: 8px; padding-left: 0; }
+  .detail-return-link { padding: 10px 12px; }
+  .detail-return-label { display: inline; }
+}

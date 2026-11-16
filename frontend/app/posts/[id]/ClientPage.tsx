@@ -271,8 +271,15 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-gray-800 pb-24 font-sans">
+      <div className="detail-navigation-layout">
+        <nav className="detail-return-rail" aria-label="목록 이동">
+          <Link href={post.post_type === "ISSUE" ? "/posts?tab=ISSUE" : "/posts?tab=GENERAL"} className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+            <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
+          </Link>
+        </nav>
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
         <VerificationNotice />
+
 
         {isAdmin && post.post_type === 'ISSUE' && (
           <div className="issue-admin-panel ui-panel">
@@ -509,6 +516,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </select></label>{reportReason === "기타" && <label>상세 사유<textarea rows={3} maxLength={1000} value={customReason} onChange={event => setCustomReason(event.target.value)} placeholder="어떤 문제가 있는지 설명해 주세요." /></label>}</div>
         </Modal>}
       </main>
+      </div>
     </div>
   );
 }

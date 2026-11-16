@@ -273,13 +273,15 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
         </Modal>
       )}
 
+      <div className="detail-navigation-layout">
+        <nav className="detail-return-rail" aria-label="목록 이동">
+          <Link href="/volunteers" className="detail-return-link" aria-label="목록으로 돌아가기" title="목록으로 돌아가기">
+            <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
+          </Link>
+        </nav>
       <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-6">
         <VerificationNotice />
-        <div>
-          <Link href="/volunteers" className="inline-flex items-center text-xs font-bold text-gray-500 hover:text-gray-900 bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm transition">
-            ← 목록으로 돌아가기
-          </Link>
-        </div>
+
 
         <article className={`activity-detail-panel ${theme}`}>
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 border-b border-gray-100 pb-6">
@@ -428,6 +430,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
           </div>
         )}
       </main>
+      </div>
     </div>
   );
 }
