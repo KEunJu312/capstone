@@ -320,6 +320,9 @@ class VolunteerCertificationResponse(BaseModel):
     created_at: datetime
     revision: int = 1
     updated_at: Optional[datetime] = None
+    reject_reason: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
+    resubmission_deadline: Optional[datetime] = None
 
     class Config:
         from_attributes = True

@@ -1,0 +1,98 @@
+{
+  "observed_at": "2026-11-16T05:20:21.303Z",
+  "scope": "운영 읽기 전용. 주민 데이터 변경·로그인·승인 없음. 미션/마이페이지/관리자 내부는 로컬 합성 API로만 검증.",
+  "assets": [
+    {
+      "path": "/mascot/adult-discover.webp",
+      "status": 200,
+      "bytes": 23130,
+      "sha256": "5d802d8ab048ebbf7d7c5c797c78b748b6992c0fee53d06c821c136130c18597"
+    },
+    {
+      "path": "/mascot/adult-participate.webp",
+      "status": 200,
+      "bytes": 25226,
+      "sha256": "94f4c24a18528abc0639c24ae4f467b6893ade93421254a4354628eafd101cc9"
+    },
+    {
+      "path": "/mascot/adult-mission.webp",
+      "status": 200,
+      "bytes": 24870,
+      "sha256": "f6cf8c68c664ce2a91802f6b989dda462469d083bd40b4797b7fd79ce2fb351f"
+    },
+    {
+      "path": "/mascot/adult-shop.webp",
+      "status": 200,
+      "bytes": 24050,
+      "sha256": "554b1dc0f55b6fa6456bfdc6a6424219a944f6ceb318d8397ae2741a9b445592"
+    },
+    {
+      "path": "/icons/moyeoyong/profile-rounded.png",
+      "status": 200,
+      "bytes": 55323,
+      "sha256": "d164d4a5946c0bd04311aa1ac8f6a386071ad8731f95036fc3592a533727df42"
+    }
+  ],
+  "pages": [
+    {
+      "path": "/posts",
+      "width": 390,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=ISSUE",
+      "width": 390,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 390,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/volunteers",
+      "width": 390,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/shop",
+      "width": 390,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/posts",
+      "width": 1366,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=ISSUE",
+      "width": 1366,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/posts?tab=NEWS",
+      "width": 1366,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/volunteers",
+      "width": 1366,
+      "image_loaded": true,
+      "overflow": false
+    },
+    {
+      "path": "/shop",
+      "width": 1366,
+      "image_loaded": true,
+      "overflow": false
+    }
+  ]
+}

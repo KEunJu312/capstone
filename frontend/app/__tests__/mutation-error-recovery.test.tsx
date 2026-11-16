@@ -40,7 +40,7 @@ describe.each(failures)("활동 쓰기 %s", failure => {
       if(init?.method && init.method!=="GET")return recovered?jsonResponse({}):failed(failure);
       const url=String(input);
       if(url.endsWith("/users/me"))return jsonResponse({id:7,nickname:"관리자",is_admin:true,total_point:100});
-      if(url.endsWith("/applications"))return jsonResponse([{application_id:1,volunteer_id:5,title:"신청 활동",start_date:"2026-01-01",end_date:"2099-12-31",activity_type:"OFFICIAL"}]);
+      if(url.endsWith("/applications"))return jsonResponse([{application_id:1,volunteer_id:5,title:"신청 활동",start_date:"2026-01-01",end_date:"2099-12-31",activity_type:"OFFICIAL",cert_can_submit:true,cert_deadline:"2099-12-31T00:00:00Z"}]);
       if(url.endsWith("/hosted-volunteers"))return jsonResponse([{id:6,title:"주최 활동",start_date:"2026-01-01",end_date:"2099-12-31",status:"RECRUITING",capacity:10,activity_type:"OFFICIAL"}]);
       if(url.includes("/users/admin/certifications"))return jsonResponse([{cert_id:1,revision:1,is_report:true,volunteer_title:"확인할 활동",content:"인증 내용",created_at:"2026-01-01"}]);
       return jsonResponse([]);
@@ -53,12 +53,16 @@ describe.each(failures)("활동 쓰기 %s", failure => {
       if(action==="cancel"){fireEvent.click(screen.getByRole("button",{name:"신청 취소"}));await confirm();}
       if(action==="complete"){fireEvent.click(screen.getByRole("button",{name:"마감 처리"}));await confirm("마감하기");}
       if(action==="certify"){
-        if(!screen.queryByPlaceholderText("활동 내용과 결과를 적어 주세요. 보고서 파일에 작성했다면 비워둘 수 있습니다."))fireEvent.click(screen.getByRole("button",{name:"참여자 인증하기"}));
+        if(!screen.queryByPlaceholderText("활동 내용과 결과를 적어 주세요. 보고서 파일에 작성했다면 비워둘 수 있습니다."))fireEvent.click(screen.getByRole("button",{name:"활동 인증하기"}));
         fireEvent.change(screen.getByPlaceholderText("활동 내용과 결과를 적어 주세요. 보고서 파일에 작성했다면 비워둘 수 있습니다."),{target:{value:"보존할 활동 소감"}});
         fireEvent.click(screen.getByRole("button",{name:"보고서 제출"}));
       }
       if(action==="approve"){fireEvent.click(screen.getByRole("button",{name:/승인하기/}));await confirm();}
-      if(action==="reject"){fireEvent.click(screen.getByRole("button",{name:"반려하기"}));await confirm();}
+      if(action==="reject"){
+        if(!screen.queryByRole('dialog',{name:'반려 사유'}))fireEvent.click(screen.getByRole("button",{name:"반려하기"}));
+        fireEvent.change(screen.getByRole('combobox',{name:'반려 사유 선택'}),{target:{value:'활동 내용 확인이 어렵습니다.'}});
+        fireEvent.click(screen.getByRole('button',{name:'반려 확정'}));
+      }
     }
     await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent(failure==="network"?"서버":failure==="html"?"서버 오류":"입력 내용");

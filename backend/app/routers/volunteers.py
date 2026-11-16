@@ -21,6 +21,7 @@ from app.dependencies import get_current_admin
 from app.models import PointHistory, PointLog
 from app.models import Notification
 from app.services.participation_rewards import volunteer_reward_amount
+from app.services.certification_policy import REPORT_WINDOW, require_submission_window, utc_now
 
 router = APIRouter(prefix="/volunteers", tags=["Volunteers"])
 from app.models import VolunteerComment
@@ -295,6 +296,11 @@ def update_volunteer(volunteer_id: int, vol_in: VolunteerUpdate, db: Session = D
     if start >= end:
         raise HTTPException(422, '종료일은 시작일 이후여야 합니다.')
 
+    if (start != vol.start_date or end != vol.end_date) and (
+        vol.end_date <= utc_now() or db.query(VolunteerCertification.id).filter_by(volunteer_id=vol.id).first()
+    ):
+        raise HTTPException(409, "활동이 종료되었거나 보고서가 제출된 뒤에는 일정을 변경할 수 없습니다.")
+
     if vol_in.capacity is not None:
         applicants = db.query(VolunteerApplication).filter_by(volunteer_id=volunteer_id).count()
         if vol_in.capacity < applicants:
@@ -345,7 +351,7 @@ def complete_volunteer_and_give_points(volunteer_id: int, db: Session = Depends(
     return {"message": "활동이 성공적으로 마감되었습니다. (참여 포인트는 개별 인증 승인 시 지급됩니다)"}
 
 
-# 9. 활동 인증글 작성 (기간 무관, 주최자/신청자 모두 가능)
+# 9. 활동 종료 후 주최자/참여자 보고서 제출
 @router.post("/{volunteer_id}/certifications")
 def create_certification_with_file(
     volunteer_id: int, content: str = Form(""), file: UploadFile = File(None),
@@ -369,7 +375,7 @@ def save_certification(volunteer_id, content, file, revision, db, current_user):
 
     # 주최자이거나 신청자인지 확인
     is_host = (vol.user_id == current_user.id)
-    is_applicant = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id).first()
+    is_applicant = db.query(VolunteerApplication).filter(VolunteerApplication.volunteer_id == volunteer_id, VolunteerApplication.user_id == current_user.id, VolunteerApplication.status != "REJECTED").first()
 
     if not is_host and not is_applicant:
         raise HTTPException(status_code=400, detail="해당 활동의 참여자 또는 주최자만 인증할 수 있습니다.")
@@ -379,10 +385,13 @@ def save_certification(volunteer_id, content, file, revision, db, current_user):
     if revision is not None and not existing:
         raise HTTPException(404, "수정할 인증 내역이 없습니다.")
     if existing:
-        if revision is None and existing.status != "REJECTED":
+        if existing.status == "APPROVED" or existing.reward_processed:
+            raise HTTPException(409, "승인된 보고서는 수정하거나 다시 제출할 수 없습니다.")
+        if revision is None:
             raise HTTPException(400, "이미 인증글을 작성하셨습니다. 수정 기능을 이용해 주세요.")
         if revision is not None and revision != existing.revision:
             raise HTTPException(409, "보고서가 변경되었습니다. 새로 불러온 뒤 수정해 주세요.")
+    require_submission_window(vol, existing)
     content = content.strip()
     if len(content) > 5000:
         raise HTTPException(400, "보고 내용은 5,000자 이하로 작성해 주세요.")
@@ -407,14 +416,24 @@ def save_certification(volunteer_id, content, file, revision, db, current_user):
 
     cert = existing or VolunteerCertification(volunteer_id=volunteer_id, user_id=current_user.id)
     if existing:
-        # Older approved rows predate the reward marker; editing must not pay them again.
-        cert.reward_processed = cert.reward_processed or cert.status == "APPROVED"
         cert.revision += 1
-        cert.updated_at = datetime.utcnow()
+        cert.updated_at = utc_now()
     cert.content, cert.image_url, cert.status, cert.reject_reason = content, image_url, "PENDING", None
     db.add(cert)
     commit_submission(db, file_location, old_image if file else None)
-    return {"message": "보고서를 제출했습니다. 수정본은 다시 심사하며, 이미 받은 포인트는 중복 지급하지 않습니다.", "revision": cert.revision}
+    return {"message": "보고서를 제출했습니다.", "revision": cert.revision}
+
+
+def lock_certification(cert_id, db):
+    identity = db.query(VolunteerCertification.volunteer_id).filter_by(id=cert_id).first()
+    if not identity:
+        raise HTTPException(404, "인증 내역이 없습니다.")
+    # All submission/review paths lock activity -> report -> recipient in that order.
+    vol = db.query(Volunteer).filter_by(id=identity.volunteer_id).populate_existing().with_for_update().first()
+    cert = db.query(VolunteerCertification).filter_by(id=cert_id).populate_existing().with_for_update().first()
+    if not vol or not cert:
+        raise HTTPException(404, "인증 내역이 없습니다.")
+    return vol, cert
 
 
 def require_current_revision(cert, expected_revision):
@@ -437,13 +456,11 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     if not (has_permission(current_user, "activities.manage")):
         raise HTTPException(status_code=403, detail="관리자 권한이 없습니다.")
     # (내용 기존 동일)
-    cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()
-    if not cert: raise HTTPException(status_code=404, detail="인증글을 찾을 수 없습니다.")
+    vol, cert = lock_certification(cert_id, db)
     require_current_revision(cert, revision)
     if cert.user_id == current_user.id:
         raise HTTPException(403, "본인의 활동 인증은 다른 운영자가 승인해야 합니다.")
     if cert.status != "PENDING": raise HTTPException(status_code=400, detail="대기 중인 인증만 승인할 수 있습니다.")
-    vol = db.query(Volunteer).filter(Volunteer.id == cert.volunteer_id).first()
     u = db.query(User).filter(User.id == cert.user_id).populate_existing().with_for_update().first()
     require_community_access(u)
     try:
@@ -451,6 +468,7 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
     cert.status = "APPROVED"
+    cert.reviewed_at = utc_now()
     already_processed = cert.reward_processed
     cert.reward_processed = True
     if reward > 0:
@@ -466,7 +484,7 @@ def approve_certification(cert_id: int, db: Session = Depends(get_db), current_u
 @router.post("/certifications/{cert_id}/reject")
 def reject_certification(
     cert_id: int,
-    reason: str = "", # 🌟 프론트에서 보낸 사유 받기
+    reason: Annotated[str, Query(max_length=1000)] = "",
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     revision: Annotated[int | None, Query(ge=1)] = None
@@ -474,23 +492,28 @@ def reject_certification(
     if not has_permission(current_user, "activities.manage"):
         raise HTTPException(status_code=403, detail="권한이 없습니다.")
 
-    cert = db.query(VolunteerCertification).filter(VolunteerCertification.id == cert_id).populate_existing().with_for_update().first()
-    if not cert: raise HTTPException(status_code=404, detail="인증 내역이 없습니다.")
+    _, cert = lock_certification(cert_id, db)
     require_current_revision(cert, revision)
+    if cert.user_id == current_user.id:
+        raise HTTPException(403, "본인의 활동 인증은 다른 운영자가 심사해야 합니다.")
 
     if cert.status != "PENDING":
         raise HTTPException(status_code=400, detail="대기 중인 인증만 반려할 수 있습니다.")
-    cert.status = "REJECTED"
-
-    # 🌟 반려 사유 저장 (models.py에 컬럼을 추가했을 경우)
-    if hasattr(cert, 'reject_reason'):
-        cert.reject_reason = reason
+    reason = reason.strip()
+    if not reason:
+        raise HTTPException(422, "반려 사유를 선택하거나 작성해 주세요.")
+    if cert.reward_processed:
+        raise HTTPException(409, "이미 승인 처리된 보고서는 반려할 수 없습니다.")
+    cert.status, cert.reject_reason = "REJECTED", reason
+    cert.reviewed_at = utc_now()
+    cert.resubmission_deadline = cert.reviewed_at + REPORT_WINDOW
+    cert.revision += 1
 
     # 🌟 기존에 만들어둔 알림 시스템 재활용 (유저 종 🔔 아이콘으로 전송)
     notif = Notification(
         user_id=cert.user_id,
-        message=f"🚨 봉사활동 인증(보고서)이 반려되었습니다. 사유: {reason}",
-        link="/mypage"
+        message=f"활동 인증이 반려되었습니다. 7일 안에 보완해 주세요. 사유: {reason}",
+        link="/mypage?tab=MY_VOLUNTEERS"
     )
     db.add(notif)
 

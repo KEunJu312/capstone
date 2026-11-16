@@ -11,7 +11,6 @@ import { formatApiDateTime } from "../lib/date-time";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ServiceIcon from "../components/ServiceIcon";
-import ServiceTitle from "../components/ServiceTitle";
 import { useToast } from '@/app/components/ToastContext';
 
 interface Report {
@@ -153,7 +152,7 @@ export default function AdminDashboardPage() {
           <div className="z-10">
             <div className="flex items-center gap-3 mb-2">
 
-              <ServiceTitle icon="certification">관리자 통합 대시보드</ServiceTitle>
+              <h1 className="service-title"><ServiceIcon name="certification" /><span>관리자 통합 대시보드</span></h1>
             </div>
             <p className="text-sm font-medium text-gray-500 ml-1">모여용 서비스 현황 및 주민 신고 내용을 관리합니다.</p>
           </div>

@@ -38,26 +38,24 @@ def test_report_edit_latest_revision_private_download_and_single_reward(client,d
     assert client.get(old,headers=auth(other)).status_code==404
     response=client.get(old,headers=auth(admin));assert response.status_code==200 and 'attachment' in response.headers['content-disposition']
     assert response.headers['cache-control']=='private, no-store'
-    assert client.post(f'/volunteers/certifications/{cid}/approve',headers=auth(admin)).json()['awarded_points']==25
     assert client.put(path,headers=auth(user),data={'revision':1,'content':'최종 보고서'}).status_code==200
     db_session.refresh(cert);assert cert.revision==2 and cert.status=='PENDING' and cert.image_url==old and Path(old.lstrip('/')).exists()
-    if role == 'participant':
-        vol.end_date = datetime.utcnow() + timedelta(days=1); db_session.commit()
-        denied = client.delete(f'/volunteers/{vol.id}/apply', headers=auth(user))
-        assert denied.status_code == 400 and '승인된 활동' in denied.json()['message']
     queue=client.get('/users/admin/certifications',headers=auth(admin)).json()[0]
     assert queue['content']=='최종 보고서' and queue['revision']==2 and queue['user_id']==user.id and queue['can_view_member']
     for action in ['approve','reject']:
         assert client.post(f'/volunteers/certifications/{cid}/{action}?revision=1',headers=auth(admin)).status_code==409
         assert client.post(f'/volunteers/certifications/{cid}/{action}',headers=auth(admin)).status_code==409
     assert client.put(path,headers=auth(user),data={'revision':1,'content':'stale'}).status_code==409
-    assert client.post(f'/volunteers/certifications/{cid}/approve?revision=2',headers=auth(admin)).json()['awarded_points']==0
-    db_session.refresh(user);assert user.total_point==25
-    assert db_session.query(models.PointHistory).filter_by(user_id=user.id).count()==1
-    assert db_session.query(models.PointLog).filter_by(user_id=user.id).count()==1
     assert client.put(path,headers=auth(user),data={'revision':2,'content':'파일 교체'},files={'file':('new.pdf',payload,'application/pdf')}).status_code==200
     db_session.refresh(cert);assert not Path(old.lstrip('/')).exists() and cert.revision==3
     assert client.get(old,headers=auth(user)).status_code==404
+    assert client.post(f'/volunteers/certifications/{cid}/approve?revision=3',headers=auth(admin)).json()['awarded_points']==25
+    db_session.refresh(user);assert user.total_point==25
+    assert db_session.query(models.PointHistory).filter_by(user_id=user.id).count()==1
+    assert db_session.query(models.PointLog).filter_by(user_id=user.id).count()==1
+    assert client.put(path,headers=auth(user),data={'revision':3,'content':'승인 뒤 수정'}).status_code==409
+    assert client.post(path,headers=auth(user),data={'content':'승인 뒤 재제출'}).status_code==409
+    db_session.refresh(cert);assert cert.status=='APPROVED' and cert.revision==3
     detail=client.get(f'/users/admin/members/{user.id}',headers=auth(admin));assert detail.status_code==200
     assert detail.json()['nickname']==user.nickname and detail.headers['cache-control']=='no-store'
     assert client.get(f'/users/admin/members/{user.id}',headers=auth(other)).status_code==403
@@ -70,7 +68,12 @@ def test_existing_report_edits_keep_id_and_legacy_reward_marker(client,db_sessio
     cert=models.VolunteerCertification(user_id=participant.id,volunteer_id=vol.id,content='before',status=state,reject_reason='old')
     db_session.add(cert);db_session.commit();cid=cert.id
     path=f'/volunteers/{vol.id}/certifications'
-    assert client.put(path,headers=auth(participant),data={'content':'after','revision':1}).status_code==200
+    result=client.put(path,headers=auth(participant),data={'content':'after','revision':1})
+    if state=='APPROVED':
+        assert result.status_code==409
+        db_session.refresh(cert);assert cert.content=='before' and cert.status=='APPROVED'
+        return
+    assert result.status_code==200
     db_session.refresh(cert);assert cert.id==cid and cert.status=='PENDING' and cert.reject_reason is None
     assert cert.reward_processed==(state=='APPROVED')
     assert client.get('/users/me/applications',headers=auth(participant)).json()[0]['cert_revision']==2

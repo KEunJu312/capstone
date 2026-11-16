@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import CertificationReview from "../admin/certifications/page";
 import ActivityCertificationForm from "../components/ActivityCertificationForm";
+import MyPage from "../mypage/page";
 import { configureNavigation, jsonResponse, renderWithToast, setUserToken } from "../testUtils";
 jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: jest.fn(), useSearchParams: jest.fn() }));
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); setUserToken(); configureNavigation(); });
@@ -38,4 +39,32 @@ it("수정 폼은 기존 내용을 유지하고 파일 없이 수정·실패 후
  expect(await screen.findByRole('alert')).toHaveTextContent('새 수정본');expect(screen.getByRole('textbox')).toHaveValue('고친 내용');
  const init=spy.mock.calls[0][1]!;expect(init.method).toBe('PUT');expect((init.body as FormData).get('revision')).toBe('3');expect((init.body as FormData).has('file')).toBe(false);
  recover=true;fireEvent.click(screen.getByRole('button',{name:'수정본 제출'}));await waitFor(()=>expect(saved).toHaveBeenCalledTimes(1));
+});
+
+it.each(['활동 내용 확인이 어렵습니다.','직접 입력'])('반려 사유 선택 또는 직접 입력을 서버에 전달한다: %s',async choice=>{
+ const request=jest.spyOn(globalThis,'fetch').mockImplementation(async(_,init)=>jsonResponse(init?.method==='POST'?{message:'반려 완료'}:[row]));
+ renderWithToast(<CertificationReview/>);fireEvent.click(await screen.findByRole('button',{name:'반려하기'}));
+ const dialog=await screen.findByRole('dialog',{name:'반려 사유'});
+ expect(within(dialog).getByRole('button',{name:'반려 확정'})).toBeDisabled();
+ fireEvent.change(within(dialog).getByRole('combobox'),{target:{value:choice}});
+ if(choice==='직접 입력')fireEvent.change(within(dialog).getByRole('textbox',{name:'보완할 내용'}),{target:{value:'사진 날짜를 보완해 주세요.'}});
+ fireEvent.click(within(dialog).getByRole('button',{name:'반려 확정'}));
+ await waitFor(()=>expect(request.mock.calls.some(([url,init])=>init?.method==='POST'&&new URL(String(url)).searchParams.get('reason')===(choice==='직접 입력'?'사진 날짜를 보완해 주세요.':choice))).toBe(true));
+});
+
+it.each(['host','participant'])('승인·만료 건은 잠그고 반려 사유와 기한을 보여 준다: %s',async role=>{
+ const base={title:'승인된 활동',status:'COMPLETED',activity_type:'OFFICIAL',start_date:'2026-11-01T00:00:00Z',end_date:'2026-11-09T00:00:00Z',cert_revision:2,cert_deadline:'2099-01-01T00:00:00Z',cert_can_submit:false,cert_status:'APPROVED',cert_block_reason:'승인된 보고서는 수정하거나 다시 제출할 수 없습니다.'};
+ const entries=[base,{...base,title:'만료된 활동',cert_status:'PENDING',cert_block_reason:'인증 기한이 지났습니다.'},{...base,title:'보완할 활동',cert_status:'REJECTED',cert_can_submit:true,cert_block_reason:null,cert_reject_reason:'활동 사진을 보완해 주세요.'}].map((item,i)=>({...item,id:i+1,application_id:i+1,volunteer_id:i+1}));
+ jest.spyOn(globalThis,'fetch').mockImplementation(async input=>{
+  const url=String(input);
+  if(url.endsWith('/users/me'))return jsonResponse({id:7,nickname:'테스트 관리자',is_admin:true,total_point:0});
+  if(url.endsWith(role==='host'?'/hosted-volunteers':'/applications'))return jsonResponse(entries);
+  return jsonResponse([]);
+ });
+ renderWithToast(<MyPage/>);fireEvent.click(await screen.findByRole('button',{name:/나의 봉사/}));
+ await screen.findByText('보완할 활동');
+ expect(screen.queryByRole('button',{name:'보고서 수정'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'보고서 보완'})).toBeVisible();
+ expect(screen.getByText('반려 사유: 활동 사진을 보완해 주세요.')).toBeVisible();
+ expect(screen.queryByRole('link',{name:/활동 인증 심사/})).not.toBeInTheDocument();
 });

@@ -1,5 +1,6 @@
 "use client";
 import ActionButton from "@/app/components/ActionButton";
+import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,7 +17,8 @@ export default function NoticesPage() {
   return <SupportFrame title="공지사항" onBack={() => selected ? setSelected(null) : router.push("/support")}>
     {error && <div className="ui-callout ui-callout-danger" role="alert">{error}<ActionButton type="button" className="ui-button ui-button-secondary ml-3" onClick={() => { setLoading(true); setError(""); void load(); }} variant="secondary" label="다시 불러오기" /></div>}
     <section className="ui-panel account-form">{selected ? <article className="support-article"><h2>{selected.title}</h2><time>{new Date(selected.updated_at).toLocaleDateString("ko-KR")}</time><p>{selected.content}</p></article> : <>
-      {loading ? <p role="status">공지를 불러오는 중입니다...</p> : !error && !rows.length && <p className="ui-description">등록된 공지사항이 없습니다.</p>}
+      <Link href="/support/notices/activity-certification" className="support-menu-row"><strong>필독 · 활동 인증 방법 및 기한</strong><span aria-hidden="true">›</span></Link>
+      {loading && <p role="status">공지를 불러오는 중입니다...</p>}
       {rows.map(row => <button type="button" key={row.id} className="support-menu-row" onClick={() => setSelected(row)}><strong>{row.title}</strong><span aria-hidden="true">›</span></button>)}
     </>}</section>
   </SupportFrame>;

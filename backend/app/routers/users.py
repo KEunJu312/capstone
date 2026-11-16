@@ -7,6 +7,7 @@ from sqlalchemy import or_
 from fastapi.responses import FileResponse
 from app.dependencies import get_current_admin
 from app.services.withdrawals import WithdrawalInput, refresh_report
+from app.services.certification_policy import submission_window
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -104,6 +105,9 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
         .offset((page - 1) * limit).limit(limit).all())
     result = []
     for app, vol, cert in rows:
+        window = submission_window(vol, cert)
+        if app.status == "REJECTED":
+            window.update(cert_can_submit=False, cert_block_reason="참여가 거절된 활동은 인증할 수 없습니다.")
         result.append({
             "application_id": app.id,
             "volunteer_id": vol.id,
@@ -116,6 +120,7 @@ def get_my_applications_detail(db: Session = Depends(get_db), current_user: User
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
             "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
+            **window,
             "start_date": vol.start_date,
             "end_date": vol.end_date,
             "activity_type": vol.activity_type
@@ -214,6 +219,7 @@ def get_my_hosted_volunteers(
             "cert_image_url": cert.image_url if cert else None,
             "cert_content": cert.content if cert else None,
             "cert_reject_reason": getattr(cert, 'reject_reason', None) if cert else None, # 🌟 추가
+            **submission_window(vol, cert),
         })
     return result
 

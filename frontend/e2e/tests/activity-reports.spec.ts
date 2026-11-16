@@ -17,7 +17,7 @@ for (const width of [320,390,1366]) {
    if(url.pathname==='/users/admin/certifications')json=[cert,{...cert,cert_id:32,is_report:false}];
    if(url.pathname.startsWith('/users/admin/members/'))json=member;
    if(url.pathname==='/users/admin/members')json={items:[member],total:1,page:1};
-   if(url.pathname==='/users/me/applications')json=[{application_id:1,volunteer_id:12,title:'동네 공원 정리 활동',status:'APPROVED',cert_status:'PENDING',cert_content:edited?'최종 수정한 보고서':'기존 보고서',cert_revision:edited?3:2,start_date:'2026-11-15T00:00:00Z',end_date:'2026-11-16T00:00:00Z',activity_type:'OFFICIAL'}];
+   if(url.pathname==='/users/me/applications')json=[{application_id:1,volunteer_id:12,title:'동네 공원 정리 활동',status:'APPROVED',cert_status:'PENDING',cert_content:edited?'최종 수정한 보고서':'기존 보고서',cert_revision:edited?3:2,cert_can_submit:true,cert_deadline:new Date(Date.now()+86400000).toISOString(),start_date:'2026-11-15T00:00:00Z',end_date:'2026-11-16T00:00:00Z',activity_type:'OFFICIAL'}];
    if(url.pathname==='/volunteers/12/certifications'&&request.method()==='PUT'){expect(request.postData()).toContain('최종 수정한 보고서');edited=true;json={revision:3};}
    if(url.pathname.startsWith('/uploads/reports/'))return route.fulfill({headers,contentType:'application/pdf',body:'%PDF-1.7\nreport\n%%EOF'});
    return route.fulfill({headers,json});

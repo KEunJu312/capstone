@@ -277,6 +277,8 @@ class VolunteerCertification(Base):
     revision = Column(Integer, nullable=False, default=1, server_default="1")
     updated_at = Column(DateTime, nullable=True)
     reward_processed = Column(Boolean, nullable=False, default=False, server_default="false")
+    reviewed_at = Column(DateTime, nullable=True)
+    resubmission_deadline = Column(DateTime, nullable=True)
 
     volunteer = relationship("Volunteer")
     user = relationship("User")

@@ -246,7 +246,7 @@ def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows, co
     user_id, _, _, _, region_id = committed_rows
     with Session(engine) as db:
         vol = models.Volunteer(title='취소 경합', content='test', location='용인', capacity=10,
-            user_id=user_id, region_id=region_id, activity_type='OFFICIAL', reward_point=30,
+            user_id=committed_reviewer, region_id=region_id, activity_type='OFFICIAL', reward_point=30,
             start_date=datetime.utcnow()-timedelta(days=1), end_date=datetime.utcnow()+timedelta(days=1))
         db.add(vol); db.flush()
         db.add(models.VolunteerApplication(volunteer_id=vol.id, user_id=user_id))
@@ -277,6 +277,8 @@ def test_activity_cancel_racing_approval_never_repeats_reward(committed_rows, co
             assert user.total_point in (100, 130)
             if outcomes[1] == 200:
                 volunteers.apply_volunteer(vol_id, db, user)
+                db.get(models.Volunteer, vol_id).end_date = datetime.utcnow()-timedelta(seconds=1)
+                db.commit()
                 volunteers.create_certification_with_file(vol_id, '다시 참여', None, db, user)
                 cert = db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).one()
                 from types import SimpleNamespace
@@ -303,3 +305,49 @@ def committed_reviewer(committed_rows):
             db.query(models.MissionVerification).filter_by(reviewed_by=reviewer_id).update({'reviewed_by':None})
             db.query(models.User).filter_by(id=reviewer_id).delete()
             db.commit()
+
+
+@pytest.mark.parametrize('actions',[('edit','approve'),('edit','reject'),('approve','reject'),('approve','approve'),('create','create')])
+def test_report_mutations_serialize_state_and_reward(committed_rows,committed_reviewer,actions):
+    from types import SimpleNamespace
+    from app.routers import volunteers
+    user_id,_,_,_,region_id=committed_rows
+    with Session(engine) as db:
+        vol=models.Volunteer(title='보고서 동시 처리',content='test',location='용인',capacity=3,
+            user_id=user_id,region_id=region_id,activity_type='OFFICIAL',reward_point=30,
+            start_date=datetime.utcnow()-timedelta(days=2),end_date=datetime.utcnow()-timedelta(days=1))
+        db.add(vol);db.flush();vol_id=vol.id;cert_id=None
+        if actions[0]!='create':
+            cert=models.VolunteerCertification(volunteer_id=vol_id,user_id=user_id,content='first',status='PENDING')
+            db.add(cert);db.flush();cert_id=cert.id
+        db.commit()
+    barrier=Barrier(2)
+    def run(action):
+        with Session(engine) as db:
+            user=db.get(models.User,user_id)
+            reviewer=SimpleNamespace(id=committed_reviewer,is_admin=True)
+            barrier.wait(timeout=10)
+            try:
+                if action=='edit':volunteers.save_certification(vol_id,'edited',None,1,db,user)
+                elif action=='create':volunteers.save_certification(vol_id,'first',None,None,db,user)
+                elif action=='approve':volunteers.approve_certification(cert_id,db,reviewer,revision=1)
+                else:volunteers.reject_certification(cert_id,reason='자료 보완',db=db,current_user=reviewer,revision=1)
+                return 200
+            except HTTPException as error:
+                db.rollback();return error.status_code
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:outcomes=list(executor.map(run,actions))
+        assert outcomes.count(200)==1 and all(code in (200,400,409) for code in outcomes)
+        with Session(engine) as db:
+            cert=db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).one()
+            approved=cert.status=='APPROVED'
+            assert db.get(models.User,user_id).total_point==100+(30 if approved else 0)
+            assert db.query(models.PointHistory).filter_by(user_id=user_id).count()==int(approved)
+            assert db.query(models.PointLog).filter_by(user_id=user_id).count()==int(approved)
+            assert cert.reward_processed==approved
+            if approved:assert cert.content=='first'
+            if cert.status=='REJECTED':assert cert.reject_reason=='자료 보완' and cert.resubmission_deadline>cert.reviewed_at
+    finally:
+        with Session(engine) as db:
+            db.query(models.VolunteerCertification).filter_by(volunteer_id=vol_id).delete()
+            db.query(models.Volunteer).filter_by(id=vol_id).delete();db.commit()

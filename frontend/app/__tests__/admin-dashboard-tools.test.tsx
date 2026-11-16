@@ -8,6 +8,8 @@ it('활동 운영자는 관리자 메인에서 맡은 메뉴만 보고 다른 �
  const request=jest.spyOn(globalThis,'fetch').mockImplementation(async()=>jsonResponse({is_admin:false,permissions:['missions.manage','activities.manage']}));
  renderWithToast(<AdminDashboardPage/>);
  expect(await screen.findByRole('link',{name:/활동 인증 심사/})).toHaveAttribute('href','/admin/certifications');
+ expect(screen.getByRole('heading',{name:'관리자 통합 대시보드'}).querySelector('img')).toBeNull();
+ expect(screen.getByRole('heading',{name:'관리자 통합 대시보드'}).querySelector('svg')).not.toBeNull();
  expect(screen.getByRole('link',{name:/데일리 미션 심사/})).toHaveAttribute('href','/admin/missions');
  expect(screen.queryByRole('link',{name:/회원 정보/})).not.toBeInTheDocument();
  expect(request.mock.calls.every(([url])=>String(url).endsWith('/users/me'))).toBe(true);

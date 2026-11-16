@@ -17,6 +17,7 @@ import ActivityCertificationForm from "../components/ActivityCertificationForm";
 import ReportAttachment from "../components/ReportAttachment";
 import AccountSettings from "../components/AccountSettings";
 import BackButton from "../components/BackButton";
+import { formatApiDateTime } from "../lib/date-time";
 import ServiceIcon from "../components/ServiceIcon";
 import Modal from "../components/Modal";
 import ProfilePhoto from "../components/ProfilePhoto";
@@ -48,12 +49,13 @@ interface MyInfo {
   nickname_updated_at?: string | null; 
 }
 interface PointHistory { id: number; amount: number; description: string; created_at: string; }
-interface MyApp { cert_revision?: number | null; cert_updated_at?: string | null; application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
+interface CertificationWindow { cert_deadline: string | null; cert_can_submit: boolean; cert_block_reason: string | null; }
+interface MyApp extends CertificationWindow { cert_revision?: number | null; cert_updated_at?: string | null; application_id: number; volunteer_id: number; title: string; status: string; cert_status: string | null; cert_id: number | null; cert_image_url: string | null; cert_content: string | null; cert_reject_reason?: string | null; start_date: string; end_date: string; activity_type?: string; is_report?: boolean;}
 interface MyPost { id: number; title: string; category?: string; created_at: string; }
 interface MyComment { id: number; post_id: number; post_title: string; content: string; created_at: string; }
 interface MyCoupon { id: number; user_id: number; name: string; description: string; price: number; created_at: string; is_used: boolean; total_amount: number; remaining_balance: number; image_url?: string | null; }
 interface FollowedIssue { id: number; title: string; issue_status: string | null; created_at: string; }
-interface MyHostedVol { cert_revision?: number | null; cert_updated_at?: string | null;
+interface MyHostedVol extends CertificationWindow { cert_revision?: number | null; cert_updated_at?: string | null;
   id: number; title: string; location: string; capacity: number; app_count: number; 
   status: string; created_at: string; end_date: string; activity_type: string; 
   cert_status?: string | null; 
@@ -461,7 +463,6 @@ export default function MyPage() {
 
               </section>
             ))}
-            {isAdminUser && <Link href="/admin/certifications" className="mypage-menu-card block">활동 인증 심사 →</Link>}
             <Link href="/support" className="mypage-menu-card block" aria-label="고객지원">
               <div className="mypage-profile-heading"><h2>고객지원</h2><span aria-hidden="true">›</span></div>
             </Link>
@@ -479,6 +480,7 @@ export default function MyPage() {
                 <h2 className="font-bold">활동 보고서 서식</h2>
                 <div className="issue-actions"><a className="ui-button ui-button-secondary" href="/forms/participant-report.docx" download>참여자 활동 보고서 (Word)</a><a className="ui-button ui-button-secondary" href="/forms/host-report.docx" download>주최자 결과 보고서 (Word)</a></div>
                 <p className="ui-description">모여용 내부 심사용 서식입니다. 작성한 파일은 아래 활동에서 제출할 수 있습니다.</p>
+                <Link className="account-text-link" href="/support/notices/activity-certification">활동 인증 방법 및 기한 필독 →</Link>
               </section>
               {/* --- 1. 내가 신청한 봉사 --- */}
               <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
@@ -489,6 +491,7 @@ export default function MyPage() {
                   <div className="grid gap-5">
                     {myApps.map(app => {
                       const canCancel = new Date() <= asDate(app.end_date);
+                      const canSubmit = app.cert_can_submit && app.cert_status !== "APPROVED" && app.cert_deadline && Date.now() < asDate(app.cert_deadline).getTime();
                       return (
                         <div key={app.application_id} className="bg-white p-6 rounded-2xl border border-green-100 shadow-sm hover:shadow-md transition-all">
                           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
@@ -505,31 +508,22 @@ export default function MyPage() {
                             <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg"> {asDate(app.start_date).toLocaleDateString()} ~ {asDate(app.end_date).toLocaleDateString()}</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              {app.cert_status && app.cert_status !== 'REJECTED' && <button type="button" className="ui-button ui-button-secondary" onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)}>보고서 수정</button>}
-                              {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type !== 'OFFICIAL' && (
-                                <>
-                                  {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
-                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#1742A4] shadow-sm transition-colors"> 활동 인증하기</button>
-                                </>
-                              )}
-                              
-                              {(!app.cert_status || app.cert_status === 'REJECTED') && app.activity_type === 'OFFICIAL' && (
-                                <>
-                                  {canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="flex-1 sm:flex-none text-xs bg-white hover:bg-red-50 text-gray-500 font-bold hover:text-red-600 px-4 py-2.5 rounded-xl border border-gray-200 hover:border-red-200 transition-colors">신청 취소</button>}
-                                  <button onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#1742A4] shadow-sm transition-colors"> 참여자 인증하기</button>
-                                </>
-                              )}
+                              {(!app.cert_status || app.cert_status === 'REJECTED') && canCancel && <button onClick={() => handleCancelApp(app.volunteer_id)} className="ui-button ui-button-secondary">신청 취소</button>}
+                              {canSubmit && <button type="button" className="ui-button ui-button-secondary" onClick={() => setCertifyingVolId(certifyingVolId === app.volunteer_id ? null : app.volunteer_id)}>{app.cert_status === 'PENDING' ? '보고서 수정' : app.cert_status === 'REJECTED' ? '보고서 보완' : '활동 인증하기'}</button>}
                             </div>
                           </div>
 
-                          {app.cert_status && (
+                          <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(app.cert_deadline)}</p>
+                          {app.cert_block_reason && <p className="ui-description mt-2">{app.cert_block_reason}</p>}
+                          {app.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {app.cert_reject_reason}</p>}
+                          {app.cert_status && (app.cert_image_url || app.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
                               {app.cert_image_url && <ReportAttachment src={uploadUrl(app.cert_image_url)} onPreview={() => setPreviewImg(uploadUrl(app.cert_image_url))} />}
-                              <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{app.cert_content}&quot;</p></div>
+                              {app.cert_content?.trim() && <div className="flex-1 min-w-0"><p className="text-xs text-gray-500 font-bold mb-1">제출한 소감</p><p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{app.cert_content}&quot;</p></div>}
                             </div>
                           )}
 
-                          {certifyingVolId === app.volunteer_id && (
+                          {canSubmit && certifyingVolId === app.volunteer_id && (
                             <ActivityCertificationForm key={`${app.volunteer_id}:${app.cert_revision || 0}`} volunteerId={app.volunteer_id} revision={app.cert_revision}
                               content={app.cert_content} attachment={app.cert_image_url} reason={app.cert_reject_reason}
                               onCancel={() => setCertifyingVolId(null)} onSaved={() => { setCertifyingVolId(null); void fetchMyData(); }} />
@@ -550,6 +544,7 @@ export default function MyPage() {
                   <div className="grid gap-5">
                     {myHostedVols.map(vol => {
                       const isEnded = vol.status === 'COMPLETED' || new Date() > asDate(vol.end_date);
+                      const canSubmit = vol.cert_can_submit && vol.cert_status !== "APPROVED" && vol.cert_deadline && Date.now() < asDate(vol.cert_deadline).getTime();
                       return (
                         <div key={vol.id} className="bg-white p-6 rounded-2xl shadow-sm border border-blue-200 hover:shadow-md transition-all">
                           <div className="flex justify-between items-center mb-3">
@@ -565,15 +560,7 @@ export default function MyPage() {
                             <span className="font-medium text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">신청자: <strong className="text-blue-600 font-bold">{vol.app_count || 0}</strong> / {vol.capacity}명</span>
                             
                             <div className="flex gap-2 w-full sm:w-auto">
-                              {vol.cert_status ? (
-                                <button type="button" onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="ui-button ui-button-secondary">
-                                   보고서 수정
-                                </button>
-                              ) : (
-                                <button onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#1742A4] transition shadow-sm">
-                                   {vol.cert_status === 'REJECTED' ? '보고서 재작성' : '주최자 결과 인증'}
-                                </button>
-                              )}
+                              {canSubmit && <button type="button" onClick={() => setCertifyingVolId(certifyingVolId === vol.id ? null : vol.id)} className="ui-button ui-button-secondary">{vol.cert_status === 'PENDING' ? '보고서 수정' : vol.cert_status === 'REJECTED' ? '보고서 보완' : '주최자 결과 인증'}</button>}
                               
                               {vol.status !== "COMPLETED" && isAdminUser && (
                                 <button onClick={() => handleCompleteVolunteer(vol.id, vol.activity_type === "OFFICIAL")} className="flex-1 sm:flex-none bg-[#1D52C9] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#1742A4] transition shadow-sm">
@@ -583,17 +570,20 @@ export default function MyPage() {
                             </div>
                           </div>
 
-                          {vol.cert_status && (
+                          <p className="ui-description mt-3">제출·수정 기한 · {formatApiDateTime(vol.cert_deadline)}</p>
+                          {vol.cert_block_reason && <p className="ui-description mt-2">{vol.cert_block_reason}</p>}
+                          {vol.cert_reject_reason && <p className="ui-callout ui-callout-danger mt-3">반려 사유: {vol.cert_reject_reason}</p>}
+                          {vol.cert_status && (vol.cert_image_url || vol.cert_content?.trim()) && (
                             <div className="mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex gap-4 items-center">
                               {vol.cert_image_url && <ReportAttachment src={uploadUrl(vol.cert_image_url)} onPreview={() => setPreviewImg(uploadUrl(vol.cert_image_url))} />}
-                              <div className="flex-1 min-w-0">
+                              {vol.cert_content?.trim() && <div className="flex-1 min-w-0">
                                 <p className="text-xs text-gray-500 font-bold mb-1">제출한 보고서</p>
                                 <p className="text-sm text-gray-800 font-medium bg-white p-3 rounded-xl border border-gray-100 line-clamp-2">&quot;{vol.cert_content}&quot;</p>
-                              </div>
+                              </div>}
                             </div>
                           )}
 
-                          {certifyingVolId === vol.id && (
+                          {canSubmit && certifyingVolId === vol.id && (
                             <ActivityCertificationForm key={`${vol.id}:${vol.cert_revision || 0}`} volunteerId={vol.id} revision={vol.cert_revision}
                               content={vol.cert_content} attachment={vol.cert_image_url} reason={vol.cert_reject_reason}
                               onCancel={() => setCertifyingVolId(null)} onSaved={() => { setCertifyingVolId(null); void fetchMyData(); }} />

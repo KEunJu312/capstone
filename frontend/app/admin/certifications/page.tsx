@@ -19,7 +19,9 @@ export default function CertificationReview() {
   const [tab, setTab] = useState("REPORTS");
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
   const [busy, setBusy] = useState<number | null>(null), [preview, setPreview] = useState<string | null>(null);
-  const { showToast, confirmAction, requestText } = useToast();
+  const [rejecting, setRejecting] = useState<Certification | null>(null);
+  const [rejectChoice, setRejectChoice] = useState(""), [rejectText, setRejectText] = useState("");
+  const { showToast, confirmAction } = useToast();
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let active = true;
@@ -33,16 +35,16 @@ export default function CertificationReview() {
     return () => { active = false; };
   }, [refresh]);
   function reload() { setLoading(true); setError(""); setRefresh(value => value + 1); }
-  async function review(row: Certification, approve: boolean) {
+  async function review(row: Certification, approve: boolean, reason = "") {
     if (busy !== null) return;
-    const reason = approve ? "" : await requestText("보완할 내용을 입력해 주세요.", "내용 보완 필요");
-    if (reason === null || (!approve && !reason.trim())) return;
-    if (approve && !await confirmAction("이 보고서를 승인하시겠습니까? 이미 받은 포인트는 중복 지급하지 않습니다.")) return;
+    if (!approve && !reason.trim()) return;
+    if (approve && !await confirmAction("승인하면 제출자가 보고서를 수정할 수 없습니다. 승인하시겠습니까?")) return;
     setBusy(row.cert_id);
     try {
       const query = new URLSearchParams({ revision: String(row.revision), reason });
       const result = await accountRequest<{ message: string }>(`/volunteers/certifications/${row.cert_id}/${approve ? "approve" : "reject"}?${query}`, { method: "POST" });
       showToast(result.message, "success");
+      setRejecting(null);
       reload();
     } catch (err) { showToast((err as Error).message, "error"); reload(); }
     finally { setBusy(null); }
@@ -55,9 +57,16 @@ export default function CertificationReview() {
       <div className="flex flex-wrap items-start justify-between gap-3"><div><Link className="font-bold" href={`/volunteers/${row.volunteer_id}`}>{row.volunteer_title}</Link><div className="submission-author"><strong>{row.is_report ? "주최자" : "참여자"} · {row.user_nickname}</strong><span>{row.user_email || "이메일 미등록"}</span></div></div>{row.can_view_member && <MemberInfoButton userId={row.user_id} />}</div>
       {row.content?.trim() && <p className="whitespace-pre-wrap break-words">{row.content}</p>}
       {row.image_url && <ReportAttachment src={row.image_url} onPreview={() => setPreview(row.image_url)} />}
-      <p className="ui-description">{row.updated_at ? "최종 수정" : "제출"} · {formatApiDateTime(row.updated_at || row.created_at)}{row.revision > 1 && ` · ${row.revision}차 제출`}</p>
-      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => void review(row, false)}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null} onClick={() => void review(row, true)}>승인하기</button></div>
+      <p className="ui-description">{row.updated_at ? "최종 수정" : "제출"} · {formatApiDateTime(row.updated_at || row.created_at)}{row.revision > 1 && ` · 버전 ${row.revision}`}</p>
+      <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => { setRejecting(row); setRejectChoice(""); setRejectText(""); }}>반려하기</button><button type="button" className="ui-button ui-button-primary" disabled={busy !== null} onClick={() => void review(row, true)}>승인하기</button></div>
     </article>)}</div>}
     {preview && <Modal title="인증 사진" onClose={() => setPreview(null)}><CertificationImage src={preview} className="w-full h-auto" /></Modal>}
+    {rejecting && <Modal title="반려 사유" description="제출자에게 사유가 전달되며, 반려 시점부터 7일 동안 다시 제출할 수 있습니다." busy={busy !== null} onClose={() => setRejecting(null)}>
+      <form className="account-form" onSubmit={event => { event.preventDefault(); void review(rejecting, false, rejectChoice === "직접 입력" ? rejectText.trim() : rejectChoice); }}>
+        <label>반려 사유 선택<select required value={rejectChoice} disabled={busy !== null} onChange={event => setRejectChoice(event.target.value)}><option value="">사유를 선택해 주세요</option>{["활동 내용 확인이 어렵습니다.", "첨부 파일이 없거나 열리지 않습니다.", "활동 내용과 첨부 자료가 일치하지 않습니다.", "직접 입력"].map(reason => <option key={reason}>{reason}</option>)}</select></label>
+        {rejectChoice === "직접 입력" && <label>보완할 내용<textarea required maxLength={1000} rows={4} value={rejectText} disabled={busy !== null} onChange={event => setRejectText(event.target.value)} /></label>}
+        <div className="issue-actions justify-end"><button type="button" className="ui-button ui-button-secondary" disabled={busy !== null} onClick={() => setRejecting(null)}>취소</button><button type="submit" className="ui-button ui-button-primary" disabled={busy !== null || !rejectChoice || (rejectChoice === "직접 입력" && !rejectText.trim())}>반려 확정</button></div>
+      </form>
+    </Modal>}
   </main></div>;
 }
