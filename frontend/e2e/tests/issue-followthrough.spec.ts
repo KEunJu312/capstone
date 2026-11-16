@@ -7,6 +7,7 @@ for (const width of [320, 390, 1280]) {
     await page.addInitScript(() => localStorage.setItem("token", "synthetic-session-marker"));
     let outcome: Record<string, unknown> | null = null, reminder = false, assistantCalls = 0;
     const submissions: Record<string, unknown>[] = [];
+    let contribution: Record<string, unknown> | null = null;
     const post = { id: 1, title: "공원 입구 쓰레기", content: "산책길 통행이 불편합니다.", user_id: 7, is_owner: true, region_id: 1, post_type: "ISSUE", issue_status: "REVIEW", is_notice: false, created_at: "2026-01-01T00:00:00", author_nickname: "시연 참여자" };
     const brief = { location: "기흥구 공원 입구", observed_on: "2026-01-01", affected: "산책하는 주민", desired_change: "수거 주기 검토", revision: 1 };
     await page.route("**/*", async route => {
@@ -20,13 +21,20 @@ for (const width of [320, 390, 1280]) {
       else if (path === "/regions") json = [{ id: 1, name: "기흥구" }];
       else if (path === "/posts") json = { items: [post], total_pages: 1, current_page: 1 };
       else if (path === "/posts/1") json = post;
-      else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: [], mine: [] };
+      else if (path.endsWith("/workspace")) json = { brief, can_edit: true, can_contribute: true, counts: { EXPERIENCE: 0, EVIDENCE: 0, ALTERNATIVE: 0, CONCERN: 0 }, participant_count: 0, total: 0, items: contribution ? [contribution] : [], mine: contribution ? [contribution] : [] };
+      else if (path.includes("/workspace/contributions/")) {
+        contribution = { ...req.postDataJSON(), kind: path.split("/").at(-1), id: 1, mine: true, can_delete: true }; json = contribution;
+      }
       else if (path.endsWith("/proposal/assistant")) {
         assistantCalls++;
         const proposal = req.postDataJSON().kind === "proposal";
         json = { fingerprint: "b".repeat(64), mode: "basic", notice: "기본 작성 도우미로 정리했습니다.", question: null,
           draft: { title: post.title, body: proposal ? "제안제목\n수거 주기 개선\n\n개요\n반복 발생 개선\n\n현황 및 문제점\n통행 불편\n\n개선방안\n수거 주기 검토\n\n기대효과\n예상: 통행 개선\n\n조치사항\n담당기관 검토 필요" : "발생 장소: 기흥구 공원 입구\n수거 주기 검토를 요청합니다.", request_is_default: false },
           destination: proposal ? { kind: "proposal", title: "용인시 시민제안 안내", url: "https://www.yongin.go.kr/citizen/proposal/BD_selectProposalReq.do?mCode=PC001", reason: "정책 개선", form: {name:"용인시 제안제도 운영 조례 시행규칙 별지 제1호서식", version:"2023.7.31. 개정", source_url:"https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1842225", download_url:"/forms/yongin-citizen-proposal-20230731.hwp"} } : { kind: "complaint", title: "용인시 민원신청 안내", url: "https://www.yongin.go.kr/user/web/yicvplReq/BD_selectYicvplReq.do", reason: "현장 확인 요청" } };
+        if (!proposal && req.postDataJSON().skipped_fields.length < 2) {
+          const field = req.postDataJSON().skipped_fields.length ? "observed_on" : "location";
+          json = { ...(json as Record<string, unknown>), draft: null, question: { field, text: field === "location" ? "어느 장소인가요?" : "언제 확인했나요?" } };
+        }
       }
       else if (path.endsWith("/proposal/submission-text")) json = { ...req.postDataJSON(), text: "제출 초안" };
       else if (path.endsWith("/outcomes")) {
@@ -99,6 +107,10 @@ for (const width of [320, 390, 1280]) {
     expect((await journey.boundingBox())!.y).toBeGreaterThanOrEqual(banner.y + banner.height);
     await expect(page.getByRole("button", { name: "문제 정보 수정" })).toBeHidden();
     await page.getByRole("button", { name: "제출 초안 만들기" }).click();
+    await expect(page.getByLabel("어느 장소인가요?")).toBeVisible();
+    await page.getByRole("button", {name:"이 질문 건너뛰기"}).click();
+    await expect(page.getByLabel("언제 확인했나요?")).toBeVisible();
+    await page.getByRole("button", {name:"이 질문 건너뛰기"}).click();
     await expect(page.getByLabel("제출 본문")).toContainText("수거 주기");
     await expect(page.getByRole("article", {name:"초안 미리보기"})).toBeVisible();
     await expect(page.getByLabel("제출 본문")).toBeHidden();
@@ -111,7 +123,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("textbox", {name:"의견 내용",exact:true})).toHaveValue("보행할 때 같은 불편을 겪었습니다.");
     await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
     await expect(page.getByLabel("제출 본문")).toHaveValue("공원 입구 청소 주기를 검토해 주세요.");
-    expect(assistantCalls).toBe(1);
+    expect(assistantCalls).toBe(3);
     await expect(page.getByRole("button", { name: "본문 복사" })).toHaveCount(0);
     await expect(page.getByRole("region", {name:"제출용 문안"}).getByRole("checkbox")).toHaveCount(0);
     await page.getByRole("button", {name:"확인하고 접수처 보기"}).click();
@@ -124,15 +136,17 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("button", {name:"접수를 마쳤다면 기록 남기기"}).click();
     await expect(page.getByText("아직 접수·답변 기록이 없습니다.", {exact:true})).toBeVisible();
     expect(submissions).toHaveLength(0);
+    const emptyBox = (await page.getByText("아직 접수·답변 기록이 없습니다.", {exact:true}).boundingBox())!;
+    const recordButton = (await page.getByRole("button", {name:"진행 기록 저장"}).boundingBox())!;
+    expect(emptyBox.y).toBeGreaterThan(recordButton.y + recordButton.height);
     await journey.getByRole("button", {name:"제출 준비",exact:true}).click();
-    await page.getByText("답변·다시 작성", {exact:true}).click();
     await page.getByRole("button", {name:"처음부터 다시 작성"}).click();
     await expect(page.getByRole("group", {name:"초안 다시 시작 확인"})).toBeFocused();
     await page.getByRole("button", {name:"다시 시작", exact:true}).click();
     await expect(page.getByRole("heading", {name:"내 의견을 용인시에 전달하기"})).toBeFocused();
     await expect(page.getByRole("button", {name:"제출 초안 만들기"})).toBeVisible();
     await expect(page.getByRole("article", {name:"초안 미리보기"})).toHaveCount(0);
-    expect(assistantCalls).toBe(1);
+    expect(assistantCalls).toBe(3);
     await page.getByText("접수 유형 변경", {exact:true}).click();
     await page.getByLabel("접수 유형", {exact:true}).selectOption("proposal");
     await page.getByRole("button", {name:"제출 초안 만들기"}).click();
@@ -140,7 +154,9 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("button", {name:"확인하고 접수처 보기"})).toBeEnabled();
     await expect(page.getByRole("region", {name:"제출용 문안"}).getByRole("checkbox")).toHaveCount(0);
     await page.getByRole("button", {name:"확인하고 접수처 보기"}).click();
+    const beforeWidth = (await page.locator(".submission-destination").boundingBox())!.width;
     await page.getByText("서식·파일·다른 접수 방법", {exact:true}).click();
+    expect(Math.abs((await page.locator(".submission-destination").boundingBox())!.width - beforeWidth)).toBeLessThanOrEqual(1);
     const downloadHeight = (await page.getByRole("link", {name:"용인시 제안서 원본 (.hwp)"}).boundingBox())!.height;
     expect(downloadHeight).toBeGreaterThanOrEqual(48);
     expect(downloadHeight).toBeLessThanOrEqual(80);
@@ -157,11 +173,17 @@ for (const width of [320, 390, 1280]) {
     await expect(journey.getByRole("button", {name:"변화 확인"})).toHaveAttribute("aria-current", "step");
     await page.getByRole("button", { name: "변화 기록하기" }).click();
     for (const [label, value] of [["수행한 조치", "공원 입구 정리"], ["조치 전 관찰", "통행로에 쓰레기"], ["조치 후 관찰", "통행 가능"], ["결과 확인일", "2026-01-02"]]) await page.getByLabel(label, { exact: true }).fill(value);
+    await page.getByLabel("다음 확인 예정일 (선택)").fill("2026-01-02");
     await page.getByRole("button", { name: "결과 기록 저장" }).click();
     await expect(page.getByText("통행 가능", { exact: true })).toBeVisible();
     await page.getByLabel("예정일에 재확인 알림 받기 (선택)").click();
     await expect(page.getByLabel("예정일에 재확인 알림 받기 (선택)")).toBeChecked();
     expect(reminder).toBe(true);
+    const checkbox = (await page.getByLabel("예정일에 재확인 알림 받기 (선택)").boundingBox())!;
+    const reminderNotice = (await page.getByRole("status").filter({hasText:"재확인 알림을 켰습니다"}).boundingBox())!;
+    expect(reminderNotice.y).toBeGreaterThan(checkbox.y + checkbox.height);
+    await expect(page.getByText("다음 확인 예정: 2026-01-02", {exact:true})).toBeVisible();
+    await expect(page.getByText(/재확인 기록.*건/)).toHaveCount(0);
     await journey.getByRole("button", {name:"접수·답변"}).click();
     await page.getByLabel("기관·부서", {exact:true}).fill("시연 기관");
     await page.getByLabel("확인 날짜", {exact:true}).fill("2026-01-02");
@@ -185,5 +207,19 @@ for (const width of [320, 390, 1280]) {
     expect(overflow).toEqual([]);
     await page.getByRole("region", {name:"제출 준비",exact:true}).scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath(`large-text-${width}.png`)});
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await journey.getByRole("button", {name:"의견 모으기"}).click();
+    await page.getByLabel("확인 날짜 (필수)").fill("2026-01-01");
+    await page.getByRole("button", {name:"내 의견 저장"}).click();
+    await expect(page.getByRole("button", {name:"의견 보태기"})).toBeVisible();
+    await page.getByRole("button", {name:"의견 보태기"}).click();
+    await expect(page.getByLabel("의견 내용", {exact:true})).toHaveValue("");
+    await expect(page.getByLabel("확인 날짜 (필수)")).toHaveValue("");
+    await page.getByRole("button", {name:"의견 수정",exact:true}).click();
+    await expect(page.getByLabel("의견 내용", {exact:true})).toHaveValue("보행할 때 같은 불편을 겪었습니다.");
+    await page.getByText("원문에 보탠 문제 정보", {exact:true}).click();
+    const briefSection = page.locator(".issue-brief-section");
+    expect(await briefSection.evaluate(node => parseFloat(getComputedStyle(node).paddingTop))).toBeGreaterThanOrEqual(24);
+    await briefSection.screenshot({path:info.outputPath(`brief-spacing-${width}.png`)});
   });
 }

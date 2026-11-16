@@ -27,11 +27,9 @@ it("선택 없이 자동 추천하고 필요한 경우에만 시민제안 서식
   expect(screen.getByRole("link", { name: "용인시 제안서 원본 (.hwp)" })).toHaveAttribute("href", "/forms/yongin-citizen-proposal-20230731.hwp");
   expect(screen.getByText(/2023.7.31. 개정/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "초안 다시 확인" }));
-  fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   fireEvent.click(screen.getByRole("button", { name: "계속 작성" }));
   expect(screen.getByLabelText("제출 본문")).toHaveValue(result.draft.body);
-  fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
   expect(screen.getByLabelText("접수 유형")).toHaveValue("auto");
@@ -70,14 +68,25 @@ it("부족한 질문에 답한 뒤 바로 초안을 받고 확인 후 내보낸�
   expect(screen.getByText("초안 검토")).toHaveAttribute("aria-current", "step");
 });
 
-it("답변 생략 버튼도 이미 입력한 답을 함께 전달한다", async () => {
-  request.mockResolvedValueOnce(question);
+it("현재 질문만 건너뛰고 다음 질문을 보여 주며 생략한 내용은 답으로 보내지 않는다", async () => {
+  request.mockResolvedValueOnce(question).mockResolvedValueOnce({ ...question, question: { field: "observed_on", text: "언제 확인했나요?" } });
   render(<IssueDraftAssistant postId={7} sourceVersion={0} available={false} />);
   fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
-  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "아직 모르겠습니다" } });
-  fireEvent.click(screen.getByRole("button", { name: "지금 내용으로 초안 만들기" }));
+  fireEvent.change(await screen.findByLabelText("어떤 조치를 원하나요?"), { target: { value: "확인하지 않은 내용" } });
+  fireEvent.click(screen.getByRole("button", { name: "이 질문 건너뛰기" }));
+  expect(await screen.findByLabelText("언제 확인했나요?")).toHaveValue("");
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ skipped_fields: ["request"], answers: [] });
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).not.toHaveProperty("draft_now");
+  fireEvent.change(screen.getByLabelText("언제 확인했나요?"), { target: { value: "오늘 오전" } });
+  fireEvent.click(screen.getByRole("button", { name: "계속" }));
   await screen.findByLabelText("제출 본문");
-  expect(JSON.parse(request.mock.calls[1][1]!.body as string)).toMatchObject({ draft_now: true, answers: [{ field: "request", answer: "아직 모르겠습니다" }] });
+  expect(JSON.parse(request.mock.calls[2][1]!.body as string)).toMatchObject({ skipped_fields: ["request"], answers: [{ field: "observed_on", answer: "오늘 오전" }] });
+  expect(screen.queryByText("답변·다시 작성")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
+  fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
+  fireEvent.click(screen.getByRole("button", { name: "제출 초안 만들기" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
+  expect(JSON.parse(request.mock.calls[3][1]!.body as string)).toMatchObject({ skipped_fields: [], answers: [] });
 });
 
 it("서버 오류가 나도 답변을 보존하고 원문이 바뀌면 재작성을 요구한다", async () => {
@@ -98,7 +107,6 @@ it("동일한 원문으로 다시 시작해도 이전 편집본이 남지 않는
   await screen.findByLabelText("제출 본문");
   fireEvent.click(screen.getByRole("button", { name: "내용 수정" }));
   fireEvent.change(screen.getByLabelText("제출 본문"), { target: { value: "수정한 내용" } });
-  fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   expect(screen.getByLabelText("제출 본문")).toHaveValue("수정한 내용");
   fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
@@ -119,7 +127,6 @@ it("접수처에서 재시작하면 이전 답변을 지우고 최신 원문으�
   fireEvent.click(screen.getByRole("button", { name: "확인하고 접수처 보기" }));
   await screen.findByRole("button", { name: "본문 복사" });
   view.rerender(<IssueDraftAssistant postId={7} sourceVersion={1} available />);
-  fireEvent.click(screen.getByText("답변·다시 작성"));
   fireEvent.click(screen.getByRole("button", { name: "처음부터 다시 작성" }));
   expect(screen.getByRole("group", { name: "초안 다시 시작 확인" })).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));

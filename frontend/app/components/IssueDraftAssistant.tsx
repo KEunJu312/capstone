@@ -17,6 +17,7 @@ const labels = { location: "장소", observed_on: "확인 시기", request: "요
 export default function IssueDraftAssistant({ postId, sourceVersion, available, onRecordSubmission }: { postId: number; sourceVersion: number; available: boolean; onRecordSubmission?: () => void }) {
   const [result, setResult] = useState<Result | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]), [answer, setAnswer] = useState("");
+  const [skipped, setSkipped] = useState<Answer["field"][]>([]);
   const [pending, setPending] = useState(false), [error, setError] = useState("");
   const [startedVersion, setStartedVersion] = useState(sourceVersion), [dirty, setDirty] = useState(false);
   const [restart, setRestart] = useState(false);
@@ -42,21 +43,22 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
 
   function startOver() {
     if (request.current) return;
-    setResult(null); setAnswers([]); setAnswer(""); setError(""); setDirty(false);
+    setResult(null); setAnswers([]); setSkipped([]); setAnswer(""); setError(""); setDirty(false);
     setPrepared(false); setRestart(false); setKind("auto"); setStartedVersion(sourceVersion);
   }
 
-  async function generate(draftNow = false) {
+  async function generate(skipCurrent = false) {
     if (request.current) return;
     const controller = new AbortController(); request.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 35000);
-    const next = result?.question && answer.trim() ? [...answers, { field: result.question.field, answer: answer.trim() }] : answers;
+    const next = !skipCurrent && result?.question && answer.trim() ? [...answers, { field: result.question.field, answer: answer.trim() }] : answers;
+    const nextSkipped = skipCurrent && result?.question ? [...skipped, result.question.field] : skipped;
     setPending(true); setError("");
     try {
       const data = await accountRequest<Result>(`/posts/${postId}/workspace/proposal/assistant`, { method: "POST", signal: controller.signal,
-        body: JSON.stringify({ fingerprint: result?.fingerprint ?? null, answers: next, draft_now: draftNow, use_ai: available, kind }) });
+        body: JSON.stringify({ fingerprint: result?.fingerprint ?? null, answers: next, skipped_fields: nextSkipped, use_ai: available, kind }) });
       if (controller.signal.aborted) return;
-      setResult(data); setPrepared(false); setGeneration(value => value + 1); setAnswers(next); setAnswer(""); setStartedVersion(sourceVersion); setDirty(true); setRestart(false);
+      setResult(data); setPrepared(false); setGeneration(value => value + 1); setAnswers(next); setSkipped(nextSkipped); setAnswer(""); setStartedVersion(sourceVersion); setDirty(true); setRestart(false);
     } catch (e) { if (!controller.signal.aborted) setError((e as Error).message); else setError("응답이 지연되고 있습니다. 입력은 유지되며 다시 시도할 수 있습니다."); }
     finally { window.clearTimeout(timeout); request.current = null; setPending(false); }
   }
@@ -75,21 +77,18 @@ export default function IssueDraftAssistant({ postId, sourceVersion, available, 
       </select>
       <p className="ui-description">보수·확인은 일반 민원, 정책·제도 개선은 시민제안입니다.</p>
     </details>}
-    {stale && <p role="status">원문이 바뀌었습니다. 아래 입력을 보관한 뒤 ‘답변·다시 작성’에서 다시 시작하세요.</p>}
+    {stale && <p role="status">원문이 바뀌었습니다. 필요한 내용을 보관한 뒤 ‘처음부터 다시 작성’을 눌러 주세요.</p>}
     {result?.question && <form className="proposal-question" onSubmit={event => { event.preventDefault(); if (answer.trim()) void generate(); }}>
       <p className="question-caption">{labels[result.question.field]}만 더 확인할게요</p>
       <TextArea label={result.question.text} description="원문에서 확인하지 못한 정보입니다. 모르면 건너뛸 수 있습니다." ref={answerInput} rows={3} maxLength={2000} value={answer} isDisabled={pending || stale} onChange={value => setAnswer(value)} />
       <div className="issue-actions"><ActionButton className="ui-button ui-button-primary" isDisabled={pending || stale || !answer.trim()} type="submit" variant="primary" label="계속" />
-        <button type="button" className="account-text-link" disabled={pending || stale} onClick={() => void generate(true)}>지금 내용으로 초안 만들기</button></div>
+        <button type="button" className="account-text-link" disabled={pending || stale} onClick={() => void generate(true)}>이 질문 건너뛰기</button></div>
     </form>}
     {pending && result && <p role="status">내용을 정리하고 있습니다…</p>}
     {error && <Callout tone="error">{error}</Callout>}
     {result?.mode === "basic" && <Callout tone="info">{result.notice}</Callout>}
     {result?.draft && <IssueSubmissionDraft key={generation} postId={postId} fingerprint={result.fingerprint} initial={result.draft} stale={stale} onEdit={() => setDirty(true)} sourceMode="assistant" destination={result.destination} onRecordSubmission={onRecordSubmission} onPrepared={setPrepared} />}
-    {result && !restart && <details><summary>답변·다시 작성</summary>
-      {answers.length > 0 && <dl className="issue-brief">{answers.map(item => <div key={item.field}><dt>{labels[item.field]}</dt><dd>{item.answer}</dd></div>)}</dl>}
-      <button className="account-text-link" disabled={pending} onClick={() => setRestart(true)}>처음부터 다시 작성</button>
-    </details>}
+    {result && !restart && <button type="button" className="account-text-link" disabled={pending} onClick={() => setRestart(true)}>처음부터 다시 작성</button>}
     {restart && <div className="issue-callout" ref={restartPrompt} tabIndex={-1} role="group" aria-label="초안 다시 시작 확인"><p>현재 답변과 편집한 초안을 비우고 다시 시작합니다.</p><div className="issue-actions"><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => setRestart(false)} type="button" variant="secondary" label="계속 작성" /><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={startOver} type="button" variant="secondary" label="다시 시작" /></div></div>}
   </div>;
 }

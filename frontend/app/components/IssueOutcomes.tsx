@@ -46,12 +46,12 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
       {data?.can_edit && <ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={() => setEditing(!editing)} type="submit" variant="secondary" label={editing ? "결과 작성 닫기" : "변화 기록하기"} />}</div>
     <p>전후 관찰과 다른 참여자의 재확인 후 관리자가 해결 상태를 변경합니다. 기록은 참여자의 관찰이며 기관의 공식 검증이 아닙니다.</p>
     {error && <div role="alert"><p>{error}</p><ActionButton className="ui-button ui-button-secondary" isDisabled={pending} onClick={load} type="submit" variant="secondary" label="결과 다시 불러오기" /></div>}
-    {notice && <p role="status">{notice}</p>}
     {data && <label className="account-checkbox"><input type="checkbox" disabled={pending} checked={Boolean(data.reminder_opt_in)} onChange={async e => {
       const enabled = e.target.checked; setPending(true); setError("");
-      try { await accountRequest(`/posts/${postId}/workspace/reminder`, { method: "PUT", body: JSON.stringify({enabled}) }); setNotice(enabled ? "스크랩하고 재확인 알림을 켰어요. 예정일에 사이트 알림으로 안내해요." : "재확인 알림을 껐어요."); await load(); }
+      try { await accountRequest(`/posts/${postId}/workspace/reminder`, { method: "PUT", body: JSON.stringify({enabled}) }); setNotice(enabled ? "재확인 알림을 켰습니다. 예정일에 사이트 알림으로 안내합니다." : "재확인 알림을 껐습니다."); await load(); }
       catch (e) { setError((e as Error).message); } finally { setPending(false); }
-    }} /> 예정일에 재확인 알림 받기 (선택)</label>}
+    }} /><span>예정일에 재확인 알림 받기 (선택)</span></label>}
+    {notice && <p role="status">{notice}</p>}
     {editing && <form className="issue-result-form" onSubmit={e => { e.preventDefault(); void submit(false); }}>
       <fieldset disabled={pending}><legend>변화 기록</legend>
         <label>수행한 조치<textarea required maxLength={2000} rows={2} value={form.action} onChange={e => setForm({ ...form, action: e.target.value })} placeholder="예: 공원 입구를 정리하고 수거 주기를 확인했어요." /></label>
@@ -67,10 +67,9 @@ export default function IssueOutcomes({ postId, onChange }: { postId: number; on
     <div className="issue-contributions">{data?.items?.length ? data.items.map(row => <article key={row.id} className="ui-product-card">
       <div className="issue-counts"><strong>{results[row.result]}</strong><span>확인일 {row.observed_on}</span></div>
       <p className="issue-content">{row.action}</p><dl className="issue-brief"><div><dt>조치 전</dt><dd>{row.before}</dd></div><div><dt>조치 후</dt><dd>{row.after}</dd></div></dl>
-      {row.next_check_on && <p>다음 확인 예정: {row.next_check_on} · 알림을 켠 참여자에게 사이트 알림으로 안내해요.</p>}
+      {row.next_check_on && <p>다음 확인 예정: {row.next_check_on}</p>}
       {row.volunteer_id && <p>연결 활동 #{row.volunteer_id} · {data.activities?.find(v => v.id === row.volunteer_id)?.title || "활동 기록"}</p>}
       {row.evidence_url && externalLink(row.evidence_url) && <a className="account-text-link" href={externalLink(row.evidence_url)!} target="_blank" rel="noopener noreferrer">등록된 공개 증빙 보기 (외부 사이트)</a>}
-      <p>재확인 기록 {row.check_count ?? row.checks.length}건 · 주민 전체의 의견을 대표하지 않습니다.</p>
       {row.check_count !== undefined && row.check_count > row.checks.length && <p>최근 재확인과 내 기록을 표시합니다. 해결 판단에는 표시되지 않은 재확인도 포함됩니다.</p>}
       {row.checks.map((item, index) => <div className="issue-check" key={index}><strong>{item.mine ? "내 재확인" : "참여자 재확인"} · {results[item.result]}</strong><p className="issue-content">{item.content}</p><p>{item.observed_on}</p>{item.review_status && <p>운영 검토: {item.review_status === "DISMISSED" ? "해결 판단에서 제외" : "현장 재확인 필요"} · {item.review_note}</p>}
         {data.can_review && item.id && !item.mine && item.result !== "IMPROVED" && <form onSubmit={async e => {

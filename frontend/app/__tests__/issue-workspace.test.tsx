@@ -52,6 +52,27 @@ it("불러오기 실패 후 다시 시도할 수 있다", async () => {
   expect(await screen.findByRole("heading", { name: "함께 만드는 지역 제안" })).toBeInTheDocument();
 });
 
+it("저장 후 입력을 비우고 닫으며 저장한 의견은 수정 버튼으로 다시 연다", async () => {
+  const own = { id: 3, kind: "EXPERIENCE", content: "공원 입구 통행 불편", observed_on: "2026-01-01", mine: true, can_delete: true };
+  request.mockImplementation(async path => String(path).includes("/outcomes") || String(path).includes("/submissions") ? { can_edit: false, total: 0, items: [] } : { ...base, can_contribute: true, mine: [own], items: [own] });
+  renderWithToast(<IssueWorkspace postId={1} />);
+  fireEvent.click(await screen.findByRole("button", { name: "의견 수정" }));
+  expect(screen.getByLabelText("의견 내용")).toHaveValue(own.content);
+  fireEvent.click(screen.getByRole("button", { name: "내 의견 저장" }));
+  await waitFor(() => expect(screen.getByLabelText("의견 내용")).not.toBeVisible());
+  fireEvent.click(screen.getByRole("button", { name: "의견 보태기" }));
+  expect(screen.getByLabelText("의견 내용")).toHaveValue("");
+  expect(screen.getByLabelText("확인 날짜 (필수)")).toHaveValue("");
+  expect(screen.getByLabelText("의견 종류")).toHaveValue("EXPERIENCE");
+  fireEvent.change(screen.getByLabelText("의견 내용"), { target: { value: "실패해도 남길 내용" } });
+  fireEvent.change(screen.getByLabelText("확인 날짜 (필수)"), { target: { value: "2026-01-01" } });
+  request.mockRejectedValueOnce(new Error("저장 실패"));
+  fireEvent.click(screen.getByRole("button", { name: "내 의견 저장" }));
+  await screen.findByText("저장 실패");
+  expect(screen.getByLabelText("의견 내용")).toHaveValue("실패해도 남길 내용");
+  expect(screen.getByLabelText("의견 내용")).toBeVisible();
+});
+
 it("단계를 옮겨도 작성 중 의견을 유지하고 현재 영역으로 초점을 옮긴다", async () => {
   request.mockResolvedValue({ ...base, can_contribute: true });
   renderWithToast(<IssueWorkspace postId={1} />);

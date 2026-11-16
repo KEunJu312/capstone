@@ -74,6 +74,24 @@ def test_answers_require_fingerprint(client, case):
     assert client.post(path + "/assistant", headers=auth(owner), json={"answers": [{"field": "location", "answer": "공원"}]}).status_code == 422
 
 
+def test_skip_only_current_question_then_answer_remaining_field(client, case):
+    owner, _, _, path, auth = case
+    first = client.post(path + '/assistant', headers=auth(owner), json={}).json()
+    body = {'fingerprint': first['fingerprint'], 'skipped_fields': ['location']}
+    second = client.post(path + '/assistant', headers=auth(owner), json=body).json()
+    assert second['question']['field'] == 'observed_on' and second['draft'] is None
+    third = client.post(path + '/assistant', headers=auth(owner), json={**body, 'answers': [{'field':'observed_on','answer':'11월 초'}]}).json()
+    assert third['question'] is None and '발생 장소: 확인 필요' in third['draft']['body']
+    assert '11월 초' in third['draft']['body']
+
+
+@pytest.mark.parametrize('fields,answers', [(['location','location'], []), (['email'], []), (['location'], [{'field':'location','answer':'공원'}])])
+def test_skip_boundaries(client, case, fields, answers):
+    owner, _, _, path, auth = case
+    assert client.post(path + '/assistant', headers=auth(owner), json={'fingerprint':'a'*64,'skipped_fields':fields,'answers':answers}).status_code == 422
+    assert client.post(path + '/assistant', headers=auth(owner), json={'skipped_fields':['location']}).status_code == 422
+
+
 def test_ai_requires_opt_in_and_respects_budget(client, case, monkeypatch):
     owner, _, _, path, auth = case
     monkeypatch.setenv("GEMINI_API_KEY", "synthetic-key")

@@ -29,6 +29,14 @@ def outcome():
         "after": "같은 장소에서 통행이 가능함", "observed_on": "2026-01-02", "next_check_on": "2026-01-09"}
 
 
+def test_same_day_followup_is_allowed_without_accepting_earlier_day(client, case):
+    owner, _, _, _, path, _ = case
+    result = client.post(path + '/outcomes', headers=headers(owner), json=outcome() | {'next_check_on':'2026-01-02'})
+    assert result.status_code == 200, result.text
+    assert client.get(path + '/outcomes', headers=headers(owner)).json()['items'][0]['next_check_on'] == '2026-01-02'
+    assert client.post(path + '/outcomes', headers=headers(owner), json=outcome() | {'next_check_on':'2026-01-01'}).status_code == 422
+
+
 def observation(result="IMPROVED"):
     return {"result": result, "content": "같은 장소를 직접 확인함", "observed_on": "2026-01-09"}
 

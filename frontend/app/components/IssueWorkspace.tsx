@@ -57,17 +57,16 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
     .then(result => { setData(result); setError(""); })
     .catch((e: Error) => setError(e.message)), [path, page]);
   useEffect(() => { void load(); }, [load]);
-  const [previousInput, setPreviousInput] = useState({ kind, data });
-  if (previousInput.kind !== kind || previousInput.data !== data) {
-    setPreviousInput({ kind, data });
-    const own = data?.mine.find(item => item.kind === kind);
+  function selectKind(next: Kind) {
+    setKind(next);
+    const own = data?.mine.find(item => item.kind === next);
     setContent(own?.content || ""); setObservedOn(own?.observed_on || "");
   }
 
-  async function mutate(action: () => Promise<unknown>, message: string) {
+  async function mutate(action: () => Promise<unknown>, message: string, saved?: () => void) {
     setPending(true);
     try {
-      await action(); setProposalVersion(value => value + 1); setEditing(false);
+      await action(); saved?.(); setProposalVersion(value => value + 1); setEditing(false);
       showToast(message, "success"); await load();
     } catch (e) { showToast((e as Error).message, "error"); }
     finally { setPending(false); }
@@ -90,20 +89,21 @@ export default function IssueWorkspace({ postId, onProgressChange }: { postId: n
       <div className="issue-panel-heading"><div><h3>이 문제에 대해 함께 이야기해요</h3><p>의견 {data.total}건 · 참여 계정 {data.participant_count}개</p></div>
       {data.can_contribute && <ActionButton type="button" className="ui-button ui-button-secondary" aria-expanded={writingOpinion} aria-controls={`issue-opinion-form-${postId}`} onClick={() => setWritingOpinion(value => !value)} variant="secondary" label={writingOpinion ? "의견 작성 닫기" : "의견 보태기"} />}</div>
       {data.total > 0 && <div className="issue-counts">{(Object.keys(labels) as Kind[]).filter(key => data.counts[key] > 0).map(key => <span className="ui-chip" key={key}>{labels[key]} {data.counts[key]}</span>)}</div>}
-      {data.can_contribute ? <form id={`issue-opinion-form-${postId}`} hidden={!writingOpinion} className="issue-opinion-form" onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/contributions/${kind}`, { method: "PUT", body: JSON.stringify({ content, observed_on: observedOn || null }) }), "의견을 저장했습니다."); }}>
-        <label>의견 종류<select value={kind} onChange={e => setKind(e.target.value as Kind)}>{(Object.keys(labels) as Kind[]).map(key => <option value={key} key={key}>{labels[key]}</option>)}</select></label>
-        <label>의견 내용<textarea rows={4} required maxLength={2000} value={content} onChange={e => setContent(e.target.value)} placeholder={kind === "EVIDENCE" ? "출처·자료명·관찰 내용을 적어 주세요. 사실 확인에 필요한 단서를 남겨 주세요." : "구체적인 상황과 생각을 적어 주세요. 개인정보는 적지 말아 주세요."} /></label>
-        <label>확인 날짜{["EXPERIENCE", "EVIDENCE"].includes(kind) ? " (필수)" : " (선택)"}<input type="date" max={todayInKorea()} required={["EXPERIENCE", "EVIDENCE"].includes(kind)} value={observedOn} onChange={e => setObservedOn(e.target.value)} /></label>
+      {data.can_contribute ? <form id={`issue-opinion-form-${postId}`} hidden={!writingOpinion} className="issue-opinion-form" onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/contributions/${kind}`, { method: "PUT", body: JSON.stringify({ content, observed_on: observedOn || null }) }), "의견을 저장했습니다.", () => { setContent(""); setObservedOn(""); setKind("EXPERIENCE"); setWritingOpinion(false); }); }}>
+        <label>의견 종류<select disabled={pending} value={kind} onChange={e => selectKind(e.target.value as Kind)}>{(Object.keys(labels) as Kind[]).map(key => <option value={key} key={key}>{labels[key]}</option>)}</select></label>
+        <label>의견 내용<textarea disabled={pending} rows={4} required maxLength={2000} value={content} onChange={e => setContent(e.target.value)} placeholder={kind === "EVIDENCE" ? "출처·자료명·관찰 내용을 적어 주세요. 사실 확인에 필요한 단서를 남겨 주세요." : "구체적인 상황과 생각을 적어 주세요. 개인정보는 적지 말아 주세요."} /></label>
+        <label>확인 날짜{["EXPERIENCE", "EVIDENCE"].includes(kind) ? " (필수)" : " (선택)"}<input disabled={pending} type="date" max={todayInKorea()} required={["EXPERIENCE", "EVIDENCE"].includes(kind)} value={observedOn} onChange={e => setObservedOn(e.target.value)} /></label>
         <p className="ui-description">개인정보는 제외해 주세요. 같은 종류로 다시 저장하면 내 의견이 수정됩니다.</p>
         <ActionButton className="ui-button ui-button-primary" isDisabled={pending} type="submit" variant="primary" label="내 의견 저장" />
       </form> : <p>이 지역으로 인증하면 해결에 필요한 경험과 근거를 보탤 수 있습니다.</p>}
       <div className="issue-contributions">{data.items.length ? data.items.map(item => <article className="ui-product-card" key={item.id}>
         <div className="issue-counts"><strong>{labels[item.kind]}</strong><span>의견 #{item.id}{item.mine ? " · 내 의견" : ""}{item.observed_on ? ` · 확인일 ${item.observed_on}` : ""}</span></div>
         <p className="issue-content">{item.content}</p>
-        {item.can_delete && <button className="account-text-link" disabled={pending} onClick={async () => { if (await confirmAction("이 의견을 삭제하시겠습니까? 이미 내려받은 초안에서는 삭제되지 않습니다.", { danger: true })) void mutate(() => accountRequest(`${path}/contributions/${item.id}`, { method: "DELETE" }), "의견을 삭제했습니다."); }}>의견 삭제</button>}
+        <div className="issue-actions">{item.mine && <button type="button" className="account-text-link" disabled={pending} onClick={() => { setKind(item.kind); setContent(item.content); setObservedOn(item.observed_on || ""); setWritingOpinion(true); }}>의견 수정</button>}
+        {item.can_delete && <button className="account-text-link" disabled={pending} onClick={async () => { if (await confirmAction("이 의견을 삭제하시겠습니까? 이미 내려받은 초안에서는 삭제되지 않습니다.", { danger: true })) void mutate(() => accountRequest(`${path}/contributions/${item.id}`, { method: "DELETE" }), "의견을 삭제했습니다."); }}>의견 삭제</button>}</div>
       </article>) : <p className="issue-empty">아직 모인 의견이 없습니다. 같은 문제를 겪었거나 해결 방법을 알고 있다면 보태 주세요.</p>}</div>
       {data.total > 20 && <nav aria-label="의견 페이지" className="issue-counts"><ActionButton className="ui-button ui-button-secondary" isDisabled={page === 1 || pending} onClick={() => setPage(page - 1)} type="submit" variant="secondary" label="이전" /><span>{page}페이지</span><ActionButton className="ui-button ui-button-secondary" isDisabled={page * 20 >= data.total || pending} onClick={() => setPage(page + 1)} type="submit" variant="secondary" label="다음" /></nav>}
-    <BriefContainer className="account-separator">
+    <BriefContainer className="account-separator issue-brief-section">
       {data.can_edit && <summary>원문에 보탠 문제 정보</summary>}
       <div className="ui-section-heading"><h3>문제 정보</h3>{data.can_edit && <button className="ui-button ui-button-secondary" disabled={pending} onClick={() => { setBrief(data.brief || emptyBrief); setEditing(!editing); }}>{editing ? "취소" : data.brief ? "문제 정보 수정" : "문제 정보 보완"}</button>}</div>
       {editing ? <form onSubmit={event => { event.preventDefault(); void mutate(() => accountRequest(`${path}/brief`, { method: "PUT", body: JSON.stringify(brief) }), "문제 정리를 저장했습니다."); }}>

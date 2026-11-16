@@ -94,7 +94,7 @@ def proposal_body(title, facts, request_in_source=False):
     return "\n\n".join(f"{label}\n{value}" for label, value in fields)
 
 
-def generate(document, answers, draft_now, config=None, kind: DraftKind = "auto"):
+def generate(document, answers, draft_now, config=None, kind: DraftKind = "auto", skipped_fields=()):
     facts = {key: redact(str(value or "")) for key, value in document.items()}
     # Only the author's explicit fields/labels become facts; model quotes never replace their context.
     for field, labels in (("location", "발생 장소|장소|위치"), ("observed_on", "확인 날짜|확인 시기|발생일"), ("request", "요청 사항|개선방안|원하는 조치")):
@@ -129,7 +129,7 @@ def generate(document, answers, draft_now, config=None, kind: DraftKind = "auto"
             logging.getLogger(__name__).warning("proposal_ai_fallback error_type=%s reason=%s", type(error).__name__, reason)
             notice = "AI 응답을 받지 못해 기본 문안으로 정리했습니다. 입력한 내용은 유지됩니다."
     required = ("request",) if destination == "proposal" else ("location", "observed_on")
-    asked = {answer.field for answer in answers}
+    asked = {answer.field for answer in answers} | set(skipped_fields)
     field = next((field for field in required if not known[field] and field not in asked), None)
     question = None if draft_now or field is None else {"field": field, "text": QUESTIONS[field]}
     request_default = not known["request"] and destination == "complaint"

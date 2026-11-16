@@ -208,6 +208,7 @@ def export_proposal(post_id: int, data: ProposalExport, db: Session = Depends(ge
 class AssistantInput(BaseModel):
     fingerprint: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     answers: list[proposal_assistant.Answer] = Field(default_factory=list, max_length=3)
+    skipped_fields: list[proposal_assistant.FieldName] = Field(default_factory=list, max_length=3)
     draft_now: bool = False
     use_ai: bool = False
     kind: proposal_assistant.DraftKind = "auto"
@@ -216,7 +217,9 @@ class AssistantInput(BaseModel):
     def unique_answers(self):
         if len({answer.field for answer in self.answers}) != len(self.answers):
             raise ValueError("같은 항목에 대한 답변이 중복되었습니다.")
-        if self.answers and not self.fingerprint:
+        if len(set(self.skipped_fields)) != len(self.skipped_fields) or set(self.skipped_fields).intersection(answer.field for answer in self.answers):
+            raise ValueError("답변과 건너뛴 항목을 확인해 주세요.")
+        if (self.answers or self.skipped_fields) and not self.fingerprint:
             raise ValueError("초안을 다시 시작해 주세요.")
         return self
 
@@ -242,7 +245,7 @@ def assist_proposal(post_id: int, data: AssistantInput, db: Session = Depends(ge
         consume_budget(db, "proposal-ai-global", "generation", 100, 86400)
     # Never keep a DB connection or row lock while waiting for an external model.
     db.commit()
-    result = proposal_assistant.generate(document, data.answers, data.draft_now, config, data.kind)
+    result = proposal_assistant.generate(document, data.answers, data.draft_now, config, data.kind, data.skipped_fields)
     db.expire_all()
     current_user = db.query(User).filter(User.id == user_id).first()
     if current_user is None or current_user.session_version != session_version:
@@ -352,8 +355,8 @@ class OutcomeInput(PlainTextInput):
 
     @model_validator(mode="after")
     def ordered_dates(self):
-        if self.next_check_on and self.next_check_on <= self.observed_on:
-            raise ValueError("다음 확인일은 관찰일 이후여야 합니다.")
+        if self.next_check_on and self.next_check_on < self.observed_on:
+            raise ValueError("다음 확인일은 관찰일과 같거나 이후여야 합니다.")
         return self
 
 
