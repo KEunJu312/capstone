@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Modal from "./Modal";
@@ -18,6 +18,21 @@ export default function ServiceHelp() {
   const [pending, setPending] = useState(false);
   const request = useRef<AbortController | null>(null), sequence = useRef(0);
   const conversation = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    if (!open || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const dialog = composer.current?.closest("dialog");
+    // Mobile keyboards resize the visual viewport without changing 100dvh.
+    const fit = () => {
+      dialog?.style.setProperty("--help-viewport-height", `${viewport.height}px`);
+      dialog?.style.setProperty("--help-viewport-top", `${viewport.offsetTop}px`);
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => { viewport.removeEventListener("resize", fit); viewport.removeEventListener("scroll", fit); };
+  }, [open]);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight;
@@ -59,9 +74,9 @@ export default function ServiceHelp() {
       if (request.current === controller) { request.current = null; setPending(false); }
     }
   }
-  const form = <form className="service-help-form" onSubmit={event => { event.preventDefault(); void send(question); }}>
+  const form = <form ref={composer} className="service-help-form" onSubmit={event => { event.preventDefault(); void send(question); }}>
     <label className="sr-only" htmlFor="service-help-question">이용 방법 물어보기</label>
-    <div className="service-help-compose"><textarea id="service-help-question" data-dialog-focus rows={2} value={question} maxLength={500} disabled={pending}
+    <div className="service-help-compose"><textarea id="service-help-question" rows={2} value={question} maxLength={500} disabled={pending}
       onChange={event => setQuestion(event.target.value)} placeholder="모여용 이용에 관해 물어보세요"
       onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(question); } }} />
       <ActionButton type="submit" label={pending ? "확인 중" : "보내기"} isDisabled={pending || !question.trim()} /></div>

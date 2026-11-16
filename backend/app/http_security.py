@@ -3,12 +3,46 @@ import asyncio
 import os
 import uuid
 import re
+from fastapi import HTTPException, Request
+from starlette.datastructures import UploadFile
 from starlette.responses import JSONResponse
 from app.docs_execution import docs_execution_enabled, TEST_API_ORIGIN
 
 JSON_LIMIT = 1024 * 1024
 UPLOAD_LIMIT = 6 * 1024 * 1024
 BODY_TIMEOUT = 30
+
+
+async def validate_request_text(request: Request):
+    """Reject unrepresentable text before DB/provider calls; never inspect file bytes."""
+    form = None
+    try:
+        values = [request.path_params, list(request.query_params.multi_items())]
+        content_type = request.headers.get('content-type', '').split(';', 1)[0].strip().lower()
+        if content_type in ('multipart/form-data', 'application/x-www-form-urlencoded'):
+            form = await request.form()
+            values.append(list(form.multi_items()))
+        elif content_type == 'application/json' or content_type.endswith('+json') or not content_type:
+            if await request.body():
+                try:
+                    values.append(await request.json())
+                except (ValueError, UnicodeError, RecursionError):
+                    raise HTTPException(422, '입력 형식을 확인해 주세요.') from None
+        while values:
+            value = values.pop()
+            if isinstance(value, UploadFile):
+                values.append(value.filename)
+            elif isinstance(value, str):
+                if any((ord(c) < 32 and c not in '\n\r\t') or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in value):
+                    raise HTTPException(422, '입력에 지원하지 않는 문자가 있습니다.')
+            elif isinstance(value, dict):
+                values.extend(value.items())
+            elif isinstance(value, (list, tuple)):
+                values.extend(value)
+        yield
+    finally:
+        if form is not None:
+            await form.close()
 
 
 class SecurityBoundary:

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-for (const width of [320, 390, 1280]) {
+for (const width of [320, 390, 768, 1440]) {
   test(`service help and notice navigation ${width}px (public UI, synthetic API)`, async ({page, baseURL}, info) => {
     if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local preview only");
     await page.setViewportSize({width, height:900});
@@ -65,23 +65,35 @@ for (const width of [320, 390, 1280]) {
     await page.goto("/volunteers");
     const guide = page.locator(".board-guide");
     await expect(guide.getByRole("link", {name:"[필독] 지역 참여 안내 →"})).toBeVisible();
-    expect((await guide.boundingBox())!.width).toBeLessThan(210);
-    expect((await guide.boundingBox())!.height).toBeLessThan(40);
-    const activityHeading = page.locator(".board-heading");
-    const activityTitle = (await activityHeading.getByRole("heading").boundingBox())!;
-    const register = (await activityHeading.getByRole("button", {name:"활동 등록"}).boundingBox())!;
-    expect(Math.abs(activityTitle.y + activityTitle.height/2 - register.y - register.height/2)).toBeLessThan(15);
+    await expect(guide).toContainText("참여부터 인증·포인트까지 확인하세요.");
+    expect((await guide.boundingBox())!.height).toBeLessThan(42);
+    const search = (await page.locator('.board-search').boundingBox())!;
+    const register = (await page.getByRole("button", {name:"활동 등록", exact:true}).boundingBox())!;
+    expect(register.y).toBeGreaterThanOrEqual(search.y + search.height);
+    expect(Math.abs(register.x + register.width - search.x - search.width)).toBeLessThan(2);
+    expect(await guide.evaluate(el => getComputedStyle(el).marginTop)).toBe('0px');
+    expect(search.y - (await guide.boundingBox())!.y - (await guide.boundingBox())!.height).toBeLessThanOrEqual(9);
     await page.screenshot({path:info.outputPath(`activity-${width}.png`)});
     await guide.screenshot({path:info.outputPath(`activity-guide-${width}.png`)});
     await page.evaluate(() => localStorage.removeItem("token"));
     await page.goto("/posts?tab=ISSUE");
     await expect(page.getByRole("link", {name:"[필독] 동네 소식 안내 →"})).toHaveAttribute("href", "/support/notices/community-guide#issue");
-    const heading = page.locator(".board-heading");
-    const title = (await heading.getByRole("heading").boundingBox())!;
-    const write = (await heading.getByRole("link", {name:"글쓰기"}).boundingBox())!;
-    expect(Math.abs(title.y + title.height/2 - write.y - write.height/2)).toBeLessThan(15);
-    expect((await page.locator(".board-guide").boundingBox())!.width).toBeLessThan(210);
+    const postSearch = (await page.locator('.board-search').boundingBox())!;
+    const write = (await page.getByRole("link", {name:"글쓰기", exact:true}).boundingBox())!;
+    expect(write.y).toBeGreaterThanOrEqual(postSearch.y + postSearch.height);
+    expect(Math.abs(write.x + write.width - postSearch.x - postSearch.width)).toBeLessThan(2);
+    await expect(page.locator('.board-guide')).toContainText('게시판별 이용 방법을 확인하세요.');
     await page.screenshot({path:info.outputPath(`board-${width}.png`)});
+    await page.getByRole('button', {name:'오늘의 뉴스', exact:true}).click();
+    await expect(page.locator('.board-write')).toHaveCount(0);
+    for (const route of ['/', '/posts', '/volunteers']) {
+      await page.goto(route);
+      const content = page.locator(route === '/' ? '.home-shell' : '.board-search');
+      const contentBox = (await content.boundingBox())!;
+      const footerName = (await page.locator('.site-footer-name').boundingBox())!;
+      expect(Math.abs(contentBox.x - footerName.x)).toBeLessThan(2);
+      expect(Math.abs(contentBox.width - footerName.width)).toBeLessThan(2);
+    }
     for (const [route, title] of [["daily-mission-guide", "데일리 미션"], ["point-shop-guide", "포인트 상점"]]) {
       await page.goto(`/support/notices/${route}`);
       await expect(page.getByRole("heading", {level:1})).toContainText(title);
@@ -92,5 +104,41 @@ for (const width of [320, 390, 1280]) {
     const shortInput = (await page.getByLabel("이용 방법 물어보기").boundingBox())!;
     expect(shortInput.y).toBeGreaterThanOrEqual(0);
     expect(shortInput.y + shortInput.height).toBeLessThan(480);
+  });
+}
+
+for (const width of [320, 390, 844]) {
+  test(`keyboard visual viewport ${width}px (simulated, not a physical keyboard)`, async ({page, baseURL}, info) => {
+    if (!baseURL || !['localhost','127.0.0.1'].includes(new URL(baseURL).hostname)) throw new Error('Local preview only');
+    await page.setViewportSize({width, height:844});
+    await page.addInitScript(() => {
+      const viewport = Object.assign(new EventTarget(), {height:844, offsetTop:0});
+      Object.defineProperty(window, 'visualViewport', {configurable:true, value:viewport});
+    });
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.fulfill({json:[]}));
+    await page.goto('/support/notices/community-guide');
+    await page.getByRole('button', {name:'이용 안내 열기'}).click();
+    const input = page.getByLabel('이용 방법 물어보기');
+    await expect(input).not.toBeFocused();
+    await input.fill('한글 입력 중인 질문');
+    for (const [height, top] of [[340,0], [300,72], [260,0], [844,0]]) {
+      await page.evaluate(([height,top]) => {
+        Object.assign(window.visualViewport!, {height, offsetTop:top});
+        window.visualViewport!.dispatchEvent(new Event('resize'));
+        window.visualViewport!.dispatchEvent(new Event('scroll'));
+      }, [height,top]);
+      for (const element of [input, page.getByRole('button', {name:'보내기'}), page.getByRole('button',{name:'닫기',exact:true})]) {
+        const box = (await element.boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(top);
+        expect(box.y + box.height).toBeLessThanOrEqual(top + height);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      await expect(input).toHaveValue('한글 입력 중인 질문');
+      await page.screenshot({path:info.outputPath(`keyboard-${width}-${height}.png`)});
+    }
+    await page.getByRole('button',{name:'닫기',exact:true}).click();
+    await page.getByRole('button', {name:'이용 안내 열기'}).click();
+    await expect(input).toHaveValue('한글 입력 중인 질문');
   });
 }

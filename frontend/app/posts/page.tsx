@@ -258,11 +258,9 @@ export default function PostsPage() {
           </button>
           <ServiceMascot className="board-region-art" icon="article" />
           </aside>
-          {activeTab === "NEWS" ? <span className="ui-button ui-button-primary board-write board-write-placeholder" aria-hidden="true">글쓰기</span>
-            : isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>}
         </header>
 
-        <p className="ui-description board-guide"><Link href={`/support/notices/community-guide${activeTab === "ISSUE" ? "#issue" : activeTab === "NEWS" ? "#news" : activeTab === "GENERAL" ? "#story" : ""}`}>[필독] 동네 소식 안내 →</Link></p>
+        <p className="ui-description board-guide"><span>게시판별 이용 방법을 확인하세요.</span><Link href={`/support/notices/community-guide${activeTab === "ISSUE" ? "#issue" : activeTab === "NEWS" ? "#news" : activeTab === "GENERAL" ? "#story" : ""}`}>[필독] 동네 소식 안내 →</Link></p>
 
         <form 
           onSubmit={(e) => {
@@ -287,6 +285,7 @@ export default function PostsPage() {
           <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />
         </form>
 
+        <div className="board-browse-actions">
         <div className="board-tabs" role="group" aria-label="게시판 선택">
           {[{ id: "ALL", label: "전체보기" }, { id: "GENERAL", label: " 동네 이야기" }, { id: "ISSUE", label: " 생활 의견" }, { id: "NEWS", label: "오늘의 뉴스" }].map(tab => (
             <button
@@ -297,6 +296,8 @@ export default function PostsPage() {
               {tab.label}
             </button>
           ))}
+        </div>
+        {activeTab !== "NEWS" && (isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>)}
         </div>
 
         {activeTab === "NEWS" ? <NewsBoard region={selectedRegion} search={newsSearch} /> : <>

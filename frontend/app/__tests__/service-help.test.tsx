@@ -1,10 +1,48 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ServiceHelp from "../components/ServiceHelp";
 import { serviceHelp } from "../lib/service-help";
 import { accountRequest } from "../lib/api";
 jest.mock("../lib/api", () => ({ accountRequest: jest.fn() }));
 const request = jest.mocked(accountRequest);
 beforeEach(() => request.mockReset());
+
+it.each([[844, 0], [330, 80], [240, 0], [390, 32]])("키보드/회전 시 보이는 영역 %s 높이와 %s 위치를 반영하고 해제한다", (height, offsetTop) => {
+  const previous = window.visualViewport;
+  const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
+  const remove = jest.spyOn(viewport, "removeEventListener");
+  Object.defineProperty(window, "visualViewport", { configurable: true, value: viewport });
+  try {
+    const { unmount } = render(<ServiceHelp />);
+    fireEvent.click(screen.getByRole("button", { name: "이용 안내 열기" }));
+    const dialog = screen.getByRole("dialog");
+    expect(screen.getByLabelText("이용 방법 물어보기")).not.toHaveFocus();
+    act(() => { viewport.height = height; viewport.offsetTop = offsetTop; viewport.dispatchEvent(new Event("resize")); viewport.dispatchEvent(new Event("scroll")); });
+    expect(dialog.style.getPropertyValue("--help-viewport-height")).toBe(`${height}px`);
+    expect(dialog.style.getPropertyValue("--help-viewport-top")).toBe(`${offsetTop}px`);
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(remove).toHaveBeenCalledWith("resize", expect.any(Function));
+    expect(remove).toHaveBeenCalledWith("scroll", expect.any(Function));
+    unmount();
+  } finally { Object.defineProperty(window, "visualViewport", { configurable: true, value: previous }); }
+});
+
+it.each(["", "   ", "가".repeat(501)])("빈 질문과 500자 초과는 요청하지 않는다 (%s)", question => {
+  render(<ServiceHelp />); fireEvent.click(screen.getByRole("button", {name:"이용 안내 열기"}));
+  fireEvent.change(screen.getByLabelText("이용 방법 물어보기"), {target:{value:question}});
+  fireEvent.submit(screen.getByLabelText("이용 방법 물어보기").closest("form")!);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("500자 질문과 HTML처럼 보이는 답변을 일반 텍스트로 표시한다", async () => {
+  const question = "가".repeat(500), answer = '<img src=x onerror="alert(1)">';
+  request.mockResolvedValueOnce({answer, links:[]});
+  render(<ServiceHelp />); fireEvent.click(screen.getByRole("button", {name:"이용 안내 열기"}));
+  fireEvent.change(screen.getByLabelText("이용 방법 물어보기"), {target:{value:question}});
+  fireEvent.click(screen.getByRole("button", {name:"보내기"}));
+  expect(await screen.findByText(answer)).toBeVisible();
+  expect(document.querySelector('[onerror]')).toBeNull();
+  expect(JSON.parse(request.mock.calls[0][1]!.body as string).question).toHaveLength(500);
+});
 
 it("질문에 답하고 후속 맥락을 보내며 실패하면 입력과 기존 안내를 유지한다", async () => {
   request.mockResolvedValueOnce({ answer: "반려 후 7일 안에 보완합니다.", links: [{title:"보고서 안내",href:"/support/notices/activity-certification"}] });

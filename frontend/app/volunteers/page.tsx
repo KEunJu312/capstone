@@ -244,18 +244,18 @@ export default function VolunteerPage() {
           </button>
           <ServiceMascot className="board-region-art" icon="user_group" />
           </aside>
-          {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </header>
 
-        <p className="ui-description board-guide"><Link href="/support/notices/activity-certification">[필독] 지역 참여 안내 →</Link></p>
+        <p className="ui-description board-guide"><span>참여부터 인증·포인트까지 확인하세요.</span><Link href="/support/notices/activity-certification">[필독] 지역 참여 안내 →</Link></p>
         <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 
-            <input type="text" aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input" />
+            <input type="text" maxLength={100} aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input" />
           </div>
           <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />
         </form>
 
+        <div className="board-browse-actions">
         <div className="board-tabs" role="group" aria-label="활동 종류">
           {[{ id: "ALL", label: "전체보기" }, { id: "COMMUNITY", label: " 주민 활동" }, { id: "OFFICIAL", label: " 공식 활동" }].map(tab => (
             <button key={tab.id} onClick={() => { setFilterType(tab.id as typeof filterType); setCurrentPage(1); fetchVolunteers(selectedRegion, tab.id, 1, searchQuery); }} 
@@ -263,6 +263,8 @@ export default function VolunteerPage() {
               {tab.label}
             </button>
           ))}
+        </div>
+        {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </div>
 
         {isLoggedIn && isFormOpen && (

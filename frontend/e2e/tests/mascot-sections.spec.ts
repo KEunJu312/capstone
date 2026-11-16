@@ -42,7 +42,7 @@ for (const width of [320, 390, 1366, 1920]) {
     await page.goto('/mypage');
     const heading = page.getByRole('heading', { level: 1, name: '마이페이지' }); await expect(heading).toBeVisible();
     await expect(heading.locator('svg.lucide-user-round')).toHaveCount(1); await expect(heading.locator('img')).toHaveCount(0);
-    const avatar = page.locator('.mypage-avatar img[src*="profile-rounded.png"]').first();
+    const avatar = page.locator('.mypage-avatar img[src*="profile-borderless.png"]').first();
     await expect(avatar).toBeVisible(); await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     const frame=avatar.locator('..'), outer=frame.locator('..');
     expect((await frame.boundingBox())!.width).toBe((await outer.boundingBox())!.width);

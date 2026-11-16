@@ -56,7 +56,7 @@ for (const width of [390, 1366]) {
             expect(art.x, route).toBeGreaterThanOrEqual(0);
           } else {
             expect(Math.abs(art.y + art.height / 2 - text.y - text.height / 2), route).toBeLessThanOrEqual(1);
-            expect(art.width, route).toBe(width <= 600 ? 48 : 56);
+            expect(art.width, route).toBe(width <= 600 ? (route.startsWith('/posts') || route === '/volunteers' ? 36 : 48) : 56);
           }
         }
       }

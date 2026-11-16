@@ -40,7 +40,9 @@ async def lifespan(app: FastAPI):
 
 
 production = os.getenv("APP_ENV") == "production"
+from app.http_security import validate_request_text
 app = FastAPI(title="모여용 API", lifespan=lifespan,
+              dependencies=[Depends(validate_request_text)],
               docs_url=None if production else "/docs",
               redoc_url=None if production else "/redoc",
               openapi_url=None if production else "/openapi.json")

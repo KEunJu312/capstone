@@ -10,7 +10,7 @@ const icons = {
 const brandIcons: Partial<Record<keyof typeof icons, string>> = {
   alert: "alert", mail: "mail", write: "write", chatting: "comment", article: "issue",
   heart: "like", user_group: "participation", list_check: "mission", market_check: "shop",
-  profile: "profile-rounded", star: "scrab",
+  profile: "profile-borderless", star: "scrab",
 };
 
 export default function ServiceIcon({ name, brand = true }: { name: keyof typeof icons; brand?: boolean }) {

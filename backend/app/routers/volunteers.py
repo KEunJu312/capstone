@@ -75,7 +75,7 @@ def delete_activity_comment(volunteer_id: int, comment_id: int, db: Session = De
 def get_volunteers(
     region_id: Optional[int] = None,
     activity_type: Optional[str] = None,
-    search: Optional[str] = None,
+    search: Optional[str] = Query(None, max_length=100),
     district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
     city: Optional[Literal["용인시"]] = None,
     page: int = Query(1, ge=1),

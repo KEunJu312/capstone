@@ -12,6 +12,7 @@ it("정리되지 않은 문제의 초안 생성을 막고 공식 민원 아님�
   renderWithToast(<IssueWorkspace postId={1} />);
   fireEvent.click(await screen.findByRole("button", { name: "제출 준비" }));
   expect(await screen.findByRole("button", { name: "제출 초안 만들기" })).toBeDisabled();
+  expect(screen.getByText("이웃의 의견을 모으고, 용인시에 전달할 내용을 준비합니다.")).toBeVisible();
   expect(screen.getByText(/접수는 공식 사이트에서 진행합니다/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "문제 정보 보완" })).not.toBeInTheDocument();
 });
