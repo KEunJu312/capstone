@@ -29,7 +29,7 @@ for (const width of [320, 390, 1366]) {
     await expect(page.getByText('파일을 새로 선택하지 않으면 기존 첨부를 유지합니다.')).toHaveCount(0);
     state='APPROVED';
     await page.getByRole('button',{name:'수정본 제출'}).click();
-    await expect(page.getByRole('alert')).toContainText('승인된 보고서');
+    await expect(page.locator('.report-form').getByRole('alert')).toContainText('승인된 보고서');
     await page.getByRole('button',{name:'최신 상태 확인'}).click();
     await expect(page.getByRole('button',{name:'보고서 수정'})).toHaveCount(0);
     state='REJECTED';await page.reload();
