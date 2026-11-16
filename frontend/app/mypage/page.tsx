@@ -491,7 +491,7 @@ export default function MyPage() {
                   <div className="grid gap-5">
                     {myApps.map(app => {
                       const canCancel = new Date() <= asDate(app.end_date);
-                      const canSubmit = app.cert_can_submit && app.cert_status !== "APPROVED" && app.cert_deadline && Date.now() < asDate(app.cert_deadline).getTime();
+                      const canSubmit = app.cert_can_submit && app.cert_status !== "APPROVED";
                       return (
                         <div key={app.application_id} className="bg-white p-6 rounded-2xl border border-green-100 shadow-sm hover:shadow-md transition-all">
                           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
@@ -544,7 +544,7 @@ export default function MyPage() {
                   <div className="grid gap-5">
                     {myHostedVols.map(vol => {
                       const isEnded = vol.status === 'COMPLETED' || new Date() > asDate(vol.end_date);
-                      const canSubmit = vol.cert_can_submit && vol.cert_status !== "APPROVED" && vol.cert_deadline && Date.now() < asDate(vol.cert_deadline).getTime();
+                      const canSubmit = vol.cert_can_submit && vol.cert_status !== "APPROVED";
                       return (
                         <div key={vol.id} className="bg-white p-6 rounded-2xl shadow-sm border border-blue-200 hover:shadow-md transition-all">
                           <div className="flex justify-between items-center mb-3">
