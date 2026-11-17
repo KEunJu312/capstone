@@ -1,0 +1,18 @@
+{
+  "commit": "457db391a6886bdf3256e28132052c4ac13cfeb6",
+  "run": 43990386251,
+  "artifacts": [
+    14286914003,
+    14287216698
+  ],
+  "cases": 1284,
+  "postgresql": 781,
+  "jest": 470,
+  "sqlite": 10,
+  "operations_testcases": 23,
+  "operations_subtests": 23,
+  "source_matches_origin_main": true,
+  "browser_tests": "Prior22 at cb7d24cf; not rerun for new filters",
+  "deployment": "pending",
+  "provenance": "Actual GitHub Actions XML/Jest reports from immutable checkout; no synthesized execution timestamps or pass records"
+}

@@ -147,6 +147,7 @@ def save_post(post, db, current_user, image=None):
 def get_posts(
     region_id: Optional[int] = None,
     post_type: Optional[str] = None,
+    issue_status: Optional[Literal["REVIEW", "PARTICIPATING", "RESOLVED"]] = None,
     search: Optional[str] = Query(None, max_length=100),
     district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
     city: Optional[Literal["용인시"]] = None,
@@ -168,6 +169,8 @@ def get_posts(
         query = query.filter(Post.region.has(Region.name.contains(district)))
     if post_type:
         query = query.filter(Post.post_type == post_type)
+    if issue_status:
+        query = query.filter(Post.post_type == "ISSUE", Post.issue_status == issue_status)
     if search:
         query = query.filter(Post.title.contains(search) | Post.content.contains(search))
         
