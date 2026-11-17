@@ -1,0 +1,72 @@
+{
+  "implementation_commit": "7616056df40d472a050dc9a0f6da07631224fd9a",
+  "test_base_commit": "e26aa2d661662f30a215ceada0533014556a0171",
+  "application_fingerprint": "aba24f518347e343a908b053d1706ec376b9fb1ba4e051b0a0f2df544262f257",
+  "checked_at": "2026-11-17",
+  "deployment": "pending",
+  "counts": {
+    "postgresql": 801,
+    "jest": 481,
+    "chromium": 17,
+    "sqlite": 10,
+    "total": 1309
+  },
+  "checks": [
+    "ESLint0 warnings",
+    "TypeScript app/tests passed",
+    "Next16.4.6 production webpack build passed",
+    "Migration baseline upgrade/repeat/model diff0; prior balance/report/attachment preserved; existing appearance NULL"
+  ],
+  "behavior": [
+    "GET/PUT /account/pet authenticated owner only; nullable users.pet_appearance constrained0..3; server checks shared energy unlocks",
+    "No transfer of old browser appearance into an unidentified account; account selection reload/focus/login sync; logout/account change ignores stale replies; failed save retains last appearance",
+    "Growth energy and reward policy unchanged; visibility/pause/position stay browser preferences",
+    "All walking frames face right; young/adult 4 tail-corrected frames; left travel reverses normal walking frame; hatch direction matches movement",
+    "Floating scale egg0.8/hatch0.82/young0.9/adult1.0; fixed hit area, motion frames240x240 and transparent margins"
+  ],
+  "review": {
+    "guideline": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "7616056d",
+    "method": "Manual diff/callers/tests/migration/identity validation/concurrency/visual review. Not an external analyzer.",
+    "resolved": [
+      "Prior wrong right mirror replaced with tail-corrected artwork + left mirror",
+      "Stale mobile title-art test48px updated to existing posts/activities36px; other pages48px unchanged",
+      "All context fixtures and account error/stale response tests synchronized"
+    ],
+    "remaining_required": []
+  },
+  "early_failures": [
+    "New test fixture used reason instead of PointLog.description, corrected then20passed",
+    "Jest mock call history needed clearAllMocks, corrected then37passed",
+    "Existing mobile title test expected48 instead of existing36; corrected then17browserpassed",
+    "Local database socket permission denied; allowed isolated local DB context rerun succeeded"
+  ],
+  "limits": [
+    "Physical devices and real social/SMS/email provider login not repeated",
+    "No long-duration load test",
+    "Live deployment and cross-browser account validation pending"
+  ],
+  "assets": [
+    {
+      "path": "frontend/public/mascot/motions/adult-walk-a-tail-framed.webp",
+      "bytes": 12868,
+      "sha256": "81dd828773777159d7563a8671fc7dbfe032e0b4f6e199aea52413bc7e019f0c"
+    },
+    {
+      "path": "frontend/public/mascot/motions/adult-walk-b-tail-framed.webp",
+      "bytes": 12924,
+      "sha256": "081ec43d93d5905285887cb63591ad799aea5527e6e75bc21a81725a513fcffe"
+    },
+    {
+      "path": "frontend/public/mascot/motions/young-walk-a-tail-framed.webp",
+      "bytes": 14314,
+      "sha256": "690863767255289111861ceae92ed3422839ff5a916d33f3df1b3c9f80e8c7ad"
+    },
+    {
+      "path": "frontend/public/mascot/motions/young-walk-b-tail-framed.webp",
+      "bytes": 14544,
+      "sha256": "3befe5fcae563f4b261c4b547b930066335cda5d86a4aaf189cafb6b47e985ca"
+    }
+  ],
+  "image_spec": "Existing young/adult walking frames edited: preserve face, body, pose, blue body/yellow horns/yellow heart tail; face and body point right; move only tail to left rear; transparent. Generated output normalized to190px visible height in240px canvas, feet baseline214. Paired frames manually checked."
+}
