@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-17",
-  "reviewed_commit": "cb7d24cf1fd00462a1d4c26e7f13b9bbf6e14aed",
+  "reviewed_commit": "4b2e1b8cbf6cfefe8c353c740857c8512a470429",
   "tasks": [
     {
       "id": "ACC-01",
@@ -661,10 +661,21 @@
       "criterion": "홈에서 알~현재 성장 단계만 선택, 브라우저에 보존. 성장 에너지·보상 변경 없음. 꼬리가 이동 반대편에 위치.",
       "evidence": "docs/testing/results/pet-chat-2026-11-17/evidence.json",
       "next": "#213 로컬 성장3단계·좌우 이동·정지·이전모습/복원/에너지불변 통과; 운영 확인 대기."
+    },
+    {
+      "id": "LIST-STATUS-01",
+      "area": "동네소식·지역참여",
+      "title": "상태별 게시글 목록과 모바일 등록 배치",
+      "code": "완료",
+      "test": "부분 확인",
+      "deploy": "확인 필요",
+      "criterion": "탭 오른쪽 전체 보기/상태 선택, 서버 필터 후 페이지 계산; 모바일 등록 버튼 동일 배치",
+      "evidence": "backend/tests/integration/test_list_status_filters.py",
+      "next": "전체 API 테스트·프런트 빌드 및 운영 확인"
     }
   ],
   "note": "11월17일 이번 변경·배포·검증 근거를 확인했다. 나머지 항목의 기존 확인 범위는 각 근거를 따른다. 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "3e0a04ee062d3a473e76a0f2cde9f56a16e397d0b30fec49c751735648ef0e31",
+  "reviewed_fingerprint": "47a51b74ebdfc93f4612296a3d11844bba3d19010f5b037b164a82efbf5f7557",
   "recent": [
     "11월17일 펫 좌우 방향·홈 이전 모습 선택, 이용 도우미36종/후속 맥락. 로컬1,271건, 실제 Gemini7회+확인질문1건 통과. Next16.4.6 패치. 배포 대기.",
     "11월17일 #210 푸터 홈 너비 통일·지역 선택 유지·프로필 축소·로딩 개선 배포af2341cc 완료. 로컬1,263건·CI1,255건(중복), 운영48화면·4지역흐름 통과. #211 네이버는 검수 필요.",
