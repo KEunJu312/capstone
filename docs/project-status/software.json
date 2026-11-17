@@ -16,7 +16,8 @@
     "GitHub Actions self-hosted runner": "2.338.2",
     "Python (worker)": "Python 3.12.16",
     "Python (backend)": "Python 3.12.16",
-    "OpenTelemetry (Caddy sdk/sdk-log/trace)": "1.47.0 · 2026-11-16 재빌드/운영 확인"
+    "OpenTelemetry (Caddy sdk/sdk-log/trace)": "1.47.0 · 2026-11-16 재빌드/운영 확인",
+    "Next.js (frontend)": "16.4.6 · 2026-11-17 운영 확인"
   },
   "python_packages": [
     {

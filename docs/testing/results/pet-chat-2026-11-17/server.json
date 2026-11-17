@@ -1,0 +1,46 @@
+{
+  "containers": {
+    "frontend": {
+      "image": "sha256:28ccd2815dc54784242371eb4439bad776c63da1782f9cba7b0fa67d1eee2c6c",
+      "image_id": "sha256:28ccd2815dc54784242371eb4439bad776c63da1782f9cba7b0fa67d1eee2c6c",
+      "running": true,
+      "health": null,
+      "revision": "9c790cf8200e649c6a0b93c932ad5d2cf818b7df"
+    },
+    "backend": {
+      "image": "sha256:fa153521738bfe852657b84f6b6ecf67efd9bcb1383fb125d19e8c727bfb12e8",
+      "image_id": "sha256:fa153521738bfe852657b84f6b6ecf67efd9bcb1383fb125d19e8c727bfb12e8",
+      "running": true,
+      "health": "healthy",
+      "revision": "9c790cf8200e649c6a0b93c932ad5d2cf818b7df"
+    },
+    "worker": {
+      "image": "sha256:fa153521738bfe852657b84f6b6ecf67efd9bcb1383fb125d19e8c727bfb12e8",
+      "image_id": "sha256:fa153521738bfe852657b84f6b6ecf67efd9bcb1383fb125d19e8c727bfb12e8",
+      "running": true,
+      "health": "healthy",
+      "revision": "9c790cf8200e649c6a0b93c932ad5d2cf818b7df"
+    },
+    "moyeoyong-proxy": {
+      "image": "sha256:b9346ac2c49045527a501ee93bbe33d417ff5c86ad22e09ea0e714accb34023b",
+      "image_id": "sha256:b9346ac2c49045527a501ee93bbe33d417ff5c86ad22e09ea0e714accb34023b",
+      "running": true,
+      "health": null,
+      "revision": null
+    },
+    "db": {
+      "image": "sha256:770acf9ab4a4b47e12ace40d7bca5a7c8584c5a3990647c89f8369ac1dae0ccf",
+      "image_id": "sha256:770acf9ab4a4b47e12ace40d7bca5a7c8584c5a3990647c89f8369ac1dae0ccf",
+      "running": true,
+      "health": null,
+      "revision": null
+    }
+  },
+  "next": "16.4.6",
+  "http": {
+    "https://moyeoyong.me/": 200,
+    "https://moyeoyong.me/messages": 200,
+    "https://api.moyeoyong.me/health/ready": 200
+  },
+  "free_disk_bytes": 2468175872
+}
