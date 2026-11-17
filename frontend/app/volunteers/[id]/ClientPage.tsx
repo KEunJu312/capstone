@@ -245,7 +245,7 @@ export default function VolunteerDetailPage({ params }: { params?: { id: string 
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
           </ActionButton>
         </nav>
-      <main className="activity-detail-main max-w-[800px] mx-auto p-4 sm:p-6 space-y-4">
+      <main className="space-y-4">
         <VerificationNotice />
 
 

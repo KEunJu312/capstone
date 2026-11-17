@@ -278,7 +278,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
             <span aria-hidden="true">←</span><span className="detail-return-label">목록으로 돌아가기</span>
           </ActionButton>
         </nav>
-      <main className="max-w-[800px] mx-auto p-4 sm:p-6 mt-6 space-y-8">
+      <main className="space-y-8">
         <VerificationNotice />
 
 
@@ -321,7 +321,7 @@ export default function PostDetailPage({ params }: { params?: { id: string } } =
           </div>
         )}
 
-        <article className="post-detail-panel bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
+        <article className="post-detail-panel bg-white rounded-2xl shadow-sm border border-gray-100">
           <div className="border-b border-gray-100 pb-6 mb-6">
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
             <div className="w-full min-w-0">

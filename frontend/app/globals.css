@@ -791,9 +791,13 @@ button.comment-body { cursor: pointer; }
 
 /* A separate left rail keeps list navigation out of the article's vertical flow. */
 .detail-navigation-layout { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px; max-width: 1120px; margin: 0 auto; padding-left: 8px; }
-.detail-navigation-layout > main { width: 100%; min-width: 0; }
-.detail-return-rail { align-self: start; position: sticky; top: 104px; margin-top: 40px; }
+.detail-navigation-layout > main { width: 100%; max-width: 800px; min-width: 0; margin: 0 auto; padding: 12px 16px 24px; }
+.detail-navigation-layout > main > .verification-notice { margin: 0 0 16px; }
+.detail-return-rail { align-self: start; position: sticky; top: 104px; margin-top: 12px; }
 .detail-return-label { display: none; }
+@media (min-width: 640px) {
+  .detail-navigation-layout > main { padding-inline: 24px; }
+}
 @media (max-width: 767px) {
   .detail-navigation-layout { display: block; padding-left: 0; }
   .detail-navigation-layout > .detail-return-rail { display: none; }

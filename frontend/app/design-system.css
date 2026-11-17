@@ -90,9 +90,7 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .home-blue { padding-top: 12px; }
 .service-page-main { padding-top: 8px; }
 .ui-page > main { margin-top: 0; }
-.activity-detail-main { padding-top: 12px; }
-.detail-return-rail { margin-top: 12px; }
-.activity-detail-panel { padding: clamp(16px, 3vw, 24px); }
+.post-detail-panel, .activity-detail-panel { padding: clamp(16px, 3vw, 24px); }
 .activity-detail-panel .activity-category-name { display: flex; align-items: center; gap: 8px; }
 .activity-detail-panel .activity-category-name .activity-type-icon { width: 32px; height: 32px; border-radius: 8px; }
 .activity-detail-panel .activity-category-name .ui-icon { width: 20px; height: 20px; }
@@ -104,7 +102,6 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .activity-time-fields input { min-width: 0; width: 100%; }
 @media (max-width: 600px) {
   .nav-shell { row-gap: 4px; }
-  .activity-detail-layout { display: block; position: relative; padding-left: 0; }
   .activity-detail-layout .activity-detail-toolbar > div:first-child { min-height: 44px; align-items: center; }
   .activity-time-fields { grid-template-columns: minmax(0, 1fr); }
   .activity-detail-panel .activity-detail-toolbar { gap: 8px; }
@@ -247,7 +244,6 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .submission-field small { text-align: end; color: var(--color-text-secondary); }
 @media (max-width: 600px) {
   .service-title-art { width: 48px; height: 48px; flex-basis: 48px; }
-  .post-detail-panel { padding: 20px 16px; }
   .detail-owner-actions { width: 100%; }
   .issue-admin-panel { padding: 16px; }
   :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: 16px; }
