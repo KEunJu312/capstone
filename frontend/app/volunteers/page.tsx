@@ -27,6 +27,8 @@ export default function VolunteerPage() {
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [previousRegion, setPreviousRegion] = useState({ district: "기흥구" });
   const request = useRef<AbortController | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
+  const statusFilterRef = useRef("");
   
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
   const [filterType, setFilterType] = useState<"ALL" | "COMMUNITY" | "OFFICIAL">("ALL");
@@ -97,6 +99,7 @@ export default function VolunteerPage() {
 
     try {
       const params = new URLSearchParams();
+      if (statusFilterRef.current) params.set("phase", statusFilterRef.current);
       params.set("city", "용인시");
       if (regionId !== "all") params.set("district", regionId.district);
       if (type !== "ALL") params.append("activity_type", type);
@@ -233,7 +236,7 @@ export default function VolunteerPage() {
   const getStatusBadge = (vol: Volunteer) => {
     const now = new Date();
     if (vol.status === "COMPLETED" || now > activityDate(vol.end_date)) return { text: "활동 종료", closed: true };
-    if (vol.status === "RECRUITMENT_CLOSED" || vol.app_count >= vol.capacity) return { text: "모집 마감", closed: true };
+    if (vol.status === "RECRUITMENT_CLOSED" || (vol.capacity > 0 && vol.app_count >= vol.capacity)) return { text: "모집 마감", closed: true };
     return { text: now < activityDate(vol.start_date) ? "모집 예정" : "모집 중", closed: false };
   };
 
@@ -276,6 +279,13 @@ export default function VolunteerPage() {
             </button>
           ))}
         </div>
+        <select className="board-status-select" aria-label="활동 상태" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); statusFilterRef.current = e.target.value; fetchVolunteers(selectedRegion, filterType, 1, searchQuery); }}>
+          <option value="">전체 보기</option>
+          <option value="UPCOMING">모집 예정</option>
+          <option value="RECRUITING">모집 중</option>
+          <option value="CLOSED">모집 마감</option>
+          <option value="ENDED">활동 종료</option>
+        </select>
         {isLoggedIn && <ActionButton type="button" className="ui-button ui-button-primary board-write" aria-expanded={isFormOpen} onClick={() => setIsFormOpen(true)} variant="primary" label="활동 등록" />}
         </div>
 

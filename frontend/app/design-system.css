@@ -362,3 +362,11 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 }
 .dragon-appearance { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0; font-size: 14px; }
 .dragon-appearance select { min-width: 0; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+
+.board-status-select { min-width: 120px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-surface); color: var(--color-text-primary); font: inherit; font-size: 14px; }
+@media (max-width: 600px) {
+  .board-browse-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .board-browse-actions .board-tabs { grid-column: 1 / -1; }
+  .board-browse-actions .board-status-select { grid-column: 1; width: fit-content; max-width: 100%; }
+  .board-browse-actions .board-write { grid-column: 2; justify-self: end; margin-left: 0; }
+}
