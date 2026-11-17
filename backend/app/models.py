@@ -87,6 +87,7 @@ class User(Base):
     total_point = Column(Integer, default=0) 
     nickname = Column(String, nullable=True)
     profile_image_url = Column(String, nullable=True)
+    pet_appearance = Column(Integer, nullable=True)
     
     # 🌟 [추가] 마지막 닉네임 변경 일시 (30일 제한 계산용)
     nickname_updated_at = Column(DateTime, nullable=True)
@@ -111,6 +112,7 @@ class User(Base):
     analytics_opt_in = Column(Boolean, nullable=False, default=False, server_default="false")
 
     __table_args__ = (
+        CheckConstraint("pet_appearance BETWEEN 0 AND 3", name="ck_users_pet_appearance"),
         CheckConstraint("staff_role IN ('RESIDENT','MODERATOR','COORDINATOR','SUPPORT','ANALYST','SHOP_MANAGER')", name="ck_users_staff_role"),
         Index("uq_users_identity_reference_hash", "identity_reference_hash", unique=True),
         Index("uq_users_verified_phone", "phone_number", unique=True,

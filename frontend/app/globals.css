@@ -413,8 +413,12 @@ body:has(.site-header-page) { background: var(--color-background-body); }
 .dragon-paused .dragon-motion { animation-play-state: paused; }
 .dragon-avatar { position: relative; display: block; width: 120px; height: 120px; pointer-events: none; }
 .dragon-avatar img { position: absolute; inset: 0; }
-/* The walking frames have their tail on the right; keep it behind the movement. */
-.floating-dragon[data-facing="right"] .dragon-do-walk { transform: scaleX(-1); }
+/* Walk frames face right with the tail behind the body; reverse both only for leftward travel. */
+.floating-dragon[data-facing="left"] .dragon-do-walk { transform: scaleX(-1); }
+.dragon-avatar { transform-origin: 50% 85%; }
+.dragon-avatar[data-stage="egg"] { scale: .8; }
+.dragon-avatar[data-stage="hatch"] { scale: .82; }
+.dragon-avatar[data-stage="young"] { scale: .9; }
 .dragon-do-look .dragon-motion { --dragon-animation: dragon-peek; --dragon-duration: 3.2s; }
 .dragon-do-wave .dragon-motion { --dragon-animation: dragon-greet; --dragon-duration: 1.3s; }
 .dragon-do-sleep .dragon-motion { --dragon-animation: dragon-breathe; --dragon-duration: 3.2s; }

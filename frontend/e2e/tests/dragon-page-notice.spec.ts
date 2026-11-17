@@ -16,6 +16,7 @@ for (const width of [320, 390, 1280]) {
       } });
       let json: unknown = [];
       if (url.pathname === "/community/dragon-status") json = { current_dragon_point: 100 };
+      else if (url.pathname === "/account/pet") json = { appearance: null };
       else if (url.pathname === "/users/me") json = { id: 7, is_admin: false, nickname: "시연 주민", region_id: 1, total_point: 0, is_phone_verified: true, is_residence_verified: true };
       else if (url.pathname === "/missions/daily") json = { mission: null, verification: null };
       else if (url.pathname === "/regions") json = [{ id: 1, name: "경기도 용인시 기흥구" }];
@@ -33,7 +34,7 @@ for (const width of [320, 390, 1280]) {
       const title = page.locator("h1.service-title"); await expect(title).toBeVisible();
       const icon = (await title.locator(".service-title-art").boundingBox())!;
       const text = (await title.locator(":scope > span:last-child").boundingBox())!;
-      expect(icon.width).toBe(width <= 600 ? 48 : 56); expect(icon.height).toBe(icon.width);
+      expect(icon.width).toBe(width <= 600 ? (["/posts", "/volunteers"].includes(path) ? 36 : 48) : 56); expect(icon.height).toBe(icon.width);
       expect(Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2)).toBeLessThanOrEqual(1);
       const balloon = (await bubble.boundingBox())!;
       expect(balloon.x).toBeGreaterThanOrEqual(0); expect(balloon.x + balloon.width).toBeLessThanOrEqual(width);
@@ -46,7 +47,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("button", { name: "오늘의 뉴스", exact: true }).click();
     await expect(page.getByRole("button", { name: "글쓰기", exact: true })).toHaveCount(0);
     await page.addStyleTag({ content: "h1.service-title {font-size:40px !important}" });
-    expect((await page.locator(".service-title .service-title-art").boundingBox())!.width).toBe(width <= 600 ? 48 : 56);
+    expect((await page.locator(".service-title .service-title-art").boundingBox())!.width).toBe(width <= 600 ? 36 : 56);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

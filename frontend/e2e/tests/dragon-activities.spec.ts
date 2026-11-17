@@ -2,10 +2,10 @@ import { test, expect } from "@playwright/test";
 import path from "node:path";
 import sharp from "sharp";
 
-test("all eighteen mascot frames keep transparent margins (local assets)", async () => {
+test("all active mascot frames keep transparent margins (local assets)", async () => {
   const visibleSizes: number[] = [];
   for (const stage of ["hatch", "young", "adult"]) for (const pose of ["walk-a", "walk-b", "look", "wave", "sleep", "joy"]) {
-    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-${stage!=="hatch" && pose.startsWith("walk") ? "tail-" : ""}framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     let edgeAlpha = 0, minX=info.width, minY=info.height, maxX=-1, maxY=-1;
     for (let y=0; y<info.height; y++) for (let x=0; x<info.width; x++) {
       if (data[(y*info.width+x)*info.channels+3]>=128) { minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y); }
@@ -19,17 +19,20 @@ test("all eighteen mascot frames keep transparent margins (local assets)", async
   expect(Math.max(...visibleSizes)-Math.min(...visibleSizes)).toBeLessThanOrEqual(4);
 });
 
-for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2000,width:320}]) {
+for (const sample of [100,500,2000].flatMap(points => [390,1366].map(width => ({points,width})))) {
   test(`grown pet ${sample.points}P varied poses and bounded walking ${sample.width}px (synthetic API)`, async ({page,baseURL}, info)=>{
     if (!baseURL || !['localhost','127.0.0.1'].includes(new URL(baseURL).hostname)) throw new Error('Local only');
     await page.setViewportSize({width:sample.width,height:850});
     await page.clock.install();
+    let appearance:number|null=null;
+    await page.addInitScript(()=>localStorage.setItem('token','synthetic-pet'));
     await page.route("**/*", route => {
       const url = new URL(route.request().url());
       if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith("/api-fixture")) return route.continue();
-      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
+      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,PUT,OPTIONS"}});
       const path=new URL(route.request().url()).pathname.replace('/api-fixture','');
-      return route.fulfill({headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true"},json: path==='/community/dragon-status' ? {current_dragon_point:sample.points} : path.startsWith('/posts') || path.startsWith('/volunteers') ? {items:[],total_pages:1,current_page:1} : path==='/missions/daily' ? {mission:null,verification:null} : []});
+      if(path==='/account/pet' && route.request().method()==='PUT')appearance=route.request().postDataJSON().appearance;
+      return route.fulfill({headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true"},json: path==='/account/pet' ? {appearance} : path==='/users/me' ? {id:42,nickname:'테스트',is_admin:false,region_id:1} : path==='/community/dragon-status' ? {current_dragon_point:sample.points} : path.startsWith('/posts') || path.startsWith('/volunteers') ? {items:[],total_pages:1,current_page:1} : path==='/missions/daily' ? {mission:null,verification:null} : []});
     });
     await page.goto('/');
     const pet=page.getByRole('region',{name:'화면 마스코트',exact:true});
@@ -37,7 +40,7 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await expect(pet).toHaveAttribute('data-activity','look');
     await loaded();
     const start=(await pet.boundingBox())!;
-    expect((await pet.locator('.dragon-avatar').boundingBox())!.width).toBe(120);
+    expect((await pet.locator('.dragon-avatar').boundingBox())!.width).toBeCloseTo(120*(sample.points===100?.82:sample.points===500?.9:1),1);
     await page.clock.runFor(3300);
     await expect(pet).toHaveAttribute('data-activity','walk');
     await expect(pet.locator('img')).toHaveCount(2);
@@ -45,7 +48,7 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await page.clock.runFor(1400);
     expect((await pet.boundingBox())!.x).toBeLessThan(start.x);
     await expect(pet).toHaveAttribute('data-facing','left');
-    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
+    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)');
     const opacity=await pet.locator('img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).opacity));
     expect(opacity.sort()).toEqual(['0','1']);
     await page.screenshot({path:info.outputPath('walking.png')});
@@ -69,7 +72,7 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     const rightStart=(await pet.boundingBox())!.x;
     await page.clock.runFor(800);
     expect((await pet.boundingBox())!.x).toBeGreaterThan(rightStart);
-    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)');
+    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
     await page.screenshot({path:info.outputPath('walking-right.png')});
     await page.getByRole('button',{name:'마스코트 움직임 멈춤'}).click();
     await page.clock.runFor(20000);await expect(pet).toHaveAttribute('data-activity','walk');

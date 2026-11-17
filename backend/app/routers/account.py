@@ -10,8 +10,8 @@ from datetime import datetime, timedelta
 from email.message import EmailMessage
 from typing import Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, UploadFile, File
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, UploadFile, File
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -24,8 +24,31 @@ from app.account_flows import digest, POLICY_VERSION
 from app.passwords import validate_password
 from app.uploads import read_image, commit_submission, delete_profile_image
 from app.identity import identity_ready, identity_config, identity_fingerprint, fetch_identity, signup_identity_ready
+from app.services.community_dragon import dragon_points, dragon_stage
 
 router = APIRouter(prefix="/account", tags=["Account"])
+
+
+class PetAppearanceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    appearance: int | None = Field(ge=0, le=3, strict=True)
+
+
+@router.get("/pet")
+def get_pet_appearance(response: Response, user: User = Depends(get_current_user)):
+    response.headers["Cache-Control"] = "no-store"
+    return {"appearance": user.pet_appearance}
+
+
+@router.put("/pet")
+def set_pet_appearance(payload: PetAppearanceInput, response: Response,
+                       user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "no-store"
+    if payload.appearance is not None and payload.appearance > dragon_stage(dragon_points(db)):
+        raise HTTPException(400, "아직 성장하지 않은 모습은 선택할 수 없습니다.")
+    user.pet_appearance = payload.appearance
+    db.commit()
+    return {"appearance": user.pet_appearance}
 
 
 class PasswordInput(BaseModel):

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { browserFetch as fetch } from "../lib/browser-request";
+import { readApiError } from "../lib/api";
 
 export const dragonStages = [
   { threshold: 0, name: "신비한 용의 알", image: "/mascot/egg.webp", motion: "egg", desc: "승인된 참여로 함께 키워요. 쉬어도 모은 에너지는 줄어들지 않아요." },
@@ -22,6 +23,17 @@ export function saveDragonPreference(key: string, value: string) {
   try { localStorage.setItem(`moyeoyong:dragon:${key}`, value); } catch { /* Storage may be disabled; controls still work for this visit. */ }
 }
 
+function sessionMarker() {
+  try { return localStorage.getItem("token"); } catch { return null; }
+}
+
+async function readAppearance(response: Response): Promise<number | null> {
+  if (!response.ok) throw new Error(await readApiError(response));
+  const { appearance } = await response.json();
+  if (appearance !== null && (!Number.isInteger(appearance) || appearance < 0 || appearance > 3)) throw new Error("펫 모습을 불러오지 못했습니다.");
+  return appearance;
+}
+
 export type DragonNotice = { id: number; kind: "comment" | "like" | "message" | "update" };
 export function latestDragonNotice(rows: unknown): DragonNotice | null {
   if (!Array.isArray(rows)) return null;
@@ -39,6 +51,7 @@ export const DragonContext = createContext<{
   points: number | null; failed: boolean; visible: boolean; retry: () => void; show: () => void; hide: () => void;
   paused: boolean; motionClass: string; setPaused: (paused: boolean) => void;
   appearance: number | null; selectAppearance: (stage: number) => void;
+  appearanceStatus: "guest" | "loading" | "ready" | "saving" | "failed"; appearanceError: string;
   notice: DragonNotice | null; updateNotice: (rows: unknown, userId?: number) => void;
   acknowledgeNotice: (category: "notifications" | "messages") => void;
 } | null>(null);
@@ -58,11 +71,63 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [notice, setNotice] = useState<DragonNotice | null>(null);
   const [appearance, setAppearance] = useState<number | null>(null);
-  const selectAppearance = useCallback((stage: number) => {
-    if (points === null || !Number.isInteger(stage) || stage < 0 || stage > dragonStageIndex(points)) return;
+  const [appearanceStatus, setAppearanceStatus] = useState<"guest" | "loading" | "ready" | "saving" | "failed">("loading");
+  const [appearanceError, setAppearanceError] = useState("");
+  const appearanceRequest = useRef({ generation: 0, saving: false });
+  const selectAppearance = useCallback(async (stage: number) => {
+    const token = sessionMarker(), state = appearanceRequest.current;
+    if (!token || appearanceStatus !== "ready" || state.saving || points === null || !Number.isInteger(stage) || stage < 0 || stage > dragonStageIndex(points)) return;
     const chosen = stage === dragonStageIndex(points) ? null : stage;
-    setAppearance(chosen); saveDragonPreference("appearance", chosen === null ? "auto" : String(chosen));
-  }, [points]);
+    const generation = ++state.generation;
+    state.saving = true; setAppearanceStatus("saving"); setAppearanceError("");
+    const current = () => generation === state.generation && sessionMarker() === token;
+    try {
+      const saved = await readAppearance(await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ appearance: chosen }), signal: AbortSignal.timeout(8000),
+      }));
+      if (current()) setAppearance(saved);
+    } catch {
+      if (current()) setAppearanceError("저장하지 못했습니다. 다시 선택해 주세요.");
+    } finally {
+      if (current()) { state.saving = false; setAppearanceStatus("ready"); }
+    }
+  }, [points, appearanceStatus]);
+
+  useEffect(() => {
+    const state = appearanceRequest.current;
+    let controller: AbortController | undefined;
+    async function load(reset = false) {
+      if (!reset && (document.hidden || state.saving)) return;
+      controller?.abort(); controller = new AbortController();
+      const token = sessionMarker(), generation = ++state.generation;
+      state.saving = false;
+      if (reset || !token) setAppearance(null);
+      setAppearanceError(""); setAppearanceStatus(token ? "loading" : "guest");
+      if (!token) return;
+      const current = () => generation === state.generation && sessionMarker() === token;
+      try {
+        const saved = await readAppearance(await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
+          cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+        }));
+        if (current()) { setAppearance(saved); setAppearanceStatus("ready"); }
+      } catch {
+        if (current()) { setAppearanceStatus("failed"); setAppearanceError("펫 모습을 불러오지 못했습니다."); }
+      }
+    }
+    const authChanged = () => { void load(true); };
+    const refresh = () => { void load(); };
+    const storageChanged = (event: StorageEvent) => { if (event.key === "token" || event.key === null) authChanged(); };
+    void load(true);
+    window.addEventListener("auth-changed", authChanged);
+    window.addEventListener("storage", storageChanged);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      ++state.generation; state.saving = false; controller?.abort();
+      window.removeEventListener("auth-changed", authChanged); window.removeEventListener("storage", storageChanged);
+      window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [attempt]);
   const paused = motion === "pause" || (motion === "auto" && reducedMotion);
   const setPaused = useCallback((value: boolean) => { setMotion(value ? "pause" : "play"); saveDragonPreference("paused", String(value)); }, []);
   const refreshNotice = useCallback(() => {
@@ -101,8 +166,6 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     // Hydrate once so a blocked storage write cannot undo this visit's hide choice on refresh.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisible(readDragonPreference("hidden") !== "true");
-    const saved = readDragonPreference("appearance");
-    setAppearance(saved !== null && /^[0-3]$/.test(saved) ? Number(saved) : null);
   }, []);
 
   useEffect(() => {
@@ -135,7 +198,7 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     return () => { controller.abort(); document.removeEventListener("visibilitychange", load); };
   }, [attempt]);
 
-  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused, appearance, selectAppearance,
+  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused, appearance, selectAppearance, appearanceStatus, appearanceError,
     motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice, acknowledgeNotice,
     retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
 }

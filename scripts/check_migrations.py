@@ -53,6 +53,7 @@ try:
             assert connection.execute(text('SELECT activity_type FROM volunteers WHERE id=:id'), {'id': volunteer_id}).scalar_one() == 'COMMUNITY'
             assert tuple(report) == ('original report', '/uploads/synthetic-report.pdf', 'APPROVED', True, None)
             assert connection.execute(text('SELECT total_point FROM users WHERE id=:id'), {'id': user_id}).scalar_one() == 300
+            assert connection.execute(text('SELECT pet_appearance FROM users WHERE id=:id'), {'id': user_id}).scalar_one() is None
             print('Legacy rewards, balances, reports and attachment paths preserved')
             differences = compare_metadata(MigrationContext.configure(connection), Base.metadata)
             print('Remaining schema differences:', len(differences))

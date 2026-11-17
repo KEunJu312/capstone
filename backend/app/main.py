@@ -6,13 +6,14 @@ import asyncio
 
 from app.database import Base, engine, get_db, SessionLocal
 from app import models
-from app.models import Region, PointLog
+from app.models import Region
+from app.services.community_dragon import dragon_points
 from app.routers import auth, posts, volunteers, users, shop, missions, regions, account, support, recovery
 from zoneinfo import ZoneInfo
 
 from contextlib import asynccontextmanager
 
-from sqlalchemy import func, text
+from sqlalchemy import text
 from datetime import datetime, timedelta
 
 # Schema changes are explicit deployment operations (alembic upgrade head).
@@ -132,7 +133,7 @@ def get_regions(db: Session = Depends(get_db)):
 
 @app.get("/community/dragon-status")
 def get_community_dragon_status(db: Session = Depends(get_db)):
-    total_earned = db.query(func.sum(PointLog.amount)).filter(PointLog.amount > 0).scalar() or 0
+    total_earned = dragon_points(db)
     total_decay = 0
     current_dragon_point = total_earned
 

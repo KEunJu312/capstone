@@ -6,7 +6,7 @@ import { dragonActivities } from "../components/DragonAvatar";
 jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 const state = { points:100, failed:false, visible:true, paused:false, motionClass:"", notice:null,
-  retry:jest.fn(), show:jest.fn(), hide:jest.fn(), setPaused:jest.fn(), updateNotice:jest.fn(), acknowledgeNotice:jest.fn(), appearance:null, selectAppearance:jest.fn() };
+  retry:jest.fn(), show:jest.fn(), hide:jest.fn(), setPaused:jest.fn(), updateNotice:jest.fn(), acknowledgeNotice:jest.fn(), appearance:null, selectAppearance:jest.fn(), appearanceStatus:"ready" as const, appearanceError:"" };
 function app(value:typeof state=state) { return <DragonContext.Provider value={value}><FloatingDragon /></DragonContext.Provider>; }
 beforeEach(()=>{jest.useFakeTimers();localStorage.clear();});
 afterEach(()=>{jest.useRealTimers();jest.restoreAllMocks();});
