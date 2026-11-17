@@ -1,0 +1,31 @@
+{
+  "containers": {
+    "frontend": {
+      "running": true,
+      "health": null,
+      "revision": "e14f67610c7a028d56066e9502dc9dc9644f83f3"
+    },
+    "backend": {
+      "running": true,
+      "health": "healthy",
+      "revision": "e14f67610c7a028d56066e9502dc9dc9644f83f3"
+    },
+    "worker": {
+      "running": true,
+      "health": "healthy",
+      "revision": "e14f67610c7a028d56066e9502dc9dc9644f83f3"
+    },
+    "moyeoyong-proxy": {
+      "running": true,
+      "health": null,
+      "revision": null
+    },
+    "db": {
+      "running": true,
+      "health": null,
+      "revision": null
+    }
+  },
+  "migration": "a127_pet_appearance",
+  "free_disk_bytes": 2061471744
+}
