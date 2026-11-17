@@ -5,7 +5,7 @@ import { UserRound } from "lucide-react";
 
 const mascots: Partial<Record<ComponentProps<typeof ServiceIcon>["name"], string>> = {
   article: "adult-discover", user_group: "adult-participate", list_check: "adult-mission", market_check: "adult-shop",
-  mail: "mail", alert: "alert", note: "proposal", certification: "proposal",
+  mail: "motions/adult-wave-framed", alert: "adult-participate", note: "proposal", certification: "proposal",
 };
 
 export function ServiceMascot({ icon, className = "service-title-art" }: { icon: ComponentProps<typeof ServiceIcon>["name"]; className?: string }) {

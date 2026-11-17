@@ -21,7 +21,7 @@ export async function currentPosition(onMeasured?: (position: GeolocationPositio
   } catch (error) {
     const code = (error as GeolocationPositionError).code;
     if (code === 1) throw new Error("브라우저와 기기 설정에서 이 사이트의 위치 접근을 허용한 뒤 다시 시도해 주세요.");
-    if (code === 2 || code === 3) throw new Error("현재 위치를 수신하지 못했습니다. Windows 위치 서비스와 브라우저의 위치 권한을 확인해 주세요. PC에서 계속 실패하면 같은 장소에서 위치 기능을 켠 휴대폰으로 접속해 인증해 주세요.");
+    if (code === 2 || code === 3) throw new Error("현재 위치를 수신하지 못했습니다. 기기의 위치 서비스와 브라우저의 위치 권한을 확인해 주세요. 앱 안에서 열었다면 Safari 또는 Chrome에서 다시 시도해 주세요. PC에서는 같은 장소에서 위치 기능을 켠 휴대폰으로 인증할 수 있습니다.");
     throw error;
   }
 }

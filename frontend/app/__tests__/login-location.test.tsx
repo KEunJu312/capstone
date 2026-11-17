@@ -65,3 +65,10 @@ test('failed desktop fallback explains device settings without accepting a locat
   await expect(currentPosition()).rejects.toThrow('휴대폰');
   expect(read).toHaveBeenCalledTimes(2);
 });
+
+test('failed mobile location gives browser guidance without Windows-only instructions', async () => {
+  const read = jest.fn((_success, fail) => fail({ code: 3 }));
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: read } });
+  await expect(currentPosition()).rejects.toThrow('Safari 또는 Chrome');
+  await expect(currentPosition()).rejects.not.toThrow('Windows');
+});

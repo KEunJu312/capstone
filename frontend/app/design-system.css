@@ -105,8 +105,7 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 @media (max-width: 600px) {
   .nav-shell { row-gap: 4px; }
   .activity-detail-layout { display: block; position: relative; padding-left: 0; }
-  .activity-detail-layout .detail-return-rail { position: absolute; top: 28px; left: 28px; margin: 0; z-index: 1; }
-  .activity-detail-layout .activity-detail-toolbar > div:first-child { min-height: 44px; align-items: center; padding-left: 52px; }
+  .activity-detail-layout .activity-detail-toolbar > div:first-child { min-height: 44px; align-items: center; }
   .activity-time-fields { grid-template-columns: minmax(0, 1fr); }
   .activity-detail-panel .activity-detail-toolbar { gap: 8px; }
   .activity-detail-panel .activity-detail-author .detail-author-name { max-width: 160px; }
