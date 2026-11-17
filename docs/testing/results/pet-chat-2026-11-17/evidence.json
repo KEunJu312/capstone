@@ -1,0 +1,52 @@
+{
+  "implementation_commit": "056ffa17",
+  "test_commit": "cb7d24cf1fd00462a1d4c26e7f13b9bbf6e14aed",
+  "checked_at": "2026-11-17",
+  "deployment": "pending",
+  "counts": {
+    "postgresql": 769,
+    "jest": 470,
+    "chromium": 22,
+    "sqlite": 10,
+    "total": 1271
+  },
+  "checks": [
+    "ESLint0warnings",
+    "TypeScript app/jest passed",
+    "Next16.4.6 production webpack build passed",
+    "npm production and full dependency audits0"
+  ],
+  "pet": [
+    "Only walking frames mirror on right movement; other assets/poses unchanged",
+    "Home appearance selector allows egg through unlocked community growth; browser persistence; energy/rewards unchanged",
+    "Unavailable/invalid saved stage clamped; blocked storage still usable"
+  ],
+  "chat": [
+    "36 reviewed guides, current question takes priority, prior3 questions and validated previous guide IDs",
+    "Server reconstructs approved prior answer; no raw client answer, invented policy or external URL",
+    "7 actual Gemini requests and1 deterministic clarification passed; shared rate/budget limits remain"
+  ],
+  "review": {
+    "guideline": "https://github.com/dietrichgebert/ponytail/blob/main/skills/ponytail-review/SKILL.md",
+    "commit": "cb7d24cf1fd00462a1d4c26e7f13b9bbf6e14aed",
+    "method": "Manual diff/callers/context boundary/storage/growth limits/dependency/tests review; not external analyzer",
+    "resolved": [
+      "walking timer test must wait for actual walk activity, not just facing attribute",
+      "removed unused lint directive",
+      "Next patch for newly published advisory"
+    ],
+    "remaining_required": []
+  },
+  "early_failures": [
+    "Local build permission error retried with authorized tool context",
+    "Pre-patch Next SecurityFatalError; GHSA-mfr8-8qww-v76h patched16.4.6",
+    "First browser check jumped virtual time across React effects; split look/walk waits then passed"
+  ],
+  "limits": [
+    "Physical mobile keyboard and external social/SMS/email authentication not tested",
+    "No long-duration load test",
+    "Production temporary account verification pending; no existing resident records intentionally changed",
+    "No new images, DB schema, growth reward policy or authentication changes"
+  ],
+  "security": "#214 CVE-2026-119790 moderate fixed. No use cache/unstable_cache usage found in app; no actual leak reproduced. #184 host/Caddy status outside this scope."
+}
