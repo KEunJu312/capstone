@@ -75,6 +75,7 @@ def delete_activity_comment(volunteer_id: int, comment_id: int, db: Session = De
 def get_volunteers(
     region_id: Optional[int] = None,
     activity_type: Optional[str] = None,
+    phase: Optional[Literal["UPCOMING", "RECRUITING", "CLOSED", "ENDED"]] = None,
     search: Optional[str] = Query(None, max_length=100),
     district: Optional[Literal["기흥구", "수지구", "처인구"]] = None,
     city: Optional[Literal["용인시"]] = None,
@@ -93,6 +94,22 @@ def get_volunteers(
         query = query.filter(Volunteer.region.has(Region.name.contains(district)))
     if activity_type: query = query.filter(Volunteer.activity_type == activity_type)
     if search: query = query.filter(Volunteer.title.ilike(f"%{search}%"))
+
+    if phase:
+        now = utc_now()
+        if phase == "ENDED":
+            query = query.filter((Volunteer.status == "COMPLETED") | (Volunteer.end_date < now))
+        else:
+            application_count = (select(func.count(VolunteerApplication.id))
+                .where(VolunteerApplication.volunteer_id == Volunteer.id)
+                .correlate(Volunteer).scalar_subquery())
+            query = query.filter(Volunteer.status != "COMPLETED", Volunteer.end_date >= now)
+            full = (Volunteer.capacity > 0) & (application_count >= Volunteer.capacity)
+            if phase == "CLOSED":
+                query = query.filter((Volunteer.status == "RECRUITMENT_CLOSED") | full)
+            else:
+                query = query.filter(Volunteer.status != "RECRUITMENT_CLOSED", ~full)
+                query = query.filter(Volunteer.start_date > now if phase == "UPCOMING" else Volunteer.start_date <= now)
 
     total_count = query.count()
     total_pages = math.ceil(total_count / limit) if total_count > 0 else 1

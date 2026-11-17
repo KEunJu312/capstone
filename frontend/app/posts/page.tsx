@@ -84,6 +84,8 @@ export default function PostsPage() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const request = useRef<AbortController | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
+  const statusFilterRef = useRef("");
 
   const fetchPosts = useCallback(async (regionId: RegionFilter, tab: "ALL" | "GENERAL" | "ISSUE" | "NEWS", query: string = "", page: number = 1) => {
     request.current?.abort();
@@ -96,6 +98,7 @@ export default function PostsPage() {
     try {
       let url = `${process.env.NEXT_PUBLIC_API_URL}/posts`;
       const params = new URLSearchParams();
+      if (tab === "ISSUE" && statusFilterRef.current) params.set("issue_status", statusFilterRef.current);
       
       params.set("city", "용인시");
       if (typeof regionId === "object") {
@@ -314,6 +317,12 @@ export default function PostsPage() {
             </button>
           ))}
         </div>
+        {activeTab === "ISSUE" && (<select className="board-status-select" aria-label="생활의견 상태" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); statusFilterRef.current = e.target.value; fetchPosts(selectedRegion, activeTab, searchQuery, 1); }}>
+          <option value="">전체 보기</option>
+          <option value="REVIEW">검토 중</option>
+          <option value="PARTICIPATING">주민 참여 중</option>
+          <option value="RESOLVED">해결됨</option>
+        </select>)}
         {activeTab !== "NEWS" && (isLoggedIn ? <ActionButton type="button" className="ui-button ui-button-primary board-write" onClick={() => setIsFormOpen(true)} variant="primary" label="글쓰기" /> : <Link href="/login" className="ui-button ui-button-primary board-write">글쓰기</Link>)}
         </div>
 
