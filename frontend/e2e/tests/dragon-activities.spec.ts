@@ -5,7 +5,8 @@ import sharp from "sharp";
 test("all active mascot frames keep transparent margins (local assets)", async () => {
   const visibleSizes: number[] = [];
   for (const stage of ["hatch", "young", "adult"]) for (const pose of ["walk-a", "walk-b", "look", "wave", "sleep", "joy"]) {
-    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-${stage!=="hatch" && pose.startsWith("walk") ? "tail-" : ""}framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const walking = stage === "young" ? "stride-" : stage === "adult" ? "tail-" : "";
+    const {data, info} = await sharp(path.resolve("public/mascot/motions", `${stage}-${pose}-${pose.startsWith("walk") ? walking : ""}framed.webp`)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     let edgeAlpha = 0, minX=info.width, minY=info.height, maxX=-1, maxY=-1;
     for (let y=0; y<info.height; y++) for (let x=0; x<info.width; x++) {
       if (data[(y*info.width+x)*info.channels+3]>=128) { minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y); }

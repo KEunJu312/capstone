@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DragonProvider } from "../components/DragonProvider";
+import FloatingDragon from "../components/FloatingDragon";
 import CommunityDragon from "../components/CommunityDragon";
 import { jsonResponse } from "../testUtils";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
-const app = () => <DragonProvider><CommunityDragon /></DragonProvider>;
+const app = () => <DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>;
 const select = () => screen.getByRole("combobox", { name: "펫 모습" });
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); localStorage.setItem("token", "a"); });
 afterEach(() => jest.restoreAllMocks());
@@ -63,4 +64,37 @@ it.each([undefined, -1, 4, "1", 1.5, true])("잘못된 서버 모습 %s는 적�
   expect(select()).toBeDisabled(); bad = false;
   fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
   await waitFor(() => expect(select()).toHaveValue("0")); expect(select()).toBeEnabled();
+});
+
+
+it("비로그인·인증 확인 중에는 펫을 숨기고 로그인/로그아웃에 맞춰 표시한다", async () => {
+  localStorage.clear(); requests(async () => jsonResponse({appearance:null}));
+  render(app()); await screen.findByText("현재 에너지 2,000 P");
+  fireEvent.click(screen.getByRole("button",{name:"화면 마스코트 다시 표시"}));
+  expect(screen.queryByRole("region",{name:"화면 마스코트"})).not.toBeInTheDocument();
+  localStorage.setItem("token","a");fireEvent(window,new Event("auth-changed"));
+  await screen.findByRole("region",{name:"화면 마스코트"});
+  localStorage.removeItem("token");fireEvent(window,new Event("auth-changed"));
+  expect(screen.queryByRole("region",{name:"화면 마스코트"})).not.toBeInTheDocument();
+});
+
+it("로그인 확인 전과 만료된 로그인에서는 펫을 보여주지 않는다", async () => {
+  let finish!:(r:Response)=>void;
+  requests(()=>new Promise(resolve=>{finish=resolve;}));render(app());
+  await screen.findByText("현재 에너지 2,000 P");
+  expect(screen.queryByRole("region",{name:"화면 마스코트"})).not.toBeInTheDocument();
+  await act(async()=>finish(jsonResponse({},401)));
+  expect(screen.queryByRole("region",{name:"화면 마스코트"})).not.toBeInTheDocument();
+});
+
+it("로그인한 펫은 재조회·일시 오류에 유지하고 인증 만료 때 숨긴다", async () => {
+  let status=200;
+  requests(async()=>jsonResponse({appearance:null},status));render(app());
+  await screen.findByRole("region",{name:"화면 마스코트"});
+  status=503;fireEvent(window,new Event("focus"));
+  expect(screen.getByRole("region",{name:"화면 마스코트"})).toBeVisible();
+  await screen.findByRole("button",{name:"다시 불러오기"});
+  expect(screen.getByRole("region",{name:"화면 마스코트"})).toBeVisible();
+  status=401;fireEvent(window,new Event("focus"));
+  await waitFor(()=>expect(screen.queryByRole("region",{name:"화면 마스코트"})).not.toBeInTheDocument());
 });

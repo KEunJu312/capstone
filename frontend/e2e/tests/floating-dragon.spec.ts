@@ -13,6 +13,7 @@ for (const sample of [{ width: 1280, points: 0, stage: "신비한 용의 알" },
       if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
       const path = new URL(route.request().url()).pathname.replace("/api-fixture", "");
       let json: unknown = [];
+      if (path === "/account/pet") json = {appearance:null};
       if (path === "/community/dragon-status") { requests++; json = { current_dragon_point: sample.points }; }
       else if (path === "/users/me") json = { id: 1, is_admin: false };
       else if (path === "/posts/my/notifications") { notificationRequests++; json = notifications; }

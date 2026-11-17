@@ -13,6 +13,7 @@ for (const width of [320, 390, 1280]) {
       if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers:{"Access-Control-Allow-Origin":baseURL!,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"content-type,x-browser-session,authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}});
       const path = new URL(route.request().url()).pathname.replace("/api-fixture", "");
       let json: unknown = [];
+      if (path === "/account/pet") json = {appearance:null};
       if (path === "/users/me") json = { id: 7, is_admin: false };
       else if (path === "/community/dragon-status") json = { current_dragon_point: 20 };
       else if (path === "/posts/1") json = { id: 1, title: "펫 알림 점검", content: "댓글 버튼과 겹쳐도 등록할 수 있습니다.", user_id: 8, post_type: "GENERAL", created_at: "2026-11-10T00:00:00Z", author_nickname: "점검 사용자" };

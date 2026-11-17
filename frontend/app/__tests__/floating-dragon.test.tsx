@@ -6,7 +6,7 @@ import { jsonResponse } from "../testUtils";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
-beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); });
+beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); localStorage.setItem("token", "pet-test"); });
 afterEach(() => jest.restoreAllMocks());
 function app() { return <DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>; }
 
@@ -50,31 +50,31 @@ it("계정의 이전 펫 모습을 서버에 저장·복원하고 에너지를 �
 
 it.each(["3","-1","NaN","1.5",'{}',"999"])("저장된 모습 %s는 아직 성장하지 않은 모습을 열지 않는다", async saved => {
   localStorage.setItem("moyeoyong:dragon:appearance",saved);
-  jest.spyOn(globalThis,"fetch").mockResolvedValue(jsonResponse({current_dragon_point:100}));
+  jest.spyOn(globalThis,"fetch").mockImplementation(async url => jsonResponse(String(url).endsWith("/account/pet") ? {appearance:null} : {current_dragon_point:100}));
   render(app());
   expect(await screen.findByRole("button",{name:"깨어나는 아기 용 이동"})).toBeVisible();
   expect(screen.getByRole("combobox",{name:"펫 모습"}).querySelectorAll("option")).toHaveLength(2);
 });
 
 it("홈과 떠 있는 마스코트가 한 번 조회한 실제 에너지를 공유한다", async () => {
-  const request = jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ current_dragon_point: 100 }));
+  const request = jest.spyOn(globalThis, "fetch").mockImplementation(async url => jsonResponse(String(url).endsWith("/account/pet") ? {appearance:null} : {current_dragon_point:100}));
   render(app());
   expect(await screen.findByRole("button", { name: "깨어나는 아기 용 이동" })).toBeVisible();
   expect(screen.getByText("현재 에너지 100 P")).toBeVisible();
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls.filter(([url]) => String(url).endsWith("dragon-status"))).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "마스코트 숨기기" }));
   expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
   expect(localStorage.getItem("moyeoyong:dragon:hidden")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "화면 마스코트 다시 표시" }));
   expect(await screen.findByRole("region", { name: "화면 마스코트" })).toBeVisible();
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls.filter(([url]) => String(url).endsWith("dragon-status"))).toHaveLength(1);
 });
 
 it("다시 방문해도 숨김·정지 설정을 유지하고 키보드로 이동·복원·숨긴다", async () => {
   localStorage.setItem("moyeoyong:dragon:hidden", "true");
   localStorage.setItem("moyeoyong:dragon:paused", "true");
   localStorage.setItem("moyeoyong:dragon:position", '{"x":100,"y":100}');
-  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ current_dragon_point: 0 }));
+  jest.spyOn(globalThis, "fetch").mockImplementation(async url => jsonResponse(String(url).endsWith("/account/pet") ? {appearance:null} : {current_dragon_point:0}));
   render(app());
   fireEvent.click(await screen.findByRole("button", { name: "화면 마스코트 다시 표시" }));
   const handle = await screen.findByRole("button", { name: "신비한 용의 알 이동" });
@@ -103,8 +103,8 @@ it("저장소 차단과 잘못된 서버 숫자에도 임의 단계로 표시하
   expect(await screen.findByText("마스코트 에너지를 불러오지 못했어요.")).toHaveAttribute("role", "status");
   expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "에너지 다시 불러오기" }));
-  await screen.findByRole("button", { name: "활기찬 꼬마 용 이동" });
-  fireEvent.click(screen.getByRole("button", { name: "마스코트 숨기기" }));
+  await screen.findByText("현재 에너지 500 P");
+  expect(screen.queryByRole("region", { name: "화면 마스코트" })).not.toBeInTheDocument();
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   jest.spyOn(Date, "now").mockReturnValue(Date.now() + 61000);
   fireEvent(document, new Event("visibilitychange"));

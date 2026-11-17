@@ -25,7 +25,7 @@ it.each([
 it.each([0, 100, 500, 2000])("에너지 %s의 알림은 알에서 그림, 성장 후 짧은 말로 표시하고 조회를 공유한다", async points => {
   setUserToken(); let rows = [comment];
   const request = jest.spyOn(globalThis, "fetch").mockImplementation(input => Promise.resolve(jsonResponse(
-    String(input).endsWith("/users/me") ? { is_admin: false } : String(input).endsWith("dragon-status") ? { current_dragon_point: points } : rows
+    String(input).endsWith("/account/pet") ? {appearance:null} : String(input).endsWith("/users/me") ? { is_admin: false } : String(input).endsWith("dragon-status") ? { current_dragon_point: points } : rows
   )));
   renderWithToast(app());
   const pet = await screen.findByRole("region", { name: "화면 마스코트" });
@@ -41,7 +41,7 @@ it.each([0, 100, 500, 2000])("에너지 %s의 알림은 알에서 그림, 성장
 it("새 공감·쪽지를 표시하고 읽음 처리나 로그아웃 뒤 말풍선을 남기지 않는다", async () => {
   setUserToken(); let rows = [like];
   jest.spyOn(globalThis, "fetch").mockImplementation(input => Promise.resolve(jsonResponse(
-    String(input).endsWith("/users/me") ? { is_admin: false } : String(input).endsWith("dragon-status") ? { current_dragon_point: 0 } : rows
+    String(input).endsWith("/account/pet") ? {appearance:null} : String(input).endsWith("/users/me") ? { is_admin: false } : String(input).endsWith("dragon-status") ? { current_dragon_point: 0 } : rows
   )));
   renderWithToast(app());
   expect(await screen.findByRole("link", { name: "공감이 도착했어요 · 확인" })).toBeVisible();
@@ -55,6 +55,7 @@ it("계정이 바뀐 뒤 도착한 이전 알림 응답은 펫에 표시하지 �
   setUserToken(); let old!: (response: Response) => void;
   jest.spyOn(globalThis, "fetch").mockImplementation(input => {
     if (String(input).endsWith("/users/me")) return Promise.resolve(jsonResponse({ is_admin: false }));
+    if (String(input).endsWith("/account/pet")) return Promise.resolve(jsonResponse({appearance:null}));
     if (String(input).endsWith("dragon-status")) return Promise.resolve(jsonResponse({ current_dragon_point: 100 }));
     return new Promise(resolve => { old = resolve; });
   });
@@ -67,7 +68,8 @@ it("계정이 바뀐 뒤 도착한 이전 알림 응답은 펫에 표시하지 �
 it("동작 줄이기에서는 정지로 안내하고 사용자가 재생하면 홈·펫 모두 같은 설정을 유지한다", async () => {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   jest.spyOn(window, "matchMedia").mockReturnValue({ ...media, matches: true });
-  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ current_dragon_point: 0 }));
+  setUserToken();
+  jest.spyOn(globalThis, "fetch").mockImplementation(async url => jsonResponse(String(url).endsWith("/account/pet") ? {appearance:null} : {current_dragon_point:0}));
   const view = renderWithToast(<DragonProvider><CommunityDragon /><FloatingDragon /></DragonProvider>);
   const resume = await screen.findByRole("button", { name: "마스코트 움직임 재개" });
   expect(screen.getByRole("button", { name: "화면 마스코트 다시 표시" })).toHaveClass("dragon-paused");

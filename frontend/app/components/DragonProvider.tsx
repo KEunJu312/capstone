@@ -71,6 +71,7 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [notice, setNotice] = useState<DragonNotice | null>(null);
   const [appearance, setAppearance] = useState<number | null>(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const [appearanceStatus, setAppearanceStatus] = useState<"guest" | "loading" | "ready" | "saving" | "failed">("loading");
   const [appearanceError, setAppearanceError] = useState("");
   const appearanceRequest = useRef({ generation: 0, saving: false });
@@ -82,9 +83,11 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     state.saving = true; setAppearanceStatus("saving"); setAppearanceError("");
     const current = () => generation === state.generation && sessionMarker() === token;
     try {
-      const saved = await readAppearance(await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ appearance: chosen }), signal: AbortSignal.timeout(8000),
-      }));
+      });
+      if (current() && (response.status === 401 || response.status === 403)) setAuthenticated(false);
+      const saved = await readAppearance(response);
       if (current()) setAppearance(saved);
     } catch {
       if (current()) setAppearanceError("저장하지 못했습니다. 다시 선택해 주세요.");
@@ -101,15 +104,17 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
       controller?.abort(); controller = new AbortController();
       const token = sessionMarker(), generation = ++state.generation;
       state.saving = false;
-      if (reset || !token) setAppearance(null);
+      if (reset || !token) { setAppearance(null); setAuthenticated(false); }
       setAppearanceError(""); setAppearanceStatus(token ? "loading" : "guest");
       if (!token) return;
       const current = () => generation === state.generation && sessionMarker() === token;
       try {
-        const saved = await readAppearance(await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/pet`, {
           cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-        }));
-        if (current()) { setAppearance(saved); setAppearanceStatus("ready"); }
+        });
+        if (current() && (response.status === 401 || response.status === 403)) setAuthenticated(false);
+        const saved = await readAppearance(response);
+        if (current()) { setAppearance(saved); setAppearanceStatus("ready"); setAuthenticated(true); }
       } catch {
         if (current()) { setAppearanceStatus("failed"); setAppearanceError("펫 모습을 불러오지 못했습니다."); }
       }
@@ -198,7 +203,7 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     return () => { controller.abort(); document.removeEventListener("visibilitychange", load); };
   }, [attempt]);
 
-  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused, appearance, selectAppearance, appearanceStatus, appearanceError,
+  return <DragonContext.Provider value={{ points, failed, visible: visible && authenticated, show, hide, paused, setPaused, appearance, selectAppearance, appearanceStatus, appearanceError,
     motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice, acknowledgeNotice,
     retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
 }

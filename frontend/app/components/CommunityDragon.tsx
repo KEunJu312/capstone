@@ -29,7 +29,7 @@ export default function CommunityDragon() {
       </button>
       <span className="home-badge">Lv.{currentStageIndex + 1} {currentStage.name}</span>
       <h2 className="mt-3">함께 키우는 우리 동네 마스코트</h2>
-      <p>{currentStage.desc}</p><p className="dragon-home-hint">마스코트를 누르면 화면에 함께 나타납니다.</p>
+      <p>{currentStage.desc}</p><p className="dragon-home-hint">{appearanceStatus === "guest" ? "로그인하면 화면 펫을 꺼낼 수 있습니다." : "마스코트를 누르면 화면에 함께 나타납니다."}</p>
       <label className="dragon-appearance">펫 모습
         <select value={appearanceIndex} disabled={appearanceStatus !== "ready"} onChange={event => selectAppearance(Number(event.target.value))}>
           {dragonStages.slice(0, currentStageIndex + 1).map((stage, index) => <option key={stage.motion} value={index}>{stage.name}{index === currentStageIndex ? " (현재 성장 모습)" : ""}</option>)}
