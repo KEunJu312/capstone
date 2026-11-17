@@ -1,6 +1,6 @@
 {
   "reviewed_at": "2026-11-17",
-  "reviewed_commit": "17d97f8a3a4925c579380378bf12fa314806db5b",
+  "reviewed_commit": "1b0e576044076a455b99fee92ab2a9cbb9e72fb7",
   "tasks": [
     {
       "id": "ACC-01",
@@ -683,10 +683,21 @@
       "criterion": "상품권·특산물 검색 문구, 홈 검색 컨테이너 focus-within 링",
       "evidence": "frontend/app/design-system.css",
       "next": "전체 앱 테스트 및 운영 배포 확인"
+    },
+    {
+      "id": "UI-FORM-TYPE-01",
+      "area": "공통 입력폼",
+      "title": "입력 묶음 제목 공통 폰트·굵기 적용",
+      "code": "완료",
+      "test": "부분 확인",
+      "deploy": "확인 필요",
+      "criterion": "활동 인증·장소·생활의견·동의·탈퇴 legend 공통 타이포",
+      "evidence": "frontend/app/design-system.css",
+      "next": "실제 앱 폰트 로딩 및 운영 반영 확인"
     }
   ],
   "note": "11월17일 이번 변경·배포·검증 근거를 확인했다. 나머지 항목의 기존 확인 범위는 각 근거를 따른다. 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "5c8aa2c6e55b442070c296c89af47dc2cb87f015d52349c89ea65c6bdc584792",
+  "reviewed_fingerprint": "0e8e37134e2a424f0811d36341bf396e1d838186f4dc7d78fc58bd9c2daf309d",
   "recent": [
     "11월17일 동시 PR#215 상태필터 변경 보존. 최신457db391 CI1,284테스트(+하위23)·자동배포·운영390/1366px 확인. 펫·챗봇 기능 유지, #213/#214 Closed.",
     "11월17일 펫 이전모습·걷기방향·36종 챗봇 맥락·Next16.4.6 운영 반영. 로컬1,271건/실제 모델7회+확인질문1건, 운영18화면·실제 대화2문답·사진/탈퇴 통과. #213/#214 해결.",
