@@ -84,6 +84,15 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
 .nav-search input { padding-block: 8px; line-height: 24px; }
 .nav-brand, .nav-account { min-height: 44px; }
 .nav-search { border: 1px solid var(--color-border); box-shadow: none; min-height: 44px; }
+.nav-search { border-radius: 999px; border-color: #b8bec8; background: #fff; }
+body input.site-search-input { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #b8bec8; border-radius: var(--radius-element); background: #fff; color: var(--color-text-primary); font-size: 16px; font-weight: 400; line-height: 24px; box-shadow: none; }
+body input.site-search-input::placeholder { color: #68717f; opacity: 1; }
+body input.shop-search-input { padding-right: 48px; }
+body input.site-search-input:focus { outline: none; border-color: #4b5563; box-shadow: inset 0 0 0 1px #4b5563; }
+.nav-search:focus-within { outline: none; border-color: #4b5563; box-shadow: inset 0 0 0 1px #4b5563; }
+body .nav-search input.site-search-input { min-height: 0; padding: 8px 0; border: 0; border-radius: 0; box-shadow: none; }
+.board-search > div { min-width: 0; }
+.activity-place-picker .nav-auth { flex-shrink: 0; white-space: nowrap; }
 .nav-brand { align-self: center; }
 .nav-links a { line-height: 20px; }
 .nav-unread-badge { font-variant-numeric: tabular-nums; }
@@ -365,8 +374,3 @@ body { margin: 0; font-family: var(--font-family-body); -webkit-font-smoothing: 
   .board-browse-actions .board-status-select { grid-column: 1; width: fit-content; max-width: 100%; }
   .board-browse-actions .board-write { grid-column: 2; justify-self: end; margin-left: 0; }
 }
-
-/* Keep the search focus ring on its rounded container, including keyboard focus. */
-.nav-search { border-radius: 999px; }
-.nav-search:focus-within { border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.site-header .nav-search input:focus-visible { outline: none; }

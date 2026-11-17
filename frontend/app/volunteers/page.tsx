@@ -265,7 +265,7 @@ export default function VolunteerPage() {
         <form onSubmit={handleSearch} className="board-search">
           <div className="relative flex-1">
 
-            <input type="text" maxLength={100} aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input" />
+            <input type="text" maxLength={100} aria-label="활동 검색" placeholder="지역 활동 검색" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="board-input site-search-input" />
           </div>
           <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />
         </form>
@@ -313,7 +313,7 @@ export default function VolunteerPage() {
               <div className="flex flex-col gap-2 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
                   <label htmlFor="volunteer-issue" className="text-sm font-extrabold text-gray-700"> 관련 생활 의견 연결 (선택사항)</label>
                   <p className="text-[11px] text-gray-500 mb-1">우리 동네의 특정 문제를 해결하기 위한 활동이라면 의견을 연결해 보세요!</p>
-                  <label>생활 의견 검색<input type="search" value={issueSearch} onChange={e => { setIssueSearch(e.target.value); setIssuePage(1); }} placeholder="오래된 의견도 제목·내용으로 찾아보세요" /></label>
+                  <label className="grid gap-2">생활 의견 검색<input className="site-search-input" type="search" value={issueSearch} onChange={e => { setIssueSearch(e.target.value); setIssuePage(1); }} placeholder="제목·내용 검색" /></label>
                   {issueError && <p role="alert">{issueError}</p>}
                   {issueLoading && <p role="status">생활 의견을 찾고 있어요.</p>}
                   <select id="volunteer-issue"
@@ -364,10 +364,7 @@ export default function VolunteerPage() {
                 <textarea required rows={4} placeholder="활동 일시, 준비물 등 상세 내용을 적어주세요." value={content} onChange={e => setContent(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#5299EB] bg-gray-50 focus:bg-white transition-colors resize-none leading-relaxed" />
               </div>
 
-              <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-                <span className="text-xs text-gray-500 hidden md:block">
-                  활동 시작 전 관리자 검토를 통해 포인트 지급 대상으로 승인될 수 있습니다.
-                </span>
+              <div className="flex justify-end items-center pt-4 border-t border-gray-100">
                 <div className="flex gap-3 w-full md:w-auto">
                   <button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 md:flex-none px-6 py-3.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all">취소</button>
                   <button type="submit" disabled={loading} className={`flex-1 md:flex-none text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:shadow-lg transition-all ${isAdmin ? 'bg-[#5299EB] hover:bg-[#1D52C9]' : 'bg-[#1D52C9] hover:bg-blue-700'}`}>

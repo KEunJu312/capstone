@@ -198,8 +198,8 @@ export default function Navbar() {
         {isHome ? (
           <form action="/search" method="get" role="search" className="nav-search">
             <label htmlFor="global-search" className="sr-only">통합 검색</label>
-            <input id="global-search" name="q" type="search" maxLength={100} required
-              placeholder="동네 소식, 지역 참여, 포인트 상품 검색" />
+            <input className="site-search-input" id="global-search" name="q" type="search" maxLength={100} required
+              placeholder="모여용 검색" />
             <button type="submit" aria-label="검색">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />

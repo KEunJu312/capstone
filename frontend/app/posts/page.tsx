@@ -299,7 +299,7 @@ export default function PostsPage() {
               maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="board-input"
+              className="board-input site-search-input"
             />
           </div>
           <ActionButton type="submit" className="ui-button ui-button-secondary" variant="secondary" label="검색" />

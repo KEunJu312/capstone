@@ -92,8 +92,8 @@ export default function ActivityPlacePicker({ value, onChange }: { value: Activi
       src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}&libraries=services&autoload=false`}
       onReady={initMap} onError={() => setError("지도를 불러오지 못했습니다. 주소·좌표를 직접 입력해 주세요.")} />}
     <div className="flex gap-2">
-      <input aria-label="장소·주소 검색" value={query} onChange={event => setQuery(event.target.value)}
-        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); search(); } }} placeholder="장소명 또는 도로명 주소" />
+      <input className="site-search-input" aria-label="장소·주소 검색" value={query} onChange={event => setQuery(event.target.value)}
+        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); search(); } }} placeholder="장소·주소" />
       <button type="button" className="nav-auth" disabled={!ready || searching} onClick={search}>{searching ? "검색 중" : "장소 검색"}</button>
     </div>
     {results.length > 0 && <ul className="place-results">{results.map(result => <li key={result.id}>

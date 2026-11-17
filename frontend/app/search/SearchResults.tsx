@@ -63,7 +63,7 @@ export default function SearchResults({ query, page }: { query: string; page: nu
         <div className="home-intro"><h1>통합 검색</h1><p>동네 소식부터 포인트 상품까지 한 번에 찾아보세요.</p></div>
         <form action="/search" role="search" className="nav-search search-page-form">
           <label htmlFor="search-query" className="sr-only">통합 검색</label>
-          <input id="search-query" type="search" name="q" defaultValue={query} maxLength={100} required placeholder="검색어를 입력해 주세요" />
+          <input className="site-search-input" id="search-query" type="search" name="q" defaultValue={query} maxLength={100} required placeholder="모여용 검색" />
           <button type="submit">검색</button>
         </form>
         {query ? <p className="search-summary">“{query}” 검색 결과 · {page}페이지</p> : <p className="home-empty">검색어를 입력해 주세요.</p>}

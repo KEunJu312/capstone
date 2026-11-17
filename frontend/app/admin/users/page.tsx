@@ -28,7 +28,7 @@ export default function AdminUsers() {
   return <main className="support-page account-form admin-members">
     <h1>회원 정보</h1>
     <form className="admin-member-search" onSubmit={event => { event.preventDefault(); load(search.trim(), 1); }}>
-      <label htmlFor="member-search">닉네임 또는 이메일<input id="member-search" value={search} onChange={event => setSearch(event.target.value)} maxLength={100} autoComplete="off" /></label>
+      <label htmlFor="member-search">닉네임 또는 이메일<input className="site-search-input" id="member-search" value={search} onChange={event => setSearch(event.target.value)} maxLength={100} autoComplete="off" /></label>
       <ActionButton type="submit" className="ui-button ui-button-primary" variant="primary" label="검색" />
     </form>
     {error ? <div role="alert" className="ui-callout ui-callout-danger"><p>{error}</p><button className="ui-button ui-button-secondary" onClick={() => load(query.search, query.page)}>다시 불러오기</button></div> : !data ? <p role="status">회원 정보를 불러오는 중입니다.</p> : <>
