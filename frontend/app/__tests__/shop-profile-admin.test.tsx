@@ -42,7 +42,7 @@ describe("상점, 마이페이지, 관리자 대시보드", () => {
     expect(await screen.findByText("기흥 카페 쿠폰")).toBeInTheDocument();
     expect(screen.getByText("용인 배")).toBeInTheDocument();
     fireEvent.change(
-      screen.getByPlaceholderText("교환하고 싶은 상품권이나 지역 특산물을 검색해 보세요!"),
+      screen.getByPlaceholderText("상품권·특산물 검색"),
       { target: { value: "카페" } },
     );
     expect(screen.getByText("기흥 카페 쿠폰")).toBeInTheDocument();
