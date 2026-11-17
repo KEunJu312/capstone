@@ -374,3 +374,7 @@ body .nav-search input.site-search-input { min-height: 0; padding: 8px 0; border
   .board-browse-actions .board-status-select { grid-column: 1; width: fit-content; max-width: 100%; }
   .board-browse-actions .board-write { grid-column: 2; justify-self: end; margin-left: 0; }
 }
+
+/* Native form-group titles use the same brand typography as form labels. */
+legend { font-family: var(--font-family-body); font-size: var(--text-supporting-size); line-height: var(--text-supporting-leading); font-weight: 600; color: var(--color-text-primary); }
+.activity-time-fields legend { margin-bottom: 8px; }
