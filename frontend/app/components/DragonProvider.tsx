@@ -38,6 +38,7 @@ export function latestDragonNotice(rows: unknown): DragonNotice | null {
 export const DragonContext = createContext<{
   points: number | null; failed: boolean; visible: boolean; retry: () => void; show: () => void; hide: () => void;
   paused: boolean; motionClass: string; setPaused: (paused: boolean) => void;
+  appearance: number | null; selectAppearance: (stage: number) => void;
   notice: DragonNotice | null; updateNotice: (rows: unknown, userId?: number) => void;
   acknowledgeNotice: (category: "notifications" | "messages") => void;
 } | null>(null);
@@ -56,6 +57,12 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
   const [motion, setMotion] = useState<"auto" | "play" | "pause">("auto");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [notice, setNotice] = useState<DragonNotice | null>(null);
+  const [appearance, setAppearance] = useState<number | null>(null);
+  const selectAppearance = useCallback((stage: number) => {
+    if (points === null || !Number.isInteger(stage) || stage < 0 || stage > dragonStageIndex(points)) return;
+    const chosen = stage === dragonStageIndex(points) ? null : stage;
+    setAppearance(chosen); saveDragonPreference("appearance", chosen === null ? "auto" : String(chosen));
+  }, [points]);
   const paused = motion === "pause" || (motion === "auto" && reducedMotion);
   const setPaused = useCallback((value: boolean) => { setMotion(value ? "pause" : "play"); saveDragonPreference("paused", String(value)); }, []);
   const refreshNotice = useCallback(() => {
@@ -94,6 +101,8 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     // Hydrate once so a blocked storage write cannot undo this visit's hide choice on refresh.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisible(readDragonPreference("hidden") !== "true");
+    const saved = readDragonPreference("appearance");
+    setAppearance(saved !== null && /^[0-3]$/.test(saved) ? Number(saved) : null);
   }, []);
 
   useEffect(() => {
@@ -126,7 +135,7 @@ export function DragonProvider({ children }: { children: React.ReactNode }) {
     return () => { controller.abort(); document.removeEventListener("visibilitychange", load); };
   }, [attempt]);
 
-  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused,
+  return <DragonContext.Provider value={{ points, failed, visible, show, hide, paused, setPaused, appearance, selectAppearance,
     motionClass: paused ? "dragon-paused" : motion === "play" ? "dragon-playing" : "", notice, updateNotice, acknowledgeNotice,
     retry: () => { setFailed(false); setAttempt(value => value + 1); } }}>{children}</DragonContext.Provider>;
 }

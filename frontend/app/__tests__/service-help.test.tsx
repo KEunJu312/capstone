@@ -125,6 +125,21 @@ it("실패한 질문 재시도는 같은 대화를 갱신하고 추천 질문은
   expect(JSON.parse(request.mock.calls[2][1]!.body as string)).toEqual({question:"반려되면요?",history:["미션 어떻게 해요?"]});
 });
 
+it("짧은 후속 답변에 직전 안내의 검증된 항목을 전달하고 새 대화에서 지운다", async () => {
+  request.mockResolvedValue({answer:"어떤 인증인가요?",links:[],context:{guides:[],clarify:"verification"}});
+  render(<ServiceHelp />);fireEvent.click(screen.getByRole('button',{name:'이용 안내 열기'}));
+  const input=screen.getByLabelText('이용 방법 물어보기');
+  fireEvent.change(input,{target:{value:'반려됐어요'}});fireEvent.keyDown(input,{key:'Enter'});
+  await screen.findByText('어떤 인증인가요?');
+  fireEvent.change(input,{target:{value:'사진이요'}});fireEvent.keyDown(input,{key:'Enter'});
+  await waitFor(()=>expect(request).toHaveBeenCalledTimes(2));
+  expect(JSON.parse(request.mock.calls[1][1]!.body as string).context).toEqual({guides:[],clarify:'verification'});
+  fireEvent.click(screen.getByRole('button',{name:'새 대화'}));
+  fireEvent.change(input,{target:{value:'탈퇴 방법'}});fireEvent.keyDown(input,{key:'Enter'});
+  await waitFor(()=>expect(request).toHaveBeenCalledTimes(3));
+  expect(JSON.parse(request.mock.calls[2][1]!.body as string)).toEqual({question:'탈퇴 방법',history:[]});
+});
+
 it("한글 조합 중 Enter와 Shift Enter는 전송하지 않고 새 대화는 대기 요청을 취소한다", async () => {
   request.mockImplementationOnce(() => new Promise(() => {}));
   render(<ServiceHelp />); fireEvent.click(screen.getByRole("button", {name:"이용 안내 열기"}));

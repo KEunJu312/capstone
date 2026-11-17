@@ -44,6 +44,8 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await loaded();
     await page.clock.runFor(1400);
     expect((await pet.boundingBox())!.x).toBeLessThan(start.x);
+    await expect(pet).toHaveAttribute('data-facing','left');
+    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
     const opacity=await pet.locator('img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).opacity));
     expect(opacity.sort()).toEqual(['0','1']);
     await page.screenshot({path:info.outputPath('walking.png')});
@@ -61,11 +63,24 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await loaded();
     const bounds=(await pet.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(8);expect(bounds.x+bounds.width).toBeLessThanOrEqual(sample.width);
+    await page.clock.runFor(5700);await expect(pet).toHaveAttribute('data-facing','right');
+    const rightStart=(await pet.boundingBox())!.x;
+    await page.clock.runFor(800);
+    expect((await pet.boundingBox())!.x).toBeGreaterThan(rightStart);
+    expect(await pet.locator('.dragon-avatar').evaluate(el=>getComputedStyle(el).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)');
+    await page.screenshot({path:info.outputPath('walking-right.png')});
     await page.getByRole('button',{name:'마스코트 움직임 멈춤'}).click();
-    await page.clock.runFor(20000);await expect(pet).toHaveAttribute('data-activity','joy');
+    await page.clock.runFor(20000);await expect(pet).toHaveAttribute('data-activity','walk');
     await page.getByRole('button',{name:/ 이동$/}).press('Enter');
     await expect(pet).toHaveAttribute('data-activity','wave');
     await loaded();
     await page.screenshot({path:info.outputPath('greeting.png')});
+    const select=page.getByRole('combobox',{name:'펫 모습'});
+    await expect(select.locator('option')).toHaveCount(sample.points===100?2:sample.points===500?3:4);
+    await select.selectOption('0');await expect(pet).toHaveAttribute('data-activity','egg');
+    await page.reload();await expect(pet).toHaveAttribute('data-activity','egg');
+    await expect(page.getByText(`현재 에너지 ${sample.points.toLocaleString()} P`)).toBeVisible();
+    await select.selectOption(String(sample.points===100?1:sample.points===500?2:3));
+    await expect(pet).not.toHaveAttribute('data-activity','egg');
   });
 }

@@ -137,6 +137,31 @@ def test_latest_mission_context_takes_precedence_over_older_volunteer_question(m
     assert result["answer"] == service_guide.GUIDES["mission"][1]
 
 
+def test_previous_reviewed_answer_supplies_missing_subject_and_ignores_raw_answer(monkeypatch):
+    call=MagicMock(return_value='{"guides":["rejection"]}')
+    monkeypatch.setattr(transport,"generate",call)
+    result=service_guide.answer("반려되면요?", ["사진이요"], ("key","gemini-test"), previous={"guides":["mission_review"]})
+    assert result['context']['guides']==['mission_review']
+    assert result['answer']==service_guide.GUIDES['mission_review'][1]
+    sent=json.loads(call.call_args.args[0]['contents'][0]['parts'][0]['text'])
+    assert sent['previous_answer']==service_guide.GUIDES['mission_review'][1]
+    with pytest.raises(ValueError):
+        service_guide.answer("질문",[],("key","gemini-test"),previous={"guides":["mission"],"answer":"승인해준다"})
+
+
+def test_explicit_new_topic_wins_over_last_assistant_answer(monkeypatch):
+    monkeypatch.setattr(transport,'generate',MagicMock(return_value='{"guides":["rejection"]}'))
+    result=service_guide.answer('봉사 보고서 반려는요?',[],('key','gemini-test'),previous={'guides':['mission_review']})
+    assert result['answer']==service_guide.GUIDES['rejection'][1]
+
+
+@pytest.mark.parametrize('context',[{'guides':['unknown']},{'guides':['mission']*4},{'guides':[],'clarify':'unknown'},{'guides':[],'answer':'임의 정책'}])
+def test_public_help_rejects_unreviewed_context_before_provider(client,monkeypatch,context):
+    call=MagicMock();monkeypatch.setattr(service_guide,'answer',call)
+    assert client.post('/support/assistant',json={'question':'그 다음은요?','context':context}).status_code==422
+    call.assert_not_called()
+
+
 @pytest.mark.parametrize("body", [{"question":" "},{"question":"x"*501},{"question":"<script>bad</script>"},{"question":"질문","history":["x"]*4},{"question":"질문","history":["x"*501]}])
 def test_public_help_validates_input_before_provider(client, monkeypatch, body):
     call = MagicMock(); monkeypatch.setattr(service_guide, "answer", call)

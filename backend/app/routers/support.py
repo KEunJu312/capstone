@@ -10,6 +10,7 @@ from app.database import get_db
 from app.dependencies import get_current_admin
 from app.models import Notification, PlatformNotice, SupportReply, SupportTicket, User
 from app.security import get_current_user
+from app.services.service_guide import Selection
 
 router = APIRouter(prefix="/support", tags=["Support"])
 
@@ -17,6 +18,7 @@ router = APIRouter(prefix="/support", tags=["Support"])
 class GuideInput(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     history: list[str] = Field(default_factory=list, max_length=3)
+    context: Selection | None = None
 
     @field_validator("question", "history")
     @classmethod
@@ -39,7 +41,7 @@ def service_assistant(data: GuideInput, request: Request, db: Session = Depends(
     consume_budget(db, "service-help-ip", request.client.host if request.client else "unknown", 12, 3600)
     try:
         return service_guide.answer(data.question, data.history, config,
-            before_attempt=lambda: consume_budget(db, "proposal-ai-global", "generation", 100, 86400))
+            before_attempt=lambda: consume_budget(db, "proposal-ai-global", "generation", 100, 86400), previous=data.context)
     except (gemini_transport.Unavailable, ValueError, TypeError, KeyError):
         raise HTTPException(503, "AI 응답을 받지 못했습니다. 질문은 유지됩니다. 잠시 후 다시 시도하거나 이용 방법 버튼을 선택해 주세요.",
                             headers={"Retry-After": "10"}) from None

@@ -12,7 +12,7 @@ function app() { return <DragonProvider><CommunityDragon /><FloatingDragon /></D
 
 it("에너지 갱신 실패에도 마지막 확인한 펫을 유지하고 사용자 숨김만 적용한다", () => {
   const state = { points: 100, failed: true, visible: true, retry: jest.fn(), show: jest.fn(), hide: jest.fn(), paused: true,
-    motionClass: "", setPaused: jest.fn(), notice: null, updateNotice: jest.fn(), acknowledgeNotice: jest.fn() };
+    motionClass: "", setPaused: jest.fn(), notice: null, updateNotice: jest.fn(), acknowledgeNotice: jest.fn(), appearance:null, selectAppearance:jest.fn() };
   const {rerender} = render(<DragonContext.Provider value={state}><FloatingDragon /></DragonContext.Provider>);
   expect(screen.getByRole("region", {name:"화면 마스코트"})).toBeVisible();
   rerender(<DragonContext.Provider value={{...state,visible:false}}><FloatingDragon /></DragonContext.Provider>);
@@ -21,6 +21,30 @@ it("에너지 갱신 실패에도 마지막 확인한 펫을 유지하고 사용
 
 it.each([[0,0],[99,0],[100,1],[499,1],[500,2],[1999,2],[2000,3],[999999,3]])("공동 에너지 %s에서 성장 단계 %s", (points, stage) => {
   expect(dragonStageIndex(points)).toBe(stage);
+});
+
+it("이전 펫 모습을 저장·복원하고 현재 모습으로 돌아와도 에너지는 유지한다", async () => {
+  jest.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({current_dragon_point:500}));
+  const view=render(app());
+  const select=await screen.findByRole("combobox",{name:"펫 모습"});
+  expect(select.querySelectorAll("option")).toHaveLength(3);
+  fireEvent.change(select,{target:{value:"0"}});
+  expect(screen.getByRole("button",{name:"신비한 용의 알 이동"})).toBeVisible();
+  expect(screen.getByText("현재 에너지 500 P")).toBeVisible();
+  expect(localStorage.getItem("moyeoyong:dragon:appearance")).toBe("0");
+  view.unmount();render(app());
+  expect(await screen.findByRole("button",{name:"신비한 용의 알 이동"})).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox",{name:"펫 모습"}),{target:{value:"2"}});
+  expect(screen.getByRole("button",{name:"활기찬 꼬마 용 이동"})).toBeVisible();
+  expect(localStorage.getItem("moyeoyong:dragon:appearance")).toBe("auto");
+});
+
+it.each(["3","-1","NaN","1.5",'{}',"999"])("저장된 모습 %s는 아직 성장하지 않은 모습을 열지 않는다", async saved => {
+  localStorage.setItem("moyeoyong:dragon:appearance",saved);
+  jest.spyOn(globalThis,"fetch").mockResolvedValue(jsonResponse({current_dragon_point:100}));
+  render(app());
+  expect(await screen.findByRole("button",{name:"깨어나는 아기 용 이동"})).toBeVisible();
+  expect(screen.getByRole("combobox",{name:"펫 모습"}).querySelectorAll("option")).toHaveLength(2);
 });
 
 it("홈과 떠 있는 마스코트가 한 번 조회한 실제 에너지를 공유한다", async () => {

@@ -8,7 +8,7 @@ import ActionButton from "./ActionButton";
 import { accountRequest } from "../lib/api";
 import { serviceHelp } from "../lib/service-help";
 
-type Reply = { answer: string; links: { title: string; href: string }[]; suggestions?: string[] };
+type Reply = { answer: string; links: { title: string; href: string }[]; suggestions?: string[]; context?: { guides: string[]; clarify: string | null } };
 type Message = Partial<Reply> & { id: number; question: string; status: "pending" | "done" | "failed"; error?: string };
 
 export default function ServiceHelp() {
@@ -46,7 +46,7 @@ export default function ServiceHelp() {
   function choose(topic: (typeof serviceHelp)[number]) {
     if (pending) return;
     setMessages(rows => [...rows.slice(-19), { id: ++sequence.current, question: topic.title, answer: topic.summary,
-      links: [{ title: "자세한 안내 보기", href: topic.href }], status: "done" }]);
+      links: [{ title: "자세한 안내 보기", href: topic.href }], context: { guides: [topic.id], clarify: null }, status: "done" }]);
     setTopics(false);
   }
   async function send(value: string, retryId?: number) {
@@ -55,13 +55,14 @@ export default function ServiceHelp() {
     const controller = new AbortController(); request.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 35000);
     const id = retryId ?? ++sequence.current;
-    const history = messages.filter(row => row.status === "done" && (retryId === undefined || row.id < retryId)).slice(-3).map(row => row.question);
+    const previous = messages.filter(row => row.status === "done" && (retryId === undefined || row.id < retryId)).slice(-3);
+    const history = previous.map(row => row.question);
     setMessages(rows => retryId === undefined ? [...rows.slice(-19), { id, question: sent, status: "pending" }]
       : rows.map(row => row.id === retryId ? { id, question: sent, status: "pending" } : row));
     setPending(true); setQuestion(""); setTopics(false);
     try {
       const reply = await accountRequest<Reply>("/support/assistant", { method: "POST", signal: controller.signal,
-        body: JSON.stringify({ question: sent, history }) });
+        body: JSON.stringify({ question: sent, history, context: previous.at(-1)?.context }) });
       if (request.current !== controller) return;
       setMessages(rows => rows.map(row => row.id === id ? { id, question: sent, ...reply, status: "done" } : row));
     } catch (cause) {
