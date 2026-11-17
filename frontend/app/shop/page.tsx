@@ -287,7 +287,8 @@ export default function ShopPage() {
 
           <input 
             type="text" 
-            placeholder="교환하고 싶은 상품권이나 지역 특산물을 검색해 보세요!" 
+            aria-label="상품 검색"
+            placeholder="상품권·특산물 검색"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full bg-white border border-gray-200 rounded-2xl pl-4 pr-12 py-4 text-sm font-semibold focus:ring-2 focus:ring-[#5299EB] focus:outline-none shadow-sm transition placeholder-gray-400"
