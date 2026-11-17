@@ -3,7 +3,12 @@
   "test_base_commit": "e26aa2d661662f30a215ceada0533014556a0171",
   "application_fingerprint": "aba24f518347e343a908b053d1706ec376b9fb1ba4e051b0a0f2df544262f257",
   "checked_at": "2026-11-17",
-  "deployment": "pending",
+  "deployment": {
+    "commit": "554ae2b426202871ac2bed1dbe505d401554ab2a",
+    "workflow_run": 43996235895,
+    "conclusion": "success",
+    "migration": "a127_pet_appearance"
+  },
   "counts": {
     "postgresql": 801,
     "jest": 481,
@@ -42,9 +47,8 @@
     "Local database socket permission denied; allowed isolated local DB context rerun succeeded"
   ],
   "limits": [
-    "Physical devices and real social/SMS/email provider login not repeated",
-    "No long-duration load test",
-    "Live deployment and cross-browser account validation pending"
+    "Chromium desktop1366px/mobile390px independent sessions, not physical phone",
+    "Real social/SMS/email provider authentication and long-duration load not repeated"
   ],
   "assets": [
     {
@@ -68,5 +72,68 @@
       "sha256": "3befe5fcae563f4b261c4b547b930066335cda5d86a4aaf189cafb6b47e985ca"
     }
   ],
-  "image_spec": "Existing young/adult walking frames edited: preserve face, body, pose, blue body/yellow horns/yellow heart tail; face and body point right; move only tail to left rear; transparent. Generated output normalized to190px visible height in240px canvas, feet baseline214. Paired frames manually checked."
+  "image_spec": "Existing young/adult walking frames edited: preserve face, body, pose, blue body/yellow horns/yellow heart tail; face and body point right; move only tail to left rear; transparent. Generated output normalized to190px visible height in240px canvas, feet baseline214. Paired frames manually checked.",
+  "production": {
+    "checks": [
+      "PC saved egg restored in independent mobile context",
+      "mobile saved hatch refreshed in PC context",
+      "server persistence after reload",
+      "stage 1, 1366px: actual image load, facing and movement",
+      "stage 2, 1366px: actual image load, facing and movement",
+      "stage 3, 1366px: actual image load, facing and movement",
+      "stage 1, 390px: actual image load, facing and movement",
+      "stage 2, 390px: actual image load, facing and movement",
+      "stage 3, 390px: actual image load, facing and movement",
+      "growth energy unchanged",
+      "logout clears account view and relogin restores selection",
+      "temporary account withdrawn, second session denied"
+    ],
+    "page_errors": 0,
+    "server_errors": 0,
+    "external_signup_verification": false,
+    "success": true
+  },
+  "resident_preservation": {
+    "account_deleted": true,
+    "withdrawal_ledger_and_30_day_cooldown_verified": true,
+    "test_ledger_removed": true,
+    "existing_row_changes": {
+      "users": 0,
+      "posts": 0,
+      "comments": 0,
+      "post_likes": 0,
+      "notifications": 0,
+      "private_messages": 0,
+      "point_logs": 0,
+      "issue_briefs": 0,
+      "issue_contributions": 0,
+      "issue_review_versions": 0,
+      "issue_outcomes": 0,
+      "issue_submissions": 0,
+      "withdrawals": 0
+    },
+    "existing_photo_changes": 0,
+    "existing_photos_checked": 32,
+    "test_uploads_remaining": 0
+  },
+  "cleanup": {
+    "before_free": 1721323520,
+    "keep": [
+      "/frontend-rollback-554ae2b42620-43996235895-1",
+      "/frontend-rollback-457db391a688-43990386251-1",
+      "/backend-rollback-554ae2b42620-43996235895-1",
+      "/backend-rollback-457db391a688-43990386251-1",
+      "/worker-rollback-554ae2b42620-43996235895-1",
+      "/worker-rollback-457db391a688-43990386251-1"
+    ],
+    "remove_containers": 3,
+    "remove_images": 2,
+    "volumes_untouched": true,
+    "after_free": 3580796928
+  },
+  "issue": {
+    "number": 213,
+    "state": "closed",
+    "previous_fix_corrected": true
+  }
 }

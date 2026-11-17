@@ -1,0 +1,43 @@
+{
+  "run_id": 43996235895,
+  "commit": "554ae2b426202871ac2bed1dbe505d401554ab2a",
+  "conclusion": "success",
+  "url": "https://github.com/KEunJu312/capstone/actions/runs/43996235895",
+  "counts": {
+    "postgresql": 801,
+    "jest": 481,
+    "sqlite": 10,
+    "deployment_tests": 23,
+    "deployment_subtests": 23
+  },
+  "notes": [
+    "Service-images workflow skipped by existing conditions; release-image package scans passed",
+    "Local Chromium17 separate from CI"
+  ],
+  "jobs": [
+    {
+      "name": "frontend",
+      "result": "success"
+    },
+    {
+      "name": "backend",
+      "result": "success"
+    },
+    {
+      "name": "security / dependencies",
+      "result": "success"
+    },
+    {
+      "name": "security / service-images",
+      "result": "skipped"
+    },
+    {
+      "name": "package",
+      "result": "success"
+    },
+    {
+      "name": "deploy",
+      "result": "success"
+    }
+  ]
+}

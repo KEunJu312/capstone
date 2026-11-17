@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "PC saved egg restored in independent mobile context",
+    "mobile saved hatch refreshed in PC context",
+    "server persistence after reload",
+    "stage 1, 1366px: actual image load, facing and movement",
+    "stage 2, 1366px: actual image load, facing and movement",
+    "stage 3, 1366px: actual image load, facing and movement",
+    "stage 1, 390px: actual image load, facing and movement",
+    "stage 2, 390px: actual image load, facing and movement",
+    "stage 3, 390px: actual image load, facing and movement",
+    "growth energy unchanged",
+    "logout clears account view and relogin restores selection",
+    "temporary account withdrawn, second session denied"
+  ],
+  "page_errors": 0,
+  "server_errors": 0,
+  "external_signup_verification": false,
+  "success": true
+}
