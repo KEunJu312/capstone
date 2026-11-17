@@ -1,0 +1,20 @@
+{
+  "commit": "457db391",
+  "checks": [
+    {
+      "width": 390,
+      "home_pet": true,
+      "issue_status_200": true,
+      "activity_status_200": true,
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "home_pet": true,
+      "issue_status_200": true,
+      "activity_status_200": true,
+      "overflow": false
+    }
+  ],
+  "success": true
+}

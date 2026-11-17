@@ -13,6 +13,8 @@
   "operations_subtests": 23,
   "source_matches_origin_main": true,
   "browser_tests": "Prior22 at cb7d24cf; not rerun for new filters",
-  "deployment": "pending",
-  "provenance": "Actual GitHub Actions XML/Jest reports from immutable checkout; no synthesized execution timestamps or pass records"
+  "deployment": "verified",
+  "provenance": "Actual GitHub Actions XML/Jest reports from immutable checkout; no synthesized execution timestamps or pass records",
+  "production": "merged-production.json",
+  "server": "merged-server.json"
 }
