@@ -63,7 +63,9 @@ for (const sample of [{points:100,width:390}, {points:500,width:1280}, {points:2
     await loaded();
     const bounds=(await pet.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(8);expect(bounds.x+bounds.width).toBeLessThanOrEqual(sample.width);
-    await page.clock.runFor(5700);await expect(pet).toHaveAttribute('data-facing','right');
+    await page.clock.runFor(2400);await expect(pet).toHaveAttribute('data-activity','look');
+    await page.clock.runFor(3200);await expect(pet).toHaveAttribute('data-activity','walk');
+    await expect(pet).toHaveAttribute('data-facing','right');
     const rightStart=(await pet.boundingBox())!.x;
     await page.clock.runFor(800);
     expect((await pet.boundingBox())!.x).toBeGreaterThan(rightStart);
