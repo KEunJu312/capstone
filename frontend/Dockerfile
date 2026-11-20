@@ -1,4 +1,4 @@
-FROM node:22-alpine AS dependencies
+FROM node:26-alpine AS dependencies
 WORKDIR /app
 ENV CYPRESS_INSTALL_BINARY=0
 COPY package.json package-lock.json ./
@@ -19,7 +19,7 @@ RUN npm run build -- --webpack
 # Keep the existing runtime config without installing TypeScript in production.
 RUN node -e "const fs=require('node:fs'),ts=require('typescript');fs.writeFileSync('next.config.mjs',ts.transpileModule(fs.readFileSync('next.config.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText)"
 
-FROM node:22-alpine AS production
+FROM node:26-alpine AS production
 RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production
