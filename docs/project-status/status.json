@@ -1,6 +1,6 @@
 {
-  "reviewed_at": "2026-11-17",
-  "reviewed_commit": "1b0e576044076a455b99fee92ab2a9cbb9e72fb7",
+  "reviewed_at": "2026-12-01",
+  "reviewed_commit": "5cc9e6713482b07fedacaad6d18cbc2c3d36a58e",
   "tasks": [
     {
       "id": "ACC-01",
@@ -311,15 +311,26 @@
       "next": "운영/테스트의 로그인 후 실제 문서 확인"
     },
     {
+      "id": "SEC-06",
+      "area": "보안",
+      "title": "프런트엔드 npm 취약 의존성 갱신",
+      "code": "완료",
+      "test": "확인",
+      "deploy": "운영 확인",
+      "criterion": "moderate 이상 npm 취약점 없음; 의존성·서비스 이미지·backend/frontend/package/deploy CI 성공",
+      "evidence": "docs/개발변경이력.md",
+      "next": "정기 CI 보안 검사에서 새 취약점 발생 여부 확인"
+    },
+    {
       "id": "OPS-01",
       "area": "운영",
       "title": "GitHub Actions 검사·패키징·EC2 배포",
       "code": "완료",
       "test": "확인",
       "deploy": "운영 확인",
-      "criterion": "backend/frontend/package/deploy 성공",
-      "evidence": "docs/testing/results/final-polish-2026-11-13/production.json",
-      "next": "보안 검사 포함 자동 배포 성공. 패키지·배포 결과와 운영 리비전 일치 확인."
+      "criterion": "의존성·서비스 이미지 보안 검사와 backend/frontend/package/deploy 성공",
+      "evidence": "docs/개발변경이력.md",
+      "next": "Actions 46585099424에서 조건부 검사 포함 전체 작업 성공 및 배포 완료. 정기 검사 유지."
     },
     {
       "id": "OPS-02",
@@ -696,9 +707,10 @@
       "next": "실제 앱 폰트 로딩 및 운영 반영 확인"
     }
   ],
-  "note": "11월17일 이번 변경·배포·검증 근거를 확인했다. 나머지 항목의 기존 확인 범위는 각 근거를 따른다. 서버 실시간 감시는 아니다.",
-  "reviewed_fingerprint": "0e8e37134e2a424f0811d36341bf396e1d838186f4dc7d78fc58bd9c2daf309d",
+  "note": "2026년12월1일 npm 취약점 수정과 조건부 보안 검사 포함 전체 CI-CD/배포 근거를 확인했다. 나머지 항목은 각 근거의 기존 확인 범위를 따른다. 서버 실시간 감시는 아니다.",
+  "reviewed_fingerprint": "e924f98d9590ec58bc40e7f2bf20c76993c3727df1cf0dfc06724cbecfa2e96a",
   "recent": [
+    "2026-12-01 cross-spawn@7.0.6 critical 취약점을 7.1.2로 갱신. Actions46585099424의 dependencies·Caddy/PostgreSQL·backend/frontend/package/deploy 모두 성공 및 배포 완료.",
     "11월17일 동시 PR#215 상태필터 변경 보존. 최신457db391 CI1,284테스트(+하위23)·자동배포·운영390/1366px 확인. 펫·챗봇 기능 유지, #213/#214 Closed.",
     "11월17일 펫 이전모습·걷기방향·36종 챗봇 맥락·Next16.4.6 운영 반영. 로컬1,271건/실제 모델7회+확인질문1건, 운영18화면·실제 대화2문답·사진/탈퇴 통과. #213/#214 해결.",
     "11월17일 #210 푸터 홈 너비 통일·지역 선택 유지·프로필 축소·로딩 개선 배포af2341cc 완료. 로컬1,263건·CI1,255건(중복), 운영48화면·4지역흐름 통과. #211 네이버는 검수 필요.",
