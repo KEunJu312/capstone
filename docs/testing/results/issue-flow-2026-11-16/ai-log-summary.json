@@ -1,2 +1,0 @@
-{"window": "up to 5000 recent log lines per retained backend within 24h; not an exhaustive usage history", "items": [{"container": "/backend-rollback-a2857e402778-43829586651-1", "provider_rejection_status_counts": {"503": 1}, "fallback_reason_counts": {"ValueError / Provider rejected generation": 1}}, {"container": "/backend-rollback-9bd65b08c446-43822400373-1", "provider_rejection_status_counts": {}, "fallback_reason_counts": {}}, {"container": "/backend", "provider_rejection_status_counts": {}, "fallback_reason_counts": {}}], "raw_logs_disclosed": false}
-

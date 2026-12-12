@@ -1,6 +1,0 @@
-{
-  "removed": "generated Caddy image transfer archive",
-  "bytes": 43078144,
-  "rollback_image_and_config_retained": true,
-  "free_bytes": 3972386816
-}

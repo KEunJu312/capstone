@@ -1,2 +1,0 @@
-{"before_free": 4826263552, "after_free": 6671716352, "removed_stopped_containers": 3, "removed_old_images": 2, "current_containers_unchanged": true, "latest_two_rollback_groups_preserved": true, "volumes_and_bind_files_unchanged": true}
-

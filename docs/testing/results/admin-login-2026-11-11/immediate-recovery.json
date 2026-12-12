@@ -1,7 +1,0 @@
-{
-  "scope": "expired security request counters only",
-  "before_total": 29,
-  "expired_over_one_day": 20,
-  "active_preserved": true,
-  "removed": 20
-}
