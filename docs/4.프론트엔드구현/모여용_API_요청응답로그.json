@@ -1,0 +1,141 @@
+{
+  "captured_at_utc": "2026-12-11T08:34:07.442883+00:00",
+  "scope": "Live HTTPS read-only GET; no browser UI integration, authenticated writes, external OAuth or identity-provider execution. Server revision not queried.",
+  "mocked": false,
+  "records": [
+    {
+      "started_at_utc": "2026-12-11T08:34:04.204025+00:00",
+      "request": {
+        "method": "GET",
+        "url": "https://api.moyeoyong.me/health/live",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "authentication": "none"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "7e636faf1cee4f7bbafeffbd9bed613d"
+        },
+        "body": {
+          "status": "ok"
+        }
+      },
+      "duration_ms": 781
+    },
+    {
+      "started_at_utc": "2026-12-11T08:34:04.985926+00:00",
+      "request": {
+        "method": "GET",
+        "url": "https://api.moyeoyong.me/health/ready",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "authentication": "none"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "68b51536b71840aaa8f41c98227a0438"
+        },
+        "body": {
+          "status": "ready"
+        }
+      },
+      "duration_ms": 610
+    },
+    {
+      "started_at_utc": "2026-12-11T08:34:05.598166+00:00",
+      "request": {
+        "method": "GET",
+        "url": "https://api.moyeoyong.me/regions",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "authentication": "none"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "e8147fc57f624cbf9a0fe7bf554f9093"
+        },
+        "body": [
+          {
+            "id": 1,
+            "name": "경기도 용인시 기흥구"
+          },
+          {
+            "id": 2,
+            "name": "경기도 용인시 수지구"
+          },
+          {
+            "id": 3,
+            "name": "경기도 용인시 처인구"
+          }
+        ]
+      },
+      "duration_ms": 625
+    },
+    {
+      "started_at_utc": "2026-12-11T08:34:06.217286+00:00",
+      "request": {
+        "method": "GET",
+        "url": "https://api.moyeoyong.me/users/me",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "authentication": "none"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "16d1499a25a64cc385cfda5b670496b0"
+        },
+        "body": {
+          "success": false,
+          "status": 401,
+          "request_id": "16d1499a25a64cc385cfda5b670496b0",
+          "message": "로그인이 필요합니다.",
+          "detail": "로그인이 필요합니다."
+        }
+      },
+      "duration_ms": 609
+    },
+    {
+      "started_at_utc": "2026-12-11T08:34:06.830811+00:00",
+      "request": {
+        "method": "GET",
+        "url": "https://api.moyeoyong.me/docs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "authentication": "none"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "5b642655e61d4832ac7e8b8df072795a"
+        },
+        "body": {
+          "success": false,
+          "status": 401,
+          "request_id": "5b642655e61d4832ac7e8b8df072795a",
+          "message": "로그인이 필요합니다.",
+          "detail": "로그인이 필요합니다."
+        }
+      },
+      "duration_ms": 609
+    }
+  ]
+}

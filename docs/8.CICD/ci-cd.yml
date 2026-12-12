@@ -1,0 +1,259 @@
+name: CI-CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a deployment while it is replacing containers.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ourtown
+          POSTGRES_PASSWORD: ci-only-password
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ourtown"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/ourtown
+      SECRET_KEY: ci-only-signing-key-not-for-production
+      APP_ENV: development
+      DB_AUTO_CREATE: '0'
+      FRONTEND_URL: http://127.0.0.1:3101
+      PYTHONPATH: backend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Workflow and shell validation
+        run: >-
+          docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges
+          -v "$PWD/.github/actionlint.yaml:/actionlint.yaml:ro"
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          -config-file /actionlint.yaml - < .github/workflows/ci-cd.yml
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt pytest httpx
+      - run: mkdir -p test-results
+      - name: PostgreSQL API tests
+        run: >-
+          python scripts/run_backend_tests.py backend/tests -q
+          --ignore=backend/tests/test_api_smoke.py
+          --ignore=backend/tests/test_issue_regressions.py
+          --junitxml=test-results/backend.xml
+      - name: SQLite regressions
+        run: python -m pytest --noconftest backend/tests/test_issue_regressions.py -q --junitxml=test-results/sqlite.xml
+      - name: Deployment and backup tests (mocked CLI)
+        run: python -m pytest scripts/tests -q --junitxml=test-results/operations.xml
+      - name: Migration upgrade, repeat and model comparison
+        run: python scripts/check_migrations.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: backend-results
+          path: test-results/*.xml
+          retention-days: 14
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://api.moyeoyong.me' }}
+      NEXT_PUBLIC_KAKAO_MAP_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_MAP_KEY }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint -- --max-warnings 0
+      - run: npm test -- --json --outputFile=jest-results.json
+      - run: npx tsc --noEmit
+      - run: npx tsc --noEmit -p cypress/tsconfig.json
+      - run: npx tsc --noEmit -p tsconfig.build.json
+      - run: npm run build -- --webpack
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: frontend-results
+          path: frontend/jest-results.json
+          retention-days: 14
+
+  package:
+    needs: [backend, frontend, security]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      NEXT_PUBLIC_KAKAO_MAP_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_MAP_KEY }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate deployment settings
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+          url = urlsplit(os.environ['NEXT_PUBLIC_API_URL'])
+          assert url.scheme == 'https' and url.hostname and not url.username, 'Set production HTTPS API URL'
+          assert os.environ['NEXT_PUBLIC_KAKAO_MAP_KEY'], 'Set public JavaScript map key'
+          PY
+      - name: Build immutable release images on GitHub runner
+        shell: bash
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "moyeoyong-backend:$GITHUB_SHA" backend
+          docker build --target production --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --build-arg NEXT_PUBLIC_API_URL --build-arg NEXT_PUBLIC_KAKAO_MAP_KEY \
+            -t "moyeoyong-frontend:$GITHUB_SHA" frontend
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            -v "$PWD/scripts/check_backend_runtime.py:/check.py:ro" \
+            "moyeoyong-backend:$GITHUB_SHA" python /check.py
+          docker run -d --name frontend-smoke -p 127.0.0.1:3100:3000 "moyeoyong-frontend:$GITHUB_SHA"
+          trap 'docker rm -f frontend-smoke >/dev/null 2>&1 || true' EXIT
+          # Docker may accept the connection before Next.js is ready, then reset it.
+          if ! curl --fail --retry 20 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 5 --max-time 10 -D /tmp/frontend-headers http://127.0.0.1:3100/ -o /dev/null; then
+            docker logs --tail 100 frontend-smoke
+            exit 1
+          fi
+          grep -qi '^X-Content-Type-Options: nosniff' /tmp/frontend-headers
+          if grep -qi '^X-Powered-By:' /tmp/frontend-headers; then exit 1; fi
+          grep -qi '^Content-Security-Policy:.*strict-dynamic' /tmp/frontend-headers
+          mkdir -p release
+          docker save "moyeoyong-backend:$GITHUB_SHA" "moyeoyong-frontend:$GITHUB_SHA" | gzip -1 > release/images.tar.gz
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          sha = os.environ['GITHUB_SHA']
+          images = {name: {'tag': f'moyeoyong-{name}:{sha}', 'id': subprocess.check_output(
+              ['docker', 'image', 'inspect', f'moyeoyong-{name}:{sha}', '--format', '{{.Id}}'], text=True).strip()}
+              for name in ('backend', 'frontend')}
+          with open('release/images.tar.gz', 'rb') as f: digest = hashlib.file_digest(f, 'sha256').hexdigest()
+          release = f"{sha}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          pathlib.Path('release/manifest.json').write_text(json.dumps({'release': release, 'commit': sha,
+              'images': images, 'archive_sha256': digest}))
+          PY
+          cp scripts/deploy_ec2.py release/deploy_ec2.py
+      - name: Report backend release vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: moyeoyong-backend:${{ github.sha }}
+          scanners: vuln
+          format: json
+          output: security-backend.json
+          exit-code: '0'
+      - name: Report frontend release vulnerabilities
+        if: '!cancelled()'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: moyeoyong-frontend:${{ github.sha }}
+          scanners: vuln
+          format: json
+          output: security-frontend.json
+          exit-code: '0'
+      - name: Block release with fixable high or critical vulnerabilities
+        run: |
+          trivy image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "moyeoyong-backend:$GITHUB_SHA"
+          trivy image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "moyeoyong-frontend:$GITHUB_SHA"
+      - name: Keep release vulnerability reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-security-results
+          path: security-*.json
+          retention-days: 14
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  deploy:
+    needs: [package]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: [self-hosted, Linux, X64, moyeoyong-production]
+    timeout-minutes: 25
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Reject an outdated main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          request = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/git/ref/heads/main",
+              headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
+          with urllib.request.urlopen(request, timeout=15) as response: head = json.load(response)['object']['sha']
+          assert head == os.environ['GITHUB_SHA'], 'main advanced; deploy the latest successful run instead'
+          PY
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/capstone-release-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy verified images locally on EC2
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          downloaded="$RUNNER_TEMP/capstone-release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          incoming="/home/ubuntu/capstone-incoming/$release"
+          python3 - "$downloaded" <<'PY'
+          import json, os, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          expected = f"{os.environ['GITHUB_SHA']}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          assert re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', expected)
+          data = json.loads((root / 'manifest.json').read_text())
+          assert data['release'] == expected and data['commit'] == os.environ['GITHUB_SHA']
+          assert {p.name for p in root.iterdir()} == {'manifest.json', 'images.tar.gz', 'deploy_ec2.py'}
+          assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          PY
+          mkdir -p /home/ubuntu/capstone-incoming
+          mkdir -m 700 "$incoming"
+          mv "$downloaded/manifest.json" "$downloaded/images.tar.gz" "$downloaded/deploy_ec2.py" "$incoming/"
+          unit="capstone-deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          deploy_status=0
+          sudo -n systemd-run --unit="$unit" \
+            --wait --property=Type=exec python3 "$incoming/deploy_ec2.py" "$incoming" || deploy_status=$?
+          # Only static progress markers reach Actions; private server logs stay on EC2.
+          sudo -n journalctl -u "$unit" --no-pager -o cat -n 60 | grep '^DEPLOYMENT_' || true
+          exit "$deploy_status"
