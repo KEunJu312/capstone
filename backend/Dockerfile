@@ -1,4 +1,4 @@
-FROM python:3.12-alpine3.24 AS base
+FROM python:3.14-alpine3.24 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apk upgrade --no-cache
 WORKDIR /app
