@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine AS go
+FROM golang:1.27.5-alpine AS go
 FROM caddy:2.11.9-builder-alpine AS build
 COPY --from=go /usr/local/go /usr/local/go
 RUN xcaddy build v2.11.9 \
