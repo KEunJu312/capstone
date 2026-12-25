@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 RUN wget -qO- https://github.com/tianon/gosu/archive/refs/tags/1.19.tar.gz | tar xz --strip-components=1 \
     && go get github.com/moby/sys/user@v0.5.0 golang.org/x/sys@v0.50.0 \
